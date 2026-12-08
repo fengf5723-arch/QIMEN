@@ -1513,8 +1513,8 @@
     },
     {
       "path": "docs/assets/showcase/qimen-banner.png",
-      "size": 361769,
-      "sha256": "f1b620f41bedcff646b0cf3494959f927825e56ca9fec38f347e885346a2fe25"
+      "size": 1210647,
+      "sha256": "9dc601e44dd1fdae389136ab26a1dac802434194a19fbd8f076ac3c1fa16a8f5"
     },
     {
       "path": "docs/assets/showcase/qimen-demo-flow.gif",
@@ -1553,8 +1553,8 @@
     },
     {
       "path": "docs/assets/showcase/social-preview.png",
-      "size": 521542,
-      "sha256": "ceb0b3af11487c416e750038d78f9b2ade1e0357480431f16d338f0ef0882fa7"
+      "size": 1062584,
+      "sha256": "abd4f4a5cac40b5d60f9861579af595d51094b5e87e726e977cbf92a1688f423"
     },
     {
       "path": "docs/beginner/00_START_HERE.md",
