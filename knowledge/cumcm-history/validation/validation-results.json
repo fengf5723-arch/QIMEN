@@ -1,0 +1,112 @@
+{
+  "attachment_count": 1647,
+  "checks": [
+    {
+      "detail": "66",
+      "name": "manifest_entries",
+      "passed": true
+    },
+    {
+      "detail": "no missing/hash mismatch",
+      "name": "source_hashes",
+      "passed": true
+    },
+    {
+      "detail": "[]",
+      "name": "archive_failures",
+      "passed": true
+    },
+    {
+      "detail": "unreadable=0 damaged=0 missing=0",
+      "name": "unreadable_damaged_missing",
+      "passed": true
+    },
+    {
+      "detail": "129",
+      "name": "official_problem_count",
+      "passed": true
+    },
+    {
+      "detail": "missing=[] extra=[]",
+      "name": "problem_year_coverage",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "problem_schema",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "problem_artifact_contract",
+      "passed": true
+    },
+    {
+      "detail": "questions=445; errors=[]",
+      "name": "question_ids_and_counts",
+      "passed": true
+    },
+    {
+      "detail": "missing=[]",
+      "name": "year_summaries",
+      "passed": true
+    },
+    {
+      "detail": "profiles=1647 errors=[]",
+      "name": "attachment_profiles",
+      "passed": true
+    },
+    {
+      "detail": "completed=3562 failed=0 pending=0 errors=[]",
+      "name": "checkpoint_resume_contract",
+      "passed": true
+    },
+    {
+      "detail": "counts={'problems.jsonl': 129, 'questions.jsonl': 445, 'attachments.jsonl': 1647}; errors=[]",
+      "name": "index_schema",
+      "passed": true
+    },
+    {
+      "detail": "5",
+      "name": "five_candidates",
+      "passed": true
+    },
+    {
+      "detail": "{\"baseline_relevance\": 1.0, \"evidence_traceability\": 1.0, \"model_candidate_relevance\": 1.0, \"model_piling_rate\": 0.0, \"question_dependency_accuracy\": 0.777778, \"retrieval_precision\": 0.0, \"retrieval_recall\": 0.751852, \"task_identification_precision\": 0.333333, \"task_identification_recall\": 0.851852, \"unsupported_capability_precision\": 0.44444399999999995, \"validation_plan_coverage\": 1.0}",
+      "name": "isolated_evaluation",
+      "passed": true
+    },
+    {
+      "detail": "[]",
+      "name": "privacy_paths",
+      "passed": true
+    },
+    {
+      "detail": "passed=13 failed=0 errors=0",
+      "name": "history_unit_tests",
+      "passed": true
+    },
+    {
+      "detail": "passed=230 failed=0 errors=0",
+      "name": "full_regression",
+      "passed": true
+    },
+    {
+      "detail": "{\"generated_at\": \"2026-08-02T15:19:01+00:00\", \"passed\": 8, \"failed\": 0, \"results\": [{\"skill\": \"cumcm-router\", \"passed\": true, \"returncode\": 0, \"detail\": \"Skill is valid!\"}, {\"skill\": \"cumcm-problem-analysis\", \"passed\": true, \"returncode\": 0, \"detail\": \"Skill is valid!\"}, {\"skill\": \"cumcm-data-modeling\", \"passed\": true, \"returncode\": 0, \"detail\": \"Skill is valid!\"}, {\"skill\": \"cumcm-code-experiment\", \"passed\": true, \"returncode\": 0, \"detail\": \"Skill is valid!\"}, {\"skill\": \"cumcm-paper-review\", \"passed\": true, \"returncode\": 0, \"detail\": \"Skill is valid!\"}, {\"skill\": \"cumcm-paper-strategy\", \"passed\": true, \"returncode\": 0, \"detail\": \"Skill is valid!\"}, {\"skill\": \"cumcm-coach\", \"passed\": true, \"returncode\": 0, \"detail\": \"Skill is valid!\"}, {\"skill\": \"cumcm-topic-selection\", \"passed\": true, \"returncode\": 0, \"detail\": \"Skill is valid!\"}]}",
+      "name": "eight_skill_validation",
+      "passed": true
+    },
+    {
+      "detail": "{\"generated_at\": \"2026-08-02T15:19:59+00:00\", \"passed\": 7, \"failed\": 0, \"results\": [{\"project\": \"prediction-phase2-smoke\", \"passed\": true, \"detail\": \"prediction-phase2-smoke:81:2f3241fd20f3\"}, {\"project\": \"optimization-phase3-smoke\", \"passed\": true, \"detail\": \"optimization-phase3-smoke:427:81bf55667f96\"}, {\"project\": \"evaluation-phase4-smoke\", \"passed\": true, \"detail\": \"evaluation-phase4-smoke:679:e0da4d374f9b\"}, {\"project\": \"statistics-phase5-smoke\", \"passed\": true, \"detail\": \"statistics-phase5-smoke:299:5a264e2fd983\"}, {\"project\": \"stabilization-v0.5.1-smoke\", \"passed\": true, \"detail\": \"stabilization-v0.5.1-smoke:318:63ca8ce06f74\"}, {\"project\": \"phase6-artifact-v2-smoke\", \"passed\": true, \"detail\": \"v2=36, tree=b5d182ebee49\"}, {\"project\": \"paper-quality-v0.6.0-smoke\", \"passed\": true, \"detail\": \"[OK] Five paper smokes passed; prediction:EXP-Q1-006, optimization:EXP-Q1-008, statistics:EXP-QA-003, nature-unsafe:EXP-Q1-005, missing-author:EXP-Q1-005; tree=14fa545cc78b\"}], \"read_only_contract\": \"validators compare smoke tree hashes before and after\"}",
+      "name": "historical_smoke_read_only",
+      "passed": true
+    }
+  ],
+  "failed": 0,
+  "generated_at": "2026-08-02T15:24:37+00:00",
+  "passed": 20,
+  "problem_count": 129,
+  "question_count": 445,
+  "resume_command": "python scripts/build_cumcm_history.py --source-root \"$env:USERPROFILE\\Downloads\\CUMCM历年赛题一键下载器_1992-2025\\CUMCM历年赛题和附件_1992-2025\" --resume",
+  "status": "HISTORICAL_CORPUS_VALIDATED"
+}

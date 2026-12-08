@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2013-A,2013,A,车道被占用对城市道路通行能力的影响,4,210,4,unsupported,"[""queueing"", ""signal_processing"", ""spatial_analysis"", ""multi_stage_hybrid""]","[""transportation"", ""public_management""]"
+CUMCM-2013-B,2013,B,碎纸片的拼接复原,3,665,1,fully_supported,"[""graph_theory""]","[""general""]"
+CUMCM-2013-C,2013,C,古塔的变形,3,1,1,fully_supported,"[""forecasting""]","[""public_management""]"
+CUMCM-2013-D,2013,D,公共自行车服务系统,5,1,4,unsupported,"[""descriptive_statistics"", ""comprehensive_evaluation"", ""decision"", ""spatial_analysis"", ""multi_stage_hybrid""]","[""health_medicine"", ""public_management""]"

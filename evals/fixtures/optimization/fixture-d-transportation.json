@@ -1,0 +1,172 @@
+{
+  "task": {
+    "question_id": "Q5",
+    "type": "transportation",
+    "objective_sense": "minimize",
+    "name": "synthetic_balanced_transportation"
+  },
+  "data": {
+    "files": [],
+    "parameters": {
+      "synthetic": true,
+      "fixture_seed": 20260726,
+      "decision_maker": "synthetic test planner",
+      "decision_scope": "engineering workflow verification only"
+    },
+    "units": {
+      "quantity": "synthetic unit",
+      "objective": "synthetic score"
+    }
+  },
+  "variables": [
+    {
+      "name": "x_00",
+      "symbol": "x_00",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 5,
+      "unit": "quantity",
+      "meaning": "shipment x_00",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "x_01",
+      "symbol": "x_01",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 5,
+      "unit": "quantity",
+      "meaning": "shipment x_01",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "x_10",
+      "symbol": "x_10",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 5,
+      "unit": "quantity",
+      "meaning": "shipment x_10",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "x_11",
+      "symbol": "x_11",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 5,
+      "unit": "quantity",
+      "meaning": "shipment x_11",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    }
+  ],
+  "objectives": [
+    {
+      "name": "transport_cost",
+      "sense": "minimize",
+      "weight": 1.0,
+      "unit": "synthetic cost",
+      "source": "deterministic synthetic fixture",
+      "coefficients": {
+        "x_00": 1.0,
+        "x_01": 3.0,
+        "x_10": 2.0,
+        "x_11": 1.0
+      }
+    }
+  ],
+  "constraints": {
+    "groups": [
+      {
+        "name": "supply_0",
+        "type": "equal",
+        "hard": true,
+        "rhs": 3.0,
+        "coefficients": {
+          "x_00": 1.0,
+          "x_01": 1.0
+        },
+        "unit": "quantity",
+        "source": "deterministic synthetic fixture"
+      },
+      {
+        "name": "supply_1",
+        "type": "equal",
+        "hard": true,
+        "rhs": 2.0,
+        "coefficients": {
+          "x_10": 1.0,
+          "x_11": 1.0
+        },
+        "unit": "quantity",
+        "source": "deterministic synthetic fixture"
+      },
+      {
+        "name": "demand_0",
+        "type": "equal",
+        "hard": true,
+        "rhs": 2.0,
+        "coefficients": {
+          "x_00": 1.0,
+          "x_10": 1.0
+        },
+        "unit": "quantity",
+        "source": "deterministic synthetic fixture"
+      },
+      {
+        "name": "demand_1",
+        "type": "equal",
+        "hard": true,
+        "rhs": 3.0,
+        "coefficients": {
+          "x_01": 1.0,
+          "x_11": 1.0
+        },
+        "unit": "quantity",
+        "source": "deterministic synthetic fixture"
+      }
+    ]
+  },
+  "solver": {
+    "preferred": "scipy_highs",
+    "time_limit_seconds": 30.0,
+    "mip_gap": 0.0,
+    "threads": null,
+    "allow_fallback": true,
+    "allow_commercial": false,
+    "enumeration_limit": 200000
+  },
+  "baseline": {
+    "enabled": true,
+    "method": "explicit",
+    "random_seed": 20260726,
+    "iterations": 1000,
+    "values": {
+      "x_00": 2.0,
+      "x_01": 1.0,
+      "x_10": 0.0,
+      "x_11": 2.0
+    }
+  },
+  "analysis": {
+    "sensitivity": true,
+    "scenarios": [],
+    "multiobjective": false
+  },
+  "output": {
+    "save_solution": true,
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

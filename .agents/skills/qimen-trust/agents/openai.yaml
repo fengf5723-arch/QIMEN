@@ -1,0 +1,4 @@
+interface:
+  display_name: "显证·表达优化"
+  short_description: "在事实和结论强度不变的前提下，改善摘要、结果与结论的可读性。"
+  default_prompt: "请使用 $qimen-trust 改善论文摘要和结果表达，保持证据与结论强度。"

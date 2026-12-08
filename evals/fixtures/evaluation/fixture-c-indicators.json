@@ -1,0 +1,44 @@
+{
+  "indicators": [
+    {
+      "indicator_id": "quality",
+      "name": "质量",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "cost",
+      "name": "成本",
+      "direction": "negative",
+      "unit": "yuan",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "speed",
+      "name": "响应速度",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "risk",
+      "name": "风险",
+      "direction": "negative",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "synthetic_notice": "基于合成测试数据的工程验证结果。",
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-F1",
+      "null_hypothesis": "The group difference for effect_strong is zero.",
+      "alternative_hypothesis": "The group difference for effect_strong is non-zero.",
+      "alternative": "two_sided",
+      "alpha": 0.05,
+      "primary_test": "pearson",
+      "fallback_test": "spearman",
+      "effect_size": "correlation_coefficient",
+      "multiple_testing": "benjamini_hochberg",
+      "prespecified": true,
+      "term": null,
+      "variables": [
+        "treated",
+        "effect_strong"
+      ]
+    },
+    {
+      "hypothesis_id": "H-F2",
+      "null_hypothesis": "The group difference for effect_moderate is zero.",
+      "alternative_hypothesis": "The group difference for effect_moderate is non-zero.",
+      "alternative": "two_sided",
+      "alpha": 0.05,
+      "primary_test": "pearson",
+      "fallback_test": "spearman",
+      "effect_size": "correlation_coefficient",
+      "multiple_testing": "benjamini_hochberg",
+      "prespecified": true,
+      "term": null,
+      "variables": [
+        "treated",
+        "effect_moderate"
+      ]
+    },
+    {
+      "hypothesis_id": "H-F3",
+      "null_hypothesis": "The group difference for null_one is zero.",
+      "alternative_hypothesis": "The group difference for null_one is non-zero.",
+      "alternative": "two_sided",
+      "alpha": 0.05,
+      "primary_test": "pearson",
+      "fallback_test": "spearman",
+      "effect_size": "correlation_coefficient",
+      "multiple_testing": "benjamini_hochberg",
+      "prespecified": true,
+      "term": null,
+      "variables": [
+        "treated",
+        "null_one"
+      ]
+    },
+    {
+      "hypothesis_id": "H-F4",
+      "null_hypothesis": "The group difference for null_two is zero.",
+      "alternative_hypothesis": "The group difference for null_two is non-zero.",
+      "alternative": "two_sided",
+      "alpha": 0.05,
+      "primary_test": "pearson",
+      "fallback_test": "spearman",
+      "effect_size": "correlation_coefficient",
+      "multiple_testing": "benjamini_hochberg",
+      "prespecified": true,
+      "term": null,
+      "variables": [
+        "treated",
+        "null_two"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "stable_id": "CUMCM-1999-D",
+  "year": "1999",
+  "problem_code": "D",
+  "title": "钻井布局（大专组）",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 5,
+  "real_world_background": "D题 钻井布局（大专组）\n勘探部门在某地区找矿。初步勘探时期已零散地在若干位置上钻井，取得了地质资料。进入\n系统勘探时期后，要在一个区域内按纵横等距的网格点来布置井位，进行“撒网式”全面钻探。",
+  "taxonomy_tags": [
+    "decision",
+    "optimization",
+    "spatial_analysis",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "general"
+  ],
+  "baseline_methods": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "可行基线方案",
+    "约束优化",
+    "空间插值/空间统计"
+  ],
+  "validation_methods": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/1992-2000/赛题_中文1992_2000.pdf"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "D题 钻井布局（大专组）\n勘探部门在某地区找矿。初步勘探时期已零散地在若干位置上钻井，取得了地质资料。进入\n系统勘探时期后，要在一个区域内按纵横等距的网格点来布置井位，进行“撒网式”全面钻探。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "high",
+  "difficulty_score": 4,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/1999/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

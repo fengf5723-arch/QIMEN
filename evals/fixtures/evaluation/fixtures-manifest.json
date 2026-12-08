@@ -1,0 +1,42 @@
+{
+  "fixture_version": 1,
+  "random_seed": 20260726,
+  "label": "基于合成测试数据的工程验证结果。",
+  "fixtures": [
+    {
+      "id": "A",
+      "purpose": "entropy TOPSIS with positive and negative indicators",
+      "expected": "success"
+    },
+    {
+      "id": "B",
+      "purpose": "CRITIC redundancy and high-correlation warning",
+      "expected": "success_with_warning"
+    },
+    {
+      "id": "C",
+      "purpose": "AHP perfectly consistent reciprocal matrix",
+      "expected": "success_cr_zero"
+    },
+    {
+      "id": "D",
+      "purpose": "AHP inconsistent matrix must be rejected without repair",
+      "expected": "failure"
+    },
+    {
+      "id": "E",
+      "purpose": "explicit fuzzy membership and grade set",
+      "expected": "success"
+    },
+    {
+      "id": "F",
+      "purpose": "small weight changes swap the first two objects",
+      "expected": "unstable_warning"
+    },
+    {
+      "id": "G",
+      "purpose": "midpoint indicator missing target_value",
+      "expected": "failure"
+    }
+  ]
+}

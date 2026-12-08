@@ -1,0 +1,6 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2001-A-Q1,CUMCM-2001-A,计算,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-2001-B-Q1,CUMCM-2001-B,设计,"[""decision_plan""]",[],"[""scheduling""]",fully_supported
+CUMCM-2001-B-Q2,CUMCM-2001-B,设计,"[""decision_plan"", ""model_definition_and_results""]",[],"[""integer_programming"", ""scheduling""]",fully_supported
+CUMCM-2001-C-Q1,CUMCM-2001-C,设计,"[""decision_plan""]",[],[],partially_supported
+CUMCM-2001-D-Q1,CUMCM-2001-D,设计,"[""decision_plan""]",[],"[""integer_programming"", ""scheduling""]",fully_supported

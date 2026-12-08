@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "purpose": "USER_MODEL",
+  "problem_identity": {
+    "value": null,
+    "provenance": {
+      "origin": "OFFICIAL_PROBLEM",
+      "source": ""
+    }
+  },
+  "raw_user_insight": {
+    "value": null,
+    "provenance": {
+      "origin": "USER_ORIGINAL",
+      "source": ""
+    }
+  },
+  "objects": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "state_variables": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "decision_variables": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "observations": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "exogenous_inputs": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "transition_equations": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "constraints": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "objectives": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "termination_conditions": {
+    "value": null,
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "data_bindings": {
+    "value": [],
+    "provenance": {
+      "origin": "OFFICIAL_DATA",
+      "source": ""
+    }
+  },
+  "baseline_definition": {
+    "value": null,
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "innovation_claims": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "ai_supplements": {
+    "value": [],
+    "provenance": {
+      "origin": "AI_SUPPLEMENT",
+      "source": ""
+    }
+  },
+  "uncertainties": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  },
+  "open_questions": {
+    "value": [],
+    "provenance": {
+      "origin": "USER_CHATGPT_FORMALIZATION",
+      "source": ""
+    }
+  }
+}

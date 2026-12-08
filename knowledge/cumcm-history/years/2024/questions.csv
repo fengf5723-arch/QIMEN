@@ -1,0 +1,27 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2024-A-Q1,CUMCM-2024-A,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2024-A-Q2,CUMCM-2024-A,确定；给出,"[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2024-A-Q1""]",[],partially_supported
+CUMCM-2024-A-Q3,CUMCM-2024-A,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""spatial_analysis""]",unsupported
+CUMCM-2024-A-Q4,CUMCM-2024-A,给出,"[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2024-A-Q3""]",[],partially_supported
+CUMCM-2024-A-Q5,CUMCM-2024-A,确定,"[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2024-A-Q4""]",[],partially_supported
+CUMCM-2024-B-Q1,CUMCM-2024-B,设计；给出,"[""decision_plan""]",[],"[""optimization""]",fully_supported
+CUMCM-2024-B-Q2,CUMCM-2024-B,给出,"[""decision_plan""]",[],"[""decision""]",fully_supported
+CUMCM-2024-B-Q3,CUMCM-2024-B,给出,"[""decision_plan""]","[""CUMCM-2024-B-Q2""]","[""decision"", ""scheduling""]",fully_supported
+CUMCM-2024-B-Q4,CUMCM-2024-B,"问题 4 假设问题 2 和问题 3 中零配件、 半成品和成品的次品率均是通过抽样检测方法
+（例如，你在问题 1 中使用的方法）得到的，请重新完成问题 2 和问题 3。
+附录 说明
+(1) 半成品、成品的次品率是将正品零配件（或者半成品）装配后的产品次品率；
+(2) 不合格成品中的调换损失是指除调换次品之外的损失 （如： 物流成本、企业信誉等） 。
+(3) 购买单价、 检测成本、 装配成本、 市场售","[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2024-B-Q1"", ""CUMCM-2024-B-Q2"", ""CUMCM-2024-B-Q3""]",[],partially_supported
+CUMCM-2024-C-Q1,CUMCM-2024-C,给出,"[""decision_plan""]",[],"[""forecasting"", ""optimization""]",fully_supported
+CUMCM-2024-C-Q2,CUMCM-2024-C,确定；给出,"[""decision_plan""]",[],"[""forecasting"", ""optimization""]",fully_supported
+CUMCM-2024-C-Q3,CUMCM-2024-C,给出；分析,"[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2024-C-Q2""]","[""optimization""]",fully_supported
+CUMCM-2024-D-Q1,CUMCM-2024-D,分析；给出,"[""decision_plan"", ""parameter_estimates""]",[],"[""descriptive_statistics"", ""parameter_estimation""]",fully_supported
+CUMCM-2024-D-Q2,CUMCM-2024-D,给出；设计,"[""parameter_estimates""]","[""CUMCM-2024-D-Q1""]",[],partially_supported
+CUMCM-2024-D-Q3,CUMCM-2024-D,设计,"[""decision_plan"", ""parameter_estimates""]","[""CUMCM-2024-D-Q2""]","[""descriptive_statistics""]",fully_supported
+CUMCM-2024-E-Q1,CUMCM-2024-E,"问题 1 对经中路-纬中路交叉口，根据车流量的差异，可将一天分成若干个时段，估
+计不同时段各个相位（包括四个方向直行、转弯）车流量。","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2024-E-Q2,CUMCM-2024-E,"问题 2 根据所给数据和上述模型，对经中路和纬中路上所有交叉口的信号灯进行优
+化配置，在保证车辆通行的前提下，使得两条主路上的车流平均速度最大。","[""model_definition_and_results""]","[""CUMCM-2024-E-Q1""]","[""optimization"", ""signal_processing""]",unsupported
+CUMCM-2024-E-Q3,CUMCM-2024-E,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""time_series""]",fully_supported
+CUMCM-2024-E-Q4,CUMCM-2024-E,评价,"[""scores_and_interpretation""]",[],"[""time_series""]",fully_supported

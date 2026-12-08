@@ -1,0 +1,7 @@
+{
+  "experiment_id": "EXP-RMV21-C-001",
+  "status": "succeeded",
+  "source_facts_sha256": "a44ea4b93b8dcac166ca46ff338cc38db4ce6916b248f70cc72dc99ad3d89d94",
+  "result": "case-result.json",
+  "figure": "EXP-RMV21-C-001-can-cross-sections.png"
+}

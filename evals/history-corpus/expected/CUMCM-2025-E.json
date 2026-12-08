@@ -1,0 +1,64 @@
+{
+  "baselines": [
+    "多数类",
+    "简单阈值规则",
+    "Last Value",
+    "Historical Mean",
+    "Drift",
+    "Seasonal Naive",
+    "人工可复核几何测量"
+  ],
+  "dependency_edges": [
+    {
+      "from": "CUMCM-2025-E-Q1",
+      "to": "CUMCM-2025-E-Q3",
+      "type": "result_dependency"
+    },
+    {
+      "from": "CUMCM-2025-E-Q2",
+      "to": "CUMCM-2025-E-Q3",
+      "type": "result_dependency"
+    },
+    {
+      "from": "CUMCM-2025-E-Q3",
+      "to": "CUMCM-2025-E-Q4",
+      "type": "result_dependency"
+    }
+  ],
+  "models": [
+    "图指标与网络模型",
+    "多数类/规则基线",
+    "可解释分类器",
+    "朴素预测基线",
+    "时间序列或监督学习预测",
+    "图像特征提取",
+    "视觉测量"
+  ],
+  "question_ids": [
+    "CUMCM-2025-E-Q1",
+    "CUMCM-2025-E-Q2",
+    "CUMCM-2025-E-Q3",
+    "CUMCM-2025-E-Q4"
+  ],
+  "stable_id": "CUMCM-2025-E",
+  "support": "unsupported",
+  "taxonomy_tags": [
+    "graph_theory",
+    "classification",
+    "decision",
+    "forecasting",
+    "image_processing",
+    "multi_stage_hybrid"
+  ],
+  "validation": [
+    "分层留出或交叉验证",
+    "类别不平衡指标",
+    "混淆矩阵",
+    "按时间顺序留出",
+    "Rolling-origin回测",
+    "与朴素基线同起点比较",
+    "人工标注小样本",
+    "像素到物理单位标定",
+    "重复测量误差"
+  ]
+}

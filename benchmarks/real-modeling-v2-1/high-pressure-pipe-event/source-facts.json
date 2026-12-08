@@ -1,0 +1,37 @@
+{
+  "case_id": "CUMCM-2019-A-Q1-ode-event",
+  "case_cleanliness": "PARTIAL",
+  "source_problem": "CUMCM-2019-A",
+  "source_title": "高压油管的压力控制",
+  "source_question": "Q1 filling transient",
+  "source_authority": [
+    {
+      "path": "knowledge/cumcm-history/problems/2019/A/evidence-map.json",
+      "sha256": "141ad67b17f1b0ef84a1a63608705249faabeaecdcaa1992d59f1c9719521424",
+      "role": "official-statement extraction"
+    },
+    {
+      "path": "knowledge/cumcm-history/attachments/ATT-4993e0dfc6bc076a/profile.json",
+      "sha256": "d5e1bf7686070dae6f2f5c648fcf4162c6bd2e0e5f325ddf8663edd967f03fe3",
+      "role": "official elastic-modulus attachment profile"
+    }
+  ],
+  "facts": {
+    "pipe_length_mm": {"value": 500.0, "status": "FACT", "unit": "mm", "source_location": "Q1"},
+    "pipe_inner_diameter_mm": {"value": 10.0, "status": "FACT", "unit": "mm", "source_location": "Q1"},
+    "inlet_diameter_mm": {"value": 1.4, "status": "FACT", "unit": "mm", "source_location": "Q1"},
+    "pump_pressure_mpa": {"value": 160.0, "status": "FACT", "unit": "MPa", "source_location": "Q1"},
+    "initial_pressure_mpa": {"value": 100.0, "status": "FACT", "unit": "MPa", "source_location": "Q1"},
+    "target_pressure_mpa": {"value": 150.0, "status": "FACT", "unit": "MPa", "source_location": "Q1"},
+    "flow_coefficient": {"value": 0.85, "status": "FACT", "unit": "dimensionless", "source_location": "problem note 2"},
+    "density_at_100_mpa": {"value": 0.850, "status": "FACT", "unit": "mg/mm^3", "source_location": "problem note 1"},
+    "elastic_modulus_endpoint_low": {"value": [0.0, 1538.4], "status": "FACT", "unit": "[MPa, MPa]", "source_location": "Attachment 3 profile sample head"},
+    "elastic_modulus_endpoint_high": {"value": [200.0, 3393.4], "status": "FACT", "unit": "[MPa, MPa]", "source_location": "Attachment 3 profile sample tail"},
+    "elastic_modulus_interpolation": {"value": "linear between registered endpoints", "status": "ASSUMPTION", "unit": "MPa", "reason": "full 401-row workbook is not retained in the local history profile"},
+    "filling_segment": {"value": "inlet open and injector outflow absent until the threshold event", "status": "ASSUMPTION", "unit": "event ordering", "reason": "isolates the Q1 valve-opening transient rather than solving the full periodic controller"}
+  },
+  "time_domain_ms": [0.0, 500.0],
+  "event": {"expression": "pressure-target_pressure", "direction": 1.0, "terminal": true},
+  "solver_tolerances": {"rtol": 1e-9, "atol": 1e-11, "max_step_ms": 0.25},
+  "validation_tolerances": {"initial_pressure_mpa": 1e-10, "event_pressure_mpa": 1e-7, "event_time_ms": 0.002, "state_bound_mpa": 1e-7}
+}

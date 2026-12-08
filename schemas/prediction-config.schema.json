@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/prediction-config.schema.json",
+  "title": "CUMCM prediction configuration",
+  "type": "object",
+  "required": ["task", "data", "split", "preprocessing", "models", "selection", "output"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "task": {
+      "type": "object",
+      "required": ["question_id", "type", "forecast_horizon"],
+      "properties": {
+        "question_id": {"type": "string", "pattern": "^Q[A-Za-z0-9_-]*$"},
+        "type": {"enum": ["time_series", "regression"]},
+        "forecast_horizon": {"type": "integer", "minimum": 1},
+        "unit": {"type": ["string", "null"], "default": null}
+      },
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "required": ["file", "time_column", "target_column"],
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "time_column": {"type": "string", "minLength": 1},
+        "target_column": {"type": "string", "minLength": 1},
+        "feature_columns": {
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true,
+          "default": []
+        },
+        "future_feature_file": {"type": ["string", "null"], "default": null},
+        "frequency": {"type": "string", "default": "auto"},
+        "seasonal_period": {
+          "oneOf": [{"type": "integer", "minimum": 2}, {"type": "null"}],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "split": {
+      "type": "object",
+      "required": ["method"],
+      "properties": {
+        "method": {
+          "enum": ["holdout", "rolling_origin", "expanding_window", "sliding_window"],
+          "default": "rolling_origin"
+        },
+        "initial_train_size": {
+          "oneOf": [{"type": "integer", "minimum": 4}, {"type": "null"}],
+          "default": null
+        },
+        "test_size": {
+          "oneOf": [{"type": "integer", "minimum": 1}, {"type": "null"}],
+          "default": null
+        },
+        "folds": {"type": "integer", "minimum": 1, "default": 5},
+        "step": {"type": "integer", "minimum": 1, "default": 1},
+        "window_size": {
+          "oneOf": [{"type": "integer", "minimum": 4}, {"type": "null"}],
+          "default": null
+        }
+      },
+      "additionalProperties": false
+    },
+    "preprocessing": {
+      "type": "object",
+      "properties": {
+        "missing_strategy": {
+          "enum": ["report", "forward_fill"],
+          "default": "report"
+        },
+        "outlier_strategy": {
+          "enum": ["report"],
+          "default": "report"
+        },
+        "scaling": {"enum": ["none"], "default": "none"},
+        "transform": {"enum": ["none"], "default": "none"}
+      },
+      "additionalProperties": false
+    },
+    "models": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/model_name"}
+        },
+        "optional": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/model_name"},
+          "default": []
+        },
+        "parameters": {"type": "object", "default": {}}
+      },
+      "additionalProperties": false
+    },
+    "selection": {
+      "type": "object",
+      "properties": {
+        "primary_metric": {"$ref": "#/$defs/primary_metric_name", "default": "rmse"},
+        "secondary_metrics": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/metric_name"},
+          "uniqueItems": true,
+          "default": ["mae", "smape"]
+        },
+        "complexity_penalty": {"type": "boolean", "default": false},
+        "minimum_improvement": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.01
+        }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "save_predictions": {"const": true, "default": true},
+        "save_figures": {"const": true, "default": true},
+        "save_tables": {"const": true, "default": true},
+        "update_manifest": {"const": true, "default": true},
+        "render_paper": {"type": "boolean", "default": true},
+        "update_state": {"type": "boolean", "default": true}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "model_name": {
+      "enum": [
+        "last_value", "historical_mean", "drift", "seasonal_naive",
+        "moving_average", "linear_trend", "polynomial_trend",
+        "exponential_smoothing", "holt", "holt_winters",
+        "ar", "arima", "sarima", "sarimax",
+        "ridge", "lasso", "random_forest", "gradient_boosting", "svr"
+      ]
+    },
+    "metric_name": {
+      "enum": ["mae", "rmse", "smape", "mape", "r2", "mase"]
+    },
+    "primary_metric_name": {
+      "enum": ["mae", "rmse", "smape", "mase"]
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "绘象·科学绘图"
+  short_description: "根据已登记实验结果选择科学图，生成清晰图表并核对证据与版面。"
+  default_prompt: "请使用 $qimen-figure 为已验证结果规划和生成论文图表。"

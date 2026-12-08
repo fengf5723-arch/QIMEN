@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "case_id": "CASE-2018-B-HOLDOUT",
+  "problem_name": "智能RGV的动态调度策略",
+  "problem_source": "CUMCM 2018 B",
+  "problem_year": 2018,
+  "problem_category": "DYNAMIC_SCHEDULING",
+  "is_unseen": true,
+  "input_artifacts": [
+    "knowledge/cumcm-history/documents/FILE-b59ec7073bb6423f.json",
+    "knowledge/cumcm-history/documents/FILE-e98533d788096c8f.json",
+    "knowledge/cumcm-history/attachments/ATT-1ff6e0ad2e8195e6/",
+    "knowledge/cumcm-history/attachments/ATT-c8099fa945bc60f8/",
+    "knowledge/cumcm-history/attachments/ATT-e358d1be4d30bf2a/"
+  ],
+  "expected_outputs": [
+    "work/holdout-2018b-firstpass-20260816/05_FIRSTPASS_SUMMARY.md"
+  ],
+  "human_intervention_allowed": true,
+  "time_budget": null,
+  "compute_budget": null,
+  "model_budget": null,
+  "status": "COMPLETED",
+  "notes": "HOLDOUT-001 盲测题。first-pass 隔离规则见 docs/research-log/HOLDOUT-001-2018B-preregistration.md；禁止读取 knowledge/cumcm-history/problems/2018/** 与任何外部解法直到冻结。"
+}

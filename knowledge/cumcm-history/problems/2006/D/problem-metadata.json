@@ -1,0 +1,73 @@
+{
+  "stable_id": "CUMCM-2006-D",
+  "year": "2006",
+  "problem_code": "D",
+  "title": "煤矿瓦斯和煤尘的监测与控制",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 3,
+  "real_world_background": "2006高教社杯全国大学生数学建模竞赛题目\n（请先阅读 “对论文格式的统一要求”）\nD题: 煤矿瓦斯和煤尘的监测与控制\n煤矿安全生产是我国目前亟待解决的问题之一，做好井下瓦斯和煤尘的监测与控制是实现安全生产的关键环节（见附件1）。瓦斯是一种无毒、无色、无味的可燃气体，其主要成分是甲烷，在矿井中它通常从煤岩裂缝中涌出。瓦斯爆炸需要三个条件：空气中瓦斯达到一定的浓度；足够的氧气；一定温度的引火源。",
+  "taxonomy_tags": [
+    "classification"
+  ],
+  "field_tags": [
+    "industry",
+    "physics_engineering"
+  ],
+  "baseline_methods": [
+    "多数类",
+    "简单阈值规则"
+  ],
+  "candidate_models": [
+    "多数类/规则基线",
+    "可解释分类器"
+  ],
+  "validation_methods": [
+    "分层留出或交叉验证",
+    "类别不平衡指标",
+    "混淆矩阵"
+  ],
+  "overall_skill_support": "partially_supported",
+  "source_paths": [
+    "原始下载/2006/D2006.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2006高教社杯全国大学生数学建模竞赛题目\n（请先阅读 “对论文格式的统一要求”）\nD题: 煤矿瓦斯和煤尘的监测与控制\n煤矿安全生产是我国目前亟待解决的问题之一，做好井下瓦斯和煤尘的监测与控制是实现安全生产的关键环节（见附件1）。瓦斯是一种无毒、无色、无味的可燃气体，其主要成分是甲烷，在矿井中它通常从煤岩裂缝中涌出。瓦斯爆炸需要三个条件：空气中瓦斯达到一定的浓度；足够的氧气；一定温度的引火源。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 3,
+  "competition_72h_risk": "low",
+  "difficulty_score": 1,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2006/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

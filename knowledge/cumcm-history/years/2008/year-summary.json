@@ -1,0 +1,132 @@
+{
+  "attachment_count": 1,
+  "data_table_count": 0,
+  "missing_materials": [],
+  "official_problem_count": 4,
+  "primary_model_needs": [
+    [
+      "空间插值/空间统计",
+      2
+    ],
+    [
+      "最小二乘参数估计",
+      1
+    ],
+    [
+      "Bootstrap区间估计",
+      1
+    ],
+    [
+      "图像特征提取",
+      1
+    ],
+    [
+      "视觉测量",
+      1
+    ],
+    [
+      "由任务约束选择的可解释模型",
+      1
+    ],
+    [
+      "最短路/网络优化",
+      1
+    ],
+    [
+      "规则调度基线",
+      1
+    ],
+    [
+      "整数规划调度",
+      1
+    ],
+    [
+      "可行基线方案",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "spatial_analysis",
+      2
+    ],
+    [
+      "parameter_estimation",
+      1
+    ],
+    [
+      "image_processing",
+      1
+    ],
+    [
+      "decision",
+      1
+    ],
+    [
+      "routing",
+      1
+    ],
+    [
+      "scheduling",
+      1
+    ],
+    [
+      "optimization",
+      1
+    ],
+    [
+      "multi_stage_hybrid",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "量纲与边界检查",
+      2
+    ],
+    [
+      "极端情景与独立复算",
+      2
+    ],
+    [
+      "参数不确定性",
+      1
+    ],
+    [
+      "留出观测拟合",
+      1
+    ],
+    [
+      "可辨识性检查",
+      1
+    ],
+    [
+      "人工标注小样本",
+      1
+    ],
+    [
+      "像素到物理单位标定",
+      1
+    ],
+    [
+      "重复测量误差",
+      1
+    ],
+    [
+      "约束逐项复算",
+      1
+    ],
+    [
+      "目标值独立重算",
+      1
+    ]
+  ],
+  "question_count": 16,
+  "representative_problem": "CUMCM-2008-D",
+  "skill_coverage": {
+    "fully_supported": 1,
+    "unsupported": 3
+  },
+  "typical_difficulty": "medium",
+  "year": "2008"
+}

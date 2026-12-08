@@ -1,0 +1,25 @@
+{
+  "competition_group_contract": "knowledge/cumcm-history/competition-group-policy.json",
+  "competition_group_counts": {
+    "historical_mixed": 14,
+    "undergraduate": 61,
+    "vocational_college": 54
+  },
+  "generated_at": "2026-08-02T15:06:45+00:00",
+  "index_version": "1.1",
+  "record_counts": {
+    "attachments.jsonl": 1647,
+    "baselines.jsonl": 403,
+    "fields.jsonl": 252,
+    "methods.jsonl": 409,
+    "problems.jsonl": 129,
+    "questions.jsonl": 445,
+    "risks.jsonl": 690,
+    "skill-coverage.jsonl": 1161,
+    "validation.jsonl": 445
+  },
+  "searchable_record_count": 2221,
+  "semantic_model_used": false,
+  "source": "structured CUMCM historical problem metadata and official attachment profiles",
+  "token_count": 15105
+}

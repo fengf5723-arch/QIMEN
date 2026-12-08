@@ -1,0 +1,23 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2005-A-Q1,CUMCM-2005-A,评价,"[""scores_and_interpretation""]",[],"[""comprehensive_evaluation""]",fully_supported
+CUMCM-2005-A-Q2,CUMCM-2005-A,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2005-A-Q3,CUMCM-2005-A,预测,"[""future_predictions""]",[],"[""forecasting""]",fully_supported
+CUMCM-2005-A-Q4,CUMCM-2005-A,预测,"[""future_predictions"", ""evidence_based_recommendations""]",[],"[""forecasting"", ""classification"", ""decision"", ""multi_stage_hybrid""]",partially_supported
+CUMCM-2005-B-Q1,CUMCM-2005-B,"（请先阅读 “对论文格式的统一要求”）
+B题： DVD在线租赁
+随着信息时代的到来，网络成为人们生活中越来越不可或缺的元素之一。许多网站利用其强大的资源和知名度，面向其会员群提供日益专业化和便捷化的服务。例如，音像制品的在线租赁就是一种可行的服务。这项服务充分发挥了网络的诸多优势，包括传播范围广泛、直达核心消费群、强烈的互动性、感官性强、成本相对低廉等，为顾客提供更为周到的服务。","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2005-B-Q2,CUMCM-2005-B,给出,"[""ranking""]",[],"[""comprehensive_evaluation"", ""optimization""]",fully_supported
+CUMCM-2005-B-Q3,CUMCM-2005-B,继续考虑表2，并假设表2中DVD的现有数量全部为0。如果你是网站经营管理人员，你如何决定每种DVD的购买量，以及如何对这些DVD进行分配，才能使一个月内95%的会员得到他想看的DVD，并且满意度最大？,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2005-B-Q4,CUMCM-2005-B,预测,"[""future_predictions"", ""model_definition_and_results""]",[],"[""forecasting""]",fully_supported
+CUMCM-2005-C-Q1,CUMCM-2005-C,评价,"[""scores_and_interpretation""]",[],"[""forecasting""]",fully_supported
+CUMCM-2005-C-Q2,CUMCM-2005-C,建立,"[""scores_and_interpretation"", ""model_definition_and_results""]",[],"[""forecasting"", ""spatial_analysis""]",unsupported
+CUMCM-2005-C-Q3,CUMCM-2005-C,建立,"[""scores_and_interpretation"", ""model_definition_and_results""]",[],"[""forecasting""]",fully_supported
+CUMCM-2005-C-Q4,CUMCM-2005-C,评价,"[""scores_and_interpretation""]",[],"[""forecasting""]",fully_supported
+CUMCM-2005-D-Q1,CUMCM-2005-D,"（请先阅读 “对论文格式的统一要求”）
+D题： DVD在线租赁
+随着信息时代的到来，网络成为人们生活中越来越不可或缺的元素之一。许多网站利用其强大的资源和知名度，面向其会员群提供日益专业化和便捷化的服务。例如，音像制品的在线租赁就是一种可行的服务。这项服务充分发挥了网络的诸多优势，包括传播范围广泛、直达核心消费群、强烈的互动性、感官性强、成本相对低廉等，为顾客提供更为周到的服务。","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2005-D-Q2,CUMCM-2005-D,给出,"[""ranking""]",[],"[""comprehensive_evaluation"", ""optimization""]",fully_supported
+CUMCM-2005-D-Q3,CUMCM-2005-D,"继续考虑表2，并假设表2中DVD的现有数量全部为0。如果你是网站经营管理人员，你如何决定每种DVD的购买量，以及如何对这些DVD进行分配，才能使一个月内95%的会员得到他想看的DVD，并且满意度最大？
+表1 对1000个会员调查的部分结果
+表2 现有DVD张数和当前需要处理的会员的在线订单（表格格式示例）
+注：D001~D020表示20种DVD, C0001~C0100表示100个会员，会员的在线","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported

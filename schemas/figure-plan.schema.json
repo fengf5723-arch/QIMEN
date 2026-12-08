@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cumcm-modeling-lab.local/schemas/figure-plan.schema.json",
+  "title": "CUMCM Paper-Level FigurePlan V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "problem_type", "core_innovations", "items", "architecture_audit", "top_visual_findings"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "problem_type": {"type": "string", "minLength": 1},
+    "core_innovations": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "figure_id", "section", "purpose", "figure_type", "claim",
+          "mathematical_object", "required_data", "priority", "placement",
+          "merge_candidate", "appendix_candidate", "renderer",
+          "validation_role", "evidence_source"
+        ],
+        "properties": {
+          "figure_id": {"type": "string", "minLength": 1},
+          "section": {"type": "string", "minLength": 1},
+          "purpose": {"type": "string", "minLength": 1},
+          "figure_type": {"type": "string", "minLength": 1},
+          "claim": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["statement", "justification"],
+            "properties": {
+              "statement": {"type": "string"},
+              "justification": {"enum": ["WEAK", "OK"]}
+            }
+          },
+          "target_claim": {"type": ["string", "null"]},
+          "mathematical_object": {"type": "string", "minLength": 1},
+          "required_data": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "priority": {"enum": ["S", "A", "B", "C"]},
+          "placement": {"enum": ["body", "appendix"]},
+          "merge_candidate": {"type": "boolean"},
+          "appendix_candidate": {"type": "boolean"},
+          "renderer": {"enum": ["python", "matlab", "drawio", "academic_svg"]},
+          "validation_role": {"type": "string", "minLength": 1},
+          "evidence_source": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "template_id": {"type": ["string", "null"]},
+          "primary_chart": {"type": ["string", "null"]},
+          "alternative_charts": {"type": "array", "items": {"type": "string"}},
+          "selection_rationale": {"type": ["string", "null"]},
+          "innovation_visible": {"type": "boolean"},
+          "patterns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["pattern_id", "strategy", "effect", "anti_pattern"],
+              "properties": {
+                "pattern_id": {"type": "string", "minLength": 1},
+                "strategy": {"type": "string", "minLength": 1},
+                "effect": {"type": "string", "minLength": 1},
+                "anti_pattern": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "exemplar_hints": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "architecture_audit": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check_id", "passed", "detail"],
+        "properties": {
+          "check_id": {"type": "string", "minLength": 1},
+          "passed": {"type": "boolean"},
+          "detail": {"type": "string"}
+        }
+      }
+    },
+    "top_visual_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["figure_id", "finding", "supporting_figure_type"],
+        "properties": {
+          "figure_id": {"type": "string", "minLength": 1},
+          "finding": {"type": "string", "minLength": 1},
+          "supporting_figure_type": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

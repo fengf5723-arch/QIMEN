@@ -1,0 +1,80 @@
+{
+  "attachment_count": 0,
+  "data_table_count": 0,
+  "missing_materials": [],
+  "official_problem_count": 2,
+  "primary_model_needs": [
+    [
+      "空间插值/空间统计",
+      1
+    ],
+    [
+      "规则调度基线",
+      1
+    ],
+    [
+      "整数规划调度",
+      1
+    ],
+    [
+      "稳健描述统计",
+      1
+    ],
+    [
+      "分布可视化",
+      1
+    ],
+    [
+      "Rolling-origin回测",
+      1
+    ],
+    [
+      "趋势季节模型",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "spatial_analysis",
+      1
+    ],
+    [
+      "scheduling",
+      1
+    ],
+    [
+      "decision",
+      1
+    ],
+    [
+      "descriptive_statistics",
+      1
+    ],
+    [
+      "time_series",
+      1
+    ],
+    [
+      "multi_stage_hybrid",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "量纲与边界检查",
+      2
+    ],
+    [
+      "极端情景与独立复算",
+      2
+    ]
+  ],
+  "question_count": 8,
+  "representative_problem": "CUMCM-1995-B",
+  "skill_coverage": {
+    "fully_supported": 1,
+    "unsupported": 1
+  },
+  "typical_difficulty": "medium",
+  "year": "1995"
+}

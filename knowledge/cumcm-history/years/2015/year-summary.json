@@ -1,0 +1,44 @@
+{
+  "attachment_count": 5,
+  "data_table_count": 3,
+  "missing_materials": [],
+  "official_problem_count": 4,
+  "primary_model_needs": [
+    [
+      "由任务约束选择的可解释模型",
+      3
+    ],
+    [
+      "整数规划",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "integer_programming",
+      1
+    ],
+    [
+      "decision",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "量纲与边界检查",
+      4
+    ],
+    [
+      "极端情景与独立复算",
+      4
+    ]
+  ],
+  "question_count": 17,
+  "representative_problem": "CUMCM-2015-D",
+  "skill_coverage": {
+    "fully_supported": 2,
+    "partially_supported": 2
+  },
+  "typical_difficulty": "low",
+  "year": "2015"
+}

@@ -1,0 +1,14 @@
+{
+  "indicators": [
+    {
+      "indicator_id": "midpoint_without_target",
+      "name": "缺少最优值的中间型指标",
+      "direction": "midpoint",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    }
+  ]
+}

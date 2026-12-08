@@ -1,0 +1,98 @@
+{
+  "stable_id": "CUMCM-2023-D",
+  "year": "2023",
+  "problem_code": "D",
+  "title": "圈养湖羊的空间利用率",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-ABC-DE-2019-2025",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "2019-2025 年本科组从 A、B、C 题任选；高职高专组从 D、E 题任选。",
+    "classification_basis": "abc_undergraduate_de_vocational_2019_2025"
+  },
+  "question_count": 3,
+  "real_world_background": "2023 年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nD 题 圈养湖羊的空间利用率\n规模化的圈养养殖场通常根据牲畜的性别和生长阶段分群饲养，适应不同种类、不同阶段\n的牲畜对空间的不同要求，以保障牲畜安全和健康；与此同时，也要尽量减少空间闲置所造成\n的资源浪费。在实际运营中，还需要考虑市场上饲料价格和产品销售价格的波动以及气候、疾\n病、种畜淘汰、更新等诸多复杂且关联的因素，但空间利用率是相对独立并影响养殖场经营效\n益的重要问题。湖羊是国家级绵羊保护品种，具有早期生长快、性成熟早、四季发情并且可以圈养等优良\n特性。",
+  "taxonomy_tags": [
+    "classification",
+    "clustering",
+    "optimization",
+    "time_series",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "environment",
+    "health_medicine",
+    "industry",
+    "agriculture",
+    "economics",
+    "public_management"
+  ],
+  "baseline_methods": [
+    "多数类",
+    "简单阈值规则",
+    "不分群总体统计",
+    "随机/单簇参照",
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "多数类/规则基线",
+    "可解释分类器",
+    "标准化后聚类",
+    "稳定性聚类比较",
+    "可行基线方案",
+    "约束优化",
+    "Rolling-origin回测",
+    "趋势季节模型"
+  ],
+  "validation_methods": [
+    "分层留出或交叉验证",
+    "类别不平衡指标",
+    "混淆矩阵",
+    "重采样稳定性",
+    "多指标内部验证",
+    "现实可解释性",
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "partially_supported",
+  "source_paths": [
+    "原始下载/2023/CUMCM2023Problems.rar!/D题.pdf"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2023 年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nD 题 圈养湖羊的空间利用率\n规模化的圈养养殖场通常根据牲畜的性别和生长阶段分群饲养，适应不同种类、不同阶段\n的牲畜对空间的不同要求，以保障牲畜安全和健康；与此同时，也要尽量减少空间闲置所造成\n的资源浪费。在实际运营中，还需要考虑市场上饲料价格和产品销售价格的波动以及气候、疾\n病、种畜淘汰、更新等诸多复杂且关联的因素，但空间利用率是相对独立并影响养殖场经营效\n益的重要问题。湖羊"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "low",
+  "difficulty_score": 2,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2023/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

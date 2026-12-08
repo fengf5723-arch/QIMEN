@@ -1,0 +1,125 @@
+{
+  "attachment_count": 9,
+  "data_table_count": 21,
+  "missing_materials": [],
+  "official_problem_count": 4,
+  "primary_model_needs": [
+    [
+      "可行基线方案",
+      3
+    ],
+    [
+      "约束优化",
+      3
+    ],
+    [
+      "Rolling-origin回测",
+      2
+    ],
+    [
+      "趋势季节模型",
+      2
+    ],
+    [
+      "多数类/规则基线",
+      2
+    ],
+    [
+      "可解释分类器",
+      2
+    ],
+    [
+      "稳健描述统计",
+      1
+    ],
+    [
+      "分布可视化",
+      1
+    ],
+    [
+      "滤波与频域分析",
+      1
+    ],
+    [
+      "规则调度基线",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "optimization",
+      3
+    ],
+    [
+      "multi_stage_hybrid",
+      3
+    ],
+    [
+      "time_series",
+      2
+    ],
+    [
+      "classification",
+      2
+    ],
+    [
+      "descriptive_statistics",
+      1
+    ],
+    [
+      "signal_processing",
+      1
+    ],
+    [
+      "scheduling",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "约束逐项复算",
+      3
+    ],
+    [
+      "目标值独立重算",
+      3
+    ],
+    [
+      "可行性与敏感性分析",
+      3
+    ],
+    [
+      "分层留出或交叉验证",
+      2
+    ],
+    [
+      "类别不平衡指标",
+      2
+    ],
+    [
+      "混淆矩阵",
+      2
+    ],
+    [
+      "保留时序的分割验证",
+      1
+    ],
+    [
+      "频域/时域交叉检查",
+      1
+    ],
+    [
+      "噪声敏感性",
+      1
+    ]
+  ],
+  "question_count": 14,
+  "representative_problem": "CUMCM-2018-B",
+  "skill_coverage": {
+    "fully_supported": 2,
+    "partially_supported": 1,
+    "unsupported": 1
+  },
+  "typical_difficulty": "medium",
+  "year": "2018"
+}

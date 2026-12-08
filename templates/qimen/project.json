@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "system": "qimen",
+  "mode": "competition",
+  "problem_type": "generic",
+  "title": "",
+  "user_insight": "",
+  "problem_facts": {
+    "objectives": [],
+    "conditions": [],
+    "constraints": []
+  },
+  "formalization": {},
+  "idea_argument_trace": [],
+  "scientific_checks": [],
+  "experiment_records": []
+}

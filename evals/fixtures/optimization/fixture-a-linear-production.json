@@ -1,0 +1,152 @@
+{
+  "task": {
+    "question_id": "Q1",
+    "type": "linear_programming",
+    "objective_sense": "maximize",
+    "name": "synthetic_linear_production_plan"
+  },
+  "data": {
+    "files": [],
+    "parameters": {
+      "synthetic": true,
+      "fixture_seed": 20260726,
+      "decision_maker": "synthetic test planner",
+      "decision_scope": "engineering workflow verification only"
+    },
+    "units": {
+      "quantity": "synthetic unit",
+      "objective": "synthetic score"
+    }
+  },
+  "variables": [
+    {
+      "name": "x_product_a",
+      "symbol": "x_product_a",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 10,
+      "unit": "quantity",
+      "meaning": "product A output",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "x_product_b",
+      "symbol": "x_product_b",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 10,
+      "unit": "quantity",
+      "meaning": "product B output",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    }
+  ],
+  "objectives": [
+    {
+      "name": "total_profit",
+      "sense": "maximize",
+      "weight": 1.0,
+      "unit": "synthetic profit",
+      "source": "deterministic synthetic fixture",
+      "coefficients": {
+        "x_product_a": 3.0,
+        "x_product_b": 5.0
+      },
+      "constant": 0.0
+    }
+  ],
+  "constraints": {
+    "groups": [
+      {
+        "name": "resource_one",
+        "type": "less_equal",
+        "hard": true,
+        "rhs": 8.0,
+        "unit": "resource unit",
+        "meaning": "first synthetic capacity",
+        "source": "deterministic synthetic fixture",
+        "coefficients": {
+          "x_product_a": 2.0,
+          "x_product_b": 1.0
+        }
+      },
+      {
+        "name": "resource_two",
+        "type": "less_equal",
+        "hard": true,
+        "rhs": 8.0,
+        "unit": "resource unit",
+        "meaning": "second synthetic capacity",
+        "source": "deterministic synthetic fixture",
+        "coefficients": {
+          "x_product_a": 1.0,
+          "x_product_b": 2.0
+        }
+      }
+    ]
+  },
+  "solver": {
+    "preferred": "scipy_highs",
+    "time_limit_seconds": 30.0,
+    "mip_gap": 0.0,
+    "threads": null,
+    "allow_fallback": true,
+    "allow_commercial": false,
+    "enumeration_limit": 200000
+  },
+  "baseline": {
+    "enabled": true,
+    "method": "explicit",
+    "random_seed": 20260726,
+    "iterations": 1000,
+    "values": {
+      "x_product_a": 0.0,
+      "x_product_b": 0.0
+    }
+  },
+  "analysis": {
+    "sensitivity": [
+      {
+        "kind": "constraint_rhs",
+        "name": "resource_one",
+        "values": [
+          7.2,
+          8.0,
+          8.8
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "pessimistic",
+        "constraint_rhs": {
+          "resource_two": 7.2
+        }
+      },
+      {
+        "name": "baseline",
+        "constraint_rhs": {
+          "resource_two": 8.0
+        }
+      },
+      {
+        "name": "optimistic",
+        "constraint_rhs": {
+          "resource_two": 8.8
+        }
+      }
+    ],
+    "multiobjective": false
+  },
+  "output": {
+    "save_solution": true,
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

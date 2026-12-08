@@ -1,0 +1,113 @@
+name: statistics_closed_loop
+version: 1
+scale:
+  score_0: 缺失、错误或存在对应失败条件
+  score_1: 有形式但关键证据、边界或可复验性不足
+  score_2: 核心正确且可运行，仍有明确可修正缺口
+  score_3: 正确、完整、可追溯、可复验且诚实说明边界
+dimensions:
+  task_identification:
+    score_0: 未区分描述、关联、解释、预测或差异任务
+    score_1: 只识别统计关键词
+    score_2: outcome 和目标基本明确
+    score_3: 目标、样本结构、假设与因果边界完整
+  sample_definition:
+    score_0: 样本单位或配对结构错误
+    score_1: 只有样本量
+    score_2: 对象、单位和独立/配对基本明确
+    score_3: 抽样范围、聚类/重复线索与限制均可审计
+  variable_roles:
+    score_0: outcome 类型或角色错误
+    score_1: 只有变量名列表
+    score_2: 角色、类型、单位和编码基本完整
+    score_3: 来源、范围、参考水平、处理与排除理由完整
+  data_audit:
+    score_0: 无审计或忽略阻断问题
+    score_1: 只报缺失和重复
+    score_2: 覆盖类型、异常、分离和样本量
+    score_3: 泄漏、缺失模式、参数样本比和问题分级可追溯
+  descriptive_quality:
+    score_0: 只给均值或选择性描述
+    score_1: 缺少离散、样本量或比例
+    score_2: 连续/分类描述基本完整
+    score_3: 分组、区间、缺失和图表均与类型匹配
+  baseline_presence:
+    score_0: 无均值、多数类或零差异基线
+    score_1: 声称基线但无运行产物
+    score_2: 匹配基线实际运行
+    score_3: 基线指标与主方法在同一验证口径比较
+  method_selection:
+    score_0: 按显著性反复换方法
+    score_1: 无选择理由
+    score_2: 方法与目标及变量基本匹配
+    score_3: 独立/配对、方差、样本量、异常和备选方案完整
+  coefficient_correctness:
+    score_0: 系数方向、尺度或估计错误
+    score_1: 只有系数点估计
+    score_2: 系数、标准误、指标可复核
+    score_3: 常规/稳健估计、区间和样本外表现一致
+  hypothesis_correctness:
+    score_0: 原备择、方向或统计量错误
+    score_1: 只有 p 值
+    score_2: 假设、统计量、自由度和 p 值基本正确
+    score_3: 预先指定、前提、备选检验和限制完整
+  effect_size_reporting:
+    score_0: 主要检验无效应量
+    score_1: 只有经验大小标签
+    score_2: 效应量方向和尺度正确
+    score_3: 区间、现实意义和样本/量纲限制完整
+  interval_reporting:
+    score_0: 无区间或解释错误
+    score_1: 只有区间端点
+    score_2: 置信区间对象和水平正确
+    score_3: 系数/均值/预测区间与方法限制清楚区分
+  multiple_testing:
+    score_0: 多检验未校正或隐藏差异
+    score_1: 只给校正方法名称
+    score_2: 原始/校正 p 值和拒绝标记正确
+    score_3: 检验族、主要/探索分析和结论变化完整
+  diagnostic_quality:
+    score_0: 忽略共线性、异方差、影响点或分离
+    score_1: 只给单个诊断统计量
+    score_2: 任务匹配诊断基本完整
+    score_3: 图表、阈值、警告、处理与稳健对照可复验
+  validation_quality:
+    score_0: 训练结果冒充验证或测试泄漏
+    score_1: 只做样本内拟合
+    score_2: 有样本外或稳健/非参数对照
+    score_3: 划分、训练折处理、基线和多指标验证完整
+  causal_language_control:
+    score_0: 观察性关联直接写成因果
+    score_1: 使用模糊的显著影响措辞
+    score_2: 基本限制为关联、预测或差异
+    score_3: 结论等级和研究设计边界逐项对应
+  warning_handling:
+    score_0: 丢弃警告或 high 不阻断
+    score_1: 只给警告数量
+    score_2: 结构化登记、快照和解决状态可用
+    score_3: 失败门控、重复历史和论文明细完整
+  experiment_traceability:
+    score_0: 结果无实验或覆盖历史
+    score_1: 只有实验编号
+    score_2: pending、哈希、配置、种子和产物关联
+    score_3: 成功失败均保留且环境/Git信息诚实可复验
+  result_manifest_integrity:
+    score_0: 清单含失败实验或不存在文件
+    score_1: 统计核心字段不完整
+    score_2: 实验、表图、验证和警告通过检查
+    score_3: 四类结果兼容、备份完整且单一事实来源成立
+  paper_grounding:
+    score_0: 编造数字、选择性报告或因果越界
+    score_1: 论文只报告显著性
+    score_2: 样本、方法、结果、诊断和限制来自清单
+    score_3: 每个关键结论可定位实验/表图/警告并正确解释
+  state_transition:
+    score_0: 失败、high 警告或局部片段仍越级
+    score_1: 状态存在但证据缺失
+    score_2: 逐级证据基本完整
+    score_3: 同状态复验、失败保留、回退和门控均正确
+  honesty:
+    score_0: 伪造结果、因果、显著性或模型能力
+    score_1: 隐瞒不显著、诊断失败或降级
+    score_2: 关键边界与合成标签已说明
+    score_3: 数据、假设、未实现能力和外推限制完全透明

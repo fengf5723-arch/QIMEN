@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "synthetic_notice": "基于合成测试数据的工程验证结果。",
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-H1",
+      "null_hypothesis": "The adjusted odds ratio for x equals one.",
+      "alternative_hypothesis": "The adjusted odds ratio for x differs from one.",
+      "alternative": "two_sided",
+      "alpha": 0.05,
+      "primary_test": "logistic_regression",
+      "fallback_test": null,
+      "effect_size": "odds_ratio",
+      "multiple_testing": "holm",
+      "prespecified": true,
+      "term": "x",
+      "variables": []
+    }
+  ]
+}

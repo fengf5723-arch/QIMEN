@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cumcm-modeling-lab.local/schemas/history-index.schema.json",
+  "title": "CUMCM historical index record",
+  "type": "object",
+  "required": ["stable_id", "record_type", "year", "problem_code", "title", "competition_group", "competition_group_rule_id", "tags", "source_paths", "summary", "evidence_paths"],
+  "properties": {
+    "stable_id": {"type": "string", "minLength": 1},
+    "record_type": {"enum": ["problem", "question", "attachment", "method", "baseline", "validation", "risk", "field", "skill_coverage"]},
+    "year": {"type": "string"},
+    "problem_code": {"type": "string"},
+    "question_id": {"type": "string"},
+    "title": {"type": "string"},
+    "competition_group": {"enum": ["undergraduate", "vocational_college", "historical_mixed", "unknown"]},
+    "competition_group_rule_id": {"type": "string", "minLength": 1},
+    "tags": {"type": "array", "items": {"type": "string"}},
+    "source_paths": {"type": "array", "items": {"type": "string"}},
+    "summary": {"type": "string"},
+    "evidence_paths": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

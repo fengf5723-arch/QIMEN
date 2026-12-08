@@ -1,0 +1,78 @@
+{
+  "stable_id": "CUMCM-2013-A",
+  "year": "2013",
+  "problem_code": "A",
+  "title": "车道被占用对城市道路通行能力的影响",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "group": "undergraduate",
+    "rule_id": "CUMCM-AB-CD-2010-2018",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 4,
+  "real_world_background": "2013高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nA题 车道被占用对城市道路通行能力的影响\n车道被占用是指因交通事故、路边停车、占道施工等因素，导致车道或道路横断面通行能力在单位时间内降低的现象。由于城市道路具有交通流密度大、连续性强等特点，一条车道被占用，也可能降低路段所有车道的通行能力，即使时间短，也可能引起车辆排队，出现交通阻塞。如处理不当，甚至出现区域性拥堵。",
+  "taxonomy_tags": [
+    "queueing",
+    "signal_processing",
+    "spatial_analysis",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "transportation",
+    "public_management"
+  ],
+  "baseline_methods": [
+    "原始信号统计量",
+    "简单移动平均"
+  ],
+  "candidate_models": [
+    "排队论近似",
+    "离散事件模拟",
+    "滤波与频域分析",
+    "空间插值/空间统计"
+  ],
+  "validation_methods": [
+    "保留时序的分割验证",
+    "频域/时域交叉检查",
+    "噪声敏感性"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/2013/cumcm2013problems.rar!/A/CUMCM2013A.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2013高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nA题 车道被占用对城市道路通行能力的影响\n车道被占用是指因交通事故、路边停车、占道施工等因素，导致车道或道路横断面通行能力在单位时间内降低的现象。由于城市道路具有交通流密度大、连续性强等特点，一条车道被占用，也可能降低路段所有车道的通行能力，即使时间短，也可能引起车辆排队，出现交通阻塞。如处理不当，甚至出现区域性拥堵。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 210,
+  "competition_72h_risk": "high",
+  "difficulty_score": 4,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2013/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

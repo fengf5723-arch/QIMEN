@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "paper_core_conclusion": "A shared exact connectivity judge supports deterministic certificates, empirical threshold estimates, and a cost-constrained candidate while preserving the distinct uncertainty boundary of each question.",
+  "selected": [
+    {
+      "figure_id": "RF-FIG-01-Q1-CERTIFICATES",
+      "reviewer_question": "Can each Q1 connectivity verdict be checked from a compact certificate rather than inferred from 3D perspective?",
+      "evidence_role": "conclusion",
+      "modality": "structure_path_2d3d",
+      "backend": "matplotlib",
+      "replacement": "old figure 5",
+      "decision": "replace"
+    },
+    {
+      "figure_id": "RF-FIG-02-Q2-WILSON",
+      "reviewer_question": "How do the four registered empirical frequencies differ, and how much binomial uncertainty accompanies each point?",
+      "evidence_role": "conclusion",
+      "modality": "trend_uncertainty",
+      "backend": "matplotlib",
+      "replacement": "old figure 6",
+      "decision": "replace"
+    },
+    {
+      "figure_id": "RF-FIG-03-Q3-FIRST-PASSAGE",
+      "reviewer_question": "Why is N=615 the point-estimate threshold, and how heterogeneous are first-passage counts across fixed worlds?",
+      "evidence_role": "conclusion",
+      "modality": "trend_uncertainty",
+      "backend": "matplotlib",
+      "replacement": "old figure 7",
+      "decision": "replace"
+    },
+    {
+      "figure_id": "RF-FIG-04-Q4-BOUNDARY",
+      "reviewer_question": "Why is (610,17) the reported empirical candidate, and what coverage and statistical limits prevent a global or true-probability claim?",
+      "evidence_role": "robustness",
+      "modality": "pareto_feasible_region",
+      "backend": "matplotlib",
+      "replacement": "old figures 9 and 10",
+      "decision": "merge_and_replace"
+    }
+  ],
+  "supplementary": [
+    {
+      "figure_id": "RF-SUP-01-EVIDENCE-PIPELINE",
+      "reviewer_question": "Which transformations are deterministic, empirical, and claim-limited?",
+      "evidence_role": "process",
+      "modality": "mechanism_strategy",
+      "backend": "academic_svg",
+      "replacement": "compresses old figures 1, 4, and 11",
+      "decision": "supplement_only"
+    }
+  ],
+  "retire_or_demote": [
+    {"old_figures": [1, 4, 11], "reason": "three process diagrams compete with conclusion evidence and can be compressed into one supplementary audit schematic"},
+    {"old_figure": 8, "reason": "mechanism hypothesis remains useful prose/support but is not direct feasibility evidence"},
+    {"old_figures": [2, 3], "reason": "retain only when boundary/contact semantics are under active reviewer dispute; otherwise move to methods supplement"}
+  ]
+}

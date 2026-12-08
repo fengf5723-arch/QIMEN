@@ -1,0 +1,223 @@
+{
+  "stable_id": "CUMCM-2024-B",
+  "year": "2024",
+  "problem_code": "B",
+  "title": "生产过程中的决策问题",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "classification_basis": "按当年官方论文格式规范映射。",
+    "evidence_excerpt": "本科组从A、B、C题任选；高职高专组从D、E题任选。",
+    "group": "undergraduate",
+    "rule_id": "CUMCM-ABC-DE-2019-2025",
+    "source_kind": "official_format_rule",
+    "source_path": "原始下载/2024/CUMCM2024Problems_中文版_授权镜像.rar!/format2024.doc",
+    "source_url": "https://www.mcm.edu.cn/html_cn/node/fad09d48c5e5040aacdbc35a936b53eb.html"
+  },
+  "question_count": 4,
+  "real_world_background": "2024 年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nB 题 生产过程中的决策问题\n某企业生产某种畅销的电子产品，需要分别购买两种零配件（零配件 1 和零配件 2），\n在企业将两个零配件装配成成品。在装配的成品中， 只要其中一个零配件不合格，则成品一\n定不合格；如果两个零配件均合格， 装配出的成品也不一定合格。对于不合格成品， 企业可\n以选择报废，或者对其进行拆解，拆解过程不会对零配件造成损坏，但需要花费拆解费用。",
+  "taxonomy_tags": [
+    "decision",
+    "scheduling",
+    "optimization",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "industry",
+    "economics"
+  ],
+  "baseline_methods": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "规则调度基线",
+    "整数规划调度",
+    "可行基线方案",
+    "约束优化"
+  ],
+  "validation_methods": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/2024/CUMCM2024Problems_中文版_授权镜像.rar!/B题/B题.pdf"
+  ],
+  "evidence_excerpts": {
+    "decision": [
+      "B 题 生产过程中的决策问题",
+      "问题 2 已知两种零配件和成品次品率，请为企业生产过程的各个阶段作出决策：",
+      "请根据你们所做的决策， 对表 1 中的情形给出具体的决策方案，并给出决策的依据及相"
+    ],
+    "multi_stage_hybrid": [],
+    "optimization": [
+      "请为企业设计检测次数尽可能少的抽样检测方案。"
+    ],
+    "scheduling": [
+      "问题 3 对 𝑚 道工序、𝑛 个零配件，已知零配件、半成品和成品的次品率，重复问题",
+      "图 1 给出了 2 道工序、8 个零配件的情况，具体数值由表 2 给",
+      "图 1 两道工序、8 个零配件的组装情况"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "medium",
+  "difficulty_score": 3,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2024/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  },
+  "alternative_models": [
+    "贪心/规则启发式",
+    "精确求解器降级方案"
+  ],
+  "attachment_formats": [],
+  "business_constraints": [
+    "成本、企业信誉等）。",
+    "成本",
+    "零配件 次品率 购买单价 检测成本 半成品 次品率 装配成本 检测成本 拆解费用",
+    "(2) 不合格成品中的调换损失是指除调换次品之外的损失 （如： 物流成本、企业信誉等） 。",
+    "(3) 购买单价、 检测成本、 装配成本、 市场售价、 调换损失和拆解费用的单位均为元/件。"
+  ],
+  "capability_flags": {
+    "requires_classification": false,
+    "requires_clustering": false,
+    "requires_comprehensive_evaluation": false,
+    "requires_difference_equation": false,
+    "requires_differential_equation": false,
+    "requires_dimension_reduction": false,
+    "requires_forecasting": false,
+    "requires_graph_theory": false,
+    "requires_image_processing": false,
+    "requires_inverse_problem": false,
+    "requires_numerical_simulation": false,
+    "requires_optimization": true,
+    "requires_parameter_estimation": false,
+    "requires_physical_mechanism": false,
+    "requires_signal_processing": false,
+    "requires_spatial_analysis": false,
+    "requires_statistical_inference": false,
+    "requires_stochastic_simulation": false,
+    "requires_text_processing": false
+  },
+  "data_leakage_risks": [
+    "用后问答案或评价结果反向构造前问输入"
+  ],
+  "data_scale": {
+    "attachment_count": 0,
+    "data_columns": 0,
+    "data_rows": 0,
+    "table_count": 0
+  },
+  "data_sources": [
+    "problem_statement_or_external_collection"
+  ],
+  "data_types": [
+    "statement_parameters"
+  ],
+  "data_units": [],
+  "error_propagation": [
+    {
+      "from": "CUMCM-2024-B-Q2",
+      "risk": "upstream estimation or decision uncertainty must be propagated",
+      "to": "CUMCM-2024-B-Q3"
+    },
+    {
+      "from": "CUMCM-2024-B-Q1",
+      "risk": "upstream estimation or decision uncertainty must be propagated",
+      "to": "CUMCM-2024-B-Q4"
+    },
+    {
+      "from": "CUMCM-2024-B-Q2",
+      "risk": "upstream estimation or decision uncertainty must be propagated",
+      "to": "CUMCM-2024-B-Q4"
+    },
+    {
+      "from": "CUMCM-2024-B-Q3",
+      "risk": "upstream estimation or decision uncertainty must be propagated",
+      "to": "CUMCM-2024-B-Q4"
+    }
+  ],
+  "fixture_id": "TS-07-CUMCM-2024-B",
+  "fully_supported_parts": [
+    "decision",
+    "scheduling",
+    "optimization",
+    "multi_stage_hybrid"
+  ],
+  "implicit_conditions": [
+    "问题 4 假设问题 2 和问题 3 中零配件、 半成品和成品的次品率均是通过抽样检测方法"
+  ],
+  "innovation_focus": "现实约束、可行性证明与方案稳健性",
+  "input_boundary": "official_problem_and_attachment_metadata_only",
+  "low_award_risk": "给出目标值但不证明方案可行，也不复算约束",
+  "main_difficulty": "decision",
+  "model_piling_risk": "中：若未以同一验证切分比较候选模型",
+  "network_structure": "not_explicit",
+  "not_recommended": [
+    "未定义输出与验证切分前直接堆叠复杂模型",
+    "没有基线比较的黑箱算法",
+    "未复算约束的启发式最优声称"
+  ],
+  "papers_answers_awards_used": false,
+  "parallel_questions": [
+    "CUMCM-2024-B-Q1",
+    "CUMCM-2024-B-Q2"
+  ],
+  "parse_methods": [
+    "pypdf"
+  ],
+  "parse_warnings": [],
+  "partially_supported_parts": [],
+  "physical_constraints": [],
+  "real_innovation_opportunities": [
+    "现实约束、可行性证明与方案稳健性",
+    "将不确定性沿小问依赖传播",
+    "跨问共享状态与联合验证"
+  ],
+  "real_world_constraints": [],
+  "requires_domain_expert": false,
+  "robustness_requirements": [
+    "关键假设扰动",
+    "输入误差传播",
+    "约束右端与目标权重敏感性"
+  ],
+  "shared_attachments": [],
+  "shared_inputs": [],
+  "shared_variables": [
+    "下认定零配件次品率",
+    "成品和成品的次品率",
+    "次品率"
+  ],
+  "spatial_constraints": [],
+  "spatial_structure": "not_explicit",
+  "time_constraints": [],
+  "time_structure": "not_explicit",
+  "unsupported_parts": [],
+  "v0_7_candidate_eligible": false,
+  "wrong_assumption_risks": [
+    "将题面未声明条件当成事实",
+    "忽略单位、边界或数据生成过程"
+  ]
+}

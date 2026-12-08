@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/conditional-freeze.schema.json",
+  "title": "CUMCM Conditional Freeze Record",
+  "type": "object",
+  "required": [
+    "schema_version", "freeze_id", "subject_artifact_id", "subject_hash",
+    "semantic_contract_hash", "dependency_snapshot_hash", "evidence_hashes",
+    "assumption_hashes", "ambiguity_registry_hash", "ambiguity_blockers",
+    "blocking_reasons", "conditions", "status", "created_at"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "freeze_id": {"type": "string", "minLength": 1},
+    "subject_artifact_id": {"type": "string", "minLength": 1},
+    "subject_hash": {"$ref": "#/$defs/hash"},
+    "semantic_contract_hash": {"$ref": "#/$defs/hash"},
+    "dependency_snapshot_hash": {"$ref": "#/$defs/hash"},
+    "evidence_hashes": {"$ref": "#/$defs/hashMap"},
+    "assumption_hashes": {"$ref": "#/$defs/hashMap"},
+    "ambiguity_registry_hash": {"$ref": "#/$defs/hash"},
+    "ambiguity_blockers": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "blocking_reasons": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "conditions": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "status": {"enum": ["FROZEN", "STALE", "BLOCKED"]},
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "hashMap": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/hash"}
+    }
+  }
+}

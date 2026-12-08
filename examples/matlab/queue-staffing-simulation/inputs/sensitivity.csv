@@ -1,0 +1,6 @@
+scenario,label,interarrival_factor,service_factor
+baseline,基准,1,1
+busier_arrivals,到达更密,0.8,1
+quieter_arrivals,到达更疏,1.25,1
+slower_service,服务更慢,1,1.25
+faster_service,服务更快,1,0.8

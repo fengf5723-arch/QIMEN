@@ -1,0 +1,52 @@
+{
+  "attachment_count": 101,
+  "data_table_count": 0,
+  "missing_materials": [],
+  "official_problem_count": 4,
+  "primary_model_needs": [
+    [
+      "由任务约束选择的可解释模型",
+      2
+    ],
+    [
+      "整数规划",
+      2
+    ],
+    [
+      "规则调度基线",
+      2
+    ],
+    [
+      "整数规划调度",
+      2
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "integer_programming",
+      2
+    ],
+    [
+      "scheduling",
+      2
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "量纲与边界检查",
+      4
+    ],
+    [
+      "极端情景与独立复算",
+      4
+    ]
+  ],
+  "question_count": 5,
+  "representative_problem": "CUMCM-2001-B",
+  "skill_coverage": {
+    "fully_supported": 2,
+    "partially_supported": 2
+  },
+  "typical_difficulty": "low",
+  "year": "2001"
+}

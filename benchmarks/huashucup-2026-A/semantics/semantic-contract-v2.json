@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "contract_id": "HUASHU-Q1-PHYSICAL-MEDIUM",
+  "problem_id": "HUASHUCUP-2026-A",
+  "scope": "Post-Q1 semantic review contract used for regression evidence",
+  "object_levels": {
+    "data_record": {
+      "definition": "One row in the official attachment.",
+      "identity_semantics": "Row identity is not physical identity."
+    },
+    "physical_entity": {
+      "definition": "One complete conductive medium A.",
+      "identity_semantics": "All high-confidence fragments reconstructed from the same medium share one identity."
+    },
+    "representation_fragment": {
+      "definition": "One directly represented in-box cylindrical fragment.",
+      "identity_semantics": "Multiple fragments may represent one PhysicalMedium."
+    },
+    "algorithm_node": {
+      "definition": "One logical node in the conductivity network.",
+      "identity_semantics": "One node per PhysicalMedium, or an equivalent fragment quotient graph with mandatory identity edges."
+    }
+  },
+  "mappings": [
+    {"from_level": "data_record", "to_level": "representation_fragment", "cardinality": "one_to_one", "rule": "Read each attachment row as one in-box fragment."},
+    {"from_level": "representation_fragment", "to_level": "physical_entity", "cardinality": "many_to_one", "rule": "Merge only unique high-confidence reconstructions satisfying endpoint, collinearity, direction, length, and multi-axis checks."},
+    {"from_level": "physical_entity", "to_level": "algorithm_node", "cardinality": "one_to_one", "rule": "Use PhysicalMedium as the quotient-graph node."
+  ],
+  "identity_rules": [
+    {"rule_id": "ID-001", "condition": "Fragments are uniquely reconstructed as the same PhysicalMedium.", "consequence": "They are contracted or joined by an unconditional mandatory identity edge.", "evidence_refs": ["artifacts/post-q1-semantic-review.json"]},
+    {"rule_id": "ID-002", "condition": "Fragments belong to different PhysicalMedia.", "consequence": "Only a physical geometric contact can connect them.", "evidence_refs": ["problem/official-problem-contract.json"]}
+  ],
+  "boundary_semantics": {
+    "physical_boundary": "The x=-5000 nm and x=5000 nm electrodes are distinct and never contracted.",
+    "representation_transform": "A 10000 nm translation may restore identity continuity of the same medium; supplied fragments are not expanded into 27 global images.",
+    "prohibited_inferences": ["Do not use global minimum-image or torus distance for different media.", "Do not merge opposite electrodes."]
+  },
+  "algorithm_semantics": {
+    "node_represents": "physical_entity",
+    "identity_edge_policy": "Same-entity fragments are unconditionally conductive; the 1.8 nm threshold does not apply to identity edges.",
+    "relation_edge_policy": "Different entities connect only when their finite-body distance is at most 1.8 nm."
+  },
+  "assumptions": [
+    {
+      "assumption_id": "A-FRAGMENT-INPUT",
+      "statement": "The attachment rows already give in-box representation fragments.",
+      "rationale": "Avoids double periodic image generation and matches the supplied truncation representation.",
+      "criticality": "HIGH",
+      "sensitivity_requirement": "Reject global-torus and duplicate-image alternatives in regression tests."
+    },
+    {
+      "assumption_id": "A-UNIQUE-RECONSTRUCTION",
+      "statement": "Only unique high-confidence endpoint chains with reconstructed length 5000 nm are auto-merged.",
+      "rationale": "Prevents geometric similarity from being silently promoted to identity.",
+      "criticality": "HIGH",
+      "sensitivity_requirement": "Check all unresolved candidates for outcome invariance."
+    }
+  ],
+  "ambiguity_registry_ref": "ambiguity-registry.json",
+  "evidence_refs": ["artifacts/post-q1-semantic-review.json", "regressions/semantic_cases"],
+  "metadata": {"archive_phase": "POST_Q1_SEMANTIC_REVIEW"}
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "archive_id": "HUASHU-POST-Q1-SEMANTIC-REVIEW",
+  "phase": "POST_Q1_SEMANTIC_REVIEW",
+  "source_roots": {"HUASHU_Q1_BASELINE": "user-local historical workspace; not committed"},
+  "artifacts": [
+    {
+      "artifact_id": "EXP-Q1-007-ARTIFACT-INDEX",
+      "source_root_id": "HUASHU_Q1_BASELINE",
+      "relative_path": "experiments/runs/EXP-Q1-007/artifact-index.json",
+      "sha256": "31f2e2fe0e126c73bc240a543737238277985e1411ef9f39900291fb427e0b75",
+      "size_bytes": 11296,
+      "role": "post_semantic_review_index",
+      "retention": "REFERENCE_ONLY",
+      "required_for_ci": false
+    },
+    {
+      "artifact_id": "EXP-Q1-007-IDENTITY-VALIDATION",
+      "source_root_id": "HUASHU_Q1_BASELINE",
+      "relative_path": "analysis/EXP-Q1-007-Q1-identity-validation.json",
+      "sha256": "b66fd6024e3b38f584450a8d02671e15f542a8d959f30f8be48b9da92e10d337",
+      "size_bytes": 1330,
+      "role": "semantic_equivalence_and_bfs_dsu_evidence",
+      "retention": "REFERENCE_ONLY",
+      "required_for_ci": false
+    },
+    {
+      "artifact_id": "Q1-HANDOFF-CURRENT",
+      "source_root_id": "HUASHU_Q1_BASELINE",
+      "relative_path": "Q1_HANDOFF_TO_HUASHU.md",
+      "sha256": "09511fbc897960646ca79464400d6f5403cddac1b749ca44c1ed5d1d21a176fe",
+      "size_bytes": 5328,
+      "role": "current_historical_handoff",
+      "retention": "REFERENCE_ONLY",
+      "required_for_ci": false
+    }
+  ],
+  "conditional_freeze_warning": "EXP-Q1-007 did not bind the relevant q1_conductivity source bundle, semantic contract, assumption hashes, or dependency DAG; its Boolean freeze is historical evidence only."
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cumcm-modeling-lab.local/schemas/figure-critique.schema.json",
+  "title": "Anti-AI Visual Critic FIGURE_VERDICT V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "figure_id", "round_index", "claim", "keep", "remove", "change",
+    "missing", "why", "paper_value", "ai_style_risk", "evidence_clarity",
+    "exemplar_level", "mock", "source"
+  ],
+  "properties": {
+    "figure_id": {"type": "string", "minLength": 1},
+    "round_index": {"type": "integer", "minimum": 1},
+    "claim": {"type": "string", "minLength": 1},
+    "keep": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "remove": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "change": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "missing": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "why": {"type": "string", "minLength": 1},
+    "paper_value": {"enum": ["HIGH", "MEDIUM", "LOW"]},
+    "ai_style_risk": {"enum": ["LOW", "MEDIUM", "HIGH"]},
+    "evidence_clarity": {"type": "integer", "minimum": 0, "maximum": 100},
+    "exemplar_level": {"enum": ["BELOW", "CLOSE", "STRONG"]},
+    "benchmark": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "claim_clarity", "mathematical_relevance", "information_density",
+          "figure_type_suitability", "annotation_quality", "academic_consistency",
+          "paper_integration", "ai_style_risk_inverse", "reproducibility",
+          "exemplar_similarity"
+        ]
+      },
+      "additionalProperties": {"type": "number", "minimum": 0, "maximum": 10}
+    },
+    "composite_benchmark": {"type": "number", "minimum": 0, "maximum": 100},
+    "mock": {"type": "boolean"},
+    "source": {"type": "string", "minLength": 1}
+  }
+}

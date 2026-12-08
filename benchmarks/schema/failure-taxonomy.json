@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "title": "CUMCM benchmark failure taxonomy",
+  "description": "Unseen benchmark 运行失败的统一分类。每条失败记录必须落入且仅落入一个 failure_type。",
+  "failure_types": [
+    {"type": "DATA_FAILURE", "description": "数据读取、格式、缺失或质量导致的失败"},
+    {"type": "PARSING_FAILURE", "description": "题面、附件或结构化输入解析失败"},
+    {"type": "PROBLEM_UNDERSTANDING_FAILURE", "description": "无法理解题意或抽象出数学对象"},
+    {"type": "DECOMPOSITION_FAILURE", "description": "无法将赛题拆分为可求解子问题"},
+    {"type": "MODEL_SELECTION_FAILURE", "description": "候选模型均不适用或无法做出有依据的选择"},
+    {"type": "MODEL_ASSUMPTION_FAILURE", "description": "模型假设被数据或题面证伪"},
+    {"type": "FORMULATION_FAILURE", "description": "变量/目标/约束形式化失败"},
+    {"type": "SOLVER_FAILURE", "description": "求解器报错、不可行、超时或数值失败"},
+    {"type": "CONSTRAINT_FAILURE", "description": "解违反硬约束或边界"},
+    {"type": "NUMERICAL_INSTABILITY", "description": "数值不稳定、不收敛或病态"},
+    {"type": "VALIDATION_FAILURE", "description": "独立复核、基线对照或敏感性验证未通过"},
+    {"type": "EVIDENCE_FAILURE", "description": "实验登记、manifest 或追溯链断裂"},
+    {"type": "SEMANTIC_IDENTITY_FAILURE", "description": "记录、实体、表示片段或算法节点身份语义错误"},
+    {"type": "DEPENDENCY_INVALIDATION_FAILURE", "description": "上游变化未正确传播到依赖结果或论文"},
+    {"type": "CLAIM_STRENGTH_FAILURE", "description": "表述强度超过证据允许上限"},
+    {"type": "BANK_LEAKAGE_FAILURE", "description": "SEARCH/VALIDATION/FINAL_HOLDOUT 样本库隔离被破坏"},
+    {"type": "PAPER_GENERATION_FAILURE", "description": "论文片段生成或数字追溯失败"},
+    {"type": "RESOURCE_LIMIT", "description": "时间/算力/模型调用预算耗尽"},
+    {"type": "HUMAN_GATE_REQUIRED", "description": "必须人工接管或确认才能继续"},
+    {"type": "UNKNOWN", "description": "无法归入以上类别；必须附 message 说明"}
+  ],
+  "record_fields": {
+    "failure_type": "failure_types 之一",
+    "stage": "发生阶段，取 benchmark run 的阶段名（如 solver_status 对应 SOLVER）",
+    "message": "人类可读的失败描述",
+    "recoverable": "布尔，是否可在本 run 内恢复",
+    "fallback_used": "字符串或 null，实际使用的 fallback 名称",
+    "human_required": "布尔，是否需要人工接管",
+    "resolution": "字符串或 null，最终解决方式",
+    "regression_test_added": "布尔，是否已为该失败补充回归测试",
+    "disposition": "BLOCKING / NON_BLOCKING_REPO_EXISTING / ENVIRONMENT / POST_COMPETITION_DEBT",
+    "reason_code": "稳定的机器可读裁决原因",
+    "required_for_current_decision": "布尔，是否为当前裁决所必需",
+    "targets_current_scope": "布尔，是否影响当前开发或比赛范围",
+    "preexisting_baseline_evidence": "旧失败的基线证据；非阻断旧失败必填"
+  }
+}

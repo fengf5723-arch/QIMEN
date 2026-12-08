@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2016-A,2016,A,系泊系统的设计,3,0,3,unsupported,"[""graph_theory"", ""spatial_analysis"", ""optimization"", ""multi_stage_hybrid""]","[""industry""]"
+CUMCM-2016-B,2016,B,小区开放对道路通行的影响,4,0,3,fully_supported,"[""decision"", ""comprehensive_evaluation"", ""multi_stage_hybrid"", ""optimization""]","[""transportation"", ""public_management""]"
+CUMCM-2016-C,2016,C,电池剩余放电时间预测,3,1,1,fully_supported,"[""forecasting""]","[""industry""]"
+CUMCM-2016-D,2016,D,风电场运行状况分析及优化,3,26,1,fully_supported,"[""optimization"", ""scheduling""]","[""industry"", ""energy"", ""economics"", ""physics_engineering""]"

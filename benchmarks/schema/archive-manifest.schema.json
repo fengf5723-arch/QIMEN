@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/archive-manifest.schema.json",
+  "title": "CUMCM Thin Historical Archive Manifest",
+  "type": "object",
+  "required": ["schema_version", "archive_id", "phase", "source_roots", "artifacts"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "archive_id": {"type": "string", "minLength": 1},
+    "phase": {"enum": ["PRE_PHYSICAL_MEDIUM_MIGRATION", "POST_Q1_SEMANTIC_REVIEW"]},
+    "source_roots": {"type": "object", "additionalProperties": {"type": "string"}},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["artifact_id", "source_root_id", "relative_path", "sha256", "size_bytes", "role", "retention", "required_for_ci"],
+        "properties": {
+          "artifact_id": {"type": "string", "minLength": 1},
+          "source_root_id": {"type": "string", "minLength": 1},
+          "relative_path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "size_bytes": {"type": "integer", "minimum": 0},
+          "role": {"type": "string", "minLength": 1},
+          "retention": {"const": "REFERENCE_ONLY"},
+          "required_for_ci": {"const": false}
+        },
+        "additionalProperties": false
+      }
+    },
+    "conditional_freeze_warning": {"type": "string"}
+  },
+  "additionalProperties": false
+}

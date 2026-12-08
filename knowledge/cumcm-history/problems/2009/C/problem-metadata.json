@@ -1,0 +1,74 @@
+{
+  "stable_id": "CUMCM-2009-C",
+  "year": "2009",
+  "problem_code": "C",
+  "title": "卫星和飞船的跟踪测控",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 3,
+  "real_world_background": "2009高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nC题 卫星和飞船的跟踪测控\n卫星和飞船在国民经济和国防建设中有着重要的作用，对它们的发射和运行过程进行测控是航天系统的一个重要组成部分，理想的状况是对卫星和飞船（特别是载人飞船）进行全程跟踪测控。测控设备只能观测到所在点切平面以上的空域，且在与地平面夹角3度的范围内测控效果不好，实际上每个测控站的测控范围只考虑与地平面夹角3度以上的空域。在一个卫星或飞船的发射与运行过程中，往往有多个测控站联合完成测控任务，如神州七号飞船发射和运行过程中测控站的分布如下图所示：\n图片来源 http://www.gov.cn/jrzg/2008-09/24/content_1104882.htm\n请利用模型分析卫星或飞船的测控情况，具体问题如下：\n1. 在所有测控站都与卫星或飞船的运行轨道共面的情况下至少应该建立多少个测控站才能对其进行全程跟踪测控？",
+  "taxonomy_tags": [
+    "descriptive_statistics",
+    "spatial_analysis"
+  ],
+  "field_tags": [
+    "industry",
+    "economics"
+  ],
+  "baseline_methods": [
+    "直接规则或常数参照",
+    "可人工复核的简化方案"
+  ],
+  "candidate_models": [
+    "稳健描述统计",
+    "分布可视化",
+    "空间插值/空间统计"
+  ],
+  "validation_methods": [
+    "量纲与边界检查",
+    "极端情景与独立复算"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/2009/C2009.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2009高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nC题 卫星和飞船的跟踪测控\n卫星和飞船在国民经济和国防建设中有着重要的作用，对它们的发射和运行过程进行测控是航天系统的一个重要组成部分，理想的状况是对卫星和飞船（特别是载人飞船）进行全程跟踪测控。测控设备只能观测到所在点切平面以上的空域，且在与地平面夹角3度的范围内测控效果不好，实际上每个测控站的测控范围只考虑与地平面夹角3度以上的空域。在一个卫星或飞船的发射与运行过程中，往往有多"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "low",
+  "difficulty_score": 2,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2009/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

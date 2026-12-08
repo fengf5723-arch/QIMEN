@@ -1,0 +1,81 @@
+{
+  "stable_id": "CUMCM-2018-A",
+  "year": "2018",
+  "problem_code": "A",
+  "title": "高温作业专用服装设计",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "group": "undergraduate",
+    "rule_id": "CUMCM-AB-CD-2010-2018",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 2,
+  "real_world_background": "2018年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nA题 高温作业专用服装设计\n在高温环境下工作时，人们需要穿着专用服装以避免灼伤。专用服装通常由三层织物材料构成，记为I、II、III层，其中I层与外界环境接触，III层与皮肤之间还存在空隙，将此空隙记为IV层。为设计专用服装，将体内温度控制在37ºC的假人放置在实验室的高温环境中，测量假人皮肤外侧的温度。",
+  "taxonomy_tags": [
+    "descriptive_statistics",
+    "optimization",
+    "time_series",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "environment",
+    "physics_engineering"
+  ],
+  "baseline_methods": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "稳健描述统计",
+    "分布可视化",
+    "可行基线方案",
+    "约束优化",
+    "Rolling-origin回测",
+    "趋势季节模型"
+  ],
+  "validation_methods": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/2018/CUMCM2018Problems.rar!/2018-A-Chinese/CUMCM-2018-Problem-A-Chinese.docx"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2018年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nA题 高温作业专用服装设计\n在高温环境下工作时，人们需要穿着专用服装以避免灼伤。专用服装通常由三层织物材料构成，记为I、II、III层，其中I层与外界环境接触，III层与皮肤之间还存在空隙，将此空隙记为IV层。为设计专用服装，将体内温度控制在37ºC的假人放置在实验室的高温环境中，测量假人皮肤外侧的温度。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 1,
+  "competition_72h_risk": "low",
+  "difficulty_score": 2,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2018/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

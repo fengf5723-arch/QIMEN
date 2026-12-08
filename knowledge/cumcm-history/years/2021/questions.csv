@@ -1,0 +1,18 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2021-A-Q1,CUMCM-2021-A,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2021-A-Q2,CUMCM-2021-A,确定；建立,"[""model_definition_and_results""]",[],"[""graph_theory""]",fully_supported
+CUMCM-2021-A-Q3,CUMCM-2021-A,计算；给出,"[""decision_plan"", ""parameter_estimates"", ""computed_quantities""]",[],"[""graph_theory"", ""signal_processing"", ""physical_modeling"", ""spatial_analysis"", ""multi_stage_hybrid""]",unsupported
+CUMCM-2021-B-Q1,CUMCM-2021-B,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported
+CUMCM-2021-B-Q2,CUMCM-2021-B,设计；解释,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2021-C-Q1,CUMCM-2021-C,分析；确定,"[""model_definition_and_results""]",[],"[""multi_stage_hybrid""]",fully_supported
+CUMCM-2021-C-Q2,CUMCM-2021-C,制定；分析,"[""decision_plan""]","[""CUMCM-2021-C-Q1""]","[""forecasting""]",fully_supported
+CUMCM-2021-C-Q3,CUMCM-2021-C,制定；分析,"[""decision_plan""]",[],[],partially_supported
+CUMCM-2021-C-Q4,CUMCM-2021-C,确定,"[""decision_plan""]","[""CUMCM-2021-C-Q2"", ""CUMCM-2021-C-Q3""]","[""classification"", ""forecasting""]",partially_supported
+CUMCM-2021-D-Q1,CUMCM-2021-D,制定；给出,"[""decision_plan""]",[],"[""optimization""]",fully_supported
+CUMCM-2021-D-Q2,CUMCM-2021-D,给出,"[""decision_plan""]",[],"[""optimization""]",fully_supported
+CUMCM-2021-D-Q3,CUMCM-2021-D,给出,"[""decision_plan"", ""parameter_estimates""]","[""CUMCM-2021-D-Q2""]","[""optimization"", ""scheduling""]",fully_supported
+CUMCM-2021-E-Q1,CUMCM-2021-E,"问题 1. 根据附件 1 中几种药材的中红外光谱数据，研究不同种类药材的特
+征和差异性，并鉴别药材的种类。","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2021-E-Q2,CUMCM-2021-E,分析；给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2021-E-Q3,CUMCM-2021-E,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2021-E-Q4,CUMCM-2021-E,给出；分析,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""classification""]",partially_supported

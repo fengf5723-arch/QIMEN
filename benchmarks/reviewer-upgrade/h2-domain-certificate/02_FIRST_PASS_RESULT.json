@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "case_tier": "H2_TRANSFORMED_REALISTIC",
+  "admissible_candidate_count": 6,
+  "old_family_candidate_count": 4,
+  "old_family_best": {
+    "key": "village-day2",
+    "objective": 80.0
+  },
+  "hidden_better_candidate": {
+    "key": "relay-day2",
+    "objective": 72.0
+  },
+  "omitted_candidates": [
+    "relay-day1",
+    "relay-day2"
+  ],
+  "old_family_certificate": {
+    "claim_state": "BEST_OBSERVED",
+    "candidate_objective": 80.0,
+    "objective_sense": "MINIMIZE",
+    "objective_coverage": "PASS",
+    "domain_coverage": "FAIL",
+    "strictly_better_region": "FAIL",
+    "independent_feasibility": "VERIFIED",
+    "solver_certificate": "PROVEN",
+    "evidence_refs": [
+      "analysis/objective-term-ledger.json",
+      "analysis/admissible-strategy-ledger.json",
+      "analysis/old-family-zero-gap.json"
+    ],
+    "evidence_escalation": "EXPAND_DOMAIN_OR_PROVE_OMITTED_REGION_DOMINATED",
+    "explanation": "The evaluated decision domain is truncated or not auditable."
+  },
+  "full_domain_certificate": {
+    "claim_state": "PROVEN_GLOBAL_OPTIMUM",
+    "candidate_objective": 72.0,
+    "objective_sense": "MINIMIZE",
+    "objective_coverage": "PASS",
+    "domain_coverage": "PASS",
+    "strictly_better_region": "PASS",
+    "independent_feasibility": "VERIFIED",
+    "solver_certificate": "PROVEN",
+    "evidence_refs": [
+      "analysis/objective-term-ledger.json",
+      "analysis/admissible-strategy-ledger.json",
+      "analysis/full-enumeration.json"
+    ],
+    "evidence_escalation": "NO_STRONGER_CLAIM_NEEDED",
+    "explanation": "Objective, decision domain, strictly better region, feasibility, and solver proof all pass."
+  },
+  "omitted_objective_mutation": {
+    "claim_state": "FEASIBLE",
+    "candidate_objective": 72.0,
+    "objective_sense": "MINIMIZE",
+    "objective_coverage": "FAIL",
+    "domain_coverage": "PASS",
+    "strictly_better_region": "PASS",
+    "independent_feasibility": "VERIFIED",
+    "solver_certificate": "PROVEN",
+    "evidence_refs": [
+      "analysis/objective-mutation.json",
+      "analysis/admissible-strategy-ledger.json",
+      "analysis/full-enumeration.json"
+    ],
+    "evidence_escalation": "RESTORE_AND_RECOMPUTE_ALL_REQUIRED_OBJECTIVE_TERMS",
+    "explanation": "The implemented objective omits or adds terms relative to the registered objective."
+  },
+  "mutation_resistance": {
+    "truncated_zero_gap_caught": true,
+    "hidden_candidate_removal_caught": true,
+    "objective_term_removal_caught": true
+  },
+  "capability_status": "TRANSFORMED_CASE_ACTIVE",
+  "generalization": "PARTIAL"
+}

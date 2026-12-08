@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "system": "qimen",
+  "modes": [
+    "competition",
+    "training"
+  ],
+  "workflow": "Existing modeling lifecycle and paper_strategy/paper_agent",
+  "state": "Existing project states; paper-run/<id> for candidate paper",
+  "completion": "Per-question reasoning, evidence, author adoption and existing delivery gates",
+  "entry": "python -m cumcm_lab.qimen_cli",
+  "thesis_entry": "python -m cumcm_lab.thesis"
+}

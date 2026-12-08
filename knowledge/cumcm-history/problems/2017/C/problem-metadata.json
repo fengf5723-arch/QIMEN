@@ -1,0 +1,79 @@
+{
+  "stable_id": "CUMCM-2017-C",
+  "year": "2017",
+  "problem_code": "C",
+  "title": "颜色与物质浓度辨识",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-AB-CD-2010-2018",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 1,
+  "real_world_background": "2017年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nC题 颜色与物质浓度辨识\n比色法是目前常用的一种检测物质浓度的方法，即把待测物质制备成溶液后滴在特定的白色试纸表面，等其充分反应以后获得一张有颜色的试纸，再把该颜色试纸与一个标准比色卡进行对比，就可以确定待测物质的浓度档位了。由于每个人对颜色的敏感差异和观测误差，使得这一方法在精度上受到很大影响。随着照相技术和颜色分辨率的提高，希望建立颜色读数和物质浓度的数量关系，即只要输入照片中的颜色读数就能够获得待测物质的浓度。",
+  "taxonomy_tags": [
+    "comprehensive_evaluation",
+    "image_processing"
+  ],
+  "field_tags": [
+    "general"
+  ],
+  "baseline_methods": [
+    "等权线性加权",
+    "单指标排序",
+    "人工可复核几何测量"
+  ],
+  "candidate_models": [
+    "等权基线",
+    "熵权/CRITIC+TOPSIS",
+    "图像特征提取",
+    "视觉测量"
+  ],
+  "validation_methods": [
+    "权重扰动",
+    "方法间排序一致性",
+    "指标方向审计",
+    "人工标注小样本",
+    "像素到物理单位标定",
+    "重复测量误差"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/2017/CUMCM2017Problems.rar!/CUMCM2017Problems/C/CUMCM-2017-problem-C.docx"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2017年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nC题 颜色与物质浓度辨识\n比色法是目前常用的一种检测物质浓度的方法，即把待测物质制备成溶液后滴在特定的白色试纸表面，等其充分反应以后获得一张有颜色的试纸，再把该颜色试纸与一个标准比色卡进行对比，就可以确定待测物质的浓度档位了。由于每个人对颜色的敏感差异和观测误差，使得这一方法在精度上受到很大影响。随着照相技术和颜色分辨率的提高，希望建立颜色读数和物质浓度的数量关系，即只要输入照片"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 3,
+  "competition_72h_risk": "low",
+  "difficulty_score": 2,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2017/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

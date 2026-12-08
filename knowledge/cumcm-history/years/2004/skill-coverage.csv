@@ -1,0 +1,37 @@
+﻿problem_id,dimension,status,reason
+CUMCM-2004-A,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2004-A,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代
+CUMCM-2004-A,baseline,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2004-A,model_selection,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2004-A,implementation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2004-A,validation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2004-A,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2004-A,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2004-A,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2004-B,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2004-B,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代
+CUMCM-2004-B,baseline,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2004-B,model_selection,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2004-B,implementation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2004-B,validation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2004-B,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2004-B,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2004-B,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2004-C,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2004-C,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2004-C,baseline,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2004-C,model_selection,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2004-C,implementation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2004-C,validation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2004-C,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2004-C,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2004-C,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2004-D,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2004-D,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2004-D,baseline,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2004-D,model_selection,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2004-D,implementation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2004-D,validation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2004-D,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2004-D,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2004-D,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备

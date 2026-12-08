@@ -1,0 +1,124 @@
+{
+  "attachment_structure": [
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 7,
+        "kind": "workbook",
+        "row_count": 1643,
+        "sheet_count": 2
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件1.xlsx",
+      "sha256": "769b2cec2981ee655fa37ea13708442830bb42e19d74e7e40fa7809bbdc8b3eb"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 7,
+        "kind": "workbook",
+        "row_count": 1643,
+        "sheet_count": 2
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件2.xlsx",
+      "sha256": "77ae841ebc62df2773de46a083b05aa95bc8111ca5c7fc62786c77a0501b068a"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 4,
+        "kind": "workbook",
+        "row_count": 1642,
+        "sheet_count": 2
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result1-1.xlsx",
+      "sha256": "cfa9bd89ca6c3c5976470a658af577e2c0ac0da98b488fb8e0fe2fae9f44d6bc"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 4,
+        "kind": "workbook",
+        "row_count": 1642,
+        "sheet_count": 2
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result1-2.xlsx",
+      "sha256": "cfa9bd89ca6c3c5976470a658af577e2c0ac0da98b488fb8e0fe2fae9f44d6bc"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 18,
+        "kind": "workbook",
+        "row_count": 27,
+        "sheet_count": 3
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result2-1.xlsx",
+      "sha256": "ede188f310c06379cc4a325648265a7b20b83e6e00c1ac7c3cd9358deb90f97d"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 18,
+        "kind": "workbook",
+        "row_count": 27,
+        "sheet_count": 3
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result2-2.xlsx",
+      "sha256": "fe9bf025f32f14f1a50d547fac16480ac049dde84302105000d225bde21b3fc6"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 4,
+        "kind": "workbook",
+        "row_count": 1642,
+        "sheet_count": 2
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result3-1.xlsx",
+      "sha256": "cfa9bd89ca6c3c5976470a658af577e2c0ac0da98b488fb8e0fe2fae9f44d6bc"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 4,
+        "kind": "workbook",
+        "row_count": 1642,
+        "sheet_count": 2
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result3-2.xlsx",
+      "sha256": "cfa9bd89ca6c3c5976470a658af577e2c0ac0da98b488fb8e0fe2fae9f44d6bc"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 18,
+        "kind": "workbook",
+        "row_count": 27,
+        "sheet_count": 3
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result4-1.xlsx",
+      "sha256": "0a7f570ce4ced26d0199406389fe47ac58a0bbf980775bae3d097c4f391eb166"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 18,
+        "kind": "workbook",
+        "row_count": 27,
+        "sheet_count": 3
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result4-2.xlsx",
+      "sha256": "144c0ceed4b93bce8efbbc05823204108cf07735b23c57445b5124c89c3fac1f"
+    }
+  ],
+  "isolation_rule": "only the source statement object and attachment structure are inputs",
+  "source_paths": [
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/D题.pdf"
+  ],
+  "stable_id": "CUMCM-2025-D",
+  "statement_sha256": "e79ecba8df7328ec2696d7ab25ddfe9d1ee4f06494275ad036668569750c2320",
+  "strata": [
+    "recent_data",
+    "multi_question"
+  ]
+}

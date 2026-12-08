@@ -1,0 +1,6 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2025-A,2025,A,烟幕干扰弹的投放策略,5,3,2,fully_supported,"[""optimization"", ""time_series""]","[""sports""]"
+CUMCM-2025-B,2025,B,碳化硅外延层厚度的确定,3,4,1,partially_supported,"[""reliability""]","[""physics_engineering""]"
+CUMCM-2025-C,2025,C,NIPT 的时点选择与胎儿的异常判定,4,1,3,partially_supported,"[""descriptive_statistics"", ""reliability"", ""statistical_inference"", ""multi_stage_hybrid""]","[""health_medicine"", ""industry""]"
+CUMCM-2025-D,2025,D,矿井突水水流漫延模型与逃生方案,4,10,3,fully_supported,"[""decision"", ""descriptive_statistics"", ""graph_theory"", ""multi_stage_hybrid""]","[""industry"", ""economics""]"
+CUMCM-2025-E,2025,E,AI 辅助智能体测,4,75,5,unsupported,"[""graph_theory"", ""classification"", ""decision"", ""forecasting"", ""image_processing"", ""multi_stage_hybrid""]","[""health_medicine"", ""sports""]"

@@ -1,0 +1,44 @@
+{
+  "indicators": [
+    {
+      "indicator_id": "gdp",
+      "name": "发展规模",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "income",
+      "name": "收入水平",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "income_copy",
+      "name": "收入高度相关指标",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "pollution",
+      "name": "污染负荷",
+      "direction": "negative",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    }
+  ]
+}

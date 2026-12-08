@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "problem_type": "optimization",
+  "core_innovations": [
+    "推荐方案位于成本约束边界顶住的前沿位置，权衡结构清楚"
+  ],
+  "items": [
+    {
+      "figure_id": "FIG-01",
+      "section": "model_results",
+      "purpose": "展示成本-可靠性权衡前沿与约束边界上的推荐方案",
+      "figure_type": "pareto_frontier",
+      "claim": {
+        "statement": "推荐方案位于成本约束边界顶住的前沿位置，权衡结构清楚",
+        "justification": "OK"
+      },
+      "target_claim": null,
+      "mathematical_object": "pareto",
+      "required_data": [
+        "pareto-eval (seeded fixture)"
+      ],
+      "priority": "A",
+      "placement": "body",
+      "merge_candidate": false,
+      "appendix_candidate": false,
+      "renderer": "python",
+      "validation_role": "result",
+      "evidence_source": [
+        "benchmarks/visual-evidence fixture (synthetic, seed=11)"
+      ],
+      "template_id": "pareto-feasible-region",
+      "primary_chart": "feasible_region",
+      "alternative_charts": [
+        "pareto_frontier",
+        "objective_landscape",
+        "convergence_curve"
+      ],
+      "selection_rationale": "Redesign Mode selects by data and mathematical semantics; 3D and radar remain conditional.",
+      "innovation_visible": false,
+      "patterns": [
+        {
+          "pattern_id": "constraint_overlay",
+          "strategy": "在结果曲线或前沿上同时绘制约束线、可行域边界与所选最优点，并区分已评估点与推导区域。",
+          "effect": "最优解的产生原因可见：评委能看到解被哪条约束顶住。",
+          "anti_pattern": "只画最优点数值，或将未评估区域涂成可行域。"
+        }
+      ],
+      "exemplar_hints": []
+    }
+  ],
+  "architecture_audit": [
+    {
+      "check_id": "problem_or_mechanism_figure",
+      "passed": false,
+      "detail": "论文需要至少一张问题抽象或机制图，让评委先理解模型对象。"
+    },
+    {
+      "check_id": "core_math_structure_figure",
+      "passed": true,
+      "detail": "核心数学结构（阈值/前沿/几何/扫描）需要一张 S/A 级图承载。"
+    },
+    {
+      "check_id": "model_validation_figure",
+      "passed": false,
+      "detail": "缺少模型验证图：指标之外的直观证据不可见。"
+    },
+    {
+      "check_id": "final_result_figure",
+      "passed": true,
+      "detail": "缺少承载最终决策或主结果的高优先级图。"
+    },
+    {
+      "check_id": "robustness_evidence",
+      "passed": false,
+      "detail": "缺少稳健性/敏感性证据图。"
+    },
+    {
+      "check_id": "no_duplicate_figures",
+      "passed": true,
+      "detail": "存在同类型同数学对象的重复图，应合并或降级："
+    },
+    {
+      "check_id": "no_table_restated",
+      "passed": true,
+      "detail": "疑似把表格重新画一遍，应确认图提供表格之外的规律："
+    },
+    {
+      "check_id": "innovation_visible",
+      "passed": false,
+      "detail": "核心创新必须至少出现在一张高曝光（S/A）图中。"
+    },
+    {
+      "check_id": "abstract_coverage",
+      "passed": true,
+      "detail": "摘要级发现应有可引用的视觉证据候选。"
+    },
+    {
+      "check_id": "evidence_chain_complete",
+      "passed": false,
+      "detail": "视觉论证链缺口：problem, validation, robustness"
+    }
+  ],
+  "top_visual_findings": [
+    {
+      "figure_id": "FIG-01",
+      "finding": "推荐方案位于成本约束边界顶住的前沿位置，权衡结构清楚",
+      "supporting_figure_type": "pareto_frontier"
+    }
+  ]
+}

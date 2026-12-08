@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/benchmark-run.schema.json",
+  "title": "CUMCM unseen benchmark run record",
+  "type": "object",
+  "required": [
+    "schema_version", "run_id", "case_id",
+    "start_time", "end_time", "elapsed_time",
+    "problem_understanding_status", "data_audit_status",
+    "decomposition_status", "model_selection_status",
+    "baseline_status", "formal_model_status", "solver_status",
+    "validation_status", "paper_status",
+    "candidate_models", "selected_model", "route_switch_count",
+    "solver_failures", "validation_failures", "fallback_count",
+    "human_intervention_count", "human_intervention_reasons",
+    "experiment_count", "successful_experiments",
+    "failed_experiments", "rejected_experiments",
+    "final_status"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "run_id": {"type": "string", "pattern": "^RUN-[A-Z0-9][A-Z0-9_-]*$"},
+    "case_id": {"type": "string", "pattern": "^CASE-[A-Z0-9][A-Z0-9_-]*$"},
+    "start_time": {"type": ["string", "null"]},
+    "end_time": {"type": ["string", "null"]},
+    "elapsed_time": {"type": ["number", "null"], "minimum": 0},
+    "problem_understanding_status": {"$ref": "#/$defs/stage_status"},
+    "data_audit_status": {"$ref": "#/$defs/stage_status"},
+    "decomposition_status": {"$ref": "#/$defs/stage_status"},
+    "model_selection_status": {"$ref": "#/$defs/stage_status"},
+    "baseline_status": {"$ref": "#/$defs/stage_status"},
+    "formal_model_status": {"$ref": "#/$defs/stage_status"},
+    "solver_status": {"$ref": "#/$defs/stage_status"},
+    "validation_status": {"$ref": "#/$defs/stage_status"},
+    "paper_status": {"$ref": "#/$defs/stage_status"},
+    "candidate_models": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "selected_model": {"type": ["string", "null"]},
+    "route_switch_count": {"type": "integer", "minimum": 0},
+    "solver_failures": {"type": "integer", "minimum": 0},
+    "validation_failures": {"type": "integer", "minimum": 0},
+    "fallback_count": {"type": "integer", "minimum": 0},
+    "human_intervention_count": {"type": "integer", "minimum": 0},
+    "human_intervention_reasons": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "experiment_count": {"type": "integer", "minimum": 0},
+    "successful_experiments": {"type": "integer", "minimum": 0},
+    "failed_experiments": {"type": "integer", "minimum": 0},
+    "rejected_experiments": {"type": "integer", "minimum": 0},
+    "final_status": {
+      "enum": [
+        "NOT_STARTED",
+        "INTAKE_FAILED",
+        "MODEL_ROUTE_FAILED",
+        "BASELINE_FAILED",
+        "SOLVER_FAILED",
+        "VALIDATION_FAILED",
+        "PARTIAL_SUCCESS",
+        "FULL_PIPELINE_SUCCESS"
+      ]
+    },
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "stage_status": {
+      "enum": ["PENDING", "IN_PROGRESS", "PASSED", "FAILED", "SKIPPED", "NOT_APPLICABLE"]
+    }
+  }
+}

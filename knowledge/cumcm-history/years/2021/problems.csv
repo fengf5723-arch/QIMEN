@@ -1,0 +1,6 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2021-A,2021,A,“FAST”主动反射面的形状调节,3,4,3,unsupported,"[""graph_theory"", ""signal_processing"", ""physical_modeling"", ""spatial_analysis"", ""multi_stage_hybrid""]","[""physics_engineering""]"
+CUMCM-2021-B,2021,B,乙醇偶合制备 C4 烯烃,2,2,1,fully_supported,"[""optimization""]","[""industry""]"
+CUMCM-2021-C,2021,C,生产企业原材料的订购与运输,4,4,3,partially_supported,"[""classification"", ""forecasting"", ""multi_stage_hybrid"", ""optimization""]","[""industry"", ""economics"", ""physics_engineering""]"
+CUMCM-2021-D,2021,D,连铸切割的在线优化,3,0,1,fully_supported,"[""optimization"", ""scheduling""]","[""industry""]"
+CUMCM-2021-E,2021,E,中药材的鉴别,4,4,2,partially_supported,"[""classification""]","[""general""]"

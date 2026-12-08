@@ -1,0 +1,73 @@
+{
+  "stable_id": "CUMCM-2008-B",
+  "year": "2008",
+  "problem_code": "B",
+  "title": "高等教育学费标准探讨",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "group": "undergraduate",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 4,
+  "real_world_background": "2008高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nB题 高等教育学费标准探讨\n高等教育事关高素质人才培养、国家创新能力增强、和谐社会建设的大局，因此受到党和政府及社会各方面的高度重视和广泛关注。培养质量是高等教育的一个核心指标，不同的学科、专业在设定不同的培养目标后，其质量需要有相应的经费保障。高等教育属于非义务教育，其经费在世界各国都由政府财政拨款、学校自筹、社会捐赠和学费收入等几部分组成。",
+  "taxonomy_tags": [
+    "decision"
+  ],
+  "field_tags": [
+    "industry",
+    "economics",
+    "public_management",
+    "physics_engineering"
+  ],
+  "baseline_methods": [
+    "直接规则或常数参照",
+    "可人工复核的简化方案"
+  ],
+  "candidate_models": [
+    "由任务约束选择的可解释模型"
+  ],
+  "validation_methods": [
+    "量纲与边界检查",
+    "极端情景与独立复算"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/2008/B2008.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2008高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nB题 高等教育学费标准探讨\n高等教育事关高素质人才培养、国家创新能力增强、和谐社会建设的大局，因此受到党和政府及社会各方面的高度重视和广泛关注。培养质量是高等教育的一个核心指标，不同的学科、专业在设定不同的培养目标后，其质量需要有相应的经费保障。高等教育属于非义务教育，其经费在世界各国都由政府财政拨款、学校自筹、社会捐赠和学费收入等几部分组成。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "low",
+  "difficulty_score": 2,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2008/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

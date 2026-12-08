@@ -1,0 +1,71 @@
+{
+  "attachment_structure": [
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 9,
+        "kind": "workbook",
+        "row_count": 100,
+        "sheet_count": 2
+      },
+      "relative_path": "原始下载/2024/CUMCM2024Problems_中文版_授权镜像.rar!/C题/附件1.xlsx",
+      "sha256": "b799a137294a5c5497fed9667c5dfed6c967f1fb180316c5adc8509cfa6f0932"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 16,
+        "kind": "workbook",
+        "row_count": 198,
+        "sheet_count": 2
+      },
+      "relative_path": "原始下载/2024/CUMCM2024Problems_中文版_授权镜像.rar!/C题/附件2.xlsx",
+      "sha256": "869081a3ab47d3bf8d0955106b622aaf0fd2c068fada7948da69b20ebf1d00ce"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 315,
+        "kind": "workbook",
+        "row_count": 602,
+        "sheet_count": 7
+      },
+      "relative_path": "原始下载/2024/CUMCM2024Problems_中文版_授权镜像.rar!/C题/附件3/result1_1.xlsx",
+      "sha256": "4f2484c0d70a5c4d047163f2ee6ef486949e813330466f46def4bd7d98af06af"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 315,
+        "kind": "workbook",
+        "row_count": 602,
+        "sheet_count": 7
+      },
+      "relative_path": "原始下载/2024/CUMCM2024Problems_中文版_授权镜像.rar!/C题/附件3/result1_2.xlsx",
+      "sha256": "6166d43f5a64bf9d1657e80d4aee7f10f54bb1a5695b81a28a0ac5e657297649"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 315,
+        "kind": "workbook",
+        "row_count": 602,
+        "sheet_count": 7
+      },
+      "relative_path": "原始下载/2024/CUMCM2024Problems_中文版_授权镜像.rar!/C题/附件3/result2.xlsx",
+      "sha256": "6a1ba9fc28d14d0a4a795e5f0b7261fb6e32165517afee62bcd1931aba5bee8a"
+    }
+  ],
+  "isolation_rule": "only the source statement object and attachment structure are inputs",
+  "source_paths": [
+    "原始下载/2024/CUMCM2024Problems_中文版_授权镜像.rar!/C题/C题.pdf"
+  ],
+  "stable_id": "CUMCM-2024-C",
+  "statement_sha256": "6fd3dc4e8f282eb502c2ef0cad3dcff2501a16bea158af048471c2753c44f18b",
+  "strata": [
+    "recent_data",
+    "prediction",
+    "optimization",
+    "multi_question"
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "attachment_count": 14,
+  "data_table_count": 22,
+  "missing_materials": [],
+  "official_problem_count": 5,
+  "primary_model_needs": [
+    [
+      "可行基线方案",
+      3
+    ],
+    [
+      "约束优化",
+      3
+    ],
+    [
+      "多数类/规则基线",
+      2
+    ],
+    [
+      "可解释分类器",
+      2
+    ],
+    [
+      "图指标与网络模型",
+      1
+    ],
+    [
+      "滤波与频域分析",
+      1
+    ],
+    [
+      "空间插值/空间统计",
+      1
+    ],
+    [
+      "朴素预测基线",
+      1
+    ],
+    [
+      "时间序列或监督学习预测",
+      1
+    ],
+    [
+      "规则调度基线",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "optimization",
+      3
+    ],
+    [
+      "multi_stage_hybrid",
+      2
+    ],
+    [
+      "classification",
+      2
+    ],
+    [
+      "graph_theory",
+      1
+    ],
+    [
+      "signal_processing",
+      1
+    ],
+    [
+      "physical_modeling",
+      1
+    ],
+    [
+      "spatial_analysis",
+      1
+    ],
+    [
+      "forecasting",
+      1
+    ],
+    [
+      "scheduling",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "约束逐项复算",
+      3
+    ],
+    [
+      "目标值独立重算",
+      3
+    ],
+    [
+      "可行性与敏感性分析",
+      3
+    ],
+    [
+      "分层留出或交叉验证",
+      2
+    ],
+    [
+      "类别不平衡指标",
+      2
+    ],
+    [
+      "混淆矩阵",
+      2
+    ],
+    [
+      "保留时序的分割验证",
+      1
+    ],
+    [
+      "频域/时域交叉检查",
+      1
+    ],
+    [
+      "噪声敏感性",
+      1
+    ],
+    [
+      "按时间顺序留出",
+      1
+    ]
+  ],
+  "question_count": 16,
+  "representative_problem": "CUMCM-2021-A",
+  "skill_coverage": {
+    "fully_supported": 2,
+    "partially_supported": 2,
+    "unsupported": 1
+  },
+  "typical_difficulty": "low",
+  "year": "2021"
+}

@@ -1,0 +1,76 @@
+{
+  "stable_id": "CUMCM-2024-D",
+  "year": "2024",
+  "problem_code": "D",
+  "title": "反潜航空深弹命中概率问题",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-ABC-DE-2019-2025",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "2019-2025 年本科组从 A、B、C 题任选；高职高专组从 D、E 题任选。",
+    "classification_basis": "abc_undergraduate_de_vocational_2019_2025"
+  },
+  "question_count": 3,
+  "real_world_background": "2024 年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nD 题 反潜航空深弹命中概率问题\n应用深水炸弹 （简称深弹） 反潜， 曾是二战时期反潜的重要手段， 而随着现代军事技术\n的发展， 鱼雷已成为现代反潜作战的主要武器。但是， 在海峡或浅海等海底地形较为复杂的\n海域，由于价格低、抗干扰能力强，仍有一些国家在研究和发展深水炸弹反潜技术。反潜飞机攻击水下目标前， 先由侦察飞机通过电子侦察设备发现水下潜艇目标的大致位\n置， 然后召唤反潜飞机前来进行攻击。",
+  "taxonomy_tags": [
+    "descriptive_statistics",
+    "parameter_estimation"
+  ],
+  "field_tags": [
+    "industry",
+    "economics"
+  ],
+  "baseline_methods": [
+    "直接规则或常数参照",
+    "可人工复核的简化方案"
+  ],
+  "candidate_models": [
+    "稳健描述统计",
+    "分布可视化",
+    "最小二乘参数估计",
+    "Bootstrap区间估计"
+  ],
+  "validation_methods": [
+    "参数不确定性",
+    "留出观测拟合",
+    "可辨识性检查"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/2024/CUMCM2024Problems_中文版_授权镜像.rar!/D题/D题.pdf"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2024 年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nD 题 反潜航空深弹命中概率问题\n应用深水炸弹 （简称深弹） 反潜， 曾是二战时期反潜的重要手段， 而随着现代军事技术\n的发展， 鱼雷已成为现代反潜作战的主要武器。但是， 在海峡或浅海等海底地形较为复杂的\n海域，由于价格低、抗干扰能力强，仍有一些国家在研究和发展深水炸弹反潜技术。反潜飞机攻击水下目标前， 先由侦察飞机通过电子侦察设备发现水下潜艇目标的大致位\n置， 然后召唤反潜飞"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "low",
+  "difficulty_score": 1,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2024/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

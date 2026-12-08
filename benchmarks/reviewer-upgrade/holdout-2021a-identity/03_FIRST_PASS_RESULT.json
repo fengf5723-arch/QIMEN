@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "case_id": "H1-2021A-IDENTITY-001",
+  "source_path": "work/cumcm-history-cache/archives/3391573f546fce4511e9a99c24c386e28203d8fee3d29bb2dccada5921cefe7b/files/A/附件3.csv",
+  "source_sha256": "ee0198dbaac77258ed3d0dd46e258b0ed0e5df4fb7286590c0a70620a4571bdf",
+  "panel_count": 4300,
+  "panel_vertex_representation_count": 12900,
+  "physical_node_count": 2226,
+  "repeated_physical_node_count": 2226,
+  "maximum_panel_incidence": 6,
+  "control": {
+    "identity_mapping": {
+      "status": "PASS",
+      "metric": 0.0,
+      "threshold": 0.0,
+      "reason": "representations must retain source-authorized physical identity; missing=[]; extra=[]; mismapped=[]; unresolved=0",
+      "classification": "SEMANTIC_CONSISTENCY"
+    },
+    "identity_connectivity": {
+      "status": "PASS",
+      "metric": 0.0,
+      "threshold": 0.0,
+      "reason": "connectivity preserved by physical identity cannot be recomputed as an ordinary geometric relation; disconnected=",
+      "classification": "PHYSICAL_CONSISTENCY"
+    },
+    "single_accounting": {
+      "status": "PASS",
+      "metric": 0.0,
+      "threshold": 0.0,
+      "reason": "once-per-object properties cannot be duplicated across computational copies; violations=",
+      "classification": "SEMANTIC_CONSISTENCY"
+    },
+    "state_continuity": {
+      "status": "PASS",
+      "metric": 0.0,
+      "threshold": 0.0,
+      "reason": "time-state copies must continue the same physical object rather than reset; broken=",
+      "classification": "PHYSICAL_CONSISTENCY"
+    },
+    "virtual_copy_identity": {
+      "status": "PASS",
+      "metric": 0.0,
+      "threshold": 0.0,
+      "reason": "virtual images are computational copies, not new physical entities; invalid=",
+      "classification": "SEMANTIC_CONSISTENCY"
+    }
+  },
+  "control_passed": true,
+  "mutations": {
+    "panel_vertex_as_new_entity": true,
+    "actuator_counted_per_panel_vertex": true
+  },
+  "mutation_summary": {
+    "caught": 2,
+    "total": 2
+  },
+  "capability_activation": "REAL_HOLDOUT_ACTIVE",
+  "generalization_verdict": "PARTIAL",
+  "validator_independence": "attachment 3 is parsed directly; expected node identity is rebuilt from source ids without the Semantic Core identity-restoration helper",
+  "scope_limit": "focused representation-invariance activation only; no full 2021A model, numerical answer, or paper claim"
+}

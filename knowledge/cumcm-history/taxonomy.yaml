@@ -1,0 +1,1149 @@
+{
+  "taxonomy": [
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "由输出合同与约束选择"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及多阶段混合题，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "分别建立",
+        "进一步",
+        "在此基础上",
+        "综合上述"
+      ],
+      "name": "多阶段混合题",
+      "problem_count": 51,
+      "representative_problems": [
+        "CUMCM-1995-B",
+        "CUMCM-1999-B",
+        "CUMCM-1999-D",
+        "CUMCM-2000-A",
+        "CUMCM-2003-A",
+        "CUMCM-2003-B",
+        "CUMCM-2003-C",
+        "CUMCM-2003-D"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "multi_stage_hybrid",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "现行方案复算",
+        "首个可行解",
+        "贪心规则"
+      ],
+      "candidate_methods": [
+        "可行基线方案",
+        "约束优化"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证",
+        "约束未复算或不可行"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及优化，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "最优",
+        "优化",
+        "最大化",
+        "最小化",
+        "最佳方案",
+        "尽可能"
+      ],
+      "name": "优化",
+      "problem_count": 44,
+      "representative_problems": [
+        "CUMCM-1996-A",
+        "CUMCM-1997-B",
+        "CUMCM-1998-A",
+        "CUMCM-1998-B",
+        "CUMCM-1999-B",
+        "CUMCM-1999-D",
+        "CUMCM-2002-A",
+        "CUMCM-2005-B"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "optimization",
+      "validation_requirements": [
+        "约束逐项复算",
+        "目标值独立重算",
+        "可行性与敏感性分析"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "空间插值/空间统计"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "unsupported",
+      "definition": "题面实际任务或约束涉及空间分析，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "空间分布",
+        "空间位置",
+        "经纬度",
+        "地理",
+        "区域"
+      ],
+      "name": "空间分析",
+      "problem_count": 27,
+      "representative_problems": [
+        "CUMCM-1994-A",
+        "CUMCM-1995-A",
+        "CUMCM-1999-B",
+        "CUMCM-1999-D",
+        "CUMCM-2003-D",
+        "CUMCM-2004-A",
+        "CUMCM-2004-B",
+        "CUMCM-2005-C"
+      ],
+      "required_plugins": [
+        "gis"
+      ],
+      "taxonomy_id": "spatial_analysis",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "Last Value",
+        "Historical Mean",
+        "Drift",
+        "Seasonal Naive"
+      ],
+      "candidate_methods": [
+        "朴素预测基线",
+        "时间序列或监督学习预测"
+      ],
+      "common_data_structures": [
+        "time-indexed table"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证",
+        "时间泄漏或随机打乱"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及预测，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "预测",
+        "预报",
+        "未来",
+        "趋势"
+      ],
+      "name": "预测",
+      "problem_count": 24,
+      "representative_problems": [
+        "CUMCM-1998-A",
+        "CUMCM-1999-C",
+        "CUMCM-2003-A",
+        "CUMCM-2003-C",
+        "CUMCM-2003-D",
+        "CUMCM-2004-B",
+        "CUMCM-2005-A",
+        "CUMCM-2005-B"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "forecasting",
+      "validation_requirements": [
+        "按时间顺序留出",
+        "Rolling-origin回测",
+        "与朴素基线同起点比较"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "由输出合同与约束选择"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及决策，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "决策",
+        "方案选择",
+        "制定方案",
+        "建议"
+      ],
+      "name": "决策",
+      "problem_count": 21,
+      "representative_problems": [
+        "CUMCM-1995-B",
+        "CUMCM-1999-B",
+        "CUMCM-1999-D",
+        "CUMCM-2002-B",
+        "CUMCM-2004-D",
+        "CUMCM-2005-A",
+        "CUMCM-2006-A",
+        "CUMCM-2007-D"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "decision",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "稳健描述统计",
+        "分布可视化"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及描述统计，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "描述统计",
+        "分布",
+        "均值",
+        "方差",
+        "统计特征"
+      ],
+      "name": "描述统计",
+      "problem_count": 20,
+      "representative_problems": [
+        "CUMCM-1995-B",
+        "CUMCM-1997-A",
+        "CUMCM-2002-A",
+        "CUMCM-2002-C",
+        "CUMCM-2003-D",
+        "CUMCM-2004-A",
+        "CUMCM-2009-C",
+        "CUMCM-2011-A"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "descriptive_statistics",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "规则调度基线",
+        "整数规划调度"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证",
+        "约束未复算或不可行"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及调度，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "调度",
+        "排班",
+        "工序",
+        "作业顺序",
+        "赛程"
+      ],
+      "name": "调度",
+      "problem_count": 15,
+      "representative_problems": [
+        "CUMCM-1995-B",
+        "CUMCM-1999-A",
+        "CUMCM-2000-A",
+        "CUMCM-2001-B",
+        "CUMCM-2001-D",
+        "CUMCM-2002-D",
+        "CUMCM-2004-B",
+        "CUMCM-2008-D"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "scheduling",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "多数类",
+        "简单阈值规则"
+      ],
+      "candidate_methods": [
+        "多数类/规则基线",
+        "可解释分类器"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "partially_supported",
+      "definition": "题面实际任务或约束涉及分类，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "分类",
+        "判别",
+        "类别",
+        "识别"
+      ],
+      "name": "分类",
+      "problem_count": 14,
+      "representative_problems": [
+        "CUMCM-2000-A",
+        "CUMCM-2004-D",
+        "CUMCM-2005-A",
+        "CUMCM-2006-D",
+        "CUMCM-2010-A",
+        "CUMCM-2012-A",
+        "CUMCM-2018-B",
+        "CUMCM-2018-C"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "classification",
+      "validation_requirements": [
+        "分层留出或交叉验证",
+        "类别不平衡指标",
+        "混淆矩阵"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "Rolling-origin回测",
+        "趋势季节模型"
+      ],
+      "common_data_structures": [
+        "time-indexed table"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证",
+        "时间泄漏或随机打乱"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及时间序列，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "时间序列",
+        "逐年",
+        "逐月",
+        "逐日",
+        "周期",
+        "时序"
+      ],
+      "name": "时间序列",
+      "problem_count": 13,
+      "representative_problems": [
+        "CUMCM-1995-B",
+        "CUMCM-2012-C",
+        "CUMCM-2017-B",
+        "CUMCM-2017-D",
+        "CUMCM-2018-A",
+        "CUMCM-2018-C",
+        "CUMCM-2019-A",
+        "CUMCM-2022-A"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "time_series",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "等权线性加权",
+        "单指标排序"
+      ],
+      "candidate_methods": [
+        "等权基线",
+        "熵权/CRITIC+TOPSIS"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及综合评价，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "综合评价",
+        "评价指标",
+        "综合评分",
+        "排序",
+        "优劣"
+      ],
+      "name": "综合评价",
+      "problem_count": 12,
+      "representative_problems": [
+        "CUMCM-2000-A",
+        "CUMCM-2002-D",
+        "CUMCM-2004-D",
+        "CUMCM-2005-A",
+        "CUMCM-2005-B",
+        "CUMCM-2005-D",
+        "CUMCM-2006-B",
+        "CUMCM-2009-A"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "comprehensive_evaluation",
+      "validation_requirements": [
+        "权重扰动",
+        "方法间排序一致性",
+        "指标方向审计"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "最短路/网络优化"
+      ],
+      "common_data_structures": [
+        "node-edge network",
+        "distance/cost matrix"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证",
+        "约束未复算或不可行"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及路径，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "最短路",
+        "路径规划",
+        "路线",
+        "巡回"
+      ],
+      "name": "路径",
+      "problem_count": 9,
+      "representative_problems": [
+        "CUMCM-1998-B",
+        "CUMCM-2003-B",
+        "CUMCM-2003-D",
+        "CUMCM-2004-A",
+        "CUMCM-2007-B",
+        "CUMCM-2008-C",
+        "CUMCM-2010-C",
+        "CUMCM-2012-D"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "routing",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "原始信号统计量",
+        "简单移动平均"
+      ],
+      "candidate_methods": [
+        "滤波与频域分析"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "unsupported",
+      "definition": "题面实际任务或约束涉及信号处理，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "信号",
+        "频谱",
+        "波形",
+        "采样频率",
+        "滤波"
+      ],
+      "name": "信号处理",
+      "problem_count": 8,
+      "representative_problems": [
+        "CUMCM-1993-A",
+        "CUMCM-2013-A",
+        "CUMCM-2018-B",
+        "CUMCM-2020-D",
+        "CUMCM-2021-A",
+        "CUMCM-2022-B",
+        "CUMCM-2023-B",
+        "CUMCM-2024-E"
+      ],
+      "required_plugins": [
+        "signal-processing"
+      ],
+      "taxonomy_id": "signal_processing",
+      "validation_requirements": [
+        "保留时序的分割验证",
+        "频域/时域交叉检查",
+        "噪声敏感性"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "最小二乘参数估计",
+        "Bootstrap区间估计"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及参数估计，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "参数估计",
+        "估计参数",
+        "标定",
+        "拟合参数"
+      ],
+      "name": "参数估计",
+      "problem_count": 7,
+      "representative_problems": [
+        "CUMCM-1997-A",
+        "CUMCM-2008-A",
+        "CUMCM-2010-A",
+        "CUMCM-2017-A",
+        "CUMCM-2017-B",
+        "CUMCM-2023-A",
+        "CUMCM-2024-D"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "parameter_estimation",
+      "validation_requirements": [
+        "参数不确定性",
+        "留出观测拟合",
+        "可辨识性检查"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "图指标与网络模型"
+      ],
+      "common_data_structures": [
+        "node-edge network",
+        "distance/cost matrix"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及图论，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "图论",
+        "网络拓扑",
+        "节点",
+        "边权"
+      ],
+      "name": "图论",
+      "problem_count": 6,
+      "representative_problems": [
+        "CUMCM-2011-B",
+        "CUMCM-2013-B",
+        "CUMCM-2016-A",
+        "CUMCM-2021-A",
+        "CUMCM-2025-D",
+        "CUMCM-2025-E"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "graph_theory",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "由输出合同与约束选择"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及物理建模，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "物理",
+        "力学",
+        "热传导",
+        "流体",
+        "电磁"
+      ],
+      "name": "物理建模",
+      "problem_count": 6,
+      "representative_problems": [
+        "CUMCM-2000-D",
+        "CUMCM-2005-A",
+        "CUMCM-2021-A",
+        "CUMCM-2022-A",
+        "CUMCM-2022-B",
+        "CUMCM-2022-D"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "physical_modeling",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "整数规划"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及整数规划，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "整数规划",
+        "整数变量",
+        "0-1",
+        "0－1"
+      ],
+      "name": "整数规划",
+      "problem_count": 5,
+      "representative_problems": [
+        "CUMCM-2001-B",
+        "CUMCM-2001-D",
+        "CUMCM-2007-D",
+        "CUMCM-2011-D",
+        "CUMCM-2015-A"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "integer_programming",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "排队论近似",
+        "离散事件模拟"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "partially_supported",
+      "definition": "题面实际任务或约束涉及排队，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "排队",
+        "等待时间",
+        "服务台",
+        "到达率"
+      ],
+      "name": "排队",
+      "problem_count": 4,
+      "representative_problems": [
+        "CUMCM-2007-D",
+        "CUMCM-2009-B",
+        "CUMCM-2013-A",
+        "CUMCM-2019-C"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "queueing",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "效应量与置信区间",
+        "参数或非参数检验"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及统计推断，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "显著性",
+        "假设检验",
+        "置信区间",
+        "推断",
+        "统计检验"
+      ],
+      "name": "统计推断",
+      "problem_count": 4,
+      "representative_problems": [
+        "CUMCM-2003-A",
+        "CUMCM-2003-C",
+        "CUMCM-2012-A",
+        "CUMCM-2025-C"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "statistical_inference",
+      "validation_requirements": [
+        "效应量与置信区间",
+        "假设诊断",
+        "多重比较控制"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "由输出合同与约束选择"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "unsupported",
+      "definition": "题面实际任务或约束涉及控制，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "控制策略",
+        "反馈控制",
+        "控制系统"
+      ],
+      "name": "控制",
+      "problem_count": 3,
+      "representative_problems": [
+        "CUMCM-2009-A",
+        "CUMCM-2014-A",
+        "CUMCM-2023-A"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "control",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "人工可复核几何测量"
+      ],
+      "candidate_methods": [
+        "图像特征提取",
+        "视觉测量"
+      ],
+      "common_data_structures": [
+        "raster image",
+        "pixel coordinates"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "unsupported",
+      "definition": "题面实际任务或约束涉及图像处理，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "图像",
+        "像素",
+        "照片",
+        "视觉",
+        "影像"
+      ],
+      "name": "图像处理",
+      "problem_count": 3,
+      "representative_problems": [
+        "CUMCM-2008-A",
+        "CUMCM-2017-C",
+        "CUMCM-2025-E"
+      ],
+      "required_plugins": [
+        "computer-vision"
+      ],
+      "taxonomy_id": "image_processing",
+      "validation_requirements": [
+        "人工标注小样本",
+        "像素到物理单位标定",
+        "重复测量误差"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "可靠性模型",
+        "失效概率模拟"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "partially_supported",
+      "definition": "题面实际任务或约束涉及可靠性，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "可靠性",
+        "失效概率",
+        "故障率"
+      ],
+      "name": "可靠性",
+      "problem_count": 3,
+      "representative_problems": [
+        "CUMCM-2010-A",
+        "CUMCM-2025-B",
+        "CUMCM-2025-C"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "reliability",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "量纲一致的简化机理",
+        "静态平衡近似"
+      ],
+      "candidate_methods": [
+        "守恒/受力机理模型",
+        "参数标定"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "partially_supported",
+      "definition": "题面实际任务或约束涉及机理模型，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "机理",
+        "物理规律",
+        "守恒",
+        "受力",
+        "动力学"
+      ],
+      "name": "机理模型",
+      "problem_count": 2,
+      "representative_problems": [
+        "CUMCM-2019-C",
+        "CUMCM-2020-A"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "mechanistic_model",
+      "validation_requirements": [
+        "量纲检查",
+        "守恒/边界条件检查",
+        "参数敏感性"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "不分群总体统计",
+        "随机/单簇参照"
+      ],
+      "candidate_methods": [
+        "标准化后聚类",
+        "稳定性聚类比较"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "partially_supported",
+      "definition": "题面实际任务或约束涉及聚类，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "聚类",
+        "分群",
+        "簇"
+      ],
+      "name": "聚类",
+      "problem_count": 1,
+      "representative_problems": [
+        "CUMCM-2023-D"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "clustering",
+      "validation_requirements": [
+        "重采样稳定性",
+        "多指标内部验证",
+        "现实可解释性"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "贪心选址基线",
+        "设施选址模型"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证",
+        "约束未复算或不可行"
+      ],
+      "current_skill_support": "fully_supported",
+      "definition": "题面实际任务或约束涉及选址，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "选址",
+        "设施位置",
+        "布点"
+      ],
+      "name": "选址",
+      "problem_count": 1,
+      "representative_problems": [
+        "CUMCM-2004-A"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "facility_location",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    },
+    {
+      "baseline_methods": [
+        "可人工复核的简化参照"
+      ],
+      "candidate_methods": [
+        "蒙特卡洛模拟"
+      ],
+      "common_data_structures": [
+        "tabular observations",
+        "statement parameters"
+      ],
+      "common_failures": [
+        "输出合同未对齐题面",
+        "模型复杂但缺少基线与验证"
+      ],
+      "current_skill_support": "partially_supported",
+      "definition": "题面实际任务或约束涉及蒙特卡洛，并保留命中原文证据。",
+      "exclusion_criteria": [
+        "仅文件名出现但正文未出现",
+        "仅作为背景名词而非需要完成的任务"
+      ],
+      "inclusion_criteria": [
+        "蒙特卡洛",
+        "随机模拟",
+        "Monte Carlo"
+      ],
+      "name": "蒙特卡洛",
+      "problem_count": 1,
+      "representative_problems": [
+        "CUMCM-2023-A"
+      ],
+      "required_plugins": [],
+      "taxonomy_id": "monte_carlo",
+      "validation_requirements": [
+        "边界检查",
+        "独立复算"
+      ]
+    }
+  ]
+}

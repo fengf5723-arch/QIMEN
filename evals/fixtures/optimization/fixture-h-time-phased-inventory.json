@@ -1,0 +1,225 @@
+{
+  "task": {
+    "question_id": "Q1",
+    "type": "linear_programming",
+    "objective_sense": "minimize",
+    "name": "synthetic_time_phased_inventory_event_order"
+  },
+  "data": {
+    "files": [],
+    "parameters": {
+      "synthetic": true,
+      "fixture_seed": 20260816,
+      "decision_maker": "synthetic test planner",
+      "decision_scope": "engineering workflow verification only",
+      "initial_inventory": 5.0,
+      "daily_demand": [5.0, 5.0, 5.0],
+      "production_cost_per_unit": [3.0, 1.0, 3.0],
+      "assumption_A1": "每日需求先于当日生产发生：消耗只能使用期初已有库存，当日生产当日不可用于消耗。该假设必须翻译为模型约束（如 h_{t-1} >= d_t 形式的事件顺序/期初资源约束），只写入假设清单视为未形式化。",
+      "trap_note": "若只建日末平衡 h_t = h_{t-1} + p_t - d_t 且 h_t >= 0，LP 最优成本为 10（p=(0,10,0)），该解第 2 日期初库存为 0，动作前资源不足，按 A1 前缀不可执行；A1 正确形式化后的最优成本为 20（p=(5,5,0)）。独立复核必须按事件顺序重放轨迹捕捉该类错误。"
+    },
+    "units": {
+      "quantity": "synthetic unit",
+      "objective": "synthetic cost"
+    }
+  },
+  "variables": [
+    {
+      "name": "p_1",
+      "symbol": "p_1",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 20,
+      "unit": "quantity",
+      "meaning": "day 1 production quantity (occurs after day 1 demand per A1)",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "p_2",
+      "symbol": "p_2",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 20,
+      "unit": "quantity",
+      "meaning": "day 2 production quantity (occurs after day 2 demand per A1)",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "p_3",
+      "symbol": "p_3",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 20,
+      "unit": "quantity",
+      "meaning": "day 3 production quantity (occurs after day 3 demand per A1)",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "h_1",
+      "symbol": "h_1",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 20,
+      "unit": "quantity",
+      "meaning": "end-of-day 1 inventory",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "h_2",
+      "symbol": "h_2",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 20,
+      "unit": "quantity",
+      "meaning": "end-of-day 2 inventory",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "h_3",
+      "symbol": "h_3",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 20,
+      "unit": "quantity",
+      "meaning": "end-of-day 3 inventory",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    }
+  ],
+  "objectives": [
+    {
+      "name": "total_production_cost",
+      "sense": "minimize",
+      "weight": 1.0,
+      "unit": "synthetic cost",
+      "source": "deterministic synthetic fixture",
+      "coefficients": {
+        "p_1": 3.0,
+        "p_2": 1.0,
+        "p_3": 3.0
+      },
+      "constant": 0.0
+    }
+  ],
+  "constraints": {
+    "groups": [
+      {
+        "name": "balance_1",
+        "type": "equal",
+        "hard": true,
+        "rhs": 0.0,
+        "unit": "quantity",
+        "meaning": "end-of-day 1 balance: h_1 = h_0 + p_1 - d_1 with h_0 = 5, d_1 = 5",
+        "source": "deterministic synthetic fixture",
+        "coefficients": {
+          "h_1": 1.0,
+          "p_1": -1.0
+        }
+      },
+      {
+        "name": "balance_2",
+        "type": "equal",
+        "hard": true,
+        "rhs": -5.0,
+        "unit": "quantity",
+        "meaning": "end-of-day 2 balance: h_2 = h_1 + p_2 - d_2 with d_2 = 5",
+        "source": "deterministic synthetic fixture",
+        "coefficients": {
+          "h_2": 1.0,
+          "h_1": -1.0,
+          "p_2": -1.0
+        }
+      },
+      {
+        "name": "balance_3",
+        "type": "equal",
+        "hard": true,
+        "rhs": -5.0,
+        "unit": "quantity",
+        "meaning": "end-of-day 3 balance: h_3 = h_2 + p_3 - d_3 with d_3 = 5",
+        "source": "deterministic synthetic fixture",
+        "coefficients": {
+          "h_3": 1.0,
+          "h_2": -1.0,
+          "p_3": -1.0
+        }
+      }
+    ]
+  },
+  "solver": {
+    "preferred": "scipy_highs",
+    "time_limit_seconds": 30.0,
+    "mip_gap": 0.0,
+    "threads": null,
+    "allow_fallback": true,
+    "allow_commercial": false,
+    "enumeration_limit": 200000
+  },
+  "baseline": {
+    "enabled": true,
+    "method": "explicit",
+    "random_seed": 20260816,
+    "iterations": 1000,
+    "values": {
+      "p_1": 5.0,
+      "p_2": 5.0,
+      "p_3": 0.0,
+      "h_1": 5.0,
+      "h_2": 5.0,
+      "h_3": 0.0
+    }
+  },
+  "analysis": {
+    "sensitivity": [
+      {
+        "kind": "constraint_rhs",
+        "name": "balance_2",
+        "values": [
+          -4.0,
+          -5.0,
+          -6.0
+        ]
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "pessimistic",
+        "constraint_rhs": {
+          "balance_2": -6.0
+        }
+      },
+      {
+        "name": "baseline",
+        "constraint_rhs": {
+          "balance_2": -5.0
+        }
+      },
+      {
+        "name": "optimistic",
+        "constraint_rhs": {
+          "balance_2": -4.0
+        }
+      }
+    ],
+    "multiobjective": false
+  },
+  "output": {
+    "save_solution": true,
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

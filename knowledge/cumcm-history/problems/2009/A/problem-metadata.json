@@ -1,0 +1,85 @@
+{
+  "stable_id": "CUMCM-2009-A",
+  "year": "2009",
+  "problem_code": "A",
+  "title": "制动器试验台的控制方法分析",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "group": "undergraduate",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 6,
+  "real_world_background": "2009高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nA题 制动器试验台的控制方法分析\n汽车的行车制动器（以下简称制动器）联接在车轮上，它的作用是在行驶时使车辆减速或者停止。制动器的设计是车辆设计中最重要的环节之一，直接影响着人身和车辆的安全。为了检验设计的优劣，必须进行相应的测试。",
+  "taxonomy_tags": [
+    "comprehensive_evaluation",
+    "control",
+    "optimization",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "transportation",
+    "sports",
+    "physics_engineering"
+  ],
+  "baseline_methods": [
+    "等权线性加权",
+    "单指标排序",
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "等权基线",
+    "熵权/CRITIC+TOPSIS",
+    "可行基线方案",
+    "约束优化"
+  ],
+  "validation_methods": [
+    "权重扰动",
+    "方法间排序一致性",
+    "指标方向审计",
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/2009/A2009.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2009高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nA题 制动器试验台的控制方法分析\n汽车的行车制动器（以下简称制动器）联接在车轮上，它的作用是在行驶时使车辆减速或者停止。制动器的设计是车辆设计中最重要的环节之一，直接影响着人身和车辆的安全。为了检验设计的优劣，必须进行相应的测试。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 1,
+  "competition_72h_risk": "high",
+  "difficulty_score": 4,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2009/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

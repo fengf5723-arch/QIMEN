@@ -1,0 +1,4 @@
+interface:
+  display_name: "立论·论文写作"
+  short_description: "依据已验证结果与作者确认撰写数学建模论文，保持数字和结论可追溯。"
+  default_prompt: "请使用 $qimen-argument 根据已验证结果和我的确认撰写建模论文。"

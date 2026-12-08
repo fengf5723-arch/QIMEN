@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "contract_id": "HUASHU-Q1-PRE-PHYSICAL-MEDIUM",
+  "problem_id": "HUASHUCUP-2026-A",
+  "scope": "Historical fragment-as-node interpretation preserved as failure evidence",
+  "object_levels": {
+    "data_record": {
+      "definition": "One row in the official attachment.",
+      "identity_semantics": "Row identity only."
+    },
+    "physical_entity": {
+      "definition": "One complete conductive medium A.",
+      "identity_semantics": "Historically and incorrectly assumed to be one-to-one with a row."
+    },
+    "representation_fragment": {
+      "definition": "One in-box cylindrical fragment represented by a row.",
+      "identity_semantics": "Each fragment was treated as a distinct medium."
+    },
+    "algorithm_node": {
+      "definition": "One node in the conductivity graph.",
+      "identity_semantics": "One node per fragment row."
+    }
+  },
+  "mappings": [
+    {"from_level": "data_record", "to_level": "representation_fragment", "cardinality": "one_to_one", "rule": "Read each attachment row as one in-box fragment."},
+    {"from_level": "representation_fragment", "to_level": "physical_entity", "cardinality": "one_to_one", "rule": "Historical assumption: every fragment is a distinct PhysicalMedium."},
+    {"from_level": "representation_fragment", "to_level": "algorithm_node", "cardinality": "one_to_one", "rule": "Create one graph node per fragment."}
+  ],
+  "identity_rules": [
+    {"rule_id": "OLD-ID-001", "condition": "Two rows are distinct records.", "consequence": "No mandatory identity edge is created.", "evidence_refs": ["artifacts/pre-physical-medium-migration.json"]}
+  ],
+  "boundary_semantics": {
+    "physical_boundary": "The two x electrode faces remain distinct.",
+    "representation_transform": "Use supplied in-box fragments without global periodic image generation.",
+    "prohibited_inferences": ["Do not add global torus contacts between different fragments."]
+  },
+  "algorithm_semantics": {
+    "node_represents": "representation_fragment",
+    "identity_edge_policy": "No identity restoration.",
+    "relation_edge_policy": "Only geometric contact edges at the stated threshold."
+  },
+  "assumptions": [
+    {
+      "assumption_id": "OLD-A-RECORD-EQUALS-ENTITY",
+      "statement": "Every attachment row is a complete distinct PhysicalMedium.",
+      "rationale": "Convenient direct graph construction; not justified by the truncation rule.",
+      "criticality": "P0",
+      "sensitivity_requirement": "Must compare against identity-restored semantics."
+    }
+  ],
+  "ambiguity_registry_ref": "ambiguity-registry.json",
+  "evidence_refs": ["artifacts/pre-physical-medium-migration.json"],
+  "metadata": {"archive_phase": "PRE_PHYSICAL_MEDIUM_MIGRATION"}
+}

@@ -1,0 +1,29 @@
+{
+  "name": "qimen-competition",
+  "version": "1.0.0",
+  "description": "QIMEN / thesis 1.0.0 正式安装版：支持 2026 APMCM 25页正文上限与第2页目录页（LaTeX/Typst 双模板）、一键 qimen paper qa 联合门禁、零漂移学术去 AI 味自然度校验（支持 .tex/.md/.docx、--profile competition|thesis、表格长句与著者-出版年引文硬锁）、独立图件质检（qimen figure audit）、自定义脚本伴生清单（qimen manifest collect [--verify]）与规范交付打包防漂移（qimen delivery pack），并补齐英文赛全技能豁免、物理与工业数据五大体检陷阱、零特征进度模板基线门及独立对抗式科学审查。",
+  "author": {
+    "name": "奇门本地安装"
+  },
+  "skills": "./skills/",
+  "keywords": [
+    "数学建模",
+    "国赛",
+    "奇门",
+    "论文",
+    "QIMEN"
+  ],
+  "interface": {
+    "displayName": "QIMEN / thesis 1.0.0 · 正式版",
+    "shortDescription": "1.0.0 正式版：2026 APMCM 25页正文上限/目录页、.tex/.md/.docx 零漂移去 AI 味（competition|thesis）、一键 paper qa/图件质检/伴生清单/封卷",
+    "longDescription": "协助作者探索数学解释、完成基线、代码、验证与论文修订。包含 12 个前端 Skill 与 1 个排版后端。工科及数学毕业论文分流至同仓 thesis。实际工具、依赖和调用能力由宿主提供；源码修改不会自动更新安装版。",
+    "developerName": "奇门本地安装",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": [
+      "使用奇门，按竞赛模式分析题目与附件，并安排下一步。",
+      "使用奇门比较当前赛题，给出选题建议。",
+      "使用奇门审查论文的数字、图表与证据一致性。"
+    ]
+  }
+}

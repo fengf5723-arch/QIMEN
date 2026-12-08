@@ -1,0 +1,4 @@
+interface:
+  display_name: "立模·建模设计"
+  short_description: "审查数据与模型前提，比较候选方案并设计独立验证和敏感性分析。"
+  default_prompt: "请使用 $qimen-modeling 审查数据并设计模型、基线和验证方案。"

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/project-state.schema.json",
+  "title": "CUMCM project state",
+  "type": "object",
+  "required": ["state_version", "project_name", "current_state", "updated_at", "reason", "evidence", "completion", "history"],
+  "properties": {
+    "state_version": {"const": 1},
+    "project_name": {"type": "string"},
+    "current_state": {
+      "enum": [
+        "INTAKE", "PROBLEM_PARSED", "DATA_AUDITED", "BASELINE_READY", "MODEL_SELECTED",
+        "IMPLEMENTED", "VALIDATED", "PAPER_DRAFTED", "REVIEWED", "SUBMISSION_READY"
+      ]
+    },
+    "updated_at": {"type": "string"},
+    "reason": {"type": "string"},
+    "evidence": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "completion": {
+      "type": "object",
+      "properties": {
+        "materials_registered": {"type": "boolean"},
+        "mode_confirmed": {"type": "boolean"},
+        "questions_mapped": {"type": "boolean"},
+        "constraints_recorded": {"type": "boolean"},
+        "data_audit_recorded": {"type": "boolean"},
+        "baseline_defined": {"type": "boolean"},
+        "model_selected": {"type": "boolean"},
+        "validation_designed": {"type": "boolean"},
+        "code_run": {"type": "boolean"},
+        "experiment_registered": {"type": "boolean"},
+        "outputs_generated": {"type": "boolean"},
+        "validation_completed": {"type": "boolean"},
+        "paper_traceable": {"type": "boolean"},
+        "strict_review_completed": {"type": "boolean"},
+        "submission_checks_completed": {"type": "boolean"},
+        "compliance_checked": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["timestamp", "from_state", "to_state", "reason", "evidence"],
+        "properties": {
+          "timestamp": {"type": "string"},
+          "from_state": {"type": ["string", "null"]},
+          "to_state": {"type": "string"},
+          "reason": {"type": "string", "minLength": 1},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "actor": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

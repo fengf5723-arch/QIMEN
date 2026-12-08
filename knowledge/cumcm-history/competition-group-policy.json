@@ -1,0 +1,35 @@
+{
+  "corrected_problem_records": 129,
+  "enum": [
+    "undergraduate",
+    "vocational_college",
+    "historical_mixed",
+    "unknown"
+  ],
+  "failure_rule": "ambiguous years or codes remain unknown and cannot enter formal ranking",
+  "formal_undergraduate_ranking_rule": "competition_group == undergraduate",
+  "generated_at": "2026-08-02T15:06:45+00:00",
+  "group_counts": {
+    "historical_mixed": 14,
+    "undergraduate": 61,
+    "vocational_college": 54
+  },
+  "policy_version": "1.0",
+  "rules": [
+    {
+      "A_B": "historical_mixed",
+      "other": "unknown",
+      "years": "1992-1998"
+    },
+    {
+      "A_B": "undergraduate",
+      "C_D": "vocational_college",
+      "years": "1999-2018"
+    },
+    {
+      "A_B_C": "undergraduate",
+      "D_E": "vocational_college",
+      "years": "2019-2025"
+    }
+  ]
+}

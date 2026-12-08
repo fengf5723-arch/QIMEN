@@ -1,0 +1,16 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2003-A-Q1,CUMCM-2003-A,评价,"[""scores_and_interpretation"", ""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2003-A-Q2,CUMCM-2003-A,建立；估计,"[""future_predictions"", ""model_definition_and_results""]",[],"[""forecasting""]",fully_supported
+CUMCM-2003-A-Q3,CUMCM-2003-A,建立,"[""future_predictions"", ""model_definition_and_results""]",[],"[""forecasting""]",fully_supported
+CUMCM-2003-A-Q4,CUMCM-2003-A,建立；分析；计算；解释；判断,"[""future_predictions"", ""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]","[""CUMCM-2003-A-Q3""]","[""forecasting"", ""multi_stage_hybrid"", ""statistical_inference""]",fully_supported
+CUMCM-2003-B-Q1,CUMCM-2003-B,1.总运量（吨公里）最小，同时出动最少的卡车，从而运输成本最小；,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2003-B-Q2,CUMCM-2003-B,建立；给出,"[""model_definition_and_results""]",[],"[""multi_stage_hybrid""]",fully_supported
+CUMCM-2003-C-Q1,CUMCM-2003-C,评价,"[""scores_and_interpretation"", ""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2003-C-Q2,CUMCM-2003-C,建立；估计,"[""future_predictions"", ""model_definition_and_results""]",[],"[""forecasting""]",fully_supported
+CUMCM-2003-C-Q3,CUMCM-2003-C,建立；分析；计算；解释；判断,"[""future_predictions"", ""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]","[""CUMCM-2003-C-Q2""]","[""forecasting"", ""multi_stage_hybrid"", ""statistical_inference""]",fully_supported
+CUMCM-2003-D-Q1,CUMCM-2003-D,估计；给出,"[""model_definition_and_results""]",[],"[""routing"", ""descriptive_statistics"", ""spatial_analysis"", ""multi_stage_hybrid""]",unsupported
+CUMCM-2003-D-Q2,CUMCM-2003-D,"4. 若流速沿离岸边距离为连续分布, 例如
+或你们认为合适的连续分布，如何处理这个问题。
+用普通人能懂的语言，给有意参加竞渡的游泳爱好者写一份竞渡策略的短文。
+你们的模型还可能有什么其他的应用？
+抢渡长江路线图 抢渡长江竞赛现场","[""model_definition_and_results""]",[],"[""descriptive_statistics"", ""routing""]",fully_supported

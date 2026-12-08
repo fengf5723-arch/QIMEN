@@ -1,0 +1,74 @@
+{
+  "stable_id": "CUMCM-2016-C",
+  "year": "2016",
+  "problem_code": "C",
+  "title": "电池剩余放电时间预测",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-AB-CD-2010-2018",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 3,
+  "real_world_background": "2016年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nC题 电池剩余放电时间预测\n铅酸电池作为电源被广泛用于工业、军事、日常生活中。在铅酸电池以恒定电流强度放电过程中，电压随放电时间单调下降，直到额定的最低保护电压（Um，本题中为9V）。从充满电开始放电，电压随时间变化的关系称为放电曲线。",
+  "taxonomy_tags": [
+    "forecasting"
+  ],
+  "field_tags": [
+    "industry"
+  ],
+  "baseline_methods": [
+    "Last Value",
+    "Historical Mean",
+    "Drift",
+    "Seasonal Naive"
+  ],
+  "candidate_models": [
+    "朴素预测基线",
+    "时间序列或监督学习预测"
+  ],
+  "validation_methods": [
+    "按时间顺序留出",
+    "Rolling-origin回测",
+    "与朴素基线同起点比较"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/2016/CUMCM2016Problems.rar!/CUMCM-2016C-Chinese.rar!/CUMCM2016-Problem-C-Chinese-version.docx"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2016年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nC题 电池剩余放电时间预测\n铅酸电池作为电源被广泛用于工业、军事、日常生活中。在铅酸电池以恒定电流强度放电过程中，电压随放电时间单调下降，直到额定的最低保护电压（Um，本题中为9V）。从充满电开始放电，电压随时间变化的关系称为放电曲线。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 1,
+  "competition_72h_risk": "low",
+  "difficulty_score": 1,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2016/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

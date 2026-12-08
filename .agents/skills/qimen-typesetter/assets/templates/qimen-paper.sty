@@ -1,0 +1,35 @@
+% QIMEN 自写样式（MIT）；借鉴 MMCStyle 与 CUMCMThesis 的层级、图注和摘要布局。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{qimen-paper}[2026/10/22 Paper formatting]
+\RequirePackage{fancyhdr}
+\RequirePackage{caption}
+\RequirePackage{enumitem}
+\RequirePackage{multirow}
+\RequirePackage{siunitx}
+\RequirePackage{xurl}
+\RequirePackage{listings}
+\RequirePackage[numbers,square]{gbt7714}
+\providecommand{\teamnumber}{MC0000}
+% 单位里的汉字不能走 Times New Roman，否则日志报缺字。数字仍用正文西文字体。
+\DeclareRobustCommand{\qimenunit}[1]{{\ifdefined\songti\songti\fi #1}}
+\DeclareSIUnit{\piece}{\qimenunit{件}}
+\DeclareSIUnit{\qday}{\qimenunit{天}}
+\sisetup{group-digits=none,per-mode=symbol,mode=text}
+\captionsetup{font=small,labelfont=bf,labelsep=space,format=hang}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+\lstset{breaklines=true,columns=fullflexible,basicstyle=\ttfamily\small,showstringspaces=false}
+\setlength{\emergencystretch}{2em}
+\setlength{\headheight}{15pt}
+% 2026 MathorCup 大数据赛论文不能有页眉（规范一.3）。页码只在正文页脚居中。
+\fancypagestyle{qimenbody}{%
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\newcommand{\qimenbody}{\clearpage\pagenumbering{arabic}\pagestyle{qimenbody}}
+\bibliographystyle{gbt7714-numeric}
+\endinput

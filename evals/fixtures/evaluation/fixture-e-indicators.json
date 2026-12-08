@@ -1,0 +1,34 @@
+{
+  "indicators": [
+    {
+      "indicator_id": "reliability",
+      "name": "可靠性",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "comfort",
+      "name": "舒适度",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "complaints",
+      "name": "投诉率",
+      "direction": "negative",
+      "unit": "%",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-08-28T12:46:08.479180+00:00",
+  "backend": "matplotlib",
+  "backend_version": "3.11.1",
+  "python_version": "3.13.5",
+  "profile": {
+    "name": "competition_single_column",
+    "width_mm": 89.0,
+    "height_mm": 62.0,
+    "minimum_text_pt": 5.5
+  },
+  "outputs": [
+    {
+      "path": "FIG-01.svg",
+      "format": "svg",
+      "sha256": "7869bfd474f12a2ab1862f1854cb8656a3844e4d2caaac1db47e250fd703d666",
+      "bytes": 9024
+    },
+    {
+      "path": "FIG-01.pdf",
+      "format": "pdf",
+      "sha256": "d2a43e42d3ae377d9a457d0c428aee5b8257db3336f05de15a55da443afca725",
+      "bytes": 30599
+    },
+    {
+      "path": "FIG-01.png",
+      "format": "png",
+      "sha256": "ee519af4b25907416694b225d2e2b5283e0265ca56f37640182f2e15e1b29241",
+      "bytes": 50531
+    }
+  ],
+  "object_qa": {
+    "passed": true,
+    "findings": [],
+    "metrics": {
+      "profile": "competition_single_column",
+      "canvas_pixels": [
+        350,
+        244
+      ],
+      "figure_size_mm": [
+        89.0,
+        62.0
+      ],
+      "annotation_count": 7,
+      "minimum_annotation_pt": 7.0,
+      "annotation_overlap_count": 0,
+      "rendering_warning_count": 0,
+      "missing_glyph_warning_count": 0
+    }
+  },
+  "bundle_qa": {
+    "passed": true,
+    "findings": [],
+    "metrics": {
+      "formats": [
+        "pdf",
+        "png",
+        "svg"
+      ],
+      "svg_text_nodes": 7,
+      "png_dimensions": [
+        1261,
+        878
+      ],
+      "byte_sizes": {
+        "svg": 9024,
+        "pdf": 30599,
+        "png": 50531
+      }
+    }
+  },
+  "provenance": {
+    "case": "case-c-mechanism",
+    "template_id": "mechanism-strategy",
+    "panel_data": "mechanism-structure (fixture)",
+    "evidence_source": "benchmarks/visual-evidence fixture (mechanism structure)",
+    "fixture": "synthetic seeded demo data, not competition results"
+  }
+}

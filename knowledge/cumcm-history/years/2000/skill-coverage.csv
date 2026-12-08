@@ -1,0 +1,37 @@
+﻿problem_id,dimension,status,reason
+CUMCM-2000-A,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2000-A,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2000-A,baseline,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-A,model_selection,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-A,implementation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-A,validation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-A,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2000-A,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2000-A,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2000-B,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2000-B,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2000-B,baseline,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-B,model_selection,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-B,implementation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-B,validation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-B,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2000-B,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2000-B,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2000-C,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2000-C,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2000-C,baseline,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-C,model_selection,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-C,implementation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-C,validation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2000-C,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2000-C,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2000-C,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2000-D,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2000-D,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2000-D,baseline,requires_domain_expert,核心机理、边界或反演需要领域专家审定：['physical_modeling']
+CUMCM-2000-D,model_selection,requires_domain_expert,核心机理、边界或反演需要领域专家审定：['physical_modeling']
+CUMCM-2000-D,implementation,requires_domain_expert,核心机理、边界或反演需要领域专家审定：['physical_modeling']
+CUMCM-2000-D,validation,requires_domain_expert,核心机理、边界或反演需要领域专家审定：['physical_modeling']
+CUMCM-2000-D,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2000-D,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2000-D,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备

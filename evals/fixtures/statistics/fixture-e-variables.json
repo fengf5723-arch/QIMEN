@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "synthetic_notice": "基于合成测试数据的工程验证结果。",
+  "variables": [
+    {
+      "name": "pair_id",
+      "display_name": "pair_id",
+      "type": "nominal",
+      "role": "identifier",
+      "unit": null,
+      "source": "deterministic synthetic engineering fixture",
+      "reasonable_range": null,
+      "levels": [],
+      "reference_level": null,
+      "encoding": "none",
+      "missing_strategy": "report",
+      "transformation": "none",
+      "include_in_model": false,
+      "exclusion_reason": "paired-observation identifier only"
+    },
+    {
+      "name": "before",
+      "display_name": "before",
+      "type": "continuous",
+      "role": "outcome",
+      "unit": "synthetic_unit",
+      "source": "deterministic synthetic engineering fixture",
+      "reasonable_range": null,
+      "levels": [],
+      "reference_level": null,
+      "encoding": "numeric",
+      "missing_strategy": "report",
+      "transformation": "none",
+      "include_in_model": true,
+      "exclusion_reason": null
+    },
+    {
+      "name": "after",
+      "display_name": "after",
+      "type": "continuous",
+      "role": "outcome",
+      "unit": "synthetic_unit",
+      "source": "deterministic synthetic engineering fixture",
+      "reasonable_range": null,
+      "levels": [],
+      "reference_level": null,
+      "encoding": "numeric",
+      "missing_strategy": "report",
+      "transformation": "none",
+      "include_in_model": true,
+      "exclusion_reason": null
+    }
+  ]
+}

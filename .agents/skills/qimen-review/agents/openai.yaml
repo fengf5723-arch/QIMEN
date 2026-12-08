@@ -1,0 +1,4 @@
+interface:
+  display_name: "验章·论文审查"
+  short_description: "检查论文答题完整性、数字一致性、证据与推断边界，提出具体修改意见。"
+  default_prompt: "请使用 $qimen-review 审查论文的错误、遗漏和证据一致性。"

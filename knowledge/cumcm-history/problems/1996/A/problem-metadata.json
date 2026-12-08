@@ -1,0 +1,75 @@
+{
+  "stable_id": "CUMCM-1996-A",
+  "year": "1996",
+  "problem_code": "A",
+  "title": "最优捕鱼策略",
+  "competition_group": "historical_mixed",
+  "competition_group_evidence": {
+    "group": "historical_mixed",
+    "rule_id": "CUMCM-PRE-GROUP-1992-1998",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1992-1998 年赛题按历史混合组别处理，不把现代本科/专科划分回推。",
+    "classification_basis": "historical_mixed_pre_group_policy"
+  },
+  "question_count": 2,
+  "real_world_background": "A 题 最优捕鱼策略\n为了保护人类赖以生存的自然环境,可再生资源(如渔业.林业资源)的开发必须适度. 一种\n合理\\简化的策略是,在实现可持续收获的前提下,追求最大的产量或最佳效益.\n考虑对某种鱼( 鱼)的最优捕捞策略:\n假设这种鱼分 4 个年龄组,称 1 龄鱼,…,4 龄鱼.各年龄组每条鱼的平均重量分别为\n5.07,11.55,17.86,22.99(克) ,各年龄组鱼的自然死亡率为 0.8(1/年),这种鱼为季节性集中产\n卵繁殖,平均每条 4 龄鱼的产卵量为 1.109*10\n5\n(个),3 龄鱼的产卵量为这个数的一半,2 龄鱼和 1\n龄鱼不产卵,产卵和孵化期为每年的最后4个月, 卵孵化并成活为1龄鱼,成活率(1龄鱼条数与\n产卵总量 n 之比)为 () n+×\n× 11\n11\n1022.1\n1022.1 。渔业管理部门规定,每年只允许在产卵孵化期前的 8 个月内进行捕捞作业. 如果每年投入的\n捕捞能力(如渔船数\\下网次数等)固定不变, 这时单位时间捕捞量将与各年龄组鱼群条数成正比,\n比例系数不妨称捕捞强度系数. 通常使用 13mm 网眼的拉网,这种网只能捕捞 3 龄鱼和 4 龄鱼,其\n两个捕捞强度系数之比为 0.42:1. 渔业上称这种方式为固定努力量捕捞.\n1）建立数学模型分析如何实现可持续捕获(即每年开始捕捞时渔场中个年龄组鱼群条数不\n变), 并且在此前提条件下得到最高的年收获量(捕捞总重量).\n2）某渔业公司承包这种鱼的捕捞业务 5 年, 合同要求 5 年后鱼群的生产能力不能受到太大\n破坏. 已知承包时个年龄组鱼群的数量分别为: 122, 29.7, 10.1, 3.29(*109 条), 如果仍用固\n定努力量的捕捞方式,该公司应采取怎样的策略才能使总收获量最高.\n（北京师范大学 刘来福提供）",
+  "taxonomy_tags": [
+    "optimization"
+  ],
+  "field_tags": [
+    "environment",
+    "industry",
+    "public_management"
+  ],
+  "baseline_methods": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "可行基线方案",
+    "约束优化"
+  ],
+  "validation_methods": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/1992-2000/赛题_中文1992_2000.pdf"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "A 题 最优捕鱼策略\n为了保护人类赖以生存的自然环境,可再生资源(如渔业.林业资源)的开发必须适度. 一种\n合理\\简化的策略是,在实现可持续收获的前提下,追求最大的产量或最佳效益.\n考虑对某种鱼( 鱼)的最优捕捞策略:\n假设这种鱼分 4 个年龄组,称 1 龄鱼,…,4 龄鱼.各年龄组每条鱼的平均重量分别为\n5.07,11.55,17.86,22.99(克) ,各年龄组鱼的自然死亡率为 0.8(1/年),这种鱼为季节性集中产\n卵繁殖,平均每条 4 龄鱼的产卵量为 1.109*1"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "low",
+  "difficulty_score": 1,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/1996/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

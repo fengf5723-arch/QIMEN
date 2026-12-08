@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/project-input.schema.json",
+  "title": "CUMCM project input",
+  "type": "object",
+  "required": ["project_name", "mode", "current_stage", "privacy"],
+  "properties": {
+    "project_name": {"type": "string", "minLength": 1},
+    "competition": {"type": "string"},
+    "competition_year": {
+      "oneOf": [{"type": "integer", "minimum": 1980, "maximum": 2100}, {"type": "null"}]
+    },
+    "mode": {
+      "enum": ["learning", "competition", "analysis", "data", "coding", "paper", "review", "postmortem"]
+    },
+    "execution_profile": {
+      "enum": ["RESEARCH_MODE", "COMPETITION_MODE", "RELEASE_MODE"]
+    },
+    "problem_files": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "data_files": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "selected_questions": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "deadline": {
+      "oneOf": [{"type": "string", "format": "date-time"}, {"type": "null"}]
+    },
+    "preferred_language": {"enum": ["python", "matlab", "unspecified"]},
+    "available_software": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "available_solvers": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "team_roles": {"type": "array", "items": {"type": "string"}},
+    "current_stage": {
+      "enum": [
+        "INTAKE", "PROBLEM_PARSED", "DATA_AUDITED", "BASELINE_READY", "MODEL_SELECTED",
+        "IMPLEMENTED", "VALIDATED", "PAPER_DRAFTED", "REVIEWED", "SUBMISSION_READY"
+      ]
+    },
+    "privacy": {"enum": ["private", "team", "public"]},
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": false
+}

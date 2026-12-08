@@ -1,0 +1,78 @@
+{
+  "stable_id": "CUMCM-2014-A",
+  "year": "2014",
+  "problem_code": "A",
+  "title": "嫦娥三号软着陆轨道设计与控制策略",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "group": "undergraduate",
+    "rule_id": "CUMCM-AB-CD-2010-2018",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 3,
+  "real_world_background": "2014高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nA题 嫦娥三号软着陆轨道设计与控制策略\n嫦娥三号于2013年12月2日1时30分成功发射，12月6日抵达月球轨道。嫦娥三号在着陆准备轨道上的运行质量为2.4t，其安装在下部的主减速发动机能够产生1500N到7500N的可调节推力，其比冲（即单位质量的推进剂产生的推力）为2940m/s，可以满足调整速度的控制要求。在四周安装有姿态调整发动机，在给定主减速发动机的推力方向后，能够自动通过多个发动机的脉冲组合实现各种姿态的调整控制。",
+  "taxonomy_tags": [
+    "control",
+    "optimization",
+    "spatial_analysis",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "industry",
+    "energy"
+  ],
+  "baseline_methods": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "可行基线方案",
+    "约束优化",
+    "空间插值/空间统计"
+  ],
+  "validation_methods": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/2014/http___www.mcm.edu.cn_problem_2014_cumcm2014problems.rar!/A/CUMCM-2014A-Chinese.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2014高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nA题 嫦娥三号软着陆轨道设计与控制策略\n嫦娥三号于2013年12月2日1时30分成功发射，12月6日抵达月球轨道。嫦娥三号在着陆准备轨道上的运行质量为2.4t，其安装在下部的主减速发动机能够产生1500N到7500N的可调节推力，其比冲（即单位质量的推进剂产生的推力）为2940m/s，可以满足调整速度的控制要求。在四周安装有姿态调整发动机，在给定主减速发动机的推力方向后，能够自动通"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 4,
+  "competition_72h_risk": "medium",
+  "difficulty_score": 3,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2014/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

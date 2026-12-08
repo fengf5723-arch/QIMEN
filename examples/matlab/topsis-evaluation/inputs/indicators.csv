@@ -1,0 +1,5 @@
+indicator,direction,weight
+output,benefit,0.40
+cost,cost,0.30
+delay,cost,0.20
+score,benefit,0.10

@@ -1,0 +1,100 @@
+{
+  "attachment_count": 6,
+  "data_table_count": 12,
+  "missing_materials": [],
+  "official_problem_count": 4,
+  "primary_model_needs": [
+    [
+      "稳健描述统计",
+      2
+    ],
+    [
+      "分布可视化",
+      2
+    ],
+    [
+      "规则调度基线",
+      2
+    ],
+    [
+      "整数规划调度",
+      2
+    ],
+    [
+      "空间插值/空间统计",
+      1
+    ],
+    [
+      "图指标与网络模型",
+      1
+    ],
+    [
+      "朴素预测基线",
+      1
+    ],
+    [
+      "时间序列或监督学习预测",
+      1
+    ],
+    [
+      "整数规划",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "descriptive_statistics",
+      2
+    ],
+    [
+      "scheduling",
+      2
+    ],
+    [
+      "spatial_analysis",
+      1
+    ],
+    [
+      "graph_theory",
+      1
+    ],
+    [
+      "forecasting",
+      1
+    ],
+    [
+      "integer_programming",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "量纲与边界检查",
+      3
+    ],
+    [
+      "极端情景与独立复算",
+      3
+    ],
+    [
+      "按时间顺序留出",
+      1
+    ],
+    [
+      "Rolling-origin回测",
+      1
+    ],
+    [
+      "与朴素基线同起点比较",
+      1
+    ]
+  ],
+  "question_count": 13,
+  "representative_problem": "CUMCM-2011-C",
+  "skill_coverage": {
+    "fully_supported": 3,
+    "unsupported": 1
+  },
+  "typical_difficulty": "low",
+  "year": "2011"
+}

@@ -1,0 +1,31 @@
+{
+  "profile_version": "portable-example-1",
+  "synthetic_template": true,
+  "author_understanding": {
+    "status": "author_confirmation_required",
+    "strengths": [],
+    "reachable_task_tags": [],
+    "requires_deliberate_learning": [],
+    "not_confirmed": [],
+    "rule": "The author must fill and confirm this section; the system must not infer it."
+  },
+  "system_execution": {
+    "supported_workflows": ["prediction", "optimization", "evaluation", "statistics", "paper_strategy"],
+    "supported_task_tags": [],
+    "partially_supported": [],
+    "unsupported_by_default": [],
+    "rule": "Runtime support must be backed by code, checks, evidence, and failure paths."
+  },
+  "combined_capability": {
+    "active_selection_mode": "training",
+    "selection_modes": {
+      "training": "Expose capability gaps while preserving completion.",
+      "competition": "Prioritize completion, validation, and a 72-hour paper loop."
+    },
+    "ranking_rule": "Use only disclosed evidence dimensions; no problem-code preference.",
+    "competition_hours": 72,
+    "hard_stops": ["group mismatch", "missing attachment", "no baseline", "no validation", "author cannot explain"],
+    "confirmation_owner": "author"
+  }
+}
+

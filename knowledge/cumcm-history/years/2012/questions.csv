@@ -1,0 +1,13 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2012-A-Q1,CUMCM-2012-A,分析,"[""scores_and_interpretation""]",[],"[""statistical_inference""]",fully_supported
+CUMCM-2012-A-Q2,CUMCM-2012-A,2. 根据酿酒葡萄的理化指标和葡萄酒的质量对这些酿酒葡萄进行分级。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2012-A-Q3,CUMCM-2012-A,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2012-A-Q4,CUMCM-2012-A,分析,"[""scores_and_interpretation""]",[],[],partially_supported
+CUMCM-2012-B-Q1,CUMCM-2012-B,问题1：请根据山西省大同市的气象数据，仅考虑贴附安装方式，选定光伏电池组件，对小屋（见附件2）的部分外表面进行铺设，并根据电池组件分组数量和容量，选配相应的逆变器的容量和数量。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2012-B-Q2,CUMCM-2012-B,问题2：电池板的朝向与倾角均会影响到光伏电池的工作效率，请选择架空方式安装光伏电池，重新考虑问题1。,"[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2012-B-Q1""]",[],partially_supported
+CUMCM-2012-B-Q3,CUMCM-2012-B,给出；设计,"[""parameter_estimates"", ""computed_quantities""]","[""CUMCM-2012-B-Q2""]","[""optimization""]",fully_supported
+CUMCM-2012-C-Q1,CUMCM-2012-C,1．根据病人基本信息，对发病人群进行统计描述。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2012-C-Q2,CUMCM-2012-C,建立,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2012-C-Q3,CUMCM-2012-C,3．查阅和搜集文献中有关脑卒中高危人群的重要特征和关键指标，结合1、2中所得结论，对高危人群提出预警和干预的建议方案。,"[""decision_plan"", ""evidence_based_recommendations""]",[],"[""decision""]",fully_supported
+CUMCM-2012-D-Q1,CUMCM-2012-D,"(1) 机器人从O(0, 0)出发，O→A、O→B、O→C和O→A→B→C→O的最短路径。","[""question_specific_quantitative_or_explanatory_output""]",[],"[""routing""]",fully_supported
+CUMCM-2012-D-Q2,CUMCM-2012-D,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported

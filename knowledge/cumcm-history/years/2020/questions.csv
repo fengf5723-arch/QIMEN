@@ -1,0 +1,19 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2020-A-Q1,CUMCM-2020-A,建立；给出,"[""model_definition_and_results""]",[],"[""spatial_analysis""]",unsupported
+CUMCM-2020-A-Q2,CUMCM-2020-A,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2020-A-Q3,CUMCM-2020-A,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization"", ""spatial_analysis""]",unsupported
+CUMCM-2020-A-Q4,CUMCM-2020-A,给出,"[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2020-A-Q3""]","[""multi_stage_hybrid"", ""optimization""]",fully_supported
+CUMCM-2020-B-Q1,CUMCM-2020-B,（7）玩家在矿山停留时，可通过挖矿获得资金，挖矿一天获得的资金量称为基础收益。如果挖矿，消耗的资源数量为基础消耗量的倍；如果不挖矿，消耗的资源数量为基础消耗量。到达矿山当天不能挖矿。沙暴日也可挖矿。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2020-B-Q2,CUMCM-2020-B,建立；给出；确定,"[""decision_plan"", ""model_definition_and_results""]",[],"[""spatial_analysis"", ""optimization""]",unsupported
+CUMCM-2020-C-Q1,CUMCM-2020-C,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2020-C-Q2,CUMCM-2020-C,分析,"[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2020-C-Q1""]",[],partially_supported
+CUMCM-2020-C-Q3,CUMCM-2020-C,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""classification""]",partially_supported
+CUMCM-2020-D-Q1,CUMCM-2020-D,"问题1．附件1中的表level是工件1在水平状态下的测量数据，其轮廓线如图4所示，请标注出轮廓线的各项参数值：槽口宽度（如等）、圆弧半径（如等）、圆心之间的距离（如等）、圆弧的长度、水平线段的长度（如等）、斜线线段的长度、斜线与水平线之间的夹角（如等）和人字形线的高度（）。
+图4 工件1在水平状态下测量的轮廓线","[""parameter_estimates""]",[],[],partially_supported
+CUMCM-2020-D-Q2,CUMCM-2020-D,计算；给出,"[""parameter_estimates"", ""computed_quantities""]","[""CUMCM-2020-D-Q1""]",[],partially_supported
+CUMCM-2020-D-Q3,CUMCM-2020-D,问题3．在对工件作多次检测时，工件每次放置的角度、测量的起点和终点都会有偏差，这导致了每次测量实际是对整个工件中的某一部分进行检测。附件2提供了对工件2的10次测量数据，请基于这些数据完成：(1) 每次测量时工件2的倾斜角度；(2) 标注出工件2轮廓线的各项参数值（同问题1）；(3) 画出工件2的完整轮廓线。,"[""parameter_estimates""]","[""CUMCM-2020-D-Q1""]",[],partially_supported
+CUMCM-2020-D-Q4,CUMCM-2020-D,问题4．为了更准确地标注出工件2的各项参数值，附件3和附件4分别提供了工件2关于圆和角的9次局部测量数据，请利用这些数据修正问题3的结论，并对该工件的完整轮廓线作进一步修正。,"[""parameter_estimates""]","[""CUMCM-2020-D-Q3""]","[""multi_stage_hybrid""]",fully_supported
+CUMCM-2020-E-Q1,CUMCM-2020-E,分析；建立,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2020-E-Q2,CUMCM-2020-E,建立,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2020-E-Q3,CUMCM-2020-E,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2020-E-Q4,CUMCM-2020-E,确定,"[""decision_plan""]","[""CUMCM-2020-E-Q3""]","[""decision"", ""optimization""]",fully_supported

@@ -1,0 +1,15 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2014-A-Q1,CUMCM-2014-A,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2014-A-Q2,CUMCM-2014-A,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""control"", ""optimization""]",unsupported
+CUMCM-2014-A-Q3,CUMCM-2014-A,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""control""]",unsupported
+CUMCM-2014-B-Q1,CUMCM-2014-B,建立,"[""parameter_estimates"", ""model_definition_and_results""]",[],"[""multi_stage_hybrid""]",fully_supported
+CUMCM-2014-B-Q2,CUMCM-2014-B,设计；确定,"[""parameter_estimates""]",[],"[""optimization""]",fully_supported
+CUMCM-2014-B-Q3,CUMCM-2014-B,设计；给出,"[""parameter_estimates"", ""model_definition_and_results""]",[],"[""optimization""]",fully_supported
+CUMCM-2014-C-Q1,CUMCM-2014-C,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2014-C-Q2,CUMCM-2014-C,估计,"[""future_predictions"", ""computed_quantities""]",[],"[""forecasting""]",fully_supported
+CUMCM-2014-C-Q3,CUMCM-2014-C,预测,"[""future_predictions""]",[],"[""forecasting""]",fully_supported
+CUMCM-2014-C-Q4,CUMCM-2014-C,预测,"[""future_predictions""]",[],"[""forecasting""]",fully_supported
+CUMCM-2014-D-Q1,CUMCM-2014-D,给出,"[""decision_plan""]",[],[],partially_supported
+CUMCM-2014-D-Q2,CUMCM-2014-D,设计；给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported
+CUMCM-2014-D-Q3,CUMCM-2014-D,计算,"[""computed_quantities""]","[""CUMCM-2014-D-Q2""]","[""optimization""]",fully_supported
+CUMCM-2014-D-Q4,CUMCM-2014-D,给出；计算,"[""computed_quantities""]","[""CUMCM-2014-D-Q3""]",[],partially_supported

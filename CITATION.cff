@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If QIMEN helps your mathematical modeling workflow, reproducible research, or academic publication pipeline, please cite it using this metadata."
+type: software
+title: "QIMEN: Evidence-Driven Mathematical Modeling, Verification, and Publication Engine for AI Agents"
+authors:
+  - name: "QIMEN Contributors"
+version: "1.0.0"
+date-released: "2026-12-08"
+license: Apache-2.0
+repository-code: "https://github.com/fengf5723-arch/QIMEN"
+url: "https://github.com/fengf5723-arch/QIMEN"
+keywords:
+  - mathematical-modeling
+  - ai-agents
+  - agent-skills
+  - reproducible-research
+  - scientific-visualization
+  - latex
+  - typst
+  - cumcm
+  - mcm-icm

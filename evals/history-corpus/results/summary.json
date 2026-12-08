@@ -1,0 +1,53 @@
+{
+  "after": {
+    "baseline_relevance": 1.0,
+    "evidence_traceability": 1.0,
+    "model_candidate_relevance": 1.0,
+    "model_piling_rate": 0.0,
+    "question_dependency_accuracy": 1.0,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 1.0,
+    "task_identification_precision": 1.0,
+    "task_identification_recall": 1.0,
+    "unsupported_capability_precision": 1.0,
+    "validation_plan_coverage": 1.0
+  },
+  "before": {
+    "baseline_relevance": 0.0,
+    "evidence_traceability": 0.0,
+    "model_candidate_relevance": 0.0,
+    "model_piling_rate": 0.0,
+    "question_dependency_accuracy": 0.222222,
+    "retrieval_precision": 1.0,
+    "retrieval_recall": 0.248148,
+    "task_identification_precision": 0.666667,
+    "task_identification_recall": 0.148148,
+    "unsupported_capability_precision": 0.555556,
+    "validation_plan_coverage": 0.0
+  },
+  "case_count": 9,
+  "improvement": {
+    "baseline_relevance": 1.0,
+    "evidence_traceability": 1.0,
+    "model_candidate_relevance": 1.0,
+    "model_piling_rate": 0.0,
+    "question_dependency_accuracy": 0.777778,
+    "retrieval_precision": 0.0,
+    "retrieval_recall": 0.751852,
+    "task_identification_precision": 0.333333,
+    "task_identification_recall": 0.851852,
+    "unsupported_capability_precision": 0.44444399999999995,
+    "validation_plan_coverage": 1.0
+  },
+  "selected_problem_ids": [
+    "CUMCM-2000-A",
+    "CUMCM-2025-E",
+    "CUMCM-2024-C",
+    "CUMCM-2025-A",
+    "CUMCM-2025-C",
+    "CUMCM-2020-A",
+    "CUMCM-2025-D",
+    "CUMCM-2024-A",
+    "CUMCM-2023-A"
+  ]
+}

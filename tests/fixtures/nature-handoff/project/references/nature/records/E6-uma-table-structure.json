@@ -1,0 +1,17 @@
+{
+  "record_id": "E6-uma-table-structure",
+  "record_type": "search-snippet-corroboration",
+  "citation_id": "3GPP TR 38.901 Table 7.4.1-1",
+  "retrieved_at": "2026-09-19T00:00:00+00:00",
+  "retrieval_route": "indexed snippet of an open-access document reproducing the table",
+  "establishes": [
+    "the table columns are scenario, LOS/NLOS, path loss in dB with fc in GHz and d in metres, shadow fading std in dB, and applicability range with parameters"
+  ],
+  "does_not_establish": [
+    "any coefficient value"
+  ],
+  "document_downloaded": false,
+  "raw_vs_normalized": "normalized",
+  "raw_source": "references/nature/raw/academic-search-raw.md",
+  "verification_status": "SNIPPET_ONLY"
+}

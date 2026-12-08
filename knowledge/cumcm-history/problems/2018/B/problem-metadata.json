@@ -1,0 +1,85 @@
+{
+  "stable_id": "CUMCM-2018-B",
+  "year": "2018",
+  "problem_code": "B",
+  "title": "附件1：智能加工系统的组成与作业流程",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "group": "undergraduate",
+    "rule_id": "CUMCM-AB-CD-2010-2018",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 4,
+  "real_world_background": "附件1：智能加工系统的组成与作业流程\n1．系统的场景及实物图说明\n在附图1中，中间设备是自带清洗槽和机械手的轨道式自动引导车RGV，清洗槽每次只能清洗1个物料，机械手臂前端有2个手爪，通过旋转可以先后各抓取1个物料，完成上下料作业。两边排列的是CNC，每台CNC前方各安装有一段物料传送带。右侧为上料传送带，负责为CNC输送生料（未加工的物料）；左边为下料传送带，负责将成料（加工并清洗完成的物料）送出系统。",
+  "taxonomy_tags": [
+    "signal_processing",
+    "scheduling",
+    "classification",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "sports",
+    "industry"
+  ],
+  "baseline_methods": [
+    "原始信号统计量",
+    "简单移动平均",
+    "多数类",
+    "简单阈值规则"
+  ],
+  "candidate_models": [
+    "滤波与频域分析",
+    "规则调度基线",
+    "整数规划调度",
+    "多数类/规则基线",
+    "可解释分类器"
+  ],
+  "validation_methods": [
+    "保留时序的分割验证",
+    "频域/时域交叉检查",
+    "噪声敏感性",
+    "分层留出或交叉验证",
+    "类别不平衡指标",
+    "混淆矩阵"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/2018/CUMCM2018Problems.rar!/2018-B-Chinese/CUMCM-2018-Problem-B-Chinese-Appendix1.doc",
+    "原始下载/2018/CUMCM2018Problems.rar!/2018-B-Chinese/CUMCM-2018-Problem-B-Chinese.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "附件1：智能加工系统的组成与作业流程\n1．系统的场景及实物图说明\n在附图1中，中间设备是自带清洗槽和机械手的轨道式自动引导车RGV，清洗槽每次只能清洗1个物料，机械手臂前端有2个手爪，通过旋转可以先后各抓取1个物料，完成上下料作业。两边排列的是CNC，每台CNC前方各安装有一段物料传送带。右侧为上料传送带，负责为CNC输送生料（未加工的物料）；左边为下料传送带，负责将成料（加工并清洗完成的物料）送出系统。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 5,
+  "competition_72h_risk": "high",
+  "difficulty_score": 4,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2018/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

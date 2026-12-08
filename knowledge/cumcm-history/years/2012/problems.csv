@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2012-A,2012,A,葡萄酒的评价,4,3,2,partially_supported,"[""classification"", ""statistical_inference""]","[""industry""]"
+CUMCM-2012-B,2012,B,太阳能小屋的设计,3,12,2,unsupported,"[""optimization"", ""spatial_analysis""]","[""environment"", ""energy"", ""economics""]"
+CUMCM-2012-C,2012,C,脑卒中发病环境因素分析及干预,3,6,1,fully_supported,"[""decision"", ""time_series""]","[""environment"", ""health_medicine"", ""public_management""]"
+CUMCM-2012-D,2012,D,机器人避障问题,2,0,2,unsupported,"[""routing"", ""spatial_analysis""]","[""general""]"

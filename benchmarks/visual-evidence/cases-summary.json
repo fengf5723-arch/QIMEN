@@ -1,0 +1,26 @@
+[
+  {
+    "case": "case-a-threshold-trend",
+    "plan_audit_all_passed": false,
+    "repair_rounds": 1,
+    "stopped_because": "no actionable findings; figure accepted",
+    "final_paper_value": "HIGH",
+    "final_exemplar_level": "CLOSE"
+  },
+  {
+    "case": "case-b-pareto-constraint",
+    "plan_audit_all_passed": false,
+    "repair_rounds": 1,
+    "stopped_because": "no actionable findings; figure accepted",
+    "final_paper_value": "HIGH",
+    "final_exemplar_level": "CLOSE"
+  },
+  {
+    "case": "case-c-mechanism",
+    "plan_audit_all_passed": false,
+    "repair_rounds": 1,
+    "stopped_because": "no actionable findings; figure accepted",
+    "final_paper_value": "HIGH",
+    "final_exemplar_level": "CLOSE"
+  }
+]

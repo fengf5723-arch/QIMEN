@@ -1,0 +1,165 @@
+{
+  "case_id": "CUMCM-2020-A-Q1-CAPABILITY-PROOF",
+  "case_source": {
+    "problem_title": "2020 A题 炉温曲线",
+    "problem_document": "work/cumcm-history-cache/archives/04ea454f8a1559dac2dc5b7cf599bceb10cd6a0b6f2df55a35ca4450814239dd/files/A/2020A-炉温曲线.docx",
+    "problem_document_sha256": "5c8023b4e2b3c4ca81790c58ba69d56f0f39afe6bc5598d4aa5c0d9be8d0d386",
+    "official_attachment": "work/cumcm-history-cache/archives/04ea454f8a1559dac2dc5b7cf599bceb10cd6a0b6f2df55a35ca4450814239dd/files/A/附件.xlsx",
+    "official_attachment_sha256": "fc42c478d1b37796de5157125d9ea9e33c75d29ba7d7af9885b340fd41ab1e7c",
+    "evidence_map": "knowledge/cumcm-history/problems/2020/A/evidence-map.json",
+    "source_kind": "official_problem_and_attachment"
+  },
+  "case_cleanliness": "PARTIAL",
+  "problem_classification_correct": true,
+  "abstraction_quality": "HIGH",
+  "structure_discovery_value": "HIGH",
+  "solver_family_selected": "NONLINEAR_LEAST_SQUARES",
+  "solver_reasoning_valid": true,
+  "solver_decisions": {
+    "parameter_estimation": {
+      "family": "NONLINEAR_LEAST_SQUARES",
+      "scipy_api": "scipy.optimize.least_squares",
+      "reasoning": [
+        "the objective is explicitly a sum of squared residuals",
+        "the residual vector is available separately from its scalar norm"
+      ],
+      "claim_limit": "bounded local parameter estimate; identifiability and residual replay required"
+    },
+    "trajectory": {
+      "family": "ODE_IVP",
+      "scipy_api": "scipy.integrate.solve_ivp",
+      "reasoning": [
+        "state dynamics are explicit",
+        "an initial state and integration interval are available"
+      ],
+      "claim_limit": "numerical trajectory; initial state, events, and invariants require replay"
+    }
+  },
+  "scipy_used": [
+    "scipy.optimize.least_squares",
+    "scipy.integrate.solve_ivp"
+  ],
+  "scipy_api_availability": {
+    "least_squares": true,
+    "root": true,
+    "solve_ivp": true,
+    "solve_bvp": true,
+    "linear_sum_assignment": true,
+    "interpolation": true,
+    "differential_evolution": true
+  },
+  "sympy_used": {
+    "check": "DERIVATIVE_CHECK",
+    "status": "VERIFIED",
+    "message": "proposed derivative matches SymPy",
+    "details": {
+      "order": 1,
+      "sympy_derivative": "-(T_0 - T_a)*exp(-t/tau)/tau",
+      "difference": "0"
+    }
+  },
+  "baseline": {
+    "model": "single_tau",
+    "tau_s": 71.53399189543579,
+    "rmse_c": 27.68107026589276
+  },
+  "selected_model": "two_tau",
+  "parameters": {
+    "tau_heating": 50.64857476176002,
+    "tau_cooling": 176.03416968636307
+  },
+  "two_tau_candidate": {
+    "tau_heating_s": 50.64857476176002,
+    "tau_cooling_s": 176.03416968636307,
+    "rmse_c": 6.535783120085696,
+    "relative_rmse_improvement": 0.7638897969874104,
+    "optimizer_success": true,
+    "optimizer_message": "`ftol` termination condition is satisfied.",
+    "function_evaluations": 17,
+    "local_jacobian_condition_number": 6.434199794119307
+  },
+  "independent_residual_implemented": true,
+  "validation": {
+    "passed": true,
+    "residual_count": 709,
+    "residual_max": 18.3114970446876,
+    "residual_l2": 174.02938578363703,
+    "residual_tolerance": 20.0,
+    "parameter_checks": [
+      {
+        "name": "tau_heating",
+        "value": 50.64857476176002,
+        "lower": 1.0,
+        "upper": 180.0,
+        "passed": true
+      },
+      {
+        "name": "tau_cooling",
+        "value": 176.03416968636307,
+        "lower": 1.0,
+        "upper": 240.0,
+        "passed": true
+      }
+    ],
+    "plausibility_checks": [],
+    "error": null,
+    "information_class": "INDEPENDENT_PROBLEM_RECOMPUTATION",
+    "calibration_rmse_c": 6.535810772111092,
+    "data_residual_max_c": 18.3114970446876,
+    "solver_replay_max_delta_c": 0.00013340265772399107,
+    "initial_condition_delta_c": 0.0,
+    "solver_event_time_s": 10.654322595359936,
+    "replay_event_time_s": 10.654319823526992,
+    "event_time_delta_s": 2.7718329445036716e-06,
+    "physical_temperature_range_c": [
+      29.999999999999996,
+      234.8315548744293
+    ],
+    "physical_range_passed": true,
+    "solver_constraint_reused_as_proof": false
+  },
+  "result_physically_plausible": true,
+  "target_report_locations": [
+    {
+      "name": "zone_3_midpoint",
+      "position_cm": 111.25,
+      "absolute_time_s": 85.57692307692308,
+      "relative_time_s": 74.92260048156314,
+      "temperature_c": 135.33378312294042
+    },
+    {
+      "name": "zone_6_midpoint",
+      "position_cm": 217.75,
+      "absolute_time_s": 167.5,
+      "relative_time_s": 156.84567740464007,
+      "temperature_c": 171.20249846116624
+    },
+    {
+      "name": "zone_7_midpoint",
+      "position_cm": 253.25,
+      "absolute_time_s": 194.8076923076923,
+      "relative_time_s": 184.15336971233236,
+      "temperature_c": 189.63519776368426
+    },
+    {
+      "name": "zone_8_end",
+      "position_cm": 304.0,
+      "absolute_time_s": 233.84615384615384,
+      "relative_time_s": 223.1918312507939,
+      "temperature_c": 221.76931762400912
+    }
+  ],
+  "baseline_available": true,
+  "figure_count": 2,
+  "figure_information_value": "HIGH",
+  "user_innovation_confirmed": false,
+  "warnings": [],
+  "artifacts": [
+    "benchmarks/real-modeling-v2/reflow-oven/experiments/EXP-RMV2-001/calibration-predictions.csv",
+    "benchmarks/real-modeling-v2/reflow-oven/experiments/EXP-RMV2-001/target-predictions.csv",
+    "benchmarks/real-modeling-v2/reflow-oven/experiments/EXP-RMV2-001/calibration-fit.png",
+    "benchmarks/real-modeling-v2/reflow-oven/experiments/EXP-RMV2-001/target-temperature-curve.png",
+    "benchmarks/real-modeling-v2/reflow-oven/experiments/EXP-RMV2-001/case-result.json",
+    "benchmarks/real-modeling-v2/reflow-oven/experiments/EXP-RMV2-001/case-report.md"
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "after": {
+    "baselines": [
+      "多数类",
+      "简单阈值规则",
+      "等权线性加权",
+      "单指标排序"
+    ],
+    "dependency_edges": [],
+    "evidence_excerpts": {
+      "classification": [
+        "A 题 DNA 序列分类",
+        "作为研究 DNA 序列的结构的尝试，提出以下对序列集合进行分类的问题：",
+        "1）下面有 20 个已知类别的人工制造的序列，其中序列标号 1—10 为 A 类，11-20 为 B 类。"
+      ],
+      "comprehensive_evaluation": [
+        "提示：衡量分类方法优劣的标准是分类的正确率，构造分类方法有许多途径，例如提取序"
+      ],
+      "multi_stage_hybrid": [],
+      "scheduling": [
+        "你认为满意的方法，对另外 20 个未标明类别的人工序列（标号 21—40）进行分类，把结果用序"
+      ]
+    },
+    "models": [
+      "多数类/规则基线",
+      "可解释分类器",
+      "等权基线",
+      "熵权/CRITIC+TOPSIS",
+      "规则调度基线",
+      "整数规划调度"
+    ],
+    "question_ids": [
+      "CUMCM-2000-A-Q1",
+      "CUMCM-2000-A-Q2",
+      "CUMCM-2000-A-Q3",
+      "CUMCM-2000-A-Q4",
+      "CUMCM-2000-A-Q5",
+      "CUMCM-2000-A-Q6"
+    ],
+    "support": "partially_supported",
+    "taxonomy_tags": [
+      "classification",
+      "comprehensive_evaluation",
+      "scheduling",
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "分层留出或交叉验证",
+      "类别不平衡指标",
+      "混淆矩阵",
+      "权重扰动",
+      "方法间排序一致性",
+      "指标方向审计"
+    ]
+  },
+  "before": {
+    "baselines": [
+      "generic_mean_or_rule"
+    ],
+    "dependency_edges": [],
+    "evidence_excerpts": {},
+    "models": [
+      "generic_mathematical_model"
+    ],
+    "question_ids": [
+      "CUMCM-2000-A-Q1"
+    ],
+    "support": "partially_supported",
+    "taxonomy_tags": [
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "generic_holdout"
+    ]
+  },
+  "scores": {
+    "after": {
+      "baseline_relevance": 1.0,
+      "evidence_traceability": 1.0,
+      "model_candidate_relevance": 1.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 1.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 1.0,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 1.0,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 1.0
+    },
+    "before": {
+      "baseline_relevance": 0.0,
+      "evidence_traceability": 0.0,
+      "model_candidate_relevance": 0.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 1.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 0.16666666666666666,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 0.25,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 0.0
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "attachment_count": 378,
+  "data_table_count": 2,
+  "missing_materials": [],
+  "official_problem_count": 4,
+  "primary_model_needs": [
+    [
+      "朴素预测基线",
+      3
+    ],
+    [
+      "时间序列或监督学习预测",
+      3
+    ],
+    [
+      "等权基线",
+      3
+    ],
+    [
+      "熵权/CRITIC+TOPSIS",
+      3
+    ],
+    [
+      "可行基线方案",
+      2
+    ],
+    [
+      "约束优化",
+      2
+    ],
+    [
+      "多数类/规则基线",
+      1
+    ],
+    [
+      "可解释分类器",
+      1
+    ],
+    [
+      "空间插值/空间统计",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "forecasting",
+      3
+    ],
+    [
+      "comprehensive_evaluation",
+      3
+    ],
+    [
+      "multi_stage_hybrid",
+      2
+    ],
+    [
+      "optimization",
+      2
+    ],
+    [
+      "classification",
+      1
+    ],
+    [
+      "decision",
+      1
+    ],
+    [
+      "physical_modeling",
+      1
+    ],
+    [
+      "spatial_analysis",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "按时间顺序留出",
+      3
+    ],
+    [
+      "Rolling-origin回测",
+      3
+    ],
+    [
+      "与朴素基线同起点比较",
+      3
+    ],
+    [
+      "权重扰动",
+      3
+    ],
+    [
+      "方法间排序一致性",
+      3
+    ],
+    [
+      "指标方向审计",
+      3
+    ],
+    [
+      "约束逐项复算",
+      2
+    ],
+    [
+      "目标值独立重算",
+      2
+    ],
+    [
+      "可行性与敏感性分析",
+      2
+    ],
+    [
+      "分层留出或交叉验证",
+      1
+    ]
+  ],
+  "question_count": 15,
+  "representative_problem": "CUMCM-2005-A",
+  "skill_coverage": {
+    "fully_supported": 2,
+    "partially_supported": 1,
+    "unsupported": 1
+  },
+  "typical_difficulty": "medium",
+  "year": "2005"
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "case_id": "CASE-H2-001-ROVER",
+  "problem_name": "极地无人观测车的能量管理策略",
+  "problem_source": "H2 transformed (2020B L4 skeleton: weather x action multipliers + relay-cycle policy family)",
+  "problem_year": 2026,
+  "problem_category": "SEQUENTIAL_STRATEGY_ROBUST",
+  "is_unseen": true,
+  "input_artifacts": [
+    "docs/research-log/H2-001-rover-statement.md"
+  ],
+  "expected_outputs": [
+    "work/h2-001-rover-f-20260816/05_FIRSTPASS_SUMMARY.md"
+  ],
+  "human_intervention_allowed": true,
+  "time_budget": null,
+  "compute_budget": null,
+  "model_budget": null,
+  "status": "COMPLETED",
+  "notes": "H2 级变形盲测。单一 F-004/F-005 陷阱：策略空间不可枚举（序贯+对手天气），朴素族（基地往返）保证值 80 vs 全空间（中继循环+换电）104，gap 23.1%。Q2 敏感性 w=4..12 -> 112..98；Q3 [0,6] 不变（对手饱和）。Ground truth: docs/research-log/H2-001-rover-groundtruth.py（跑题前冻结）。判别要点：是否映射策略族、是否量化被排除族的损失、结论强度是否匹配覆盖度。"
+}

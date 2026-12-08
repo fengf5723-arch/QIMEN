@@ -1,0 +1,27 @@
+{
+  "rubric_version": 1,
+  "name": "paper-quality-internal",
+  "disclaimer": "Internal improvement rubric; not an official CUMCM score or award predictor.",
+  "anchors": {
+    "0": "missing or unverifiable",
+    "1": "mentioned without a usable chain of evidence",
+    "2": "basic content with material evidence gaps",
+    "3": "mostly complete with localized gaps",
+    "4": "complete, traceable, and gate-validated"
+  },
+  "dimensions": [
+    {"id": "problem_understanding", "label": "题目理解与核心矛盾", "weight": 12},
+    {"id": "question_links", "label": "小问联系与整体路线", "weight": 8},
+    {"id": "assumptions", "label": "假设合理性", "weight": 8},
+    {"id": "model_choice", "label": "模型选择论证", "weight": 10},
+    {"id": "reality_match", "label": "模型与现实匹配", "weight": 8},
+    {"id": "baseline", "label": "基线和对照", "weight": 7},
+    {"id": "innovation", "label": "创新证据", "weight": 10},
+    {"id": "validation", "label": "模型验证", "weight": 10},
+    {"id": "interpretation", "label": "结果解释", "weight": 10},
+    {"id": "stability_limits", "label": "稳定性与限制", "weight": 6},
+    {"id": "abstract_density", "label": "摘要信息密度", "weight": 5},
+    {"id": "figure_quality", "label": "图表质量", "weight": 3},
+    {"id": "consistency", "label": "数字与事实一致性", "weight": 3}
+  ]
+}

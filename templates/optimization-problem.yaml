@@ -1,0 +1,16 @@
+{
+  "problem_name": "replace_with_problem_name",
+  "decision_maker": "replace_with_decision_maker",
+  "decision_scope": "replace_with_scope",
+  "index_sets": {},
+  "decision_variables": [],
+  "objective_functions": [],
+  "hard_constraints": [],
+  "soft_constraints": [],
+  "data_requirements": [],
+  "candidate_baseline": "",
+  "candidate_exact_model": "",
+  "scale_risks": [],
+  "human_confirmations": [],
+  "notes": "This template records formulation intent; executable coefficients belong in project-optimization.yaml."
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "synthetic_notice": "基于合成测试数据的工程验证结果。",
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-B1",
+      "null_hypothesis": "The pre-specified predictor set has no adjusted association with y.",
+      "alternative_hypothesis": "At least one pre-specified predictor is associated with y.",
+      "alternative": "two_sided",
+      "alpha": 0.05,
+      "primary_test": "linear_regression",
+      "fallback_test": null,
+      "effect_size": "adjusted_regression_coefficient",
+      "multiple_testing": "holm",
+      "prespecified": true,
+      "term": "x1",
+      "variables": []
+    }
+  ]
+}

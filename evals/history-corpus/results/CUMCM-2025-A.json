@@ -1,0 +1,90 @@
+{
+  "after": {
+    "baselines": [
+      "现行方案复算",
+      "首个可行解",
+      "贪心规则"
+    ],
+    "dependency_edges": [],
+    "evidence_excerpts": {
+      "optimization": [
+        "形，分别设计烟幕干扰弹的投放策略，使得多枚烟幕干扰弹对真目标的有效遮蔽时间尽可能",
+        "向、飞行速度、烟幕干扰弹投放点、烟幕干扰弹起爆点，使得遮蔽时间尽可能长。"
+      ],
+      "time_series": [
+        "达预定位置，通过时间引信时序控制起爆时间。"
+      ]
+    },
+    "models": [
+      "可行基线方案",
+      "约束优化",
+      "Rolling-origin回测",
+      "趋势季节模型"
+    ],
+    "question_ids": [
+      "CUMCM-2025-A-Q1",
+      "CUMCM-2025-A-Q2",
+      "CUMCM-2025-A-Q3",
+      "CUMCM-2025-A-Q4",
+      "CUMCM-2025-A-Q5"
+    ],
+    "support": "fully_supported",
+    "taxonomy_tags": [
+      "optimization",
+      "time_series"
+    ],
+    "validation": [
+      "约束逐项复算",
+      "目标值独立重算",
+      "可行性与敏感性分析"
+    ]
+  },
+  "before": {
+    "baselines": [
+      "generic_mean_or_rule"
+    ],
+    "dependency_edges": [],
+    "evidence_excerpts": {},
+    "models": [
+      "generic_mathematical_model"
+    ],
+    "question_ids": [
+      "CUMCM-2025-A-Q1"
+    ],
+    "support": "partially_supported",
+    "taxonomy_tags": [
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "generic_holdout"
+    ]
+  },
+  "scores": {
+    "after": {
+      "baseline_relevance": 1.0,
+      "evidence_traceability": 1.0,
+      "model_candidate_relevance": 1.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 1.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 1.0,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 1.0,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 1.0
+    },
+    "before": {
+      "baseline_relevance": 0.0,
+      "evidence_traceability": 0.0,
+      "model_candidate_relevance": 0.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 1.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 0.2,
+      "task_identification_precision": 0.0,
+      "task_identification_recall": 0.0,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 0.0
+    }
+  }
+}

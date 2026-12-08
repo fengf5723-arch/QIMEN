@@ -1,0 +1,37 @@
+﻿problem_id,dimension,status,reason
+CUMCM-2002-A,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2002-A,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2002-A,baseline,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-A,model_selection,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-A,implementation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-A,validation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-A,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2002-A,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2002-A,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2002-B,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2002-B,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2002-B,baseline,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-B,model_selection,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-B,implementation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-B,validation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-B,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2002-B,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2002-B,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2002-C,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2002-C,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2002-C,baseline,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-C,model_selection,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-C,implementation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-C,validation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-C,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2002-C,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2002-C,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2002-D,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2002-D,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2002-D,baseline,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-D,model_selection,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-D,implementation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-D,validation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2002-D,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2002-D,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2002-D,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备

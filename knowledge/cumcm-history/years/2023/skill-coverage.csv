@@ -1,0 +1,46 @@
+﻿problem_id,dimension,status,reason
+CUMCM-2023-A,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2023-A,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代
+CUMCM-2023-A,baseline,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2023-A,model_selection,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2023-A,implementation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2023-A,validation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2023-A,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2023-A,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2023-A,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2023-B,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2023-B,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代
+CUMCM-2023-B,baseline,requires_new_plugin,"缺少可执行的专项感知/空间处理闭环：['signal_processing', 'spatial_analysis']"
+CUMCM-2023-B,model_selection,requires_new_plugin,"缺少可执行的专项感知/空间处理闭环：['signal_processing', 'spatial_analysis']"
+CUMCM-2023-B,implementation,requires_new_plugin,"缺少可执行的专项感知/空间处理闭环：['signal_processing', 'spatial_analysis']"
+CUMCM-2023-B,validation,requires_new_plugin,"缺少可执行的专项感知/空间处理闭环：['signal_processing', 'spatial_analysis']"
+CUMCM-2023-B,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2023-B,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2023-B,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2023-C,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2023-C,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2023-C,baseline,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-C,model_selection,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-C,implementation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-C,validation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-C,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2023-C,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2023-C,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2023-D,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2023-D,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2023-D,baseline,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-D,model_selection,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-D,implementation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-D,validation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-D,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2023-D,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2023-D,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2023-E,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2023-E,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2023-E,baseline,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-E,model_selection,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-E,implementation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-E,validation,partially_supported,已知方法或局部组件存在，但缺少针对该任务的完整Schema、执行入口、验证或失败路径
+CUMCM-2023-E,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2023-E,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2023-E,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备

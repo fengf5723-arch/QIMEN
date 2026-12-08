@@ -1,0 +1,7 @@
+{
+  "experiment_id": "EXP-RMV21-A-001",
+  "status": "succeeded",
+  "source_facts_sha256": "c436bdd6a996bfb546e2d2081acbdec43721f83644c4c6a7a8ae284fd41136b9",
+  "result": "case-result.json",
+  "figure": "EXP-RMV21-A-001-shadow-geometry.png"
+}

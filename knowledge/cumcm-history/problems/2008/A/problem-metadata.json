@@ -1,0 +1,77 @@
+{
+  "stable_id": "CUMCM-2008-A",
+  "year": "2008",
+  "problem_code": "A",
+  "title": "数码相机定位",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "group": "undergraduate",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 6,
+  "real_world_background": "2008高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nA题 数码相机定位\n数码相机定位在交通监管（电子警察）等方面有广泛的应用。所谓数码相机定位是指用数码相机摄制物体的相片确定物体表面某些特征点的位置。最常用的定位方法是双目定位，即用两部相机来定位。",
+  "taxonomy_tags": [
+    "parameter_estimation",
+    "image_processing"
+  ],
+  "field_tags": [
+    "transportation"
+  ],
+  "baseline_methods": [
+    "人工可复核几何测量"
+  ],
+  "candidate_models": [
+    "最小二乘参数估计",
+    "Bootstrap区间估计",
+    "图像特征提取",
+    "视觉测量"
+  ],
+  "validation_methods": [
+    "参数不确定性",
+    "留出观测拟合",
+    "可辨识性检查",
+    "人工标注小样本",
+    "像素到物理单位标定",
+    "重复测量误差"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/2008/A2008.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2008高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nA题 数码相机定位\n数码相机定位在交通监管（电子警察）等方面有广泛的应用。所谓数码相机定位是指用数码相机摄制物体的相片确定物体表面某些特征点的位置。最常用的定位方法是双目定位，即用两部相机来定位。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "medium",
+  "difficulty_score": 3,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2008/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

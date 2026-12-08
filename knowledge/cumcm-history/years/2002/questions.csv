@@ -1,0 +1,23 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2002-A-Q1,CUMCM-2002-A,设计,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-2002-A-Q2,CUMCM-2002-A,（2）对得到的线光源长度，在有标尺的坐标系中画出测试屏上反射光的亮区。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2002-A-Q3,CUMCM-2002-A,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2002-B-Q1,CUMCM-2002-B,分析,"[""decision_plan"", ""scores_and_interpretation""]",[],[],partially_supported
+CUMCM-2002-B-Q2,CUMCM-2002-B,设计,"[""decision_plan"", ""evidence_based_recommendations""]",[],"[""decision""]",fully_supported
+CUMCM-2002-B-Q3,CUMCM-2002-B,"（3）给报纸写一篇短文，供彩民参考。
+表三
+中 奖
+等 级 | 10 选 6+1（6+1/10） | 10 选 6+1（6+1/10）
+中 奖
+等 级 | 基 本 号 码 特别号码 | 说 明
+一等奖 | abcdef g | 选7中（6+1）
+二等奖 | abcdef | 选7中（6）
+三等奖 | abcdeX Xbcdef | 选7中（5）
+四等奖 | abcdXX XbcdeX XXcdef","[""decision_plan""]",[],[],partially_supported
+CUMCM-2002-C-Q1,CUMCM-2002-C,计算,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-2002-C-Q2,CUMCM-2002-C,计算,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-2002-C-Q3,CUMCM-2002-C,计算,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-2002-D-Q1,CUMCM-2002-D,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""scheduling""]",fully_supported
+CUMCM-2002-D-Q2,CUMCM-2002-D,"当n支球队比赛时, 各队每两场比赛中间相隔的场次数的上限是多少.","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2002-D-Q3,CUMCM-2002-D,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""scheduling""]",fully_supported
+CUMCM-2002-D-Q4,CUMCM-2002-D,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""scheduling"", ""comprehensive_evaluation""]",fully_supported

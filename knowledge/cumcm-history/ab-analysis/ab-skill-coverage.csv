@@ -1,0 +1,55 @@
+﻿problem_id,year,problem_code,overall_support,fully_supported_parts,partially_supported_parts,unsupported_parts,requires_domain_expert
+CUMCM-1999-A,1999,A,fully_supported,"[""scheduling""]",[],[],False
+CUMCM-1999-B,1999,B,unsupported,"[""decision"", ""optimization"", ""multi_stage_hybrid""]",[],"[""spatial_analysis""]",False
+CUMCM-2000-A,2000,A,partially_supported,"[""comprehensive_evaluation"", ""scheduling"", ""multi_stage_hybrid""]","[""classification""]",[],False
+CUMCM-2000-B,2000,B,partially_supported,[],[],[],False
+CUMCM-2001-A,2001,A,partially_supported,[],[],[],False
+CUMCM-2001-B,2001,B,fully_supported,"[""integer_programming"", ""scheduling""]",[],[],False
+CUMCM-2002-A,2002,A,fully_supported,"[""descriptive_statistics"", ""optimization""]",[],[],False
+CUMCM-2002-B,2002,B,fully_supported,"[""decision""]",[],[],False
+CUMCM-2003-A,2003,A,fully_supported,"[""forecasting"", ""multi_stage_hybrid"", ""statistical_inference""]",[],[],False
+CUMCM-2003-B,2003,B,fully_supported,"[""routing"", ""multi_stage_hybrid""]",[],[],False
+CUMCM-2004-A,2004,A,unsupported,"[""descriptive_statistics"", ""facility_location"", ""routing"", ""multi_stage_hybrid""]",[],"[""spatial_analysis""]",False
+CUMCM-2004-B,2004,B,unsupported,"[""scheduling"", ""forecasting"", ""multi_stage_hybrid""]",[],"[""spatial_analysis""]",False
+CUMCM-2005-A,2005,A,partially_supported,"[""forecasting"", ""comprehensive_evaluation"", ""decision"", ""physical_modeling"", ""multi_stage_hybrid""]","[""classification""]",[],True
+CUMCM-2005-B,2005,B,fully_supported,"[""comprehensive_evaluation"", ""forecasting"", ""optimization"", ""multi_stage_hybrid""]",[],[],False
+CUMCM-2006-A,2006,A,fully_supported,"[""decision"", ""optimization""]",[],[],False
+CUMCM-2006-B,2006,B,fully_supported,"[""forecasting"", ""comprehensive_evaluation""]",[],[],False
+CUMCM-2007-A,2007,A,fully_supported,"[""forecasting"", ""multi_stage_hybrid""]",[],[],False
+CUMCM-2007-B,2007,B,fully_supported,"[""routing""]",[],[],False
+CUMCM-2008-A,2008,A,unsupported,"[""parameter_estimation""]",[],"[""image_processing""]",False
+CUMCM-2008-B,2008,B,fully_supported,"[""decision""]",[],[],False
+CUMCM-2009-A,2009,A,unsupported,"[""comprehensive_evaluation"", ""optimization"", ""multi_stage_hybrid""]",[],"[""control""]",False
+CUMCM-2009-B,2009,B,partially_supported,"[""comprehensive_evaluation"", ""decision"", ""multi_stage_hybrid""]","[""queueing""]",[],False
+CUMCM-2010-A,2010,A,partially_supported,"[""parameter_estimation"", ""multi_stage_hybrid""]","[""classification"", ""reliability""]",[],False
+CUMCM-2010-B,2010,B,fully_supported,"[""forecasting""]",[],[],False
+CUMCM-2011-A,2011,A,unsupported,"[""descriptive_statistics""]",[],"[""spatial_analysis""]",False
+CUMCM-2011-B,2011,B,fully_supported,"[""scheduling"", ""graph_theory""]",[],[],False
+CUMCM-2012-A,2012,A,partially_supported,"[""statistical_inference""]","[""classification""]",[],False
+CUMCM-2012-B,2012,B,unsupported,"[""optimization""]",[],"[""spatial_analysis""]",False
+CUMCM-2013-A,2013,A,unsupported,"[""multi_stage_hybrid""]","[""queueing""]","[""signal_processing"", ""spatial_analysis""]",False
+CUMCM-2013-B,2013,B,fully_supported,"[""graph_theory""]",[],[],False
+CUMCM-2014-A,2014,A,unsupported,"[""optimization"", ""multi_stage_hybrid""]",[],"[""control"", ""spatial_analysis""]",False
+CUMCM-2014-B,2014,B,fully_supported,"[""optimization"", ""multi_stage_hybrid""]",[],[],False
+CUMCM-2015-A,2015,A,fully_supported,"[""integer_programming""]",[],[],False
+CUMCM-2015-B,2015,B,partially_supported,[],[],[],False
+CUMCM-2016-A,2016,A,unsupported,"[""graph_theory"", ""optimization"", ""multi_stage_hybrid""]",[],"[""spatial_analysis""]",False
+CUMCM-2016-B,2016,B,fully_supported,"[""decision"", ""comprehensive_evaluation"", ""multi_stage_hybrid"", ""optimization""]",[],[],False
+CUMCM-2017-A,2017,A,fully_supported,"[""parameter_estimation"", ""multi_stage_hybrid""]",[],[],False
+CUMCM-2017-B,2017,B,fully_supported,"[""parameter_estimation"", ""time_series""]",[],[],False
+CUMCM-2018-A,2018,A,fully_supported,"[""descriptive_statistics"", ""optimization"", ""time_series"", ""multi_stage_hybrid""]",[],[],False
+CUMCM-2018-B,2018,B,unsupported,"[""scheduling"", ""multi_stage_hybrid""]","[""classification""]","[""signal_processing""]",False
+CUMCM-2019-A,2019,A,fully_supported,"[""optimization"", ""time_series""]",[],[],False
+CUMCM-2019-B,2019,B,fully_supported,"[""descriptive_statistics"", ""optimization""]",[],[],False
+CUMCM-2020-A,2020,A,unsupported,"[""optimization"", ""multi_stage_hybrid""]","[""mechanistic_model""]","[""spatial_analysis""]",True
+CUMCM-2020-B,2020,B,unsupported,"[""optimization""]",[],"[""spatial_analysis""]",False
+CUMCM-2021-A,2021,A,unsupported,"[""graph_theory"", ""physical_modeling"", ""multi_stage_hybrid""]",[],"[""signal_processing"", ""spatial_analysis""]",True
+CUMCM-2021-B,2021,B,fully_supported,"[""optimization""]",[],[],False
+CUMCM-2022-A,2022,A,fully_supported,"[""optimization"", ""time_series"", ""descriptive_statistics"", ""physical_modeling"", ""multi_stage_hybrid""]",[],[],True
+CUMCM-2022-B,2022,B,unsupported,"[""descriptive_statistics"", ""physical_modeling"", ""optimization"", ""multi_stage_hybrid""]",[],"[""signal_processing""]",True
+CUMCM-2023-A,2023,A,unsupported,"[""optimization"", ""parameter_estimation"", ""multi_stage_hybrid""]","[""monte_carlo""]","[""spatial_analysis"", ""control""]",False
+CUMCM-2023-B,2023,B,unsupported,"[""optimization"", ""descriptive_statistics"", ""multi_stage_hybrid""]",[],"[""signal_processing"", ""spatial_analysis""]",False
+CUMCM-2024-A,2024,A,unsupported,[],[],"[""spatial_analysis""]",False
+CUMCM-2024-B,2024,B,fully_supported,"[""decision"", ""scheduling"", ""optimization"", ""multi_stage_hybrid""]",[],[],False
+CUMCM-2025-A,2025,A,fully_supported,"[""optimization"", ""time_series""]",[],[],False
+CUMCM-2025-B,2025,B,partially_supported,[],"[""reliability""]",[],False

@@ -1,0 +1,25 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2000-A-Q1,CUMCM-2000-A,"作为研究 DNA 序列的结构的尝试，提出以下对序列集合进行分类的问题：
+1）下面有 20 个已知类别的人工制造的序列，其中序列标号 1—10 为 A 类，11-20 为 B 类。","[""class_labels""]",[],"[""classification""]",partially_supported
+CUMCM-2000-A-Q2,CUMCM-2000-A,"请从中提取特征，构造分类方法，并用这些已知类别的序列，衡量你的方法是否足够好。然后用
+你认为满意的方法，对另外 20 个未标明类别的人工序列（标号 21—40）进行分类，把结果用序
+号（按从小到大的顺序）标明它们的类别（无法分类的不写入）：
+A 类 ； B 类 。","[""class_labels""]",[],"[""classification"", ""scheduling""]",partially_supported
+CUMCM-2000-A-Q3,CUMCM-2000-A,给出,"[""class_labels"", ""computed_quantities""]",[],"[""classification""]",partially_supported
+CUMCM-2000-A-Q4,CUMCM-2000-A,给出,"[""class_labels""]",[],"[""classification"", ""comprehensive_evaluation""]",partially_supported
+CUMCM-2000-A-Q5,CUMCM-2000-A,给出,"[""class_labels"", ""model_definition_and_results""]",[],"[""classification""]",partially_supported
+CUMCM-2000-A-Q6,CUMCM-2000-A,"附录 2： 测试集（人工制造）
+1:
+tttagctcagtccagctagctagtttacaatttcgacaccagtttcgcaccatcttaaatttcgatccgtaccgtaatttagcttagatttggatttaaaggattt
+agattgacc
+2:
+tttagtacagtagctcagtccaagaacgatgtttaccgtaacdgtqacgtaccgtacgcta","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2000-B-Q1,CUMCM-2000-B,制定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2000-B-Q2,CUMCM-2000-B,分析；给出,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2000-B-Q3,CUMCM-2000-B,给出,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2000-C-Q1,CUMCM-2000-C,解释,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2000-D-Q1,CUMCM-2000-D,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2000-D-Q2,CUMCM-2000-D,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2000-D-Q3,CUMCM-2000-D,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2000-D-Q4,CUMCM-2000-D,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2000-D-Q5,CUMCM-2000-D,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""physical_modeling""]",fully_supported

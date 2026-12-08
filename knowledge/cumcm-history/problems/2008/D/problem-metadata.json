@@ -1,0 +1,79 @@
+{
+  "stable_id": "CUMCM-2008-D",
+  "year": "2008",
+  "problem_code": "D",
+  "title": "NBA赛程的分析与评价",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 5,
+  "real_world_background": "2008高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nD题 NBA赛程的分析与评价\nNBA是全世界篮球迷们最钟爱的赛事之一，姚易加盟以后更是让中国球迷宠爱有加。NBA共有30支球队，西部联盟、东部联盟各15支，大致按照地理位置，西部分西南、西北和太平洋3个区，东部分东南、中部和大西洋3个区，每区5支球队。对于2008~2009新赛季，常规赛阶段从2008年10月29日（北京时间）直到2009年4月16日，在这5个多月中共有1230场赛事，每支球队要进行82场比赛，附件1是30支球队2008~2009赛季常规赛的赛程表，附件2是分部、分区和排名情况（排名是2007~2008赛季常规赛的结果），见http://sports.sina.com.cn/nba/ 。",
+  "taxonomy_tags": [
+    "scheduling",
+    "optimization",
+    "spatial_analysis",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "sports"
+  ],
+  "baseline_methods": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "规则调度基线",
+    "整数规划调度",
+    "可行基线方案",
+    "约束优化",
+    "空间插值/空间统计"
+  ],
+  "validation_methods": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/2008/D2008.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2008高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nD题 NBA赛程的分析与评价\nNBA是全世界篮球迷们最钟爱的赛事之一，姚易加盟以后更是让中国球迷宠爱有加。NBA共有30支球队，西部联盟、东部联盟各15支，大致按照地理位置，西部分西南、西北和太平洋3个区，东部分东南、中部和大西洋3个区，每区5支球队。对于2008~2009新赛季，常规赛阶段从2008年10月29日（北京时间）直到2009年4月16日，在这5个多月中共有1230场赛"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 1,
+  "competition_72h_risk": "high",
+  "difficulty_score": 4,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2008/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

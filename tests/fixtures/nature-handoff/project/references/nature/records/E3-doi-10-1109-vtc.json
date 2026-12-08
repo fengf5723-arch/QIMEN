@@ -1,0 +1,17 @@
+{
+  "record_id": "E3-doi-10.1109-vtc",
+  "record_type": "proceedings-article",
+  "citation_id": "10.1109/vtc2025-spring65109.2025.11174821",
+  "title": "Validation of 3GPP TR 38.901 Indoor Hotspot Path Loss Model Based on Measurements Conducted at 6.75, 16.95, 28, and 73 GHz for 6G and Beyond",
+  "container": "2025 IEEE 101st Vehicular Technology Conference (VTC2025-Spring)",
+  "issued": "2025-06-17",
+  "retrieved_at": "2026-09-19T00:00:00+00:00",
+  "retrieval_route": "CrossRef works query, metadata record returned (HTTP 200)",
+  "establishes": [
+    "3GPP TR 38.901 path-loss models are scenario- and frequency-specific and are validated against measurements rather than assumed transferable"
+  ],
+  "scenario_mismatch": "the item concerns Indoor Hotspot, not Urban Macro; it must not be cited for any UMa-specific statement",
+  "raw_vs_normalized": "normalized",
+  "raw_source": "references/nature/raw/ref-verifier-raw.md",
+  "verification_status": "VERIFIED_METADATA_ONLY"
+}

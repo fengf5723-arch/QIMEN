@@ -1,0 +1,34 @@
+{
+  "indicators": [
+    {
+      "indicator_id": "d1",
+      "name": "指标一",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "d2",
+      "name": "指标二",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "d3",
+      "name": "指标三",
+      "direction": "negative",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    }
+  ]
+}

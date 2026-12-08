@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/semantic-contract.schema.json",
+  "title": "CUMCM Object Semantics Contract",
+  "type": "object",
+  "required": [
+    "schema_version", "contract_id", "problem_id", "scope", "object_levels",
+    "mappings", "identity_rules", "boundary_semantics", "algorithm_semantics",
+    "assumptions", "ambiguity_registry_ref", "evidence_refs"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "contract_id": {"type": "string", "minLength": 1},
+    "problem_id": {"type": "string", "minLength": 1},
+    "scope": {"type": "string", "minLength": 1},
+    "object_levels": {
+      "type": "object",
+      "required": ["data_record", "physical_entity", "representation_fragment", "algorithm_node"],
+      "properties": {
+        "data_record": {"$ref": "#/$defs/objectLevel"},
+        "physical_entity": {"$ref": "#/$defs/objectLevel"},
+        "representation_fragment": {"$ref": "#/$defs/objectLevel"},
+        "algorithm_node": {"$ref": "#/$defs/objectLevel"}
+      },
+      "additionalProperties": false
+    },
+    "mappings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/mapping"}
+    },
+    "identity_rules": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identityRule"}
+    },
+    "boundary_semantics": {
+      "type": "object",
+      "required": ["physical_boundary", "representation_transform", "prohibited_inferences"],
+      "properties": {
+        "physical_boundary": {"type": "string", "minLength": 1},
+        "representation_transform": {"type": "string", "minLength": 1},
+        "prohibited_inferences": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "string", "minLength": 1}, "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "algorithm_semantics": {
+      "type": "object",
+      "required": ["node_represents", "identity_edge_policy", "relation_edge_policy"],
+      "properties": {
+        "node_represents": {"enum": ["physical_entity", "representation_fragment"]},
+        "identity_edge_policy": {"type": "string", "minLength": 1},
+        "relation_edge_policy": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "assumptions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/assumption"}
+    },
+    "ambiguity_registry_ref": {"type": "string", "minLength": 1},
+    "evidence_refs": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "string", "minLength": 1}, "uniqueItems": true
+    },
+    "contract_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "document_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "metadata": {
+      "type": ["object", "null"],
+      "properties": {
+        "description": {"type": "string", "minLength": 1},
+        "display_note": {"type": "string", "minLength": 1},
+        "documentation": {"type": "string", "minLength": 1},
+        "provenance_note": {"type": "string", "minLength": 1},
+        "formatting": {"type": "object"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "objectLevel": {
+      "type": "object",
+      "required": ["definition", "identity_semantics"],
+      "properties": {
+        "definition": {"type": "string", "minLength": 1},
+        "identity_semantics": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "mapping": {
+      "type": "object",
+      "required": ["from_level", "to_level", "cardinality", "rule"],
+      "properties": {
+        "from_level": {"enum": ["data_record", "physical_entity", "representation_fragment", "algorithm_node"]},
+        "to_level": {"enum": ["data_record", "physical_entity", "representation_fragment", "algorithm_node"]},
+        "cardinality": {"enum": ["one_to_one", "one_to_many", "many_to_one", "many_to_many"]},
+        "rule": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "identityRule": {
+      "type": "object",
+      "required": ["rule_id", "condition", "consequence"],
+      "properties": {
+        "rule_id": {"type": "string", "minLength": 1},
+        "condition": {"type": "string", "minLength": 1},
+        "consequence": {"type": "string", "minLength": 1},
+        "evidence_refs": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "additionalProperties": false
+    },
+    "assumption": {
+      "type": "object",
+      "required": ["assumption_id", "statement", "rationale", "criticality", "sensitivity_requirement"],
+      "properties": {
+        "assumption_id": {"type": "string", "minLength": 1},
+        "statement": {"type": "string", "minLength": 1},
+        "rationale": {"type": "string", "minLength": 1},
+        "criticality": {"enum": ["LOW", "MEDIUM", "HIGH", "P0"]},
+        "sensitivity_requirement": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  }
+}

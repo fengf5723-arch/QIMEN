@@ -1,0 +1,107 @@
+name: Bug Report
+description: Report a reproducible bug, regression, or scientific verification issue in QIMEN
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please sanitize personal file paths and **never** attach active competition statements, proprietary datasets, team control numbers, or private manuscripts.
+        感谢反馈问题！提交前请脱敏本机路径，切勿上传活跃赛题附件、参赛队号或未公开论文。
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component / Area
+      description: Which part of QIMEN is affected?
+      options:
+        - Core CLI & Modeling (prediction / optimization / evaluation / statistics / mechanistic)
+        - Paper QA, Linting & Visual Audit (paper check / lint / qa / visual-audit)
+        - Typesetting & Templates (LaTeX / Typst / DOCX)
+        - Publication Figures & Figure Audit (25 templates / grayscale QA)
+        - Delivery Pack & Manifest Verification (delivery pack / manifest collect / timeline)
+        - IEEE Conference Export (conference convert / audit)
+        - Graduate Thesis Subsystem (thesis)
+        - Agent Skills & Routing (.agents/skills/qimen-*)
+        - Installer, Packaging & Documentation
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: QIMEN Version / Commit
+      description: Output of `qimen --version` or `git rev-parse --short HEAD`
+      placeholder: "v1.4.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11 / 10
+        - Ubuntu / Debian Linux
+        - Other Linux
+        - macOS (Apple Silicon / Intel)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: python
+    attributes:
+      label: Python Version
+      options:
+        - "3.13"
+        - "3.12"
+        - "3.11"
+        - "3.10"
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What Happened? (Description)
+      description: Clearly describe the bug, unexpected result, or false positive/negative in a verification gate.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction Steps
+      description: Provide the exact command(s) and minimal synthetic input needed to reproduce the issue.
+      placeholder: |
+        1. Install with `pip install -e ".[modeling]"`
+        2. Run `qimen ...`
+        3. Observe error...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+      description: What did you expect to happen, and what happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized Logs / `qimen doctor --json` Output
+      description: Paste relevant tracebacks or sanitized `qimen doctor --json` output (remove personal usernames/paths).
+      render: text
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy & Hygiene Check
+      options:
+        - label: I have removed personal paths, credentials, active contest attachments, and team identifiers.
+          required: true
+        - label: I searched existing issues to confirm this is not a duplicate.
+          required: true

@@ -1,0 +1,12 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-1997-A-Q1,CUMCM-1997-A,给出,"[""parameter_estimates""]",[],"[""parameter_estimation"", ""descriptive_statistics""]",fully_supported
+CUMCM-1997-A-Q2,CUMCM-1997-A,门无特殊要求时，容差通常规定为均方差的 3 倍。,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""descriptive_statistics""]",fully_supported
+CUMCM-1997-A-Q3,CUMCM-1997-A,设计,"[""parameter_estimates""]",[],"[""parameter_estimation""]",fully_supported
+CUMCM-1997-A-Q4,CUMCM-1997-A,给出；设计,"[""parameter_estimates""]",[],"[""parameter_estimation""]",fully_supported
+CUMCM-1997-A-Q5,CUMCM-1997-A,设计,"[""parameter_estimates""]",[],"[""parameter_estimation""]",fully_supported
+CUMCM-1997-B-Q1,CUMCM-1997-B,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1997-B-Q2,CUMCM-1997-B,"工艺要求，与水平工作台接触的长方体底面是事先指定的） 详细要求如下：
+1）需考虑的不同切割方式的总数。","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1997-B-Q3,CUMCM-1997-B,给出,"[""model_definition_and_results""]","[""CUMCM-1997-B-Q2""]",[],partially_supported
+CUMCM-1997-B-Q4,CUMCM-1997-B,评价；优化,"[""scores_and_interpretation""]",[],"[""optimization""]",fully_supported
+CUMCM-1997-B-Q5,CUMCM-1997-B,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported

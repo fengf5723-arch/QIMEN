@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "hypotheses": [
+    {
+      "hypothesis_id": "H1",
+      "null_hypothesis": "控制预先指定变量后，x1 的回归系数为零",
+      "alternative_hypothesis": "控制预先指定变量后，x1 的回归系数不为零",
+      "alternative": "two_sided",
+      "alpha": 0.05,
+      "primary_test": "linear_regression",
+      "fallback_test": null,
+      "effect_size": "adjusted_regression_coefficient",
+      "multiple_testing": "benjamini_hochberg",
+      "prespecified": true,
+      "term": "x1",
+      "variables": []
+    }
+  ]
+}

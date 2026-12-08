@@ -1,0 +1,7 @@
+interface:
+  display_name: "成章·论文排版"
+  short_description: "将已批准的论文内容排成 LaTeX/Typst 与 PDF（中英文赛事），检查公式、编译和页面。"
+  default_prompt: "请使用 $qimen-typesetter 排版已批准的论文内容并检查生成的 PDF。"
+
+policy:
+  allow_implicit_invocation: false

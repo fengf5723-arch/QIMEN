@@ -1,0 +1,79 @@
+{
+  "task": {
+    "question_id": "QG",
+    "type": "linear_relationship",
+    "objective": "explanation",
+    "research_question": "Synthetic fixture G engineering-contract verification",
+    "sample_unit": "one deterministic synthetic observation",
+    "causal_claim_supported": false
+  },
+  "data": {
+    "file": "data/processed/fixture-g-data.csv",
+    "id_column": "sample_id",
+    "weight_column": null,
+    "pair_id_column": null,
+    "synthetic": true,
+    "source": "deterministic synthetic engineering fixture"
+  },
+  "variables": {
+    "metadata_file": "data/processed/fixture-g-variables.json"
+  },
+  "analysis": {
+    "outcome": "y",
+    "predictors": [
+      "x",
+      "z"
+    ],
+    "controls": [],
+    "group": null,
+    "population_mean": null,
+    "paired_columns": [],
+    "interactions": [],
+    "polynomial_terms": [],
+    "transformations": {}
+  },
+  "hypotheses": {
+    "file": "data/processed/fixture-g-hypotheses.json",
+    "alpha": 0.05,
+    "alternative": "two_sided",
+    "multiple_testing": "holm",
+    "family_id": "fixture_g_prespecified"
+  },
+  "models": {
+    "baseline": [
+      "simple_mean"
+    ],
+    "candidates": [
+      "linear_regression",
+      "ridge"
+    ],
+    "selected": "linear_regression",
+    "regularization_alphas": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "classification_threshold": 0.5
+  },
+  "missing": {
+    "strategy": "report",
+    "group_column": null,
+    "user_values": {}
+  },
+  "validation": {
+    "holdout": true,
+    "test_size": 0.25,
+    "cross_validation_folds": 5,
+    "bootstrap_iterations": 500,
+    "robust_standard_errors": "hc3",
+    "random_seed": 20260726
+  },
+  "output": {
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

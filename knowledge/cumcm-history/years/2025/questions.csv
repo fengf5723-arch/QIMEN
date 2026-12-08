@@ -1,0 +1,21 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2025-A-Q1,CUMCM-2025-A,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2025-A-Q2,CUMCM-2025-A,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported
+CUMCM-2025-A-Q3,CUMCM-2025-A,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2025-A-Q4,CUMCM-2025-A,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2025-A-Q5,CUMCM-2025-A,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2025-B-Q1,CUMCM-2025-B,建立,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2025-B-Q2,CUMCM-2025-B,设计；给出,"[""computed_quantities"", ""model_definition_and_results""]","[""CUMCM-2025-B-Q1""]","[""reliability""]",partially_supported
+CUMCM-2025-B-Q3,CUMCM-2025-B,计算；分析；给出,"[""computed_quantities"", ""model_definition_and_results""]","[""CUMCM-2025-B-Q2""]",[],partially_supported
+CUMCM-2025-C-Q1,CUMCM-2025-C,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""statistical_inference""]",fully_supported
+CUMCM-2025-C-Q2,CUMCM-2025-C,给出；分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2025-C-Q3,CUMCM-2025-C,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2025-C-Q4,CUMCM-2025-C,给出；计算；分析,"[""computed_quantities""]","[""CUMCM-2025-C-Q3""]","[""descriptive_statistics""]",fully_supported
+CUMCM-2025-D-Q1,CUMCM-2025-D,分析；给出,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2025-D-Q2,CUMCM-2025-D,给出,"[""decision_plan"", ""evidence_based_recommendations"", ""model_definition_and_results""]","[""CUMCM-2025-D-Q1""]","[""decision""]",fully_supported
+CUMCM-2025-D-Q3,CUMCM-2025-D,分析；给出,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2025-D-Q4,CUMCM-2025-D,给出；计算,"[""decision_plan"", ""computed_quantities""]","[""CUMCM-2025-D-Q3""]",[],partially_supported
+CUMCM-2025-E-Q1,CUMCM-2025-E,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""graph_theory""]",fully_supported
+CUMCM-2025-E-Q2,CUMCM-2025-E,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2025-E-Q3,CUMCM-2025-E,预测,"[""future_predictions"", ""model_definition_and_results""]","[""CUMCM-2025-E-Q1"", ""CUMCM-2025-E-Q2""]","[""forecasting""]",fully_supported
+CUMCM-2025-E-Q4,CUMCM-2025-E,给出,"[""evidence_based_recommendations""]","[""CUMCM-2025-E-Q3""]","[""decision"", ""graph_theory""]",fully_supported

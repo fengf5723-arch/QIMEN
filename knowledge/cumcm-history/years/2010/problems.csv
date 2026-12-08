@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2010-A,2010,A,储油罐的变位识别与罐容表标定,2,2,2,partially_supported,"[""parameter_estimation"", ""classification"", ""multi_stage_hybrid"", ""reliability""]","[""public_management""]"
+CUMCM-2010-B,2010,B,2010年上海世博会影响力的定量评估,2,0,1,fully_supported,"[""forecasting""]","[""general""]"
+CUMCM-2010-C,2010,C,输油管的布置,3,0,3,unsupported,"[""routing"", ""spatial_analysis"", ""multi_stage_hybrid""]","[""transportation"", ""industry"", ""physics_engineering""]"
+CUMCM-2010-D,2010,D,对学生宿舍设计方案的评价,2,4,1,partially_supported,[],"[""health_medicine"", ""economics"", ""public_management""]"

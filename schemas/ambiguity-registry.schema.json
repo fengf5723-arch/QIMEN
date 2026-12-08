@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/ambiguity-registry.schema.json",
+  "title": "CUMCM Semantic Ambiguity Registry",
+  "type": "object",
+  "required": ["schema_version", "registry_id", "entries"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "registry_id": {"type": "string", "minLength": 1},
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ambiguity_id", "question", "why_ambiguous", "severity", "impact", "status",
+          "allowed_interpretations", "resolution_rule", "evidence_refs", "affected_artifact_ids"
+        ],
+        "properties": {
+          "ambiguity_id": {"type": "string", "minLength": 1},
+          "question": {"type": "string", "minLength": 1},
+          "why_ambiguous": {"type": "string", "minLength": 1},
+          "severity": {"enum": ["P0", "P1", "P2", "P3"]},
+          "impact": {"enum": ["HIGH", "MEDIUM", "LOW"]},
+          "status": {"enum": ["OPEN", "RESOLVED", "ACCEPTED_WITH_ROBUSTNESS"]},
+          "allowed_interpretations": {
+            "type": "array", "minItems": 1,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "resolution_rule": {"type": "string", "minLength": 1},
+          "outcome_invariant_across_interpretations": {"type": "boolean"},
+          "evidence_refs": {
+            "type": "array", "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "affected_artifact_ids": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1}
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "registry_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

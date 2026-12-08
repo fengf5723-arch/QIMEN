@@ -1,0 +1,120 @@
+"""Modeling Reasoning Authority layer (P0).
+
+Exposes the pure evaluator and the unified gate shared by every production
+consumer. The binding layer, STALE snapshot propagation, domain validators and
+Modeling Quality Hardening (MR-QUAL) are out of P0 scope.
+"""
+
+from .evaluator import evaluate_reasoning_contract
+from .contracts import (
+    build_minimal_reasoning_contract,
+    restore_reasoning_contract,
+    snapshot_reasoning_contract,
+    write_reasoning_contract,
+)
+from .gate import (
+    collect_executed_model_identities,
+    collect_result_model_identities,
+    evaluate_default_hard_constraint_pipeline,
+    evaluate_modeling_reasoning_gate,
+    project_mode,
+    promote_model_candidate,
+    reasoning_consumable,
+    reasoning_contract_path,
+    reasoning_contracts,
+    result_evidence_covers_claim,
+    unregistered_load_bearing_prose,
+)
+from .physical_consistency import (
+    PhysicalCheck,
+    assess_model_agreement,
+    check_conservation_closure,
+    check_conservative_force_integrability,
+    check_coordinate_contract,
+    check_dimension_balance,
+    check_limiting_case,
+    check_mass_matrix,
+    check_oracle_term_coverage,
+    check_potential_force_consistency,
+    evaluate_primitive_expression,
+    select_applicable_invariants,
+    semantic_matrix_max_abs,
+    validate_hard_constraint_from_primitives,
+    validate_hard_constraints_from_primitives,
+)
+from .formulation_consistency import (
+    check_extremal_frontier_support,
+    check_formulation_coverage,
+)
+from .representation_invariance import (
+    PhysicalObjectLedger,
+    PhysicalObjectLedgerEntry,
+    RepresentationMap,
+    audit_representation_invariance,
+)
+from .identifiability import (
+    AdditionalEvidenceCandidate,
+    DecisionRobustness,
+    EvidenceDesignRecommendation,
+    IdentificationAssessment,
+    OutcomeBound,
+    ParameterRange,
+    SourceIdentifiabilityAssessment,
+    assess_decision_robustness,
+    assess_partial_identifiability,
+    assess_source_identifiability,
+    bound_outcomes,
+    recommend_additional_evidence,
+)
+
+__all__ = [
+    "evaluate_default_hard_constraint_pipeline",
+    "evaluate_reasoning_contract",
+    "build_minimal_reasoning_contract",
+    "write_reasoning_contract",
+    "snapshot_reasoning_contract",
+    "restore_reasoning_contract",
+    "collect_executed_model_identities",
+    "collect_result_model_identities",
+    "evaluate_modeling_reasoning_gate",
+    "promote_model_candidate",
+    "project_mode",
+    "reasoning_consumable",
+    "reasoning_contract_path",
+    "reasoning_contracts",
+    "result_evidence_covers_claim",
+    "unregistered_load_bearing_prose",
+    "PhysicalCheck",
+    "select_applicable_invariants",
+    "check_dimension_balance",
+    "check_limiting_case",
+    "check_conservation_closure",
+    "check_potential_force_consistency",
+    "check_mass_matrix",
+    "check_conservative_force_integrability",
+    "check_coordinate_contract",
+    "semantic_matrix_max_abs",
+    "check_oracle_term_coverage",
+    "assess_model_agreement",
+    "evaluate_primitive_expression",
+    "validate_hard_constraint_from_primitives",
+    "validate_hard_constraints_from_primitives",
+    "check_formulation_coverage",
+    "check_extremal_frontier_support",
+    "PhysicalObjectLedger",
+    "PhysicalObjectLedgerEntry",
+    "RepresentationMap",
+    "audit_representation_invariance",
+    "AdditionalEvidenceCandidate",
+    "DecisionRobustness",
+    "EvidenceDesignRecommendation",
+    "IdentificationAssessment",
+    "OutcomeBound",
+    "ParameterRange",
+    "SourceIdentifiabilityAssessment",
+    "assess_decision_robustness",
+    "assess_partial_identifiability",
+    "assess_source_identifiability",
+    "bound_outcomes",
+    "recommend_additional_evidence",
+]

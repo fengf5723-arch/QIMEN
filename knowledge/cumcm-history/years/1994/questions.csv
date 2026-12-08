@@ -1,0 +1,14 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-1994-A-Q1,CUMCM-1994-A,给出,"[""decision_plan""]",[],[],partially_supported
+CUMCM-1994-B-Q1,CUMCM-1994-B,"对于同一批中两个锁是否能够互开，有以下试验结果：若二者相对应的5个槽的高度中有 4 个相
+同，另一个槽的高度差为 1，则可能互开；在其它情形下，不可能互开。
+原来，销售部门在一批锁具中随意的取60 个装一箱出售。团体顾客往往购买几箱到几十箱，","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1994-B-Q2,CUMCM-1994-B,"他们抱怨购得的锁具会出现互开的情形。现聘你为顾问，回答并解决以下的问题：
+1） 每一批锁具有多少个，装多少箱。
+5","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1994-B-Q3,CUMCM-1994-B,2） 为销售部门提出一种方案，包括如何装箱（仍是 60 个锁具一箱），如何给箱子以标志，,"[""decision_plan""]",[],[],partially_supported
+CUMCM-1994-B-Q4,CUMCM-1994-B,出售时如何利用这些标志，使团体顾客不再或减少抱怨。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1994-B-Q5,CUMCM-1994-B,"3） 采取你提出的方案，团体顾客的购买量不超过多少箱，就可以保证一定不会出现互开的
+情形。","[""decision_plan""]",[],[],partially_supported
+CUMCM-1994-B-Q6,CUMCM-1994-B,4） 按照原来的装箱办法，如何定量地衡量团体顾客抱怨互开的程度（试对购买一、二箱者,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1994-B-Q7,CUMCM-1994-B,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported

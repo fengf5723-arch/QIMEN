@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "profile": "public",
+  "package_name": "QIMEN",
+  "included_skills": [
+    "qimen-analysis",
+    "qimen-argument",
+    "qimen-coach",
+    "qimen-delivery",
+    "qimen-experiment",
+    "qimen-figure",
+    "qimen-insight",
+    "qimen-modeling",
+    "qimen-review",
+    "qimen-router",
+    "qimen-selection",
+    "qimen-trust",
+    "qimen-typesetter"
+  ],
+  "include": [
+    {
+      "source": ".agents/skills",
+      "classification": "public_source"
+    },
+    {
+      "source": "assets",
+      "classification": "public_source"
+    },
+    {
+      "source": "benchmarks",
+      "classification": "capability_asset"
+    },
+    {
+      "source": "config",
+      "classification": "public_source"
+    },
+    {
+      "source": "docs",
+      "classification": "public_source"
+    },
+    {
+      "source": "evals",
+      "classification": "capability_asset"
+    },
+    {
+      "source": "examples",
+      "classification": "public_source"
+    },
+    {
+      "source": "human",
+      "classification": "public_source"
+    },
+    {
+      "source": "integrations",
+      "classification": "public_source"
+    },
+    {
+      "source": "knowledge",
+      "classification": "capability_asset"
+    },
+    {
+      "source": "references",
+      "classification": "public_source"
+    },
+    {
+      "source": "release",
+      "classification": "public_source"
+    },
+    {
+      "source": "schemas",
+      "classification": "public_source"
+    },
+    {
+      "source": "scripts",
+      "classification": "public_source"
+    },
+    {
+      "source": "src",
+      "classification": "public_source"
+    },
+    {
+      "source": "templates",
+      "classification": "public_source"
+    },
+    {
+      "source": "tests",
+      "classification": "public_source"
+    },
+    {
+      "source": ".github",
+      "classification": "public_source"
+    },
+    {
+      "source": ".gitignore",
+      "classification": "public_source"
+    },
+    {
+      "source": "AGENTS.md",
+      "classification": "public_source"
+    },
+    {
+      "source": "CLAUDE.md",
+      "classification": "public_source"
+    },
+    {
+      "source": "THESIS.md",
+      "classification": "public_source"
+    },
+    {
+      "source": "CHANGELOG.md",
+      "classification": "public_source"
+    },
+    {
+      "source": "README.md",
+      "classification": "public_source"
+    },
+    {
+      "source": "README_ZH.md",
+      "classification": "public_source"
+    },
+    {
+      "source": "LICENSE",
+      "classification": "public_source"
+    },
+    {
+      "source": "NOTICE",
+      "classification": "public_source"
+    },
+    {
+      "source": "CONTRIBUTING.md",
+      "classification": "public_source"
+    },
+    {
+      "source": "SECURITY.md",
+      "classification": "public_source"
+    },
+    {
+      "source": "CODE_OF_CONDUCT.md",
+      "classification": "public_source"
+    },
+    {
+      "source": "CITATION.cff",
+      "classification": "public_source"
+    },
+    {
+      "source": "THIRD_PARTY_NOTICE.md",
+      "classification": "public_source"
+    },
+    {
+      "source": "pyproject.toml",
+      "classification": "public_source"
+    },
+    {
+      "source": "setup.py",
+      "classification": "public_source"
+    },
+    {
+      "source": "MANIFEST.in",
+      "classification": "public_source"
+    },
+    {
+      "source": "install.ps1",
+      "classification": "public_source"
+    },
+    {
+      "source": "install.sh",
+      "classification": "public_source"
+    },
+    {
+      "source": "install.cmd",
+      "classification": "public_source"
+    },
+    {
+      "source": "qimen.cmd",
+      "classification": "public_source"
+    },
+    {
+      "source": "start.cmd",
+      "classification": "public_source"
+    },
+    {
+      "source": "constraints",
+      "classification": "validated_dependency_constraints"
+    }
+  ],
+  "optional_components": {
+    "history": "curated_index_and_evidence_included_original_attachments_external",
+    "publication": "backend_included_xelatex_latexmk_perl_external",
+    "matlab": "external_optional"
+  }
+}

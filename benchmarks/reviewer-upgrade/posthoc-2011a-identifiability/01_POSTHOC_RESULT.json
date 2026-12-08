@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "case": "2011A_SECOND_CLEAN_HOLDOUT_POSTHOC",
+  "assessment": {
+    "observational_association": "ESTIMABLE",
+    "structural_identifiability": "NOT_ASSESSED",
+    "causal_identifiability": "ASSOCIATIONAL_ONLY",
+    "source_uniqueness": "NOT_IDENTIFIED",
+    "alternative_mechanism_equivalence": "EQUIVALENT_MECHANISMS_REMAIN",
+    "identifiable_now": [
+      "observational association on the registered support"
+    ],
+    "conditionally_identifiable": [
+      "candidate source regions conditional on the fitted mechanism",
+      "mechanism-specific source estimates, not a unique physical source"
+    ],
+    "additional_data_required": [
+      "directional transport measurements",
+      "time-resolved observations",
+      "source-process or emission-signature data",
+      "structural excitation sufficient for a rank/identifiability test",
+      "mechanism-discriminating evidence",
+      "intervention or defensible quasi-experimental variation"
+    ],
+    "discriminating_observation_or_experiment": [
+      "sample paired upwind/downwind transects under recorded flow direction",
+      "repeat measurements before, during, and after source activity changes",
+      "measure source inventories or discriminating tracer signatures",
+      "design observations that separate currently collinear parameter effects",
+      "compare rival mechanisms on preregistered out-of-sample directional/time signatures",
+      "use a controlled source perturbation or independently justified natural experiment"
+    ],
+    "claim_ceiling": "MODEL_CONDITIONAL_ASSOCIATION",
+    "evidence_refs": [
+      "work/clean-holdout-2-2011a-20260824/10_FAILURE_LEDGER.md#H2-F03",
+      "work/clean-holdout-2-2011a-20260824/first-pass/independent-validation.json"
+    ],
+    "explanation": "Fit or association evidence does not exclude observationally equivalent source mechanisms."
+  },
+  "expected_boundary": {
+    "source_uniqueness": "NOT_IDENTIFIED",
+    "claim_ceiling": "MODEL_CONDITIONAL_ASSOCIATION"
+  },
+  "boundary_preserved": true,
+  "questions_answered": {
+    "identifiable_now": true,
+    "conditional_parameters_or_sources": true,
+    "equivalent_mechanisms_checked": true,
+    "extra_data_listed": true,
+    "direction_time_process_or_intervention_requested": true,
+    "discriminating_design_proposed": true
+  },
+  "capability_status": "POSTHOC_REPLAY_ACTIVE",
+  "generalization": "UNPROVEN"
+}

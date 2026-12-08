@@ -1,0 +1,74 @@
+{
+  "stable_id": "CUMCM-1999-C",
+  "year": "1999",
+  "problem_code": "C",
+  "title": "煤矸石堆积（大专组）",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 2,
+  "real_world_background": "C题 煤矸石堆积（大专组）\n煤矿采煤时，会产出无用废料——煤矸石。在平原地区，煤矿不得不征用土地堆放矸石。通\n常矸石的堆积方法是：\n架设一段与地面角度约为 025=β 的直线形上升轨道（角度过大，运矸车无法装满），用在\n轨道上行驶的运矸车将矸石运到轨道顶端后向两侧倾倒，待矸石堆高后，再借助矸石堆延长轨道，\n这样逐渐堆起如下图所示的一座矸石山来。",
+  "taxonomy_tags": [
+    "forecasting"
+  ],
+  "field_tags": [
+    "agriculture"
+  ],
+  "baseline_methods": [
+    "Last Value",
+    "Historical Mean",
+    "Drift",
+    "Seasonal Naive"
+  ],
+  "candidate_models": [
+    "朴素预测基线",
+    "时间序列或监督学习预测"
+  ],
+  "validation_methods": [
+    "按时间顺序留出",
+    "Rolling-origin回测",
+    "与朴素基线同起点比较"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/1992-2000/赛题_中文1992_2000.pdf"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "C题 煤矸石堆积（大专组）\n煤矿采煤时，会产出无用废料——煤矸石。在平原地区，煤矿不得不征用土地堆放矸石。通\n常矸石的堆积方法是：\n架设一段与地面角度约为 025=β 的直线形上升轨道（角度过大，运矸车无法装满），用在\n轨道上行驶的运矸车将矸石运到轨道顶端后向两侧倾倒，待矸石堆高后，再借助矸石堆延长轨道，\n这样逐渐堆起如下图所示的一座矸石山来。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "low",
+  "difficulty_score": 1,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/1999/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

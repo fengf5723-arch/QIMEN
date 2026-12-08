@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/dependency-graph.schema.json",
+  "title": "CUMCM Semantic Dependency DAG",
+  "type": "object",
+  "required": ["schema_version", "nodes", "edges"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "nodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["artifact_id", "artifact_type", "content_hash", "status", "path"],
+        "properties": {
+          "artifact_id": {"type": "string", "minLength": 1},
+          "artifact_type": {"type": "string", "minLength": 1},
+          "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "status": {"enum": ["FAILED", "BLOCKED", "UNKNOWN", "IMPLEMENTED", "VERIFIED", "FROZEN", "STALE"]},
+          "path": {"type": ["string", "null"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["upstream", "downstream", "relation", "required"],
+        "properties": {
+          "upstream": {"type": "string", "minLength": 1},
+          "downstream": {"type": "string", "minLength": 1},
+          "relation": {"enum": ["CONSUMES", "DERIVES_FROM", "VALIDATES", "BINDS_TO", "RENDERS"]},
+          "required": {"type": "boolean"}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

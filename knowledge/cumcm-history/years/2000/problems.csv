@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2000-A,2000,A,DNA 序列分类,6,0,3,partially_supported,"[""classification"", ""comprehensive_evaluation"", ""scheduling"", ""multi_stage_hybrid""]","[""industry"", ""public_management""]"
+CUMCM-2000-B,2000,B,钢管订购和运输,3,0,1,partially_supported,[],"[""transportation"", ""industry""]"
+CUMCM-2000-C,2000,C,飞越北极(大专组),1,0,1,partially_supported,[],"[""transportation""]"
+CUMCM-2000-D,2000,D,空洞探测（大专组）,5,0,2,fully_supported,"[""physical_modeling""]","[""energy"", ""physics_engineering""]"

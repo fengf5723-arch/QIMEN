@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2007-A,2007,A,中国人口增长预测,4,3,2,fully_supported,"[""forecasting"", ""multi_stage_hybrid""]","[""public_management""]"
+CUMCM-2007-B,2007,B,乘公交，看奥运,2,6,1,fully_supported,"[""routing""]","[""transportation"", ""sports"", ""economics"", ""public_management""]"
+CUMCM-2007-C,2007,C,手机“套餐”优惠几何,4,2,2,partially_supported,[],"[""physics_engineering""]"
+CUMCM-2007-D,2007,D,体能测试时间安排,9,0,3,partially_supported,"[""integer_programming"", ""decision"", ""queueing"", ""multi_stage_hybrid""]","[""sports""]"

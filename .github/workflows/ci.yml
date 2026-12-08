@@ -1,0 +1,140 @@
+name: QIMEN CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.11", "3.13"]
+        exclude:
+          - os: windows-latest
+            python-version: "3.10"
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      MPLBACKEND: "Agg"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install CJK font for Chinese figure QA (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-wqy-zenhei
+          fc-cache -f
+
+      - name: Install QIMEN modeling stack and test tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[modeling]" build pytest "PyMuPDF>=1.24" "ruff>=0.6"
+          python -m pip check
+
+      - name: Static syntax and bug check (Python 3.10 target)
+        run: ruff check src scripts tests
+
+      - name: Repository structure check
+        run: python scripts/check_structure.py
+
+      - name: Public release hygiene check
+        run: python scripts/check_public_release.py
+
+      - name: Agent-facing text lint (paths, commands, duplicates, reachability, budgets)
+        run: python scripts/check_agent_text.py --strict
+
+      - name: Synthetic smoke test
+        run: qimen smoke
+
+      - name: Skill evaluation structural checks
+        run: python scripts/run_evals.py
+
+      - name: Paper check pytest suite
+        run: python -m pytest tests/test_paper_check.py -v
+
+      - name: Core unittest suites
+        run: >
+          python -m unittest
+          tests.smoke.test_bundle
+          tests.test_public_release
+          tests.test_contract_runner_paths
+          tests.test_v140_cli_qa
+          tests.test_v140_sidecar_and_delivery
+          tests.test_v130_cli_integration
+          tests.test_apmcm_english_pipeline
+          tests.test_apmcm_memo_and_actionability
+          tests.test_paper_visual_audit
+          tests.test_paper_language_lint
+          tests.test_paper_number_lint
+          tests.test_paper_deai
+          tests.test_paper_deai_docx_anchors
+          tests.test_strategy_and_doctor_fixes
+          tests.test_qimen_timeline
+          tests.test_typst_typesetter
+          tests.test_conference_export
+          tests.test_composite_figures
+          tests.test_prediction_pipeline
+          tests.test_optimization_model
+          tests.test_evaluation_methods
+          tests.test_statistics_workflow
+          tests.test_arsenal_ml_and_mechanistic
+          tests.test_claim_ledger
+          tests.test_stage5_project_integration
+          tests.test_gate_scripts
+          tests.test_policy_consistency
+          tests.test_state_writeability_contract
+          tests.test_delivery_handoff_contract
+          tests.test_repository_hygiene
+          tests.test_agent_text_contracts
+          tests.test_architecture_modularity
+          tests.test_h4_contracts
+          tests.test_release_productization
+          tests.test_beginner_ux
+
+      - name: Runtime contracts
+        run: python -B scripts/check_contracts.py --output-dir work/contract-checks --summary work/contract-checks/summary.json
+
+      - name: Preserve contract reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-contract-reports-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: work/contract-checks/
+          if-no-files-found: warn
+
+      - name: Standalone wheel isolation check (Ubuntu & Windows)
+        if: matrix.python-version == '3.13'
+        run: python -B scripts/verify_wheel_isolation.py
+
+      - name: Build portable release candidate
+        if: matrix.python-version == '3.13'
+        run: python scripts/build_release.py --profile public
+
+      - name: Upload portable candidate
+        if: matrix.python-version == '3.13'
+        uses: actions/upload-artifact@v4
+        with:
+          name: QIMEN-portable-candidate-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: dist/*.zip
+          if-no-files-found: error

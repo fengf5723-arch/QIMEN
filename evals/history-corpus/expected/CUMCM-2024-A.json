@@ -1,0 +1,42 @@
+{
+  "baselines": [
+    "直接规则或常数参照",
+    "可人工复核的简化方案"
+  ],
+  "dependency_edges": [
+    {
+      "from": "CUMCM-2024-A-Q1",
+      "to": "CUMCM-2024-A-Q2",
+      "type": "result_dependency"
+    },
+    {
+      "from": "CUMCM-2024-A-Q3",
+      "to": "CUMCM-2024-A-Q4",
+      "type": "result_dependency"
+    },
+    {
+      "from": "CUMCM-2024-A-Q4",
+      "to": "CUMCM-2024-A-Q5",
+      "type": "result_dependency"
+    }
+  ],
+  "models": [
+    "空间插值/空间统计"
+  ],
+  "question_ids": [
+    "CUMCM-2024-A-Q1",
+    "CUMCM-2024-A-Q2",
+    "CUMCM-2024-A-Q3",
+    "CUMCM-2024-A-Q4",
+    "CUMCM-2024-A-Q5"
+  ],
+  "stable_id": "CUMCM-2024-A",
+  "support": "unsupported",
+  "taxonomy_tags": [
+    "spatial_analysis"
+  ],
+  "validation": [
+    "量纲与边界检查",
+    "极端情景与独立复算"
+  ]
+}

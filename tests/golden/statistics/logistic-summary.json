@@ -1,0 +1,26 @@
+{
+  "source_release": "v0.5.1",
+  "status": "succeeded",
+  "task_type": "binary_relationship",
+  "primary_method": "logistic_regression",
+  "sample_size": 360,
+  "coefficients": {
+    "x1": 1.0846839955640026,
+    "x2": -0.5668655955586901,
+    "x3": 0.6399923290440486
+  },
+  "odds_ratios": {
+    "x1": 2.958504770376199,
+    "x2": 0.5673008050508532,
+    "x3": 1.8964663315394612
+  },
+  "metrics": {
+    "roc_auc": 0.7869433198380567,
+    "brier_score": 0.18479445288008947
+  },
+  "multiple_testing_method": "holm",
+  "warning_codes": [
+    "POTENTIAL_OUTLIERS"
+  ],
+  "state": "VALIDATED"
+}

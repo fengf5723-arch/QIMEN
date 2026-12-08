@@ -1,0 +1,21 @@
+{
+  "record_id": "E2-doi-10.14357",
+  "record_type": "journal-article",
+  "citation_id": "10.14357/19922264240204",
+  "title": "STOCHASTIC PATH LOSS MODEL IN 5G NETWORK DEPLOYMENT SCENARIOS: A STUDY BASED ON 3GPP TR 38.901",
+  "container": "Informatics and Applications",
+  "issn": "1992-2264",
+  "issued": "2024-06-20",
+  "retrieved_at": "2026-09-19T00:00:00+00:00",
+  "retrieval_route": "CrossRef REST API /works/10.14357/19922264240204 (HTTP 200)",
+  "establishes": [
+    "a peer-reviewed item treats the 3GPP TR 38.901 path-loss model explicitly as a stochastic model, i.e. a deterministic median plus a random shadowing term"
+  ],
+  "does_not_establish": [
+    "any coefficient value (no abstract in the record)",
+    "any UMa-specific number"
+  ],
+  "raw_vs_normalized": "normalized",
+  "raw_source": "references/nature/raw/academic-search-raw.md",
+  "verification_status": "VERIFIED_METADATA_ONLY"
+}

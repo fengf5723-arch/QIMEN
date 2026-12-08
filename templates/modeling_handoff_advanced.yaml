@@ -1,0 +1,92 @@
+# 高级教学例子：四天仓库补货。请先运行准备命令，使数据和代码与绑定相符。
+schema_version: '2.0'
+kind: SEQUENTIAL_DECISION_PROCESS
+purpose: TEST_FIXTURE
+source_document:
+  provenance: AI_SUPPLEMENT
+  raw_user_insights: []
+  synthetic: true
+  state: nonnegative stock and period
+  information: current demand announced before order; future demand unused
+  action: integer order between zero and four
+  transition: stock_next=max(0,stock+order-demand)
+  cost: order + 2*stock_next + 10*unmet_demand
+  termination: all four supplied periods processed
+  baseline: order up to four
+  candidate: order up to announced current demand
+  ablation: replace candidate target by fixed target four
+source_document_sha256: d923252aa188f3d15f6eb496f3ddeb262ff8451f0698b058a1ac3234e4838653
+provenance:
+  origin: AI_SUPPLEMENT
+  source: Self-created public inventory demonstration
+  original_sha256: d923252aa188f3d15f6eb496f3ddeb262ff8451f0698b058a1ac3234e4838653
+  normalization_diff: identity
+bindings:
+- id: demand
+  path: demand.json
+  sha256: c4bbc3675f629008ed44a3139c063c9499f04fac1367edb5b90ba378b25a64ad
+  role: data
+  provenance: SELF_CREATED_SYNTHETIC_DEMO
+- id: implementation
+  path: inventory-runtime.py
+  sha256: 8b21e9ca2937c3124d759fb55d5eb8ced1c17bebea657c9bb78cb799b3e5e928
+  role: implementation
+  provenance: SELF_CREATED_SYNTHETIC_DEMO
+process:
+  state:
+    description: nonnegative stock and period
+    binding_ids:
+    - implementation
+    - demand
+  observation:
+    description: arrived order and realized announced demand
+    binding_ids:
+    - implementation
+    - demand
+  action:
+    description: integer order between zero and four
+    binding_ids:
+    - implementation
+    - demand
+  exogenous_input:
+    description: current demand announced before order; future demand unused
+    binding_ids:
+    - implementation
+    - demand
+  update:
+    description: stock_next=max(0,stock+order-demand)
+    binding_ids:
+    - implementation
+    - demand
+  constraints:
+    description: nonnegative stock; bounded orders
+    binding_ids:
+    - implementation
+    - demand
+  objective:
+    description: order + 2*stock_next + 10*unmet_demand
+    binding_ids:
+    - implementation
+    - demand
+  termination:
+    description: all four supplied periods processed
+    binding_ids:
+    - implementation
+    - demand
+  certificate:
+    description: stock and period transition check
+    binding_ids:
+    - implementation
+    - demand
+  data_binding:
+    description: hash-checked demand bytes drive observations, actions and costs
+    binding_ids:
+    - implementation
+    - demand
+  max_steps: 5
+  action_constraints:
+  - kind: interval
+    field: order
+    lower: 0
+    upper: 4
+  measurement_adapters: []

@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2002-A,2002,A,车灯线光源的优化设计,3,0,1,fully_supported,"[""descriptive_statistics"", ""optimization""]","[""general""]"
+CUMCM-2002-B,2002,B,彩票中的数学,3,0,1,fully_supported,"[""decision""]","[""public_management""]"
+CUMCM-2002-C,2002,C,车灯线光源的计算,3,0,1,fully_supported,"[""descriptive_statistics""]","[""general""]"
+CUMCM-2002-D,2002,D,赛程安排,4,0,2,fully_supported,"[""scheduling"", ""comprehensive_evaluation""]","[""sports""]"

@@ -1,0 +1,86 @@
+{
+  "stable_id": "CUMCM-2018-C",
+  "year": "2018",
+  "problem_code": "C",
+  "title": "大型百货商场会员画像描绘",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-AB-CD-2010-2018",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 4,
+  "real_world_background": "2018年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nC题 大型百货商场会员画像描绘\n在零售行业中，会员价值体现在持续不断地为零售运营商带来稳定的销售额和利润，同时也为零售运营商策略的制定提供数据支持。零售行业会采取各种不同方法来吸引更多的人成为会员，并且尽可能提高会员的忠诚度。当前电商的发展使商场会员不断流失，给零售运营商带来了严重损失。",
+  "taxonomy_tags": [
+    "time_series",
+    "classification",
+    "optimization",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "economics",
+    "public_management"
+  ],
+  "baseline_methods": [
+    "多数类",
+    "简单阈值规则",
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "Rolling-origin回测",
+    "趋势季节模型",
+    "多数类/规则基线",
+    "可解释分类器",
+    "可行基线方案",
+    "约束优化"
+  ],
+  "validation_methods": [
+    "分层留出或交叉验证",
+    "类别不平衡指标",
+    "混淆矩阵",
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "partially_supported",
+  "source_paths": [
+    "原始下载/2018/CUMCM2018Problems.rar!/2018-C-Chinese/CUMCM-2018-Problem C-Chinese.docx"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2018年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nC题 大型百货商场会员画像描绘\n在零售行业中，会员价值体现在持续不断地为零售运营商带来稳定的销售额和利润，同时也为零售运营商策略的制定提供数据支持。零售行业会采取各种不同方法来吸引更多的人成为会员，并且尽可能提高会员的忠诚度。当前电商的发展使商场会员不断流失，给零售运营商带来了严重损失。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 1,
+  "competition_72h_risk": "medium",
+  "difficulty_score": 3,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2018/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

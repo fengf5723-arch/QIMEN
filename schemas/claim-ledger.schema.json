@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/claim-ledger.schema.json",
+  "title": "CUMCM Claim-Evidence Ledger",
+  "type": "object",
+  "required": ["schema_version", "question_id", "claims"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "question_id": {"type": "string", "minLength": 1},
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim_id", "question_id", "section", "claim_text", "claim_type",
+          "claim_strength", "source_experiment", "source_table", "source_figure",
+          "source_data", "human_reasoning_entry", "citation_ids",
+          "verification_status", "allowed_wording", "forbidden_wording"
+        ],
+        "properties": {
+          "claim_id": {"type": "string", "minLength": 1},
+          "question_id": {"type": "string", "minLength": 1},
+          "section": {"type": "string", "minLength": 1},
+          "claim_text": {"type": "string", "minLength": 1},
+          "claim_type": {
+            "enum": ["fact", "numerical_result", "comparison", "model_property", "interpretation", "limitation", "innovation", "recommendation"]
+          },
+          "claim_strength": {"type": "string", "minLength": 1},
+          "source_experiment": {"type": ["string", "null"]},
+          "source_table": {"type": ["string", "null"]},
+          "source_figure": {"type": ["string", "null"]},
+          "source_data": {"type": ["string", "null"]},
+          "source_artifact": {"type": ["string", "null"]},
+          "source_human_gate": {"type": ["string", "null"]},
+          "semantic_contract_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "source_result_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "hard_constraint_ids": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1},
+            "uniqueItems": true
+          },
+          "evidence_hashes": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "uniqueItems": true
+          },
+          "evidence_strength": {
+            "enum": ["HEURISTIC", "EMPIRICAL", "VALIDATED", "ROBUST", "PROVEN"]
+          },
+          "binding_status": {"enum": ["CURRENT", "STALE", "UNKNOWN", "BLOCKED"]},
+          "claim_binding_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "epistemic_contract": {
+            "type": "object",
+            "required": [
+              "contract_version", "evidence_mode", "claim_kind",
+              "validation_status", "optimality_status", "causal_status",
+              "scope", "assumptions", "uncertainty", "required_qualifiers",
+              "extrapolation_status", "target_status"
+            ],
+            "properties": {
+              "contract_version": {"const": 1},
+              "evidence_mode": {
+                "enum": [
+                  "THEORETICAL", "EXACT", "NUMERICAL", "EMPIRICAL",
+                  "SIMULATION", "EXPERIMENTAL", "HEURISTIC",
+                  "OBSERVATIONAL", "ASSUMED", "DERIVED"
+                ]
+              },
+              "claim_kind": {
+                "enum": [
+                  "OBSERVATION", "ASSOCIATION", "COMPARISON", "FEASIBILITY",
+                  "TENDENCY", "SUFFICIENT_CONDITION", "NECESSARY_CONDITION",
+                  "CAUSAL", "LOCAL_OPTIMUM", "EMPIRICAL_BEST",
+                  "GLOBAL_OPTIMUM", "BOUND", "EXISTENCE", "UNIQUENESS",
+                  "IMPOSSIBILITY", "APPROXIMATION", "PREDICTION",
+                  "MODEL_PROPERTY", "LIMITATION", "AUTHOR_JUDGMENT"
+                ]
+              },
+              "validation_status": {
+                "enum": [
+                  "UNVALIDATED", "HEURISTIC_ONLY", "EMPIRICAL",
+                  "VALIDATED", "CERTIFIED", "PROVEN"
+                ]
+              },
+              "optimality_status": {
+                "enum": [
+                  "UNKNOWN", "CANDIDATE", "FEASIBLE", "BEST_OBSERVED",
+                  "LOCALLY_OPTIMAL", "GLOBALLY_OPTIMAL",
+                  "GLOBALLY_OPTIMAL_PROVEN", "UPPER_BOUND", "LOWER_BOUND"
+                ]
+              },
+              "causal_status": {
+                "enum": ["NOT_APPLICABLE", "ASSOCIATION_ONLY", "CAUSAL_SUPPORTED"]
+              },
+              "scope": {
+                "type": "object",
+                "required": ["universal", "required_phrases"],
+                "properties": {
+                  "universal": {"type": "boolean"},
+                  "required_phrases": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1},
+                    "uniqueItems": true
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assumptions": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1},
+                "uniqueItems": true
+              },
+              "uncertainty": {
+                "type": "object",
+                "required": ["kind", "required_phrases", "sample_size", "interval"],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "NONE", "ESTIMATE", "CONFIDENCE_INTERVAL", "TOLERANCE",
+                      "APPROXIMATION_ERROR", "MONTE_CARLO",
+                      "PREDICTION_INTERVAL", "BOUND"
+                    ]
+                  },
+                  "required_phrases": {
+                    "type": "array",
+                    "items": {"type": "string", "minLength": 1},
+                    "uniqueItems": true
+                  },
+                  "sample_size": {"type": ["integer", "null"], "minimum": 1},
+                  "interval": {
+                    "oneOf": [
+                      {"type": "null"},
+                      {
+                        "type": "array",
+                        "prefixItems": [{"type": "number"}, {"type": "number"}],
+                        "minItems": 2,
+                        "maxItems": 2
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "required_qualifiers": {
+                "type": "array",
+                "items": {"type": "string", "minLength": 1},
+                "uniqueItems": true
+              },
+              "extrapolation_status": {
+                "enum": [
+                  "NOT_APPLICABLE", "INTERPOLATION_ONLY", "EXTRAPOLATION_VALIDATED"
+                ]
+              },
+              "target_status": {
+                "enum": ["NOT_APPLICABLE", "DIRECT", "PROXY", "SURROGATE"]
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "uncertainty": {
+                      "properties": {"kind": {"const": "NONE"}},
+                      "required": ["kind"]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "uncertainty": {
+                      "properties": {
+                        "required_phrases": {"maxItems": 0},
+                        "sample_size": {"type": "null"},
+                        "interval": {"type": "null"}
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {"properties": {"evidence_mode": {"const": "ASSUMED"}}},
+                "then": {"properties": {"validation_status": {"const": "UNVALIDATED"}}}
+              },
+              {
+                "if": {"properties": {"validation_status": {"const": "PROVEN"}}},
+                "then": {
+                  "properties": {
+                    "evidence_mode": {"enum": ["THEORETICAL", "EXACT"]}
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "target_status": {"enum": ["PROXY", "SURROGATE"]}
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "required_qualifiers": {
+                      "contains": {"pattern": "代理|替代|[Pp]roxy|[Ss]urrogate"}
+                    }
+                  }
+                }
+              }
+            ],
+            "additionalProperties": false
+          },
+          "numeric_values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["source_path", "source_value", "display_value", "rounding_rule"],
+              "properties": {
+                "source_path": {"type": "string"},
+                "source_value": {"type": "number"},
+                "display_value": {"type": "string"},
+                "rounding_rule": {"type": "string"}
+              },
+              "additionalProperties": false
+            }
+          },
+          "limitation": {"type": ["string", "null"]},
+          "human_reasoning_entry": {"type": ["string", "null"]},
+          "citation_ids": {"type": "array", "items": {"type": "string"}},
+          "verification_status": {
+            "enum": ["verified", "partially_supported", "author_judgment", "citation_required", "unsupported", "rejected"]
+          },
+          "allowed_wording": {"type": "string"},
+          "forbidden_wording": {"type": "string"},
+          "number_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["source_path", "source_value", "display_value", "rounding_rule"],
+              "properties": {
+                "source_path": {"type": "string"},
+                "source_value": {"type": "number"},
+                "display_value": {"type": "string"},
+                "rounding_rule": {"type": "string"}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "binding_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "additionalProperties": false
+}

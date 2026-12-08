@@ -1,0 +1,43 @@
+{
+  "baselines": [
+    "Last Value",
+    "Historical Mean",
+    "Drift",
+    "Seasonal Naive",
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "dependency_edges": [
+    {
+      "from": "CUMCM-2024-C-Q2",
+      "to": "CUMCM-2024-C-Q3",
+      "type": "result_dependency"
+    }
+  ],
+  "models": [
+    "朴素预测基线",
+    "时间序列或监督学习预测",
+    "可行基线方案",
+    "约束优化"
+  ],
+  "question_ids": [
+    "CUMCM-2024-C-Q1",
+    "CUMCM-2024-C-Q2",
+    "CUMCM-2024-C-Q3"
+  ],
+  "stable_id": "CUMCM-2024-C",
+  "support": "fully_supported",
+  "taxonomy_tags": [
+    "forecasting",
+    "optimization"
+  ],
+  "validation": [
+    "按时间顺序留出",
+    "Rolling-origin回测",
+    "与朴素基线同起点比较",
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ]
+}

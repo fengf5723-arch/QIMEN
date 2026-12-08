@@ -1,0 +1,6 @@
+object_id,object_name,reliability,comfort,complaints
+E01,服务一,88,82,3.0
+E02,服务二,80,90,4.5
+E03,服务三,75,78,6.0
+E04,服务四,92,70,2.5
+E05,服务五,84,85,3.8

@@ -1,0 +1,27 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2009-A-Q1,CUMCM-2009-A,1. 设车辆单个前轮的滚动半径为0.286 m，制动时承受的载荷为6230 N，求等效的转动惯量。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2009-A-Q2,CUMCM-2009-A,"2. 飞轮组由3个外直径1 m、内直径0.2 m的环形钢制飞轮组成，厚度分别为0.0392 m、0.0784 m、0.1568 m，钢材密度为7810 kg/m3，基础惯量为10 kg·m2，问可以组成哪些机械惯量？设电动机能补偿的能量相应的惯量的范围为 [-30, 30] kg·m2，对于问题1中得到的等效的转动惯量，需要用电动机补偿多大的惯量？","[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2009-A-Q1""]",[],partially_supported
+CUMCM-2009-A-Q3,CUMCM-2009-A,建立；计算,"[""computed_quantities"", ""model_definition_and_results""]","[""CUMCM-2009-A-Q1"", ""CUMCM-2009-A-Q2""]",[],partially_supported
+CUMCM-2009-A-Q4,CUMCM-2009-A,设计；评价,"[""scores_and_interpretation""]",[],[],partially_supported
+CUMCM-2009-A-Q5,CUMCM-2009-A,给出,"[""scores_and_interpretation"", ""computed_quantities"", ""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2009-A-Q6,CUMCM-2009-A,给出,"[""scores_and_interpretation"", ""computed_quantities""]",[],[],partially_supported
+CUMCM-2009-B-Q1,CUMCM-2009-B,分析,"[""scores_and_interpretation"", ""model_definition_and_results""]",[],"[""comprehensive_evaluation""]",fully_supported
+CUMCM-2009-B-Q2,CUMCM-2009-B,建立；评价,"[""scores_and_interpretation"", ""model_definition_and_results""]","[""CUMCM-2009-B-Q1""]",[],partially_supported
+CUMCM-2009-B-Q3,CUMCM-2009-B,问题三：作为病人，自然希望尽早知道自己大约何时能住院。能否根据当时住院病人及等待住院病人的统计情况，在病人门诊时即告知其大致入住时间区间。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2009-B-Q4,CUMCM-2009-B,问题四：若该住院部周六、周日不安排手术，请你们重新回答问题二，医院的手术时间安排是否应作出相应调整?,"[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2009-B-Q2""]",[],partially_supported
+CUMCM-2009-B-Q5,CUMCM-2009-B,建立,"[""decision_plan"", ""evidence_based_recommendations"", ""model_definition_and_results""]",[],"[""decision""]",fully_supported
+CUMCM-2009-C-Q1,CUMCM-2009-C,建立,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2009-C-Q2,CUMCM-2009-C,建立,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""spatial_analysis""]",unsupported
+CUMCM-2009-C-Q3,CUMCM-2009-C,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""descriptive_statistics""]",fully_supported
+CUMCM-2009-D-Q1,CUMCM-2009-D,"（请先阅读“全国大学生数学建模竞赛论文格式规范”）
+D题 会议筹备
+某市的一家会议服务公司负责承办某专业领域的一届全国性会议，会议筹备组要为与会代表预订宾馆客房，租借会议室，并租用客车接送代表。由于预计会议规模庞大，而适于接待这次会议的几家宾馆的客房和会议室数量均有限，所以只能让与会代表分散到若干家宾馆住宿。为了便于管理，除了尽量满足代表在价位等方面的需求之外，所选择的宾馆数量应该尽可能少，并且距","[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported
+CUMCM-2009-D-Q2,CUMCM-2009-D,"需要说明的是，虽然客房房费由与会代表自付，但是如果预订客房的数量大于实际用房数量，筹备组需要支付一天的空房费，而若出现预订客房数量不足，则将造成非常被动的局面，引起代表的不满。
+会议期间有一天的上下午各安排6个分组会议，筹备组需要在代表下榻的某几个宾馆租借会议室。由于事先无法知道哪些代表准备参加哪个分组会，筹备组还要向汽车租赁公司租用客车接送代表。现有45座、36座和33座三种类型的客车，租金分别","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2009-D-Q3,CUMCM-2009-D,制定,"[""decision_plan""]",[],[],partially_supported
+CUMCM-2009-D-Q4,CUMCM-2009-D,附表2 本届会议的代表回执中有关住房要求的信息（单位：人）,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2009-D-Q5,CUMCM-2009-D,"说明：表头第一行中的数字1、2、3分别指每天每间120~160元、161~200元、201~300元三种不同价格的房间。合住是指要求两人合住一间。独住是指可安排单人间，或一人单独住一个双人间。
+附表3 以往几届会议代表回执和与会情况
+附图（其中500等数字是两宾馆间距，单位为米）
+宾馆代号 | 客房 | 客房 | 客房 | 会议室 | 会议室 | 会议室
+宾馆代号 | 规格 | 间数 | 价格（天","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported

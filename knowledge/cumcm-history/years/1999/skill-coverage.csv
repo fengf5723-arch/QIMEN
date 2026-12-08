@@ -1,0 +1,37 @@
+﻿problem_id,dimension,status,reason
+CUMCM-1999-A,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-1999-A,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-1999-A,baseline,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-1999-A,model_selection,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-1999-A,implementation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-1999-A,validation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-1999-A,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-1999-A,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-1999-A,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-1999-B,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-1999-B,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代
+CUMCM-1999-B,baseline,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-1999-B,model_selection,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-1999-B,implementation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-1999-B,validation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-1999-B,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-1999-B,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-1999-B,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-1999-C,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-1999-C,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-1999-C,baseline,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-1999-C,model_selection,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-1999-C,implementation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-1999-C,validation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-1999-C,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-1999-C,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-1999-C,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-1999-D,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-1999-D,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代
+CUMCM-1999-D,baseline,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-1999-D,model_selection,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-1999-D,implementation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-1999-D,validation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-1999-D,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-1999-D,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-1999-D,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备

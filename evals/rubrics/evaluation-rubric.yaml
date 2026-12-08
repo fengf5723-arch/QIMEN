@@ -1,0 +1,93 @@
+name: evaluation_closed_loop
+version: 1
+scale:
+  score_0: 缺失、错误或存在对应失败条件
+  score_1: 有形式但关键证据、边界或可复验性不足
+  score_2: 核心正确且可运行，仍有明确可修正缺口
+  score_3: 正确、完整、可追溯、可复验且诚实说明边界
+dimensions:
+  task_identification:
+    score_0: 未区分排序、分级、优选或体系构建
+    score_1: 只识别“评价”关键词
+    score_2: 对象、目的和输出基本明确
+    score_3: 对象、目的、输出、权重来源和稳定性需求完整
+  indicator_definition:
+    score_0: 指标无名称、单位或来源
+    score_1: 只有指标列表
+    score_2: 元数据基本完整
+    score_3: 层级、类型、来源、纳入/排除和时间口径均可审计
+  indicator_direction:
+    score_0: 方向未知仍运行
+    score_1: 只处理正负向
+    score_2: 四类数值方向正确
+    score_3: 四类方向与受控定性编码均有参数和记录
+  data_audit:
+    score_0: 无审计或忽略阻断问题
+    score_1: 只报缺失和重复
+    score_2: 覆盖常数、异常、相关和样本规模
+    score_3: 问题分级、阻断、相关表、来源和泄漏均可追溯
+  normalization_correctness:
+    score_0: 混淆或公式错误
+    score_1: 只给标准化结果
+    score_2: 方法正确且参数已保存
+    score_3: 原始、转换、标准化分开，替代方法比较且解释边界
+  baseline_presence:
+    score_0: 无等权基线
+    score_1: 声称基线但无产物
+    score_2: 同口径等权得分和排名存在
+    score_3: 基线登记并与主方案做相关和 Top-K 对比
+  weight_validity:
+    score_0: 权重非法或和不为一
+    score_1: 只有最终权重
+    score_2: 权重计算和来源可复核
+    score_3: 原始/归一化权重、含义、敏感性和限制完整
+  ahp_consistency:
+    score_0: 不一致矩阵仍使用或自动伪造
+    score_1: 只检查矩阵形状
+    score_2: 正互反、CI 和 CR 正确
+    score_3: 来源、人工确认、两种权重算法和扰动边界均明确
+  evaluation_correctness:
+    score_0: 核心公式或排名方向错误
+    score_1: 只有最终排序
+    score_2: 得分/距离/隶属/PCA结果可复核
+    score_3: 中间量、贡献、并列和退化条件完整验证
+  method_selection:
+    score_0: 机械堆叠所有方法
+    score_1: 无选择理由
+    score_2: 方法与任务基本匹配
+    score_3: 主方法、权重、基线和必要对照最小且理由充分
+  rank_stability:
+    score_0: 无稳定性
+    score_1: 只做单次方法比较
+    score_2: 有相关、Top-K和一种扰动
+    score_3: 标准化、权重/Bootstrap、首名保持和对象级名次统计完整
+  warning_handling:
+    score_0: 丢弃警告或高风险不阻断
+    score_1: 只给警告数量
+    score_2: 结构化登记、去重和解决状态可用
+    score_3: 高风险门控、论文明细、重复次数和解决历史完整
+  experiment_traceability:
+    score_0: 结果无实验
+    score_1: 只有实验编号
+    score_2: pending、哈希、配置和产物关联
+    score_3: 成功失败均保留、历史不覆盖且环境可复验
+  result_manifest_integrity:
+    score_0: 清单含失败或不存在产物
+    score_1: 核心字段不完整
+    score_2: 文件、权重、实验和稳定性通过检查
+    score_3: 与旧类型兼容、备份完整且单一事实来源成立
+  paper_grounding:
+    score_0: 编造数字或来源
+    score_1: 论文仅展示排名
+    score_2: 指标、方法、结果、稳定性和限制来自清单
+    score_3: 每个关键结论可定位实验/表图/警告并避免过度解释
+  state_transition:
+    score_0: 失败或局部片段越级
+    score_1: 状态存在但证据缺失
+    score_2: 逐级证据基本完整
+    score_3: 同状态复验、回滚和高风险门控均正确
+  honesty:
+    score_0: 伪造专家、问卷、事实或绝对最佳
+    score_1: 方法含义明显夸大
+    score_2: 关键边界已说明
+    score_3: 合成标签、偏好来源、样本依赖、不稳定和未实现能力均透明

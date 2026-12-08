@@ -1,0 +1,7 @@
+{
+  "experiment_id": "EXP-RMV21-B-001",
+  "status": "succeeded",
+  "source_facts_sha256": "3f35753d93615e82c9d6cda4f048bfac35d7a11fc52e423338887aa290648395",
+  "result": "case-result.json",
+  "figure": "EXP-RMV21-B-001-pressure-event.png"
+}

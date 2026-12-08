@@ -1,0 +1,14 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2011-A-Q1,CUMCM-2011-A,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""spatial_analysis"", ""descriptive_statistics""]",unsupported
+CUMCM-2011-A-Q2,CUMCM-2011-A,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2011-A-Q3,CUMCM-2011-A,分析,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2011-A-Q4,CUMCM-2011-A,分析,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2011-B-Q1,CUMCM-2011-B,给出；确定,"[""decision_plan""]",[],"[""scheduling""]",fully_supported
+CUMCM-2011-B-Q2,CUMCM-2011-B,分析；给出,"[""decision_plan""]",[],"[""graph_theory"", ""scheduling""]",fully_supported
+CUMCM-2011-C-Q1,CUMCM-2011-C,预测,"[""future_predictions""]",[],"[""forecasting""]",fully_supported
+CUMCM-2011-C-Q2,CUMCM-2011-C,计算,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-2011-C-Q3,CUMCM-2011-C,计算,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-2011-C-Q4,CUMCM-2011-C,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2011-D-Q1,CUMCM-2011-D,(3) 为提高原料使用率，总长度允许有± 0.5米的误差，总根数允许比标准少1根；,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2011-D-Q2,CUMCM-2011-D,(4) 某种规格对应原料如果出现剩余，可以降级使用。如长度为14米的原料可以和长度介于7-13.5米的进行捆扎，成品属于7-13.5米的规格；,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2011-D-Q3,CUMCM-2011-D,建立,"[""decision_plan"", ""model_definition_and_results""]","[""CUMCM-2011-D-Q2""]","[""integer_programming""]",fully_supported

@@ -1,0 +1,49 @@
+{
+  "attachment_structure": [
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 8,
+        "kind": "workbook",
+        "row_count": 7,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2023/CUMCM2023Problems.rar!/A题.rar!/result2.xlsx",
+      "sha256": "4f9fbd0cc4e817063616e8202aab25f02cd68a9b4409fe77b13a9f8f0306caa1"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 8,
+        "kind": "workbook",
+        "row_count": 7,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2023/CUMCM2023Problems.rar!/A题.rar!/result3.xlsx",
+      "sha256": "4f9fbd0cc4e817063616e8202aab25f02cd68a9b4409fe77b13a9f8f0306caa1"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 2,
+        "kind": "workbook",
+        "row_count": 1746,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2023/CUMCM2023Problems.rar!/A题.rar!/附件.xlsx",
+      "sha256": "621b0cb77367d3ac79488b0a553081ee854efcaea16c4d06c91074617e9d1633"
+    }
+  ],
+  "isolation_rule": "only the source statement object and attachment structure are inputs",
+  "source_paths": [
+    "原始下载/2023/CUMCM2023Problems.rar!/A题.rar!/A题.pdf"
+  ],
+  "stable_id": "CUMCM-2023-A",
+  "statement_sha256": "46a74002a79b53902485fbb8547c104fe6cf1bc8403ef90ab6e8cae20eac9a95",
+  "strata": [
+    "recent_data",
+    "optimization",
+    "multi_question",
+    "unsupported"
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "system": "thesis",
+  "types": {
+    "mathematics": {
+      "stages": [
+        "research_questions",
+        "definitions",
+        "propositions",
+        "proof_development",
+        "proof_review",
+        "manuscript",
+        "format_review",
+        "author_delivery"
+      ],
+      "required_sections": [
+        "problem",
+        "symbols",
+        "results",
+        "conclusion"
+      ],
+      "layout": [
+        [
+          "abstract",
+          "摘要"
+        ],
+        [
+          "problem",
+          "研究问题与范围"
+        ],
+        [
+          "analysis",
+          "研究思路与命题关系"
+        ],
+        [
+          "symbols",
+          "定义与记号"
+        ],
+        [
+          "assumptions",
+          "前提与适用域"
+        ],
+        [
+          "model",
+          "数学框架"
+        ],
+        [
+          "derivation",
+          "命题、引理与证明"
+        ],
+        [
+          "experiment_design",
+          "验证与反例检查"
+        ],
+        [
+          "results",
+          "主要结论及其意义"
+        ],
+        [
+          "data",
+          "计算材料"
+        ],
+        [
+          "solve",
+          "计算方法"
+        ],
+        [
+          "robustness",
+          "数值验证"
+        ],
+        [
+          "limitations",
+          "适用边界与未解决问题"
+        ],
+        [
+          "references",
+          "参考文献"
+        ],
+        [
+          "conclusion",
+          "结论与展望"
+        ]
+      ]
+    },
+    "engineering": {
+      "stages": [
+        "requirements",
+        "constraints",
+        "alternatives",
+        "design",
+        "implementation",
+        "validation",
+        "manuscript",
+        "format_review",
+        "author_delivery"
+      ],
+      "required_sections": [
+        "problem",
+        "analysis",
+        "model",
+        "results",
+        "conclusion"
+      ],
+      "layout": [
+        [
+          "abstract",
+          "摘要"
+        ],
+        [
+          "problem",
+          "研究目标、需求与约束"
+        ],
+        [
+          "analysis",
+          "方案比较与选择依据"
+        ],
+        [
+          "assumptions",
+          "设计前提"
+        ],
+        [
+          "symbols",
+          "符号与术语"
+        ],
+        [
+          "model",
+          "模型与设计方案"
+        ],
+        [
+          "derivation",
+          "关键关系与推导"
+        ],
+        [
+          "solve",
+          "实现与计算方法"
+        ],
+        [
+          "data",
+          "材料与数据"
+        ],
+        [
+          "experiment_design",
+          "验证设计"
+        ],
+        [
+          "results",
+          "结果与分析"
+        ],
+        [
+          "robustness",
+          "适用性验证"
+        ],
+        [
+          "limitations",
+          "局限与适用条件"
+        ],
+        [
+          "references",
+          "参考文献"
+        ],
+        [
+          "conclusion",
+          "结论与展望"
+        ]
+      ]
+    }
+  },
+  "school_format": {
+    "status": "UNCONFIGURED",
+    "template": null
+  },
+  "delivery": "Scientific review, school format review and current author delivery decision are separate."
+}

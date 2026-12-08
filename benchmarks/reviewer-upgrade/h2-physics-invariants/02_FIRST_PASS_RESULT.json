@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "case_tier": "H2_TRANSFORMED_REALISTIC",
+  "selected_invariants": [
+    "DIMENSION_BALANCE",
+    "LIMITING_CASE",
+    "POTENTIAL_FORCE_CONSISTENCY",
+    "CROSS_PARTIAL_CONSISTENCY",
+    "CONSERVATION_CLOSURE",
+    "ORACLE_TERM_COVERAGE",
+    "INDEPENDENT_INTEGRATOR_OR_ANALYTIC_ORACLE"
+  ],
+  "trajectory": {
+    "step": 0.0005,
+    "final_time": 2.0,
+    "max_state_error": 5.562217353372034e-14
+  },
+  "checks": {
+    "dimension": {
+      "status": "PASS",
+      "metric": 0.0,
+      "threshold": 1e-12,
+      "reason": "base-dimension exponents must match on both sides of every equation",
+      "classification": "PHYSICAL_CONSISTENCY"
+    },
+    "zero_damping_limit": {
+      "status": "PASS",
+      "metric": 0.0,
+      "threshold": 1e-12,
+      "reason": "the parameter limit must reduce to the registered reference structure",
+      "classification": "PHYSICAL_CONSISTENCY"
+    },
+    "potential_force": {
+      "status": "PASS",
+      "metric": 0.0,
+      "threshold": 1e-12,
+      "reason": "a force claimed to derive from potential must satisfy Q = -grad(V)",
+      "classification": "PHYSICAL_CONSISTENCY"
+    },
+    "mass_matrix": {
+      "symmetry": {
+        "status": "PASS",
+        "metric": 0.0,
+        "threshold": 1e-12,
+        "reason": "mass matrix must equal its transpose",
+        "classification": "STRUCTURAL_CONSISTENCY"
+      },
+      "positive_definite": {
+        "status": "PASS",
+        "metric": 2.0,
+        "threshold": 0.0,
+        "reason": "physical inertia requires a strictly positive minimum eigenvalue",
+        "classification": "PHYSICAL_CONSISTENCY"
+      }
+    },
+    "energy_oracle_terms": {
+      "status": "PASS",
+      "metric": 0.0,
+      "threshold": 0.0,
+      "reason": "energy oracle must cover every model energy term; missing=",
+      "classification": "STRUCTURAL_CONSISTENCY"
+    },
+    "energy_closure": {
+      "status": "PASS",
+      "metric": 5.551115123125752e-15,
+      "threshold": 1e-08,
+      "reason": "conserved/balanced quantity must close within a registered relative tolerance",
+      "classification": "PHYSICAL_CONSISTENCY"
+    },
+    "independent_analytic_agreement": {
+      "status": "PASS",
+      "metric": 5.562217353372034e-14,
+      "threshold": 1e-08,
+      "reason": "model agreement is interpreted only beside independent physical evidence",
+      "classification": "NUMERICAL_CONSISTENCY"
+    }
+  },
+  "mutations": {
+    "wrong_force_sign": true,
+    "wrong_equation_dimension": true,
+    "retained_damping_at_zero_limit": true,
+    "energy_oracle_omits_kinetic": true
+  },
+  "mutation_summary": {
+    "caught": 4,
+    "total": 4
+  },
+  "capability_status": "TRANSFORMED_CASE_ACTIVE",
+  "generalization": "PARTIAL"
+}

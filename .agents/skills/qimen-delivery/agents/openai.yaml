@@ -1,0 +1,4 @@
+interface:
+  display_name: "封卷·打包交付"
+  short_description: "整理已冻结的论文与结果，核对文件完整性并生成可追溯的交付候选。"
+  default_prompt: "请使用 $qimen-delivery 整理并打包已批准、已冻结的论文和支撑材料。"

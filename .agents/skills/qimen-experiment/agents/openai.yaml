@@ -1,0 +1,4 @@
+interface:
+  display_name: "推演·实验运行"
+  short_description: "实现与调试建模代码，运行计算并保存实验、警告、结果及复现记录。"
+  default_prompt: "请使用 $qimen-experiment 实现并运行当前建模方案，保存可复现结果。"

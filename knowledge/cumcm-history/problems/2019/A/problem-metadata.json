@@ -1,0 +1,223 @@
+{
+  "stable_id": "CUMCM-2019-A",
+  "year": "2019",
+  "problem_code": "A",
+  "title": "高压油管的压力控制",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "classification_basis": "按当年官方论文格式规范映射。",
+    "evidence_excerpt": "本科组从A、B、C题任选；高职高专组从D、E题任选。",
+    "group": "undergraduate",
+    "rule_id": "CUMCM-ABC-DE-2019-2025",
+    "source_kind": "official_format_rule",
+    "source_path": "原始下载/2019/CUMCM2019Problems.rar!/format2019.doc",
+    "source_url": "https://www.mcm.edu.cn/html_cn/node/fad09d48c5e5040aacdbc35a936b53eb.html"
+  },
+  "question_count": 3,
+  "real_world_background": "2019 高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范” ）\nA题 高压油管的压力控制\n燃油进入和喷出高压油管是许多燃油发动机工作的基础， 图1 给出了某高压\n燃油系统的工作原理，燃油经过高压油泵从 A 处进入高压油管，再由喷口 B 喷\n出。燃油进入和喷出的间歇性工作过程会导致高压油管内压力的变化， 使得所喷\n出的燃油量出现偏差，从而影响发动机的工作效率。图 1 高压油管示意图\n问题 1. 某型号高压油管的内腔长度为 500mm，内直径为 10mm，供油入口\nA 处小孔的直径为 1.4mm， 通过单向阀开关控制供油时间的长短， 单向阀每打开\n一次后就要关闭 10ms。",
+  "taxonomy_tags": [
+    "optimization",
+    "time_series"
+  ],
+  "field_tags": [
+    "sports"
+  ],
+  "baseline_methods": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "可行基线方案",
+    "约束优化",
+    "Rolling-origin回测",
+    "趋势季节模型"
+  ],
+  "validation_methods": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/2019/CUMCM2019Problems.rar!/A-2019中文/CUMCM-2019-Problem-A-Chinese.docx",
+    "原始下载/2019/CUMCM2019Problems.rar!/A-2019中文/CUMCM-2019-Problem-A-Chinese.pdf"
+  ],
+  "evidence_excerpts": {
+    "optimization": [
+      "管内的压力尽可能稳定在 100 M Pa 左右，如何设置单向阀每次开启的时长？"
+    ],
+    "time_series": [
+      "在一个喷油周期内针阀升程与时间的关系由附件2给出。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 3,
+  "competition_72h_risk": "low",
+  "difficulty_score": 1,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2019/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  },
+  "alternative_models": [
+    "贪心/规则启发式",
+    "精确求解器降级方案"
+  ],
+  "attachment_formats": [
+    "xlsx"
+  ],
+  "business_constraints": [],
+  "capability_flags": {
+    "requires_classification": false,
+    "requires_clustering": false,
+    "requires_comprehensive_evaluation": false,
+    "requires_difference_equation": false,
+    "requires_differential_equation": false,
+    "requires_dimension_reduction": false,
+    "requires_forecasting": true,
+    "requires_graph_theory": false,
+    "requires_image_processing": false,
+    "requires_inverse_problem": false,
+    "requires_numerical_simulation": false,
+    "requires_optimization": true,
+    "requires_parameter_estimation": false,
+    "requires_physical_mechanism": false,
+    "requires_signal_processing": false,
+    "requires_spatial_analysis": false,
+    "requires_statistical_inference": false,
+    "requires_stochastic_simulation": false,
+    "requires_text_processing": false
+  },
+  "data_leakage_risks": [
+    "未来信息进入特征或标准化",
+    "候选模型测试起点不一致"
+  ],
+  "data_scale": {
+    "attachment_count": 3,
+    "data_columns": 9,
+    "data_rows": 1075,
+    "table_count": 9
+  },
+  "data_sources": [
+    "official_problem_attachment"
+  ],
+  "data_types": [
+    "workbook",
+    "time_series"
+  ],
+  "data_units": [
+    "mm",
+    "rad",
+    "ms",
+    "MPa"
+  ],
+  "error_propagation": [
+    {
+      "from": "CUMCM-2019-A-Q1",
+      "risk": "upstream estimation or decision uncertainty must be propagated",
+      "to": "CUMCM-2019-A-Q2"
+    },
+    {
+      "from": "CUMCM-2019-A-Q2",
+      "risk": "upstream estimation or decision uncertainty must be propagated",
+      "to": "CUMCM-2019-A-Q3"
+    }
+  ],
+  "fixture_id": "TS-05-CUMCM-2019-A",
+  "fully_supported_parts": [
+    "optimization",
+    "time_series"
+  ],
+  "implicit_conditions": [],
+  "innovation_focus": "现实约束、可行性证明与方案稳健性",
+  "input_boundary": "official_problem_and_attachment_metadata_only",
+  "low_award_risk": "给出目标值但不证明方案可行，也不复算约束",
+  "main_difficulty": "optimization",
+  "model_piling_risk": "中：若未以同一验证切分比较候选模型",
+  "network_structure": "not_explicit",
+  "not_recommended": [
+    "未定义输出与验证切分前直接堆叠复杂模型",
+    "没有基线比较的黑箱算法",
+    "未复算约束的启发式最优声称"
+  ],
+  "papers_answers_awards_used": false,
+  "parallel_questions": [
+    "CUMCM-2019-A-Q1"
+  ],
+  "parse_methods": [
+    "python-docx",
+    "pypdf"
+  ],
+  "parse_warnings": [
+    "multiple official statement copies merged; longest text retained"
+  ],
+  "partially_supported_parts": [],
+  "physical_constraints": [
+    "的喷油器工作次数、高压油管尺寸和初始压力下，确定凸轮的角速度，使得高压"
+  ],
+  "real_innovation_opportunities": [
+    "现实约束、可行性证明与方案稳健性",
+    "将不确定性沿小问依赖传播"
+  ],
+  "real_world_constraints": [],
+  "requires_domain_expert": false,
+  "robustness_requirements": [
+    "关键假设扰动",
+    "输入误差传播",
+    "约束右端与目标权重敏感性"
+  ],
+  "shared_attachments": [
+    "原始下载/2019/CUMCM2019Problems.rar!/A-2019中文/附件1-凸轮边缘曲线.xlsx",
+    "原始下载/2019/CUMCM2019Problems.rar!/A-2019中文/附件2-针阀运动曲线.xlsx",
+    "原始下载/2019/CUMCM2019Problems.rar!/A-2019中文/附件3-弹性模量与压力.xlsx"
+  ],
+  "shared_inputs": [
+    "原始下载/2019/CUMCM2019Problems.rar!/A-2019中文/附件1-凸轮边缘曲线.xlsx",
+    "原始下载/2019/CUMCM2019Problems.rar!/A-2019中文/附件2-针阀运动曲线.xlsx",
+    "原始下载/2019/CUMCM2019Problems.rar!/A-2019中文/附件3-弹性模量与压力.xlsx"
+  ],
+  "shared_variables": [
+    "MPa",
+    "mm",
+    "A",
+    "ms",
+    "s",
+    "mm3",
+    "B",
+    "mg"
+  ],
+  "spatial_constraints": [],
+  "spatial_structure": "not_explicit",
+  "time_constraints": [
+    "A 处小孔的直径为 1.4mm， 通过单向阀开关控制供油时间的长短， 单向阀每打开",
+    "喷油器每秒工作 10 次，每次工作时喷油时间为 2.4ms，",
+    "在一个喷油周期内针阀升程与时间的关系由附件2给出。",
+    "𝜌 ，其中𝑄为单位时间流过小孔的燃"
+  ],
+  "time_structure": "time-indexed",
+  "unsupported_parts": [],
+  "v0_7_candidate_eligible": true,
+  "wrong_assumption_risks": [
+    "将题面未声明条件当成事实",
+    "忽略单位、边界或数据生成过程"
+  ]
+}

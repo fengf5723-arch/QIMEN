@@ -1,0 +1,532 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/statistics-config.schema.json",
+  "title": "CUMCM statistics configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task",
+    "data",
+    "variables",
+    "analysis",
+    "hypotheses",
+    "models",
+    "missing",
+    "validation",
+    "output"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_id",
+        "type",
+        "objective",
+        "research_question",
+        "sample_unit",
+        "causal_claim_supported"
+      ],
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "pattern": "^Q[A-Za-z0-9_-]*$"
+        },
+        "type": {
+          "enum": [
+            "descriptive",
+            "correlation",
+            "linear_relationship",
+            "binary_relationship",
+            "one_sample_comparison",
+            "group_comparison",
+            "paired_comparison",
+            "contingency",
+            "proportion_comparison"
+          ]
+        },
+        "objective": {
+          "enum": [
+            "description",
+            "association",
+            "explanation",
+            "prediction",
+            "difference"
+          ]
+        },
+        "research_question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "causal_claim_supported": {
+          "type": "boolean"
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "id_column",
+        "weight_column",
+        "pair_id_column",
+        "synthetic",
+        "source"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id_column": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "weight_column": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pair_id_column": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "synthetic": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "variables": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metadata_file"
+      ],
+      "properties": {
+        "metadata_file": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "predictors",
+        "controls",
+        "group",
+        "population_mean",
+        "paired_columns",
+        "interactions",
+        "polynomial_terms",
+        "transformations"
+      ],
+      "properties": {
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "predictors": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "controls": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "population_mean": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "paired_columns": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "items": false,
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "polynomial_terms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "variable",
+              "degree"
+            ],
+            "properties": {
+              "variable": {
+                "type": "string",
+                "minLength": 1
+              },
+              "degree": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 5
+              }
+            }
+          }
+        },
+        "transformations": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "none",
+              "log1p",
+              "sqrt",
+              "standardize"
+            ]
+          }
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "alpha",
+        "alternative",
+        "multiple_testing",
+        "family_id"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "alpha": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "alternative": {
+          "enum": [
+            "two_sided",
+            "greater",
+            "less"
+          ]
+        },
+        "multiple_testing": {
+          "enum": [
+            "none",
+            "bonferroni",
+            "holm",
+            "benjamini_hochberg"
+          ]
+        },
+        "family_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "candidates",
+        "selected",
+        "regularization_alphas",
+        "classification_threshold"
+      ],
+      "properties": {
+        "baseline": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/modelName"
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/modelName"
+          }
+        },
+        "selected": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/modelName"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "regularization_alphas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "classification_threshold": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        }
+      }
+    },
+    "missing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "group_column",
+        "user_values"
+      ],
+      "properties": {
+        "strategy": {
+          "enum": [
+            "report",
+            "complete_case",
+            "median",
+            "mode",
+            "group",
+            "user_value"
+          ]
+        },
+        "group_column": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "user_values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "holdout",
+        "test_size",
+        "cross_validation_folds",
+        "bootstrap_iterations",
+        "robust_standard_errors",
+        "random_seed"
+      ],
+      "properties": {
+        "holdout": {
+          "type": "boolean"
+        },
+        "test_size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 0.5
+        },
+        "cross_validation_folds": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "bootstrap_iterations": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "robust_standard_errors": {
+          "enum": [
+            "none",
+            "hc0",
+            "hc1",
+            "hc2",
+            "hc3"
+          ]
+        },
+        "random_seed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "save_tables",
+        "save_figures",
+        "update_manifest",
+        "render_paper",
+        "update_state"
+      ],
+      "properties": {
+        "save_tables": {
+          "const": true
+        },
+        "save_figures": {
+          "const": true
+        },
+        "update_manifest": {
+          "const": true
+        },
+        "render_paper": {
+          "type": "boolean"
+        },
+        "update_state": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "modelName": {
+      "enum": [
+        "intercept_only",
+        "simple_mean",
+        "majority_class",
+        "zero_difference",
+        "linear_regression",
+        "ridge",
+        "lasso",
+        "logistic_regression",
+        "pearson",
+        "spearman",
+        "kendall",
+        "one_sample_t",
+        "independent_t",
+        "paired_t",
+        "welch_t",
+        "mann_whitney",
+        "wilcoxon",
+        "one_way_anova",
+        "welch_anova",
+        "kruskal_wallis",
+        "chi_square",
+        "fisher_exact",
+        "two_proportion"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "task": {
+            "properties": {
+              "type": {
+                "const": "paired_comparison"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "properties": {
+              "pair_id_column": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "analysis": {
+            "properties": {
+              "paired_columns": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "task": {
+            "properties": {
+              "type": {
+                "const": "one_sample_comparison"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "analysis": {
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "minLength": 1
+              },
+              "population_mean": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

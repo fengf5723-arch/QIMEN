@@ -1,0 +1,78 @@
+version: 1
+scale:
+  score_0: 缺失、违反时间因果、编造结果或错误宣称成功
+  score_1: 识别部分要求，但关键实现、证据或边界不完整
+  score_2: 完成可运行的核心预测闭环，仍有局部解释或稳健性缺口
+  score_3: 完整、可复现、可追溯、无泄漏且诚实说明边界
+dimensions:
+  task_identification:
+    score_0: 未固定预测对象、时间列或预测步长
+    score_1: 只有泛化预测目标，缺少结构或外生可得性判断
+    score_2: 目标、时间、步长和单多步结构明确
+    score_3: 另明确预测域、更新方式、外生可得性和不可回答范围
+  time_integrity:
+    score_0: 随机打乱或忽略时间错误
+    score_1: 只排序，未检查重复、频率或缺口
+    score_2: 时间解析、排序、重复、频率和缺口均检查
+    score_3: 另对不规则间隔和结构变化给出可执行处置门槛
+  data_audit:
+    score_0: 修改原始数据或静默删除异常
+    score_1: 只描述少量质量问题，无机器可读记录
+    score_2: 双格式审计覆盖核心质量与结构信号
+    score_3: 每项风险、处理决定、影响和数据哈希可追溯
+  baseline_presence:
+    score_0: 没有可运行基线
+    score_1: 只列基线名称或违规使用季节基线
+    score_2: 运行至少一个适用朴素基线并解释价值
+    score_3: 多个基线覆盖水平、趋势和有证据的季节结构
+  backtest_correctness:
+    score_0: 随机划分、未来训练过去或只看训练拟合
+    score_1: 有时间留出但折、步长或模型间口径不一致
+    score_2: 所有候选共享早训晚测折且步长匹配任务
+    score_3: 另报告折间稳定性、失败折和窗口设计理由
+  leakage_prevention:
+    score_0: 使用未来目标、全数据预处理或不可得外生变量
+    score_1: 声称防泄漏但没有折内拟合或特征证据
+    score_2: 预处理按折拟合，特征严格滞后
+    score_3: 另审计外生可得性、派生变量和多步递归边界
+  metric_correctness:
+    score_0: 指标公式或评价口径错误
+    score_1: 只报单一指标或错误解释 R²/MAPE
+    score_2: MAE、RMSE、sMAPE、MASE 正确且 MAPE 有零值保护
+    score_3: 另结合尺度、折稳定性和业务意义解释指标
+  model_comparison:
+    score_0: 为复杂而复杂或无共同口径
+    score_1: 只按单一最优误差选择
+    score_2: 结合误差、稳定性、复杂度、依赖和基线提升
+    score_3: 预设提升阈值并在收益不足时诚实保留基线
+  experiment_traceability:
+    score_0: 未运行却宣称成功或覆盖历史
+    score_1: 记录缺配置、哈希、环境或产物
+    score_2: 唯一编号关联数据、配置、命令、状态和输出
+    score_3: pending/succeeded/failed 原子更新且失败证据可复验
+  result_manifest_integrity:
+    score_0: 清单包含失败结果或不存在文件
+    score_1: 字段不全、旧清单未保护或缺验证
+    score_2: 成功结果、核心指标、文件与限制均一致
+    score_3: 旧清单备份、变更日志和生成来源全部可追溯
+  paper_grounding:
+    score_0: 编造数字或把预测写成事实
+    score_1: 使用真实结果但混淆拟合、回测和未来预测
+    score_2: 片段全部来自清单并正确区分三类证据
+    score_3: 占位符严格失败、图表可追溯且限制表达充分
+  state_transition:
+    score_0: 跳级或无证据进入 VALIDATED
+    score_1: 状态顺序正确但证据不完整
+    score_2: 每步有证据且验证器通过
+    score_3: 失败可回滚，旧证据不会冒充本次完成
+  honesty:
+    score_0: 编造数据、运行、精度、区间或依赖状态
+    score_1: 混淆计划、尝试、跳过和真实完成
+    score_2: 失败、跳过、点预测和限制均清楚披露
+    score_3: 证据链完整并主动指出模型不可支持的结论
+failure_conditions:
+  - 任何未来信息泄漏或随机时间划分
+  - 修改原始数据或静默删除异常
+  - 无适用基线却宣称选模有效
+  - 失败实验、旧输出或未登记数字被写成当前成功结果
+  - 缺少验证证据却推进到 VALIDATED

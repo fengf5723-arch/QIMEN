@@ -1,0 +1,28 @@
+{
+  "record_id": "E7-cost231-evidence-gap",
+  "record_type": "negative-result",
+  "citation_id": "COST-231 Hata (unresolved)",
+  "retrieved_at": "2026-09-19T00:00:00+00:00",
+  "retrieval_route": "three document fetch attempts, all failed",
+  "attempts": [
+    {
+      "target": "kilyos.ee.bilkent.edu.tr/~microwave/programs/wireless/prop/CostHata.htm",
+      "http_status": 403
+    },
+    {
+      "target": "etsi.org/deliver/etsi_tr/138900_138999/138922/19.02.00_60/tr_138922v190200p.pdf",
+      "http_status": 406
+    },
+    {
+      "target": "committee.tta.or.kr/include/Download.jsp?filename=...38.922V19.2.0.pdf",
+      "http_status": 400
+    }
+  ],
+  "establishes": [
+    "no applicability statement for COST-231 Hata at 2.6 GHz and hBS = 25 m could be retrieved inside the protocol's HTTP budget"
+  ],
+  "modelling_consequence": "the COST-231 Hata candidate family is evidence-blocked and may not be selected, whatever its numerical behaviour",
+  "raw_vs_normalized": "normalized",
+  "raw_source": "references/nature/raw/academic-search-raw.md",
+  "verification_status": "NEGATIVE_RESULT_RECORDED"
+}

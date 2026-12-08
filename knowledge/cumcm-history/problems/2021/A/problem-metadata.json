@@ -1,0 +1,77 @@
+{
+  "stable_id": "CUMCM-2021-A",
+  "year": "2021",
+  "problem_code": "A",
+  "title": "“FAST”主动反射面的形状调节",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "group": "undergraduate",
+    "rule_id": "CUMCM-ABC-DE-2019-2025",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "2019-2025 年本科组从 A、B、C 题任选；高职高专组从 D、E 题任选。",
+    "classification_basis": "abc_undergraduate_de_vocational_2019_2025"
+  },
+  "question_count": 3,
+  "real_world_background": "2021 年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范 ”）\nA 题 “FAST”主动反射面的形状调节\n中国天眼——500 米口径球面射电望远镜 （Five-hundred-meter Aperture Spherical radio\nTelescope，简称FAST），是我国具有自主知识产权的目前世界上单口径最大、灵敏度最高的\n射电望远镜。它的落成启用，对我国在科学前沿实现重大原创突破、加快创新驱动发展具有重\n要意义。FAST 由主动反射面、信号接收系统（馈源舱）以及相关的控制、测量和支承系统组成（如\n图 1 所示），其中主动反射面系统是由主索网、反射面板、下拉索、促动器及支承结构等主要\n部件构成的一个可调节球面。",
+  "taxonomy_tags": [
+    "graph_theory",
+    "signal_processing",
+    "physical_modeling",
+    "spatial_analysis",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "physics_engineering"
+  ],
+  "baseline_methods": [
+    "原始信号统计量",
+    "简单移动平均"
+  ],
+  "candidate_models": [
+    "图指标与网络模型",
+    "滤波与频域分析",
+    "空间插值/空间统计"
+  ],
+  "validation_methods": [
+    "保留时序的分割验证",
+    "频域/时域交叉检查",
+    "噪声敏感性"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/2021/CUMCM2021Problems.rar!/A/CUMCM2021-A.pdf"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2021 年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范 ”）\nA 题 “FAST”主动反射面的形状调节\n中国天眼——500 米口径球面射电望远镜 （Five-hundred-meter Aperture Spherical radio\nTelescope，简称FAST），是我国具有自主知识产权的目前世界上单口径最大、灵敏度最高的\n射电望远镜。它的落成启用，对我国在科学前沿实现重大原创突破、加快创新驱动发展具有重\n要意义。FAST 由主动"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 4,
+  "competition_72h_risk": "medium",
+  "difficulty_score": 3,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2021/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

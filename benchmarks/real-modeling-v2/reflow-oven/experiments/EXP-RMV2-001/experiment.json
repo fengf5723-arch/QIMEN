@@ -1,0 +1,16 @@
+{
+  "experiment_id": "EXP-RMV2-001",
+  "case_id": "CUMCM-2020-A-Q1-CAPABILITY-PROOF",
+  "status": "succeeded",
+  "started_at": "2026-08-30T12:13:04.695072+00:00",
+  "code_entry": "python scripts/run_real_modeling_v2_case.py",
+  "source_facts": "benchmarks/real-modeling-v2/reflow-oven/source-facts.json",
+  "source_facts_sha256": "6eebbd01d05b85de997b4afdfcb9f7a0d16ad9ba875b5f753f2fca3369b08501",
+  "completed_at": "2026-08-30T12:13:08.657417+00:00",
+  "official_attachment_sha256": "fc42c478d1b37796de5157125d9ea9e33c75d29ba7d7af9885b340fd41ab1e7c",
+  "selected_model": "two_tau",
+  "solver_family": "NONLINEAR_LEAST_SQUARES",
+  "validation_passed": true,
+  "result_path": "benchmarks/real-modeling-v2/reflow-oven/experiments/EXP-RMV2-001/case-result.json",
+  "warnings": []
+}

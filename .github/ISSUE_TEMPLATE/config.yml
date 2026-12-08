@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Advisory)
+    url: https://github.com/fengf5723-arch/QIMEN/security/advisories/new
+    about: Privately report security vulnerabilities or privacy boundary leaks.
+  - name: Documentation & Quick Start
+    url: https://github.com/fengf5723-arch/QIMEN#readme
+    about: Browse setup instructions, CLI cheatsheet, and the 13 Agent Skills overview.
+  - name: Release Status & Known Scope
+    url: https://github.com/fengf5723-arch/QIMEN/blob/main/docs/RELEASE_STATUS.md
+    about: Check verified test coverage, optional host tools, and honest engineering boundaries.

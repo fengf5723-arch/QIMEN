@@ -1,0 +1,108 @@
+{
+  "attachment_count": 2,
+  "data_table_count": 0,
+  "missing_materials": [],
+  "official_problem_count": 4,
+  "primary_model_needs": [
+    [
+      "朴素预测基线",
+      3
+    ],
+    [
+      "时间序列或监督学习预测",
+      3
+    ],
+    [
+      "效应量与置信区间",
+      2
+    ],
+    [
+      "参数或非参数检验",
+      2
+    ],
+    [
+      "最短路/网络优化",
+      2
+    ],
+    [
+      "稳健描述统计",
+      1
+    ],
+    [
+      "分布可视化",
+      1
+    ],
+    [
+      "空间插值/空间统计",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "multi_stage_hybrid",
+      4
+    ],
+    [
+      "forecasting",
+      3
+    ],
+    [
+      "statistical_inference",
+      2
+    ],
+    [
+      "routing",
+      2
+    ],
+    [
+      "descriptive_statistics",
+      1
+    ],
+    [
+      "spatial_analysis",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "按时间顺序留出",
+      3
+    ],
+    [
+      "Rolling-origin回测",
+      3
+    ],
+    [
+      "与朴素基线同起点比较",
+      3
+    ],
+    [
+      "效应量与置信区间",
+      2
+    ],
+    [
+      "假设诊断",
+      2
+    ],
+    [
+      "多重比较控制",
+      2
+    ],
+    [
+      "量纲与边界检查",
+      1
+    ],
+    [
+      "极端情景与独立复算",
+      1
+    ]
+  ],
+  "question_count": 11,
+  "representative_problem": "CUMCM-2003-D",
+  "skill_coverage": {
+    "fully_supported": 3,
+    "unsupported": 1
+  },
+  "typical_difficulty": "low",
+  "year": "2003"
+}

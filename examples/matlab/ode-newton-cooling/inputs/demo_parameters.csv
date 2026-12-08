@@ -1,0 +1,5 @@
+parameter,value,unit
+T0,90,degC
+T_env,22,degC
+k,0.05,1/min
+t_end,120,min

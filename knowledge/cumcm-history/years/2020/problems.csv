@@ -1,0 +1,6 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2020-A,2020,A,炉温曲线,4,3,4,unsupported,"[""spatial_analysis"", ""optimization"", ""mechanistic_model"", ""multi_stage_hybrid""]","[""industry"", ""physics_engineering""]"
+CUMCM-2020-B,2020,B,穿越沙漠,2,2,2,unsupported,"[""spatial_analysis"", ""optimization""]","[""industry"", ""economics"", ""public_management""]"
+CUMCM-2020-C,2020,C,中小微企业的信贷决策,3,3,1,partially_supported,"[""classification"", ""decision""]","[""industry"", ""economics"", ""public_management""]"
+CUMCM-2020-D,2020,D,接触式轮廓仪的自动标注,4,4,3,unsupported,"[""signal_processing"", ""multi_stage_hybrid""]","[""general""]"
+CUMCM-2020-E,2020,E,校园供水系统智能管理,4,5,2,fully_supported,"[""decision"", ""optimization""]","[""public_management"", ""physics_engineering""]"

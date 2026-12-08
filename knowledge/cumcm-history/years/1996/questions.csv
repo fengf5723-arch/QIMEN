@@ -1,0 +1,9 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-1996-A-Q1,CUMCM-1996-A,建立,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-1996-A-Q2,CUMCM-1996-A,"2）某渔业公司承包这种鱼的捕捞业务 5 年, 合同要求 5 年后鱼群的生产能力不能受到太大
+破坏. 已知承包时个年龄组鱼群的数量分别为: 122, 29.7, 10.1, 3.29(*109 条), 如果仍用固
+定努力量的捕捞方式,该公司应采取怎样的策略才能使总收获量最高.
+（北京师范大学 刘来福提供）","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1996-B-Q1,CUMCM-1996-B,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1996-B-Q2,CUMCM-1996-B,计算,"[""computed_quantities"", ""model_definition_and_results""]",[],[],partially_supported
+CUMCM-1996-B-Q3,CUMCM-1996-B,评价,"[""scores_and_interpretation""]",[],[],partially_supported

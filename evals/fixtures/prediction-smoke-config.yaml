@@ -1,0 +1,75 @@
+{
+  "task": {
+    "question_id": "Q1",
+    "type": "time_series",
+    "forecast_horizon": 12,
+    "unit": "synthetic_units"
+  },
+  "data": {
+    "file": "data/raw/synthetic-trend-seasonal.csv",
+    "time_column": "date",
+    "target_column": "value",
+    "feature_columns": [],
+    "future_feature_file": null,
+    "frequency": "MS",
+    "seasonal_period": 12
+  },
+  "split": {
+    "method": "rolling_origin",
+    "initial_train_size": 36,
+    "test_size": 12,
+    "folds": 3,
+    "step": 12,
+    "window_size": null
+  },
+  "preprocessing": {
+    "missing_strategy": "report",
+    "outlier_strategy": "report",
+    "scaling": "none",
+    "transform": "none"
+  },
+  "models": {
+    "enabled": [
+      "last_value",
+      "historical_mean",
+      "drift",
+      "seasonal_naive",
+      "moving_average",
+      "linear_trend"
+    ],
+    "optional": [
+      "holt_winters",
+      "arima"
+    ],
+    "parameters": {
+      "moving_average": {
+        "window": 3
+      },
+      "arima": {
+        "order": [
+          1,
+          1,
+          0
+        ]
+      }
+    }
+  },
+  "selection": {
+    "primary_metric": "rmse",
+    "secondary_metrics": [
+      "mae",
+      "smape",
+      "mase"
+    ],
+    "complexity_penalty": true,
+    "minimum_improvement": 0.01
+  },
+  "output": {
+    "save_predictions": true,
+    "save_figures": true,
+    "save_tables": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

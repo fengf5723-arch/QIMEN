@@ -1,0 +1,20 @@
+{
+  "source_release": "v0.5.1",
+  "status": "succeeded",
+  "task_type": "paired_comparison",
+  "primary_method": "paired_t",
+  "sample_size": 120,
+  "metrics": {
+    "estimate": 3.450023445166666,
+    "statistic": 17.208897726572726,
+    "p_value": 4.438682947933147e-34
+  },
+  "effect_sizes": {
+    "paired_dz": 1.5709502457738753,
+    "matched_pairs_rank_biserial": 0.968870523415978
+  },
+  "fallback_method": "wilcoxon",
+  "multiple_testing_method": "holm",
+  "warning_codes": [],
+  "state": "VALIDATED"
+}

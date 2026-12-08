@@ -1,0 +1,20 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2023-A-Q1,CUMCM-2023-A,计算,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-2023-A-Q2,CUMCM-2023-A,设计,"[""parameter_estimates""]",[],[],partially_supported
+CUMCM-2023-A-Q3,CUMCM-2023-A,设计；计算；分析,"[""parameter_estimates"", ""computed_quantities""]","[""CUMCM-2023-A-Q2""]","[""monte_carlo"", ""parameter_estimation""]",partially_supported
+CUMCM-2023-B-Q1,CUMCM-2023-B,建立；计算,"[""computed_quantities"", ""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2023-B-Q2,CUMCM-2023-B,建立；计算,"[""computed_quantities"", ""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2023-B-Q3,CUMCM-2023-B,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2023-B-Q4,CUMCM-2023-B,设计,"[""computed_quantities""]",[],"[""optimization"", ""spatial_analysis""]",unsupported
+CUMCM-2023-C-Q1,CUMCM-2023-C,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""descriptive_statistics""]",fully_supported
+CUMCM-2023-C-Q2,CUMCM-2023-C,分析；给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""forecasting""]",fully_supported
+CUMCM-2023-C-Q3,CUMCM-2023-C,制定；给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""multi_stage_hybrid""]",fully_supported
+CUMCM-2023-C-Q4,CUMCM-2023-C,制定；给出；计算,"[""computed_quantities""]","[""CUMCM-2023-C-Q3""]","[""decision"", ""time_series""]",fully_supported
+CUMCM-2023-D-Q1,CUMCM-2023-D,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2023-D-Q2,CUMCM-2023-D,给出,"[""decision_plan""]","[""CUMCM-2023-D-Q1""]",[],partially_supported
+CUMCM-2023-D-Q3,CUMCM-2023-D,确定；制定,"[""decision_plan"", ""identified_objects_or_parameters""]","[""CUMCM-2023-D-Q1"", ""CUMCM-2023-D-Q2""]","[""classification""]",partially_supported
+CUMCM-2023-E-Q1,CUMCM-2023-E,"问题 1 研究该水文站黄河水的含沙量与时间、水位、水流量的关系，并估算近 6 年该水
+文站的年总水流量和年总排沙量。","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2023-E-Q2,CUMCM-2023-E,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""time_series""]",fully_supported
+CUMCM-2023-E-Q3,CUMCM-2023-E,预测,"[""future_predictions"", ""decision_plan""]",[],"[""forecasting"", ""optimization""]",fully_supported
+CUMCM-2023-E-Q4,CUMCM-2023-E,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported

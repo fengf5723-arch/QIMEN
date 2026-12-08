@@ -1,0 +1,63 @@
+name: Feature Request
+description: Propose a new modeling capability, figure template, contest template, or workflow improvement
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We welcome feature proposals that strengthen mathematical rigor, reproducibility, and multi-agent usability!
+        欢迎提出增强科学严谨性、可复现性与多智能体协作体验的功能建议！
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Target Area
+      options:
+        - Modeling & Solvers (prediction / optimization / evaluation / statistics / mechanistic)
+        - Publication Figures & Grayscale QA
+        - Contest Templates (LaTeX / Typst / DOCX)
+        - Paper QA, Number/Language Lint & Visual Audit
+        - Delivery Pack, Manifest & Timeline Dashboard
+        - IEEE Conference Export / Graduate Thesis
+        - Agent Skills & Host Compatibility (Codex / Claude Code / Antigravity / DeepSeek)
+        - Developer Experience & CI
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Modeling Pain Point
+      description: Describe the real modeling, verification, or publication friction you want to solve.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the desired CLI interface, schema/gate behavior, or template output.
+    validations:
+      required: true
+
+  - type: textarea
+    id: integrity
+    attributes:
+      label: Scientific Integrity & Verification Considerations
+      description: How should this feature enforce baselines, deterministic checks, or honest failure reporting?
+      placeholder: "e.g., Must compare against an equal-weight or naive baseline and record metrics in results-manifest.json."
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Have you considered other approaches or workarounds?
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution Interest
+      options:
+        - label: I would like to submit a Pull Request for this feature under Apache-2.0.
+          required: false

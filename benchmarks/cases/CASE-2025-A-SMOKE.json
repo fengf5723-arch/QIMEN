@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "case_id": "CASE-2025-A-SMOKE",
+  "problem_name": "烟幕干扰弹的投放策略",
+  "problem_source": "CUMCM 2025 A",
+  "problem_year": 2025,
+  "problem_category": "PHYSICS_MECHANISM",
+  "is_unseen": false,
+  "input_artifacts": [
+    "work/real-problem-v0.7.0-2025-A/problem/"
+  ],
+  "expected_outputs": [
+    "outputs/results-manifest.json"
+  ],
+  "human_intervention_allowed": true,
+  "time_budget": null,
+  "compute_budget": null,
+  "model_budget": null,
+  "status": "READY",
+  "notes": "已知题（is_unseen=false），仅用作 benchmark runner 的 smoke case 与回归基线锚点；不得把其结果当作 unseen 能力证据。"
+}

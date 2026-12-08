@@ -1,0 +1,121 @@
+{
+  "attachment_count": 17,
+  "data_table_count": 47,
+  "missing_materials": [],
+  "official_problem_count": 5,
+  "primary_model_needs": [
+    [
+      "可行基线方案",
+      3
+    ],
+    [
+      "约束优化",
+      3
+    ],
+    [
+      "空间插值/空间统计",
+      2
+    ],
+    [
+      "守恒/受力机理模型",
+      1
+    ],
+    [
+      "参数标定",
+      1
+    ],
+    [
+      "多数类/规则基线",
+      1
+    ],
+    [
+      "可解释分类器",
+      1
+    ],
+    [
+      "滤波与频域分析",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "optimization",
+      3
+    ],
+    [
+      "spatial_analysis",
+      2
+    ],
+    [
+      "multi_stage_hybrid",
+      2
+    ],
+    [
+      "decision",
+      2
+    ],
+    [
+      "mechanistic_model",
+      1
+    ],
+    [
+      "classification",
+      1
+    ],
+    [
+      "signal_processing",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "约束逐项复算",
+      3
+    ],
+    [
+      "目标值独立重算",
+      3
+    ],
+    [
+      "可行性与敏感性分析",
+      3
+    ],
+    [
+      "量纲检查",
+      1
+    ],
+    [
+      "守恒/边界条件检查",
+      1
+    ],
+    [
+      "参数敏感性",
+      1
+    ],
+    [
+      "分层留出或交叉验证",
+      1
+    ],
+    [
+      "类别不平衡指标",
+      1
+    ],
+    [
+      "混淆矩阵",
+      1
+    ],
+    [
+      "保留时序的分割验证",
+      1
+    ]
+  ],
+  "question_count": 17,
+  "representative_problem": "CUMCM-2020-A",
+  "skill_coverage": {
+    "fully_supported": 1,
+    "partially_supported": 1,
+    "unsupported": 3
+  },
+  "typical_difficulty": "low",
+  "year": "2020"
+}

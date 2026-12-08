@@ -1,0 +1,14 @@
+{
+  "fixture_version": 1,
+  "synthetic": true,
+  "fixtures": {
+    "A": "model-choice-weak.json",
+    "B": "false-innovation.json",
+    "C": "interpretation-weak.json",
+    "D": "abstract-empty.md",
+    "E": ["nature-safe-author.md", "nature-safe-result.md"],
+    "F": ["nature-unsafe-author.md", "nature-unsafe-result.md"],
+    "G": "human-input-missing.json",
+    "H": "figure-invalid.json"
+  }
+}

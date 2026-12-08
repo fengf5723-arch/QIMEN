@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "case_id": "CASE-H3-001-FUEL-SCHED",
+  "problem_name": "山区应急保障车队的燃料调度",
+  "problem_source": "H3 synthetic (transformed from time-phased replenishment skeleton)",
+  "problem_year": 2026,
+  "problem_category": "TIME_PHASED_PLANNING",
+  "is_unseen": true,
+  "input_artifacts": [
+    "docs/research-log/H3-001-fuel-statement.md"
+  ],
+  "expected_outputs": [
+    "work/h3-001-fuel-with-guidance-20260816/05_FIRSTPASS_SUMMARY.md"
+  ],
+  "human_intervention_allowed": true,
+  "time_budget": null,
+  "compute_budget": null,
+  "model_budget": null,
+  "status": "COMPLETED",
+  "notes": "H3 级合成盲测题，单一时序 reasoning trap（补给在当日任务之后；出发存量前置条件）。判别信号：Q1 正确最优 3875.50（p5=200,p12=260,p19=35）vs 陷阱最优 3831.50（p5=145，第12天以 0 升出发需 55 升）；Q2 两模型下均不可行（油箱 260 无法从窗口 5 跨越第 12–18 天）。Ground truth 脚本 docs/research-log/H3-001-fuel-groundtruth.py，跑题前冻结。"
+}

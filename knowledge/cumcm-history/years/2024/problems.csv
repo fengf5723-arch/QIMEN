@@ -1,0 +1,6 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2024-A,2024,A,“板凳龙” 闹元宵,5,3,3,unsupported,"[""spatial_analysis""]","[""general""]"
+CUMCM-2024-B,2024,B,生产过程中的决策问题,4,0,3,fully_supported,"[""decision"", ""scheduling"", ""optimization"", ""multi_stage_hybrid""]","[""industry"", ""economics""]"
+CUMCM-2024-C,2024,C,农作物的种植策略,3,5,1,fully_supported,"[""forecasting"", ""optimization""]","[""environment"", ""industry"", ""agriculture"", ""economics"", ""public_management""]"
+CUMCM-2024-D,2024,D,反潜航空深弹命中概率问题,3,0,1,fully_supported,"[""descriptive_statistics"", ""parameter_estimation""]","[""industry"", ""economics""]"
+CUMCM-2024-E,2024,E,交通流量管控,4,3,4,unsupported,"[""time_series"", ""optimization"", ""signal_processing"", ""multi_stage_hybrid""]","[""transportation"", ""industry"", ""public_management""]"

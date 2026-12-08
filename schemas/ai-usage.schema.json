@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/ai-usage.schema.json",
+  "title": "CUMCM AI usage record",
+  "type": "object",
+  "required": [
+    "timestamp", "tool_name", "model_version", "stage", "key_prompt", "output_summary",
+    "adopted", "human_changes", "code_files", "paper_locations", "notes"
+  ],
+  "properties": {
+    "timestamp": {"type": "string"},
+    "tool_name": {"type": "string", "minLength": 1},
+    "model_version": {"type": "string"},
+    "stage": {"type": "string"},
+    "key_prompt": {"type": "string"},
+    "output_summary": {"type": "string"},
+    "adopted": {"type": "boolean"},
+    "human_changes": {"type": "string"},
+    "code_files": {"type": "array", "items": {"type": "string"}},
+    "paper_locations": {"type": "array", "items": {"type": "string"}},
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,24 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2018-A-Q1,CUMCM-2018-A,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported
+CUMCM-2018-A-Q2,CUMCM-2018-A,确定,"[""parameter_estimates""]",[],"[""optimization""]",fully_supported
+CUMCM-2018-B-Q1,CUMCM-2018-B,"1．系统的场景及实物图说明
+在附图1中，中间设备是自带清洗槽和机械手的轨道式自动引导车RGV，清洗槽每次只能清洗1个物料，机械手臂前端有2个手爪，通过旋转可以先后各抓取1个物料，完成上下料作业。两边排列的是CNC，每台CNC前方各安装有一段物料传送带。右侧为上料传送带，负责为CNC输送生料（未加工的物料）；左边为下料传送带，负责将成料（加工并清洗完成的物料）送出系统。其他为保证系统正常运行的辅助设","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2018-B-Q2,CUMCM-2018-B,"2．系统的构成及说明
+智能加工系统由8台CNC、1台带机械手和清洗槽的RGV、1条RGV直线轨道、1条上料传送带和1条下料传送带等附属设备构成。
+（1）CNC：在上料传送带和下料传送带的两侧各安装4台CNC，等距排列，每台CNC同一时间只能安装1种刀具加工1个物料。
+如果物料的加工过程需要两道工序，则需要有不同的CNC安装不同的刀具分别加工完成，在加工过程中不能更换刀具。第一和第二道工序需要在不同","[""question_specific_quantitative_or_explanatory_output""]",[],"[""scheduling"", ""signal_processing""]",unsupported
+CUMCM-2018-B-Q3,CUMCM-2018-B,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""signal_processing""]",unsupported
+CUMCM-2018-B-Q4,CUMCM-2018-B,"（5）RGV在完成一项作业任务后，立即判别执行下一个作业指令。此时，如果没有接到其他的作业指令，则RGV就在原地等待直到下一个作业指令。
+某CNC完成一个物料的加工作业任务后，即刻向RGV发出需求信号。如果RGV没能即刻到达为其上下料，该CNC就会出现等待。
+（6）系统周而复始地重复（3）至（5），直到系统停止作业，RGV回到初始位置。","[""question_specific_quantitative_or_explanatory_output""]",[],"[""classification"", ""signal_processing""]",unsupported
+CUMCM-2018-C-Q1,CUMCM-2018-C,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2018-C-Q2,CUMCM-2018-C,建立,"[""identified_objects_or_parameters"", ""model_definition_and_results""]",[],"[""classification""]",partially_supported
+CUMCM-2018-C-Q3,CUMCM-2018-C,建立,"[""model_definition_and_results""]",[],"[""time_series""]",fully_supported
+CUMCM-2018-C-Q4,CUMCM-2018-C,建立,"[""computed_quantities"", ""model_definition_and_results""]",[],"[""time_series""]",fully_supported
+CUMCM-2018-D-Q1,CUMCM-2018-D,确定；给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2018-D-Q2,CUMCM-2018-D,"二．装配要求
+由于工艺流程的制约和质量控制的需要以及降低成本的考虑，总装和喷涂作业对经过生产线车辆型号有多种要求：
+（1）每天白班和晚班都是按照先A1后A2的品牌顺序，装配当天两种品牌各一半数量的汽车。如9月17日需装配的A1和A2的汽车分别为364和96辆，则该日每班首先装配182辆A1汽车，随后装配48辆A2汽车。
+（2）四驱汽车连续装配数量不得超过2辆，两批四驱汽车之间间隔的两驱汽车的数量至","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2018-D-Q3,CUMCM-2018-D,（3）同一品牌下相同配置车辆尽量连续，减少不同配置车辆之间的切换次数。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2018-D-Q4,CUMCM-2018-D,建立；给出,"[""computed_quantities"", ""model_definition_and_results""]","[""CUMCM-2018-D-Q3""]","[""optimization""]",fully_supported

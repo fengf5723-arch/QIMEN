@@ -1,0 +1,60 @@
+{
+  "task": {
+    "question_id": "QB",
+    "type": "comprehensive_ranking",
+    "output": "ranking",
+    "purpose": "验证综合评价纵向闭环的工程行为"
+  },
+  "data": {
+    "file": "data/raw/fixture-b-data.csv",
+    "object_id_column": "object_id",
+    "object_name_column": "object_name",
+    "group_columns": [],
+    "synthetic": true,
+    "source": "基于合成测试数据的工程验证结果。",
+    "time_scope": "synthetic cross-section"
+  },
+  "indicators": {
+    "metadata_file": "fixture-b-indicators.json"
+  },
+  "preprocessing": {
+    "missing_strategy": "report",
+    "outlier_strategy": "report",
+    "default_normalization": "minmax",
+    "constant_column_strategy": "reject"
+  },
+  "weighting": {
+    "methods": [
+      "equal",
+      "critic"
+    ],
+    "selected_method": "critic",
+    "combination": null,
+    "ahp": null
+  },
+  "evaluation": {
+    "methods": [
+      "weighted_score"
+    ],
+    "selected_method": "weighted_score",
+    "fuzzy": null,
+    "pca": null
+  },
+  "stability": {
+    "normalization_comparison": true,
+    "weight_perturbation": true,
+    "perturbation_iterations": 120,
+    "perturbation_scale": 0.08,
+    "bootstrap": true,
+    "bootstrap_iterations": 120,
+    "top_k": 3,
+    "random_seed": 20260726
+  },
+  "output": {
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

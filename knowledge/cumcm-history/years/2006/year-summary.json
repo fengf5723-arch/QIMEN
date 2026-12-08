@@ -1,0 +1,112 @@
+{
+  "attachment_count": 10,
+  "data_table_count": 11,
+  "missing_materials": [],
+  "official_problem_count": 4,
+  "primary_model_needs": [
+    [
+      "可行基线方案",
+      2
+    ],
+    [
+      "约束优化",
+      2
+    ],
+    [
+      "朴素预测基线",
+      1
+    ],
+    [
+      "时间序列或监督学习预测",
+      1
+    ],
+    [
+      "等权基线",
+      1
+    ],
+    [
+      "熵权/CRITIC+TOPSIS",
+      1
+    ],
+    [
+      "多数类/规则基线",
+      1
+    ],
+    [
+      "可解释分类器",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "optimization",
+      2
+    ],
+    [
+      "decision",
+      1
+    ],
+    [
+      "forecasting",
+      1
+    ],
+    [
+      "comprehensive_evaluation",
+      1
+    ],
+    [
+      "classification",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "约束逐项复算",
+      2
+    ],
+    [
+      "目标值独立重算",
+      2
+    ],
+    [
+      "可行性与敏感性分析",
+      2
+    ],
+    [
+      "按时间顺序留出",
+      1
+    ],
+    [
+      "Rolling-origin回测",
+      1
+    ],
+    [
+      "与朴素基线同起点比较",
+      1
+    ],
+    [
+      "权重扰动",
+      1
+    ],
+    [
+      "方法间排序一致性",
+      1
+    ],
+    [
+      "指标方向审计",
+      1
+    ],
+    [
+      "分层留出或交叉验证",
+      1
+    ]
+  ],
+  "question_count": 15,
+  "representative_problem": "CUMCM-2006-A",
+  "skill_coverage": {
+    "fully_supported": 3,
+    "partially_supported": 1
+  },
+  "typical_difficulty": "low",
+  "year": "2006"
+}

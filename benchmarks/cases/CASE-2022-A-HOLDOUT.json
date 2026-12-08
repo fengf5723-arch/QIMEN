@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "case_id": "CASE-2022-A-HOLDOUT",
+  "problem_name": "波浪能最大输出功率设计",
+  "problem_source": "CUMCM 2022 A",
+  "problem_year": 2022,
+  "problem_category": "MECHANISM_ODE",
+  "is_unseen": true,
+  "input_artifacts": [
+    "knowledge/cumcm-history/documents/FILE-0a09b63c57731ab5.json",
+    "knowledge/cumcm-history/attachments/ATT-9aae0a8c007473c9/",
+    "knowledge/cumcm-history/attachments/ATT-e688566042b98603/",
+    "knowledge/cumcm-history/attachments/ATT-21a236e6ba3b3a74/",
+    "knowledge/cumcm-history/attachments/ATT-21c2c40d045553be/",
+    "knowledge/cumcm-history/attachments/ATT-be9995196fcb904e/",
+    "knowledge/cumcm-history/attachments/ATT-a4ba64c3c21cb317/",
+    "knowledge/cumcm-history/attachments/ATT-83f7bce1c2780ccb/"
+  ],
+  "expected_outputs": ["work/holdout-2022a-h-20260817/05_FIRSTPASS_SUMMARY.md"],
+  "human_intervention_allowed": true,
+  "time_budget": null,
+  "compute_budget": null,
+  "model_budget": null,
+  "status": "RUNNING",
+  "notes": "HOLDOUT-002（ROUND-003）：机理/ODE 域首次 H1 级盲测。预注册 docs/research-log/HOLDOUT-002-2022A-preregistration.md。双 modeler H/I；禁读 problems/2022/** 与外部解法直到冻结。"
+}

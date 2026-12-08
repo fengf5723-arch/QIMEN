@@ -1,0 +1,38 @@
+# QIMEN byte-preserving source policy.
+# Canonical manifests hash exact bytes, including existing historical CRLF.
+# Git must not silently normalize files after validation or on checkout.
+# New/edited text should use LF, but historical source is preserved.
+* -text
+
+# Binary assets must never be normalized or diffed as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.docx binary
+*.docm binary
+*.xlsx binary
+*.xlsm binary
+*.pptx binary
+*.zip binary
+*.7z binary
+*.rar binary
+*.gz binary
+*.whl binary
+*.npy binary
+*.npz binary
+*.pkl binary
+*.sqlite binary
+*.db binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.mp4 binary
+*.mov binary
+*.exe binary
+*.dll binary
+*.pyd binary
+*.so binary

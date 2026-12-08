@@ -1,0 +1,49 @@
+{
+  "document_version": 1,
+  "case_id": "CUMCM-2020-A-Q1-CAPABILITY-PROOF",
+  "case_cleanliness": "PARTIAL",
+  "source": {
+    "problem_title": "2020 A题 炉温曲线",
+    "problem_document": "work/cumcm-history-cache/archives/04ea454f8a1559dac2dc5b7cf599bceb10cd6a0b6f2df55a35ca4450814239dd/files/A/2020A-炉温曲线.docx",
+    "problem_document_sha256": "5c8023b4e2b3c4ca81790c58ba69d56f0f39afe6bc5598d4aa5c0d9be8d0d386",
+    "official_attachment": "work/cumcm-history-cache/archives/04ea454f8a1559dac2dc5b7cf599bceb10cd6a0b6f2df55a35ca4450814239dd/files/A/附件.xlsx",
+    "official_attachment_sha256": "fc42c478d1b37796de5157125d9ea9e33c75d29ba7d7af9885b340fd41ab1e7c",
+    "evidence_map": "knowledge/cumcm-history/problems/2020/A/evidence-map.json",
+    "source_kind": "official_problem_and_attachment"
+  },
+  "facts": {
+    "room_temperature_c": 25.0,
+    "front_length_cm": 25.0,
+    "zone_count": 11,
+    "zone_length_cm": 30.5,
+    "gap_length_cm": 5.0,
+    "back_length_cm": 25.0,
+    "calibration_belt_speed_cm_min": 70.0,
+    "calibration_zone_setpoints_c": [175.0, 175.0, 175.0, 175.0, 175.0, 195.0, 235.0, 255.0, 255.0, 25.0, 25.0],
+    "workpiece_thickness_mm": 0.15,
+    "sensor_activation_temperature_c": 30.0,
+    "target_belt_speed_cm_min": 78.0,
+    "target_zone_setpoints_c": [173.0, 173.0, 173.0, 173.0, 173.0, 198.0, 230.0, 257.0, 257.0, 25.0, 25.0],
+    "target_report_locations": [
+      {"name": "zone_3_midpoint", "zone": 3, "fraction": 0.5},
+      {"name": "zone_6_midpoint", "zone": 6, "fraction": 0.5},
+      {"name": "zone_7_midpoint", "zone": 7, "fraction": 0.5},
+      {"name": "zone_8_end", "zone": 8, "fraction": 1.0}
+    ]
+  },
+  "assumptions": {
+    "ambient_profile": "Air temperature is represented by linear interpolation from room temperature at the furnace ends through the centers of the eleven controlled zones.",
+    "thermal_state": "The welding-area center is represented by one lumped temperature state.",
+    "heat_transfer": "Temperature approaches the local air temperature with positive first-order time constants; heating and cooling constants may differ.",
+    "measurement_clock": "Attachment times are absolute travel times from the furnace entrance; the first stored row is the sensor-activation neighborhood."
+  },
+  "pre_registered_validation": {
+    "parameter_bounds_seconds": {"tau_heating": [1.0, 180.0], "tau_cooling": [1.0, 240.0]},
+    "maximum_calibration_rmse_c": 8.0,
+    "maximum_calibration_absolute_residual_c": 20.0,
+    "maximum_solver_replay_delta_c": 0.35,
+    "maximum_event_time_delta_s": 0.5,
+    "minimum_two_tau_relative_rmse_improvement": 0.02,
+    "independent_replay_step_s": 0.02
+  }
+}

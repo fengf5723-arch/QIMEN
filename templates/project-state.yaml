@@ -1,0 +1,27 @@
+{
+  "state_version": 1,
+  "project_name": "",
+  "current_state": "INTAKE",
+  "updated_at": "",
+  "reason": "Project template initialized; no completion claim is implied.",
+  "evidence": [],
+  "completion": {
+    "materials_registered": false,
+    "mode_confirmed": false,
+    "questions_mapped": false,
+    "constraints_recorded": false,
+    "data_audit_recorded": false,
+    "baseline_defined": false,
+    "model_selected": false,
+    "validation_designed": false,
+    "code_run": false,
+    "experiment_registered": false,
+    "outputs_generated": false,
+    "validation_completed": false,
+    "paper_traceable": false,
+    "strict_review_completed": false,
+    "submission_checks_completed": false,
+    "compliance_checked": false
+  },
+  "history": []
+}

@@ -1,0 +1,102 @@
+{
+  "after": {
+    "baselines": [
+      "直接规则或常数参照",
+      "可人工复核的简化方案"
+    ],
+    "dependency_edges": [
+      {
+        "from": "CUMCM-2025-C-Q3",
+        "to": "CUMCM-2025-C-Q4",
+        "type": "result_dependency"
+      }
+    ],
+    "evidence_excerpts": {
+      "descriptive_statistics": [
+        "X 为待检测样本中目标染色体的相对计数比例，𝜇 为正常对照群体中该染色体计数比例的均值，𝜎",
+        "或分布异常可能意味着测序质量存在问题"
+      ],
+      "multi_stage_hybrid": [],
+      "reliability": [
+        "同时为了增加检测结果的可靠性，对某些孕妇有多次采血多次检测或一次采血多次"
+      ],
+      "statistical_inference": [
+        "型，并检验其显著性。"
+      ]
+    },
+    "models": [
+      "稳健描述统计",
+      "分布可视化",
+      "可靠性模型",
+      "失效概率模拟",
+      "效应量与置信区间",
+      "参数或非参数检验"
+    ],
+    "question_ids": [
+      "CUMCM-2025-C-Q1",
+      "CUMCM-2025-C-Q2",
+      "CUMCM-2025-C-Q3",
+      "CUMCM-2025-C-Q4"
+    ],
+    "support": "partially_supported",
+    "taxonomy_tags": [
+      "descriptive_statistics",
+      "reliability",
+      "statistical_inference",
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "效应量与置信区间",
+      "假设诊断",
+      "多重比较控制"
+    ]
+  },
+  "before": {
+    "baselines": [
+      "generic_mean_or_rule"
+    ],
+    "dependency_edges": [],
+    "evidence_excerpts": {},
+    "models": [
+      "generic_mathematical_model"
+    ],
+    "question_ids": [
+      "CUMCM-2025-C-Q1"
+    ],
+    "support": "partially_supported",
+    "taxonomy_tags": [
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "generic_holdout"
+    ]
+  },
+  "scores": {
+    "after": {
+      "baseline_relevance": 1.0,
+      "evidence_traceability": 1.0,
+      "model_candidate_relevance": 1.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 1.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 1.0,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 1.0,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 1.0
+    },
+    "before": {
+      "baseline_relevance": 0.0,
+      "evidence_traceability": 0.0,
+      "model_candidate_relevance": 0.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 0.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 0.25,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 0.25,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 0.0
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "attachment_structure": [
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 62,
+        "kind": "workbook",
+        "row_count": 1689,
+        "sheet_count": 2
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/C题/附件.xlsx",
+      "sha256": "14827156218bd4f7e4f16db4aa6d9f757c6648379e038ae6c6b58383648614af"
+    }
+  ],
+  "isolation_rule": "only the source statement object and attachment structure are inputs",
+  "source_paths": [
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/C题/C题.pdf"
+  ],
+  "stable_id": "CUMCM-2025-C",
+  "statement_sha256": "3eb19dbb5ffc97aeeb40a3ac5eab73d9acb15bba95be826c26b4dd6706a4d877",
+  "strata": [
+    "recent_data",
+    "statistics",
+    "multi_question"
+  ]
+}

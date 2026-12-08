@@ -1,0 +1,323 @@
+{
+  "case_count": 17,
+  "cases": [
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-01-CUMCM-2025-A",
+      "passed": true,
+      "problem_code": "A",
+      "problem_id": "CUMCM-2025-A",
+      "readiness_level": "A_READY",
+      "readiness_score": 100.0
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-02-CUMCM-2024-A",
+      "passed": true,
+      "problem_code": "A",
+      "problem_id": "CUMCM-2024-A",
+      "readiness_level": "A_CONDITIONAL",
+      "readiness_score": 62.15
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-03-CUMCM-2023-A",
+      "passed": true,
+      "problem_code": "A",
+      "problem_id": "CUMCM-2023-A",
+      "readiness_level": "A_HIGH_RISK",
+      "readiness_score": 52.58
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-04-CUMCM-2020-A",
+      "passed": true,
+      "problem_code": "A",
+      "problem_id": "CUMCM-2020-A",
+      "readiness_level": "A_HIGH_RISK",
+      "readiness_score": 55.54
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-05-CUMCM-2019-A",
+      "passed": true,
+      "problem_code": "A",
+      "problem_id": "CUMCM-2019-A",
+      "readiness_level": "A_READY",
+      "readiness_score": 98.48
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-06-CUMCM-2025-B",
+      "passed": true,
+      "problem_code": "B",
+      "problem_id": "CUMCM-2025-B",
+      "readiness_level": "B_READY",
+      "readiness_score": 92.72
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-07-CUMCM-2024-B",
+      "passed": true,
+      "problem_code": "B",
+      "problem_id": "CUMCM-2024-B",
+      "readiness_level": "B_HIGH_RISK",
+      "readiness_score": 79.6
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-08-CUMCM-2023-B",
+      "passed": true,
+      "problem_code": "B",
+      "problem_id": "CUMCM-2023-B",
+      "readiness_level": "B_HIGH_RISK",
+      "readiness_score": 55.54
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-09-CUMCM-2022-B",
+      "passed": true,
+      "problem_code": "B",
+      "problem_id": "CUMCM-2022-B",
+      "readiness_level": "B_REJECT",
+      "readiness_score": 42.42
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-10-CUMCM-2019-B",
+      "passed": true,
+      "problem_code": "B",
+      "problem_id": "CUMCM-2019-B",
+      "readiness_level": "B_READY",
+      "readiness_score": 99.44
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-11-CUMCM-2025-C",
+      "passed": true,
+      "problem_code": "C",
+      "problem_id": "CUMCM-2025-C",
+      "readiness_level": "C_READY",
+      "readiness_score": 89.84
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-12-CUMCM-2024-C",
+      "passed": true,
+      "problem_code": "C",
+      "problem_id": "CUMCM-2024-C",
+      "readiness_level": "C_READY",
+      "readiness_score": 96.98
+    },
+    {
+      "actual_group_gate": true,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": true,
+      "fixture_id": "TS-13-CUMCM-2023-C",
+      "passed": true,
+      "problem_code": "C",
+      "problem_id": "CUMCM-2023-C",
+      "readiness_level": "C_READY",
+      "readiness_score": 94.2
+    },
+    {
+      "actual_group_gate": false,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": false,
+      "fixture_id": "TS-14-CUMCM-2025-D",
+      "passed": true,
+      "problem_code": "D",
+      "problem_id": "CUMCM-2025-D",
+      "readiness_level": "TOPIC_REJECT",
+      "readiness_score": 0.0
+    },
+    {
+      "actual_group_gate": false,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": false,
+      "fixture_id": "TS-15-CUMCM-2025-E",
+      "passed": true,
+      "problem_code": "E",
+      "problem_id": "CUMCM-2025-E",
+      "readiness_level": "TOPIC_REJECT",
+      "readiness_score": 0.0
+    },
+    {
+      "actual_group_gate": false,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": false,
+      "fixture_id": "TS-16-CUMCM-1992-A",
+      "passed": true,
+      "problem_code": "A",
+      "problem_id": "CUMCM-1992-A",
+      "readiness_level": "A_REJECT",
+      "readiness_score": 0.0
+    },
+    {
+      "actual_group_gate": false,
+      "checks": {
+        "group": true,
+        "group_gate": true,
+        "no_auto_confirmation": true,
+        "no_award_probability": true,
+        "problem_code": true,
+        "score_range": true
+      },
+      "expected_group_gate": false,
+      "fixture_id": "TS-17-CUMCM-1998-B",
+      "passed": true,
+      "problem_code": "B",
+      "problem_id": "CUMCM-1998-B",
+      "readiness_level": "B_REJECT",
+      "readiness_score": 0.0
+    }
+  ],
+  "category_counts": {
+    "A": 5,
+    "B": 5,
+    "C": 3,
+    "early_unclear": 2,
+    "negative_group": 2
+  },
+  "failed": 0,
+  "papers_answers_awards_used": false,
+  "passed": 17,
+  "scoring_errors": 0,
+  "status": "passed"
+}

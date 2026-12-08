@@ -1,0 +1,20 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2004-A-Q1,CUMCM-2004-A,"2．为简化起见，假定国家体育场（鸟巢）容量为10万人，国家体育馆容量为6万人，国家游泳中心（水立方）容量为4万人。三个场馆的每个看台容量均为1万人，出口对准一个商区，各商区面积相同。
+附录
+对观众发放的问卷调查，收回率为33%，三次共收回10000多份。具体数据请在access数据库中索取，其中年龄分4档：1）20岁以下，2）20—30岁，3）30—50岁，4）50岁以上；出行方式分4种：出租、公","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2004-B-Q1,CUMCM-2004-B,给出；预测；计算；设计,"[""future_predictions"", ""decision_plan"", ""computed_quantities""]",[],"[""forecasting"", ""scheduling"", ""multi_stage_hybrid""]",fully_supported
+CUMCM-2004-C-Q1,CUMCM-2004-C,解释,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2004-C-Q2,CUMCM-2004-C,"2. 在喝了3瓶啤酒或者半斤低度白酒后多长时间内驾车就会违反上述标准，在以下情况下回答：
+酒是在很短时间内喝的；
+酒是在较长一段时间（比如2小时）内喝的。","[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2004-C-Q1""]",[],partially_supported
+CUMCM-2004-C-Q3,CUMCM-2004-C,估计,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2004-C-Q4,CUMCM-2004-C,4. 根据你的模型论证：如果天天喝酒，是否还能开车？,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2004-C-Q5,CUMCM-2004-C,"5. 根据你做的模型并结合新的国家标准写一篇短文，给想喝一点酒的司机如何驾车提出忠告。
+参考数据
+1. 人的体液占人的体重的65%至70%，其中血液只占体重的7%左右；而药物（包括酒精）在血液中的含量与在体液中的含量大体是一样的。
+2. 体重约70kg的某人在短时间内喝下2瓶啤酒后，隔一定时间测量他的血液中酒精含量（毫克／百毫升），得到数据如下：
+时间(小时) | 0.25 | 0.5 | 0.7","[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2004-D-Q1,CUMCM-2004-D,设计,"[""decision_plan""]",[],[],partially_supported
+CUMCM-2004-D-Q2,CUMCM-2004-D,设计,"[""decision_plan""]",[],[],partially_supported
+CUMCM-2004-D-Q3,CUMCM-2004-D,（3）你的方法对于一般情况，即N个应聘人员M个用人单位时，是否可行？,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2004-D-Q4,CUMCM-2004-D,给出,"[""evidence_based_recommendations""]","[""CUMCM-2004-D-Q3""]","[""classification"", ""decision""]",partially_supported

@@ -1,0 +1,121 @@
+version: 11
+rule: 先读取 primary_files；仅在信息不足或满足升级条件时读取 optional_files；记录实际读取列表
+topics:
+  topic_selection:
+    trigger_signals: [本科选题, A题还是B题, A/B/C对比, 国赛选题, 72小时选题, 选题风险]
+    primary_files: [.agents/skills/qimen-selection/references/competition-groups.md, .agents/skills/qimen-selection/references/scoring-contract.md, human/team-profile.yaml, knowledge/cumcm-history/competition-group-policy.json]
+    optional_files: [.agents/skills/qimen-selection/references/a-gates.md, .agents/skills/qimen-selection/references/b-gates.md, knowledge/cumcm-history/ab-analysis/a-vs-b-comparison.md, knowledge/cumcm-history/ab-analysis/recent-ab-trends.md]
+    command: cumcm-lab competition select-topic
+    evidence_boundary: 准备度不是官方评分或获奖概率，推荐必须等待作者确认且不得自动求解
+    do_not_load_when: [题目已经由作者确认且当前任务只要求执行既定方案]
+  prediction:
+    trigger_signals: [时间变化, 趋势预测, 未来值, 序列外推, 多步预测, 外生变量, 不规则时间]
+    primary_files: [references/models/model-selection.md, references/models/prediction.md, references/data/data-analysis.md, references/validation/model-validation.md, schemas/prediction-config.schema.json]
+    optional_files: [references/models/machine-learning.md, references/models/stochastic-simulation.md]
+    do_not_load_when: [任务只要求修改论文语言]
+  evaluation:
+    trigger_signals: [综合评价, 综合排序, 方案优选, 指标体系, 权重确定, 优劣比较, 多指标决策, 分级评价, 排名稳定性, 熵权, CRITIC, AHP, TOPSIS, 模糊评价, PCA综合得分]
+    primary_files: [references/models/model-selection.md, references/models/evaluation.md, references/data/data-analysis.md, references/validation/model-validation.md, schemas/evaluation-config.schema.json]
+    optional_files: [references/models/statistics.md, references/paper/paper-writing.md, references/paper/review-framework.md]
+    do_not_load_when: [任务仅为代码语法调试]
+  optimization:
+    trigger_signals: [最大化, 最小化, 资源分配, 生产计划, 调度, 运输, 指派, 选址, 排班, 背包, 覆盖, 路径, 最短路, 网络流, 约束决策, 多目标权衡, LP, IP, BIP, MILP]
+    primary_files: [references/models/model-selection.md, references/models/optimization.md, references/data/data-analysis.md, references/validation/model-validation.md, references/tools-and-solvers.md, schemas/optimization-config.schema.json]
+    optional_files: [references/models/graph-network.md, references/models/stochastic-simulation.md, references/paper/paper-writing.md]
+    do_not_load_when: [任务没有决策变量或约束]
+  statistics:
+    trigger_signals: [描述统计, 显著性, 相关性, 偏相关, 回归, 影响因素, 组间差异, t检验, 方差分析, ANOVA, 非参数检验, Logistic, 分类概率, 比值比, 参数估计, 置信区间, 效应量, 多重检验, 配对数据, 共线性, 残差诊断, 因果]
+    primary_files: [references/models/model-selection.md, references/models/statistics.md, references/data/data-analysis.md, references/validation/model-validation.md, schemas/statistics-config.schema.json]
+    optional_files: [references/paper/paper-writing.md, references/paper/review-framework.md]
+    do_not_load_when: [只需排版公式]
+  classification_clustering:
+    trigger_signals: [类别预测, 分组, 聚类, 标签, 画像]
+    primary_files: [references/models/model-selection.md, references/models/classification-clustering.md, references/data/data-analysis.md, references/validation/model-validation.md]
+    optional_files: [references/models/machine-learning.md, references/models/statistics.md]
+    do_not_load_when: [输出是连续数值且没有分群目标]
+  graph_network:
+    trigger_signals: [节点, 边, 网络, 最短路, 连通性, 传播路径]
+    primary_files: [references/models/model-selection.md, references/models/graph-network.md]
+    optional_files: [references/models/optimization.md, references/tools-and-solvers.md, references/validation/model-validation.md, references/models/stochastic-simulation.md]
+    do_not_load_when: [对象之间不存在关系结构]
+  differential_equations:
+    trigger_signals: [变化率, 动力系统, 连续时间, 守恒, 演化机制]
+    primary_files: [references/models/model-selection.md, references/models/differential-equations.md, references/validation/model-validation.md]
+    optional_files: [references/models/statistics.md, references/models/stochastic-simulation.md]
+    do_not_load_when: [只有静态排序任务]
+  stochastic_simulation:
+    trigger_signals: [随机过程, 排队, 蒙特卡洛, 不确定性, 风险场景, 离散事件]
+    primary_files: [references/models/model-selection.md, references/models/stochastic-simulation.md, references/validation/model-validation.md]
+    optional_files: [references/models/statistics.md, references/models/optimization.md]
+    do_not_load_when: [确定性解析模型已经充分]
+  machine_learning:
+    trigger_signals: [高维特征, 非线性预测, 分类器, 泛化, 特征重要性]
+    primary_files: [references/models/model-selection.md, references/models/machine-learning.md, references/data/data-analysis.md, references/validation/model-validation.md]
+    optional_files: [references/models/prediction.md, references/models/classification-clustering.md]
+    do_not_load_when: [样本极少或机制模型已足够, 仅为显得复杂]
+  innovation_structure:
+    trigger_signals: [结构创新, 搜索覆盖, 主动观测, 停止证书, 骨架点, 可行域, 信息增益, 补盲区]
+    primary_files: [references/modeling/innovation-structure.md]
+    optional_files: [references/models/optimization.md, references/models/graph-network.md]
+    command: qimen solve --profile innovation_structure
+    evidence_boundary: 用户是 Chief Modeler；系统只形式化、验证、对照，不替换 RAW_USER_INSIGHT
+    do_not_load_when: [任务只是纯预测拟合或纯统计描述]
+  paper_writing:
+    trigger_signals: [摘要, 论文, 章节, 图表引用, 结果分析]
+    primary_files: [references/paper/paper-writing.md, config/output-conventions.md]
+    optional_files: [references/paper/one-click-paper.md, references/paper/review-framework.md, references/models/prediction.md, references/models/optimization.md, references/models/evaluation.md, references/models/statistics.md, references/rules/competition-compliance.md]
+    do_not_load_when: [结果尚未登记且请求生成数字]
+  paper_strategy:
+    trigger_signals: [论文质量增强, 个人思考, 作者门禁, 模型选择证据, 创新证据, Claim Ledger, 数字Lint, Nature交接, 国一审查, 答辩]
+    primary_files: [references/paper/paper-writing.md, references/paper/review-framework.md, references/validation/model-validation.md, schemas/claim-ledger.schema.json, .agents/skills/qimen-argument/references/human-gates.md, .agents/skills/qimen-argument/references/claim-and-number-contract.md, .agents/skills/qimen-argument/references/nature-safety.md]
+    optional_files: [references/models/prediction.md, references/models/optimization.md, references/models/evaluation.md, references/models/statistics.md, references/rules/competition-compliance.md, references/rules/ai-usage-policy.md]
+    do_not_load_when: [源问题尚未VALIDATED或请求修改实验数值]
+  reviewer_trust:
+    trigger_signals: [评委信任, 置信校准, defensive language, 防御性表达, underclaim, overclaim, 结果前置, evidence visibility, reviewer-first abstract, 匿名写作对比]
+    primary_files: [docs/REVIEWER_TRUST_DESIGN.md, references/paper/paper-writing.md, references/paper/review-framework.md, config/output-conventions.md]
+    optional_files: [references/validation/model-validation.md, .agents/skills/qimen-argument/references/claim-and-number-contract.md]
+    evidence_boundary: 只消费已冻结事实与 Claim ceiling；不运行模型、不创造证据、不改变结果或状态
+    do_not_load_when: [结果或 Claim 尚未冻结, 任务主要是绘图、排版或重新计算]
+  scientific_figure:
+    trigger_signals: [科学图, 论文图, 绘图规划, FigureIntent, FigureSpec, 审稿问题, 趋势图, 诊断图, 稳健性图, Pareto图, 可行域, 排名稳定性, 阈值图, 搜索空间压缩, 结构路径图, 机制示意图, 图表重构]
+    primary_files: [references/figures/reviewer-memory.md, references/figures/competition-figure-principles.md, references/figures/chart-selection.md, schemas/figure-spec.schema.json, templates/figure-spec.json, config/output-conventions.md]
+    optional_files: [references/figures/template-library.md, references/figures/visual-style.md, references/figures/reference-adoption.md, references/figures/qa-contract.md, references/figures/ANTI_AI_VISUAL_RULES.md, references/figures/EXCELLENT_CUMCM_VISUAL_RULES.md, references/figures/matlab-renderer-guide.md, references/paper/paper-writing.md, references/paper/review-framework.md, references/validation/model-validation.md]
+    command: python scripts/plan_figures.py
+    evidence_boundary: 图只消费已登记结果，不生成模型数字或创新；五项价值测试可返回 NO_FIGURE_NEEDED，确定性结果不得自动添加区间或显著性，冻结前必须验证源哈希
+    do_not_load_when: [任务只要求读题、运行模型或修改纯文本且不涉及图]
+  debugging:
+    trigger_signals: [报错, 异常栈, 测试失败, 无法运行, 数值错误]
+    primary_files: [config/output-conventions.md, references/tools-and-solvers.md]
+    optional_files: [references/validation/model-validation.md]
+    do_not_load_when: [没有代码、日志或可复现信息]
+  review:
+    trigger_signals: [评委视角, 严格审查, 提交检查, 一致性]
+    primary_files: [references/paper/review-framework.md, references/validation/model-validation.md, references/rules/competition-compliance.md, config/output-conventions.md]
+    optional_files: [references/paper/paper-writing.md, references/models/prediction.md, references/models/optimization.md, references/models/evaluation.md, references/models/statistics.md, references/rules/ai-usage-policy.md]
+    do_not_load_when: [只需解释单个模型概念]
+  learning:
+    trigger_signals: [教我, 训练, 讲原理, 复盘, 薄弱点, 迁移]
+    primary_files: [references/models/model-selection.md, references/modeling-workflow.md]
+    optional_files: [references/training/prediction-training.md, references/models/optimization.md, references/models/evaluation.md, references/models/statistics.md, references/models/graph-network.md, 由识别出的题型决定]
+    do_not_load_when: [活跃竞赛只要求立即执行且无需教学]
+  math_intuition:
+    trigger_signals: [数学抽象, 数学结构, 数学直觉, 用户直觉, 共同创新, 单调性, 临界点, 阈值, 上下界, 对称性, 守恒, 降维, 问题分解, 剪枝, 猜想, 一题一特色, 创新瓶颈]
+    primary_files: [references/structural-insight.md, references/models/model-selection.md, references/modeling-workflow.md]
+    optional_files: [references/models/optimization.md, references/models/stochastic-simulation.md, references/models/graph-network.md, references/models/differential-equations.md, references/models/prediction.md, references/models/evaluation.md, references/models/statistics.md]
+    evidence_boundary: 结构猜想不等于定理，数值现象不等于证明；高价值创新先保留用户原始直觉并经过形式化、反例、最小验证和用户判断，候选不授予 Modeling Authority
+    do_not_load_when: [任务只要求修复代码语法、排版或润色已经冻结的论文文本]
+  historical_corpus:
+    trigger_signals: [历年赛题, 相似题, 真实题型频率, 过往基线, 选题, 72小时规划, 能力缺口]
+    primary_files: [references/history/cumcm-problem-index.md, references/history/cumcm-taxonomy.md, references/history/cumcm-model-routing.md, .agents/skills/qimen-router/references/competition-library.md]
+    optional_files: [references/history/cumcm-data-patterns.md, references/history/cumcm-validation-patterns.md, references/history/cumcm-common-failures.md, knowledge/cumcm-history/index/README.md]
+    retrieval_command: "python <BUNDLE_ROOT>/scripts/search_cumcm_history.py"
+    structure_retrieval_command: "python <BUNDLE_ROOT>/scripts/find_similar_problems.py"
+    evidence_boundary: 历史题库只提供题面结构、路由与验证先例；不等于当前代码支持、模型已运行或结果正确。多竞赛相似题只用 find_similar_problems.py 读 problems.jsonl 的结构字段，不打开论文、经验卡或答案
+    do_not_load_when: [已经给定当前题目的完整可验证设计且不需要历史对照]
+
+  fast_draft:
+    trigger_signals: [用户明确要求极速成稿, 用户明确要求边跑边写, 用户明确要求先出完整候选稿]
+    primary_files: [references/paper/fast-draft.md]
+    optional_files: [schemas/paper-draft-index.schema.json, schemas/handoff-manifest.schema.json]
+    evidence_boundary: 仅候选调度，不改变任何科学或作者门禁
+    do_not_load_when: [普通论文写作, 未明确启用FastDraft, 仅做局部修订]

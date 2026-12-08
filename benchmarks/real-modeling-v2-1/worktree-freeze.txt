@@ -1,0 +1,76 @@
+CURRENT_BRANCH=zcode/cumcm-visual-evidence-v1
+CURRENT_HEAD=0eadbbc765b67b5f1a9e5f75447257fb36817f94
+TRACKED_CHANGED=49
+UNTRACKED_PATH_COUNT=70
+NOTE=The count was recorded before V2.1 edits. The path list below was reconstructed by subtracting the four exact additive V2.1 paths from the later porcelain snapshot; no pre-existing path was edited or deleted by that reconstruction.
+
+?? .agents/skills/cumcm-figure/agents/
+?? .agents/skills/cumcm-math-intuition/
+?? .agents/skills/cumcm-problem-analysis/references/
+?? .claude/
+?? CURRENT_SYSTEM_MIND_MAP.md
+?? EXCELLENT_PAPER_PATTERN_ANALYSIS.md
+?? EXTERNAL_SKILL_AUDIT.md
+?? INTEGRATION_FREEZE_V1.md
+?? INTERNAL_CONFLICT_ANALYSIS.md
+?? NATIONAL_TEAM_GAP_ANALYSIS.md
+?? NEXT_STAGE_STRATEGY.md
+?? PAPER_REALIZATION_ARCHITECTURE.md
+?? PAPER_REALIZATION_BEFORE_AFTER.md
+?? PAPER_REALIZATION_UPGRADE_REPORT.md
+?? PROJECT_MEMORY_MAP.md
+?? RED_TEAM_THREAT_MODEL.md
+?? benchmarks/real-modeling-v2/
+?? benchmarks/visual-evidence/case-a-threshold-trend/FIG-02.pdf
+?? benchmarks/visual-evidence/case-a-threshold-trend/FIG-02.png
+?? benchmarks/visual-evidence/case-a-threshold-trend/FIG-02.svg
+?? benchmarks/visual-evidence/case-b-pareto-constraint/FIG-03.pdf
+?? benchmarks/visual-evidence/case-b-pareto-constraint/FIG-03.png
+?? benchmarks/visual-evidence/case-b-pareto-constraint/FIG-03.svg
+?? benchmarks/visual-evidence/case-c-mechanism/FIG-01.pdf
+?? benchmarks/visual-evidence/case-c-mechanism/FIG-01.png
+?? benchmarks/visual-evidence/case-c-mechanism/FIG-01.svg
+?? config/modeling-runtime.json
+?? docs/CUMCM_MODELING_RUNTIME_V1.md
+?? docs/CUMCM_MULTIPANEL_LAYOUT_THIN_INTEGRATION_V1.md
+?? docs/CUMCM_REAL_MODELING_V2_REPORT.md
+?? docs/CUMCM_RESEARCH_AGENT_GRADUATION_V1.md
+?? docs/CUMCM_RESEARCH_AGENT_USAGE.md
+?? docs/CUMCM_RESEARCH_AGENT_V1_REPORT.md
+?? docs/MATH_INTUITION_V1_REPORT.md
+?? docs/MATH_INTUITION_V2_GRADUATION_TEST.md
+?? docs/MATH_INTUITION_V2_GRADUATION_TEST_FRESH_AGENT_PROMPT.txt
+?? docs/MATH_INTUITION_V2_REPORT.md
+?? docs/SELECTIVE_MATH_CAPABILITY_INTEGRATION_V1.md
+?? docs/ZCODE_MATH_INTUITION_V2_PACKAGE_AUDIT.md
+?? paper_realization/
+?? practice/
+?? references/external-math-knowledge/
+?? scripts/check_modeling_runtime.py
+?? scripts/run_modeling_python.ps1
+?? scripts/run_real_modeling_v2_case.py
+?? scripts/run_research_agent_dry_run.py
+?? src/cumcm_lab/history/contamination.py
+?? src/cumcm_lab/math_intuition/
+?? src/cumcm_lab/optimization/dynamic_programming.py
+?? src/cumcm_lab/optimization/scipy_families.py
+?? src/cumcm_lab/paper_strategy/authority.py
+?? src/cumcm_lab/reasoning/symbolic_verifier.py
+?? src/cumcm_lab/research_agent/
+?? src/cumcm_lab/runtime/
+?? src/cumcm_lab/semantics/requirements.py
+?? src/cumcm_lab/statistics/monte_carlo.py
+?? src/cumcm_lab/visual_evidence/adapter.py
+?? tests/test_default_pipeline_hard_constraint_integration.py
+?? tests/test_grok_targeted_repair.py
+?? tests/test_integration_v1.py
+?? tests/test_math_intuition_v1.py
+?? tests/test_math_intuition_v2.py
+?? tests/test_modeling_runtime.py
+?? tests/test_multipanel_layout.py
+?? tests/test_paper_realization.py
+?? tests/test_real_modeling_v2.py
+?? tests/test_research_agent_graduation_routing.py
+?? tests/test_research_agent_v1.py
+?? tests/test_selective_math_capabilities.py
+?? tmp_visualization_env_check/

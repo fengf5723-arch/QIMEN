@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "archive_id": "HUASHU-PRE-PHYSICAL-MEDIUM-MIGRATION",
+  "phase": "PRE_PHYSICAL_MEDIUM_MIGRATION",
+  "source_roots": {"HUASHU_Q1_BASELINE": "user-local historical workspace; not committed"},
+  "artifacts": [
+    {
+      "artifact_id": "EXP-Q1-006-ARTIFACT-INDEX",
+      "source_root_id": "HUASHU_Q1_BASELINE",
+      "relative_path": "experiments/runs/EXP-Q1-006/artifact-index.json",
+      "sha256": "96ae96ef5e26db97da0c95802581801eaa2987669f13f7239d0638fa8f5a6863",
+      "size_bytes": 11195,
+      "role": "historical_fragment_semantics_index",
+      "retention": "REFERENCE_ONLY",
+      "required_for_ci": false
+    },
+    {
+      "artifact_id": "EXP-Q1-006-RUN-SUMMARY",
+      "source_root_id": "HUASHU_Q1_BASELINE",
+      "relative_path": "experiments/runs/EXP-Q1-006/run-summary.json",
+      "sha256": "6e2eea5b92587925b90e01f9852d86e777154b2deca7de3827d801a5a11d78a6",
+      "size_bytes": 17997,
+      "role": "old_unconfirmed_baseline",
+      "retention": "REFERENCE_ONLY",
+      "required_for_ci": false
+    }
+  ]
+}

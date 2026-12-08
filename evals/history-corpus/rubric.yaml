@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "metrics": [
+    "task_identification_recall",
+    "task_identification_precision",
+    "question_dependency_accuracy",
+    "baseline_relevance",
+    "model_candidate_relevance",
+    "validation_plan_coverage",
+    "unsupported_capability_precision",
+    "model_piling_rate",
+    "evidence_traceability",
+    "retrieval_precision",
+    "retrieval_recall"
+  ],
+  "scoring": "set overlap, exact dependency/support checks, and evidence-presence checks",
+  "isolation": [
+    "no generated problem-summary input",
+    "only source statement object and attachment structure",
+    "expected hidden until scoring"
+  ]
+}

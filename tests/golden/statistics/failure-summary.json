@@ -1,0 +1,15 @@
+{
+  "source_release": "v0.5.1",
+  "status": "failed",
+  "task_type": "binary_relationship",
+  "primary_method": "logistic_regression",
+  "sample_size": 120,
+  "error_type": "ValueError",
+  "error_message": "Complete separation prevents ordinary logistic inference.",
+  "warning_codes": [
+    "STATISTICS_PIPELINE_FAILED"
+  ],
+  "manifest_updated": false,
+  "state_updated": false,
+  "coefficients_fabricated": false
+}

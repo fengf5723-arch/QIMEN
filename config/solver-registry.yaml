@@ -1,0 +1,117 @@
+version: 1
+rule: 运行时检测模块、可执行后端和许可证；注册不代表当前环境可用
+normalized_statuses:
+  - not_started
+  - running
+  - optimal
+  - feasible
+  - infeasible
+  - unbounded
+  - time_limit
+  - iteration_limit
+  - numerical_issue
+  - solver_unavailable
+  - failed
+  - unknown
+solvers:
+  scipy_highs:
+    name: SciPy linprog (HiGHS)
+    capabilities: [lp, duals, slacks]
+    module: scipy
+    open_source: true
+    license_required: false
+    adapter_implemented: true
+    fallbacks: [highspy, pulp, baseline]
+  scipy_milp:
+    name: SciPy milp (HiGHS)
+    capabilities: [milp, bounds, mip_gap]
+    module: scipy
+    open_source: true
+    license_required: false
+    adapter_implemented: true
+    fallbacks: [highspy, ortools, pulp, enumeration, baseline]
+  highspy:
+    name: native HiGHS
+    capabilities: [lp, milp, duals, slacks, mip_gap]
+    module: highspy
+    open_source: true
+    license_required: false
+    adapter_implemented: false
+    fallbacks: [scipy_highs, scipy_milp, pulp, enumeration, baseline]
+  pulp:
+    name: PuLP
+    capabilities: [lp, milp]
+    module: pulp
+    open_source: true
+    license_required: false
+    adapter_implemented: false
+    fallbacks: [scipy_highs, scipy_milp, enumeration, baseline]
+  ortools:
+    name: Google OR-Tools
+    capabilities: [milp, assignment, routing, constraint_programming]
+    module: ortools
+    open_source: true
+    license_required: false
+    adapter_implemented: false
+    fallbacks: [scipy_milp, pulp, enumeration, baseline]
+  scip:
+    name: SCIP
+    capabilities: [lp, milp, nonlinear_integer]
+    module: pyscipopt
+    open_source: true
+    license_required: false
+    adapter_implemented: false
+    fallbacks: [highspy, scipy_milp, ortools, pulp, baseline]
+  gurobi:
+    name: Gurobi
+    capabilities: [lp, milp, quadratic, duals, iis]
+    module: gurobipy
+    open_source: false
+    license_required: true
+    user_permission_required: true
+    adapter_implemented: false
+    fallbacks: [highspy, scipy_milp, scip, ortools, pulp, baseline]
+  cplex:
+    name: IBM CPLEX
+    capabilities: [lp, milp, quadratic, duals, iis]
+    module: cplex
+    open_source: false
+    license_required: true
+    user_permission_required: true
+    adapter_implemented: false
+    fallbacks: [highspy, scipy_milp, scip, ortools, pulp, baseline]
+  matlab:
+    name: MATLAB Optimization Toolbox
+    capabilities: [lp, milp, continuous_optimization]
+    executable: matlab
+    open_source: false
+    license_required: true
+    user_permission_required: true
+    adapter_implemented: false
+    fallbacks: [scipy_highs, scipy_milp, enumeration, baseline]
+  matlab_intlinprog:
+    name: MATLAB intlinprog
+    capabilities: [milp]
+    executable: matlab
+    open_source: false
+    license_required: true
+    user_permission_required: true
+    adapter_implemented: false
+    fallbacks: [scipy_milp, enumeration, baseline]
+  enumeration:
+    name: bounded small-instance enumeration
+    capabilities: [small_integer, independent_optimum_check]
+    open_source: true
+    license_required: false
+    adapter_implemented: true
+    fallbacks: [baseline]
+  baseline:
+    name: feasible constructive baseline
+    capabilities: [feasible_candidate]
+    open_source: true
+    license_required: false
+    adapter_implemented: true
+    proves_optimality: false
+fallback_orders:
+  lp: [highspy, scipy_highs, pulp, matlab, baseline]
+  milp: [gurobi, cplex, scip, highspy, ortools, pulp, scipy_milp, enumeration, baseline]

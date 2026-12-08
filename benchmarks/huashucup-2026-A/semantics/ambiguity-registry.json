@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "registry_id": "HUASHU-Q1-SEMANTIC-AMBIGUITIES",
+  "entries": [
+    {
+      "ambiguity_id": "AMB-Q1-IDENTITY-LOW-CONFIDENCE",
+      "question": "Do all geometrically plausible boundary pairs share one PhysicalMedium identity?",
+      "why_ambiguous": "The attachment contains no explicit PhysicalMedium ID.",
+      "severity": "P0",
+      "impact": "HIGH",
+      "status": "ACCEPTED_WITH_ROBUSTNESS",
+      "allowed_interpretations": ["Merge only high-confidence unique pairs.", "Also merge any subset of remaining plausible candidates."],
+      "resolution_rule": "The high-confidence graph is already connected for all three groups, and extra identity edges can only add connectivity.",
+      "outcome_invariant_across_interpretations": true,
+      "evidence_refs": ["artifacts/post-q1-semantic-review.json"]
+    },
+    {
+      "ambiguity_id": "AMB-Q1-GLOBAL-TORUS",
+      "question": "Does the truncation rule imply global minimum-image contact for different media?",
+      "why_ambiguous": "Representation translation and physical contact can be conflated.",
+      "severity": "P0",
+      "impact": "HIGH",
+      "status": "RESOLVED",
+      "allowed_interpretations": ["Translation restores only same-entity identity continuity."],
+      "resolution_rule": "No global torus inference; opposite electrodes remain distinct.",
+      "evidence_refs": ["problem/official-problem-contract.json", "regressions/semantic_cases/CASE-HS-02-DIFFERENT-MEDIA-BOUNDARY.json"]
+    }
+  ]
+}

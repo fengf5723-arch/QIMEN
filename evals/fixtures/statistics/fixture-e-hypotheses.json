@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "synthetic_notice": "基于合成测试数据的工程验证结果。",
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-E1",
+      "null_hypothesis": "The mean paired change is zero.",
+      "alternative_hypothesis": "The mean paired change is non-zero.",
+      "alternative": "two_sided",
+      "alpha": 0.05,
+      "primary_test": "paired_t",
+      "fallback_test": "wilcoxon",
+      "effect_size": "paired_cohens_d",
+      "multiple_testing": "holm",
+      "prespecified": true,
+      "term": null,
+      "variables": []
+    }
+  ]
+}

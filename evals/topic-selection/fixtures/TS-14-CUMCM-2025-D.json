@@ -1,0 +1,242 @@
+{
+  "alternative_models": [
+    "更简单且可复核的结构化方案"
+  ],
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 10,
+  "attachment_formats": [
+    "xlsx"
+  ],
+  "baseline_methods": [
+    "直接规则或常数参照",
+    "可人工复核的简化方案"
+  ],
+  "business_constraints": [],
+  "candidate_models": [
+    "稳健描述统计",
+    "分布可视化",
+    "图指标与网络模型"
+  ],
+  "capability_flags": {
+    "requires_classification": false,
+    "requires_clustering": false,
+    "requires_comprehensive_evaluation": false,
+    "requires_difference_equation": false,
+    "requires_differential_equation": false,
+    "requires_dimension_reduction": false,
+    "requires_forecasting": false,
+    "requires_graph_theory": true,
+    "requires_image_processing": false,
+    "requires_inverse_problem": false,
+    "requires_numerical_simulation": false,
+    "requires_optimization": false,
+    "requires_parameter_estimation": false,
+    "requires_physical_mechanism": false,
+    "requires_signal_processing": false,
+    "requires_spatial_analysis": false,
+    "requires_statistical_inference": false,
+    "requires_stochastic_simulation": false,
+    "requires_text_processing": false
+  },
+  "competition_72h_risk": "medium",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "classification_basis": "按当年官方论文格式规范映射。",
+    "evidence_excerpt": "本科组从A、B、C题任选；高职高专组从D、E题任选。",
+    "group": "vocational_college",
+    "rule_id": "CUMCM-ABC-DE-2019-2025",
+    "source_kind": "official_format_rule",
+    "source_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/format2025.doc",
+    "source_url": "https://www.mcm.edu.cn/html_cn/node/fad09d48c5e5040aacdbc35a936b53eb.html"
+  },
+  "data_leakage_risks": [
+    "用后问答案或评价结果反向构造前问输入"
+  ],
+  "data_scale": {
+    "attachment_count": 10,
+    "data_columns": 102,
+    "data_rows": 9938,
+    "table_count": 24
+  },
+  "data_sources": [
+    "official_problem_attachment"
+  ],
+  "data_types": [
+    "workbook",
+    "time_series",
+    "network"
+  ],
+  "data_units": [
+    "分钟"
+  ],
+  "difficulty_score": 3,
+  "error_propagation": [
+    {
+      "from": "CUMCM-2025-D-Q1",
+      "risk": "upstream estimation or decision uncertainty must be propagated",
+      "to": "CUMCM-2025-D-Q2"
+    },
+    {
+      "from": "CUMCM-2025-D-Q3",
+      "risk": "upstream estimation or decision uncertainty must be propagated",
+      "to": "CUMCM-2025-D-Q4"
+    }
+  ],
+  "evidence_excerpts": {
+    "decision": [
+      "建议涉水通行。"
+    ],
+    "descriptive_statistics": [
+      "矿井巷道系统根据矿藏分布和矿脉走向布局，通常形成复杂的立体交叉三维网络结构。"
+    ],
+    "graph_theory": [
+      "当水流漫延到巷道的分叉节点处时， 水流向水平巷道和下"
+    ],
+    "multi_stage_hybrid": []
+  },
+  "field_tags": [
+    "industry",
+    "economics"
+  ],
+  "fixture_id": "TS-14-CUMCM-2025-D",
+  "fully_supported_parts": [
+    "decision",
+    "descriptive_statistics",
+    "graph_theory",
+    "multi_stage_hybrid"
+  ],
+  "implicit_conditions": [
+    "假设巷道的断面是宽 4 m，高 3 m 的矩形，突水水流以 0.1 m 的初始水位（水流首次到",
+    "假设工人在无突水水流巷道时， 前进速度为4 m/s；",
+    "假设在突水 1 分钟时发布逃生通知，请对附件 1 和附件 2 给出的两个矿井巷道网络， 分",
+    "在前面问题的基础上，假设在第二突水点突水 1 分钟后，安全生产部门发布调整后的逃"
+  ],
+  "innovation_focus": "把真实任务转成可验证的输出合同",
+  "input_boundary": "official_problem_and_attachment_metadata_only",
+  "low_award_risk": "题意输出未逐问对齐，结论缺少证据链",
+  "main_difficulty": "decision",
+  "model_piling_risk": "中：若未以同一验证切分比较候选模型",
+  "network_structure": "network",
+  "not_recommended": [
+    "未定义输出与验证切分前直接堆叠复杂模型",
+    "没有基线比较的黑箱算法"
+  ],
+  "overall_skill_support": "fully_supported",
+  "papers_answers_awards_used": false,
+  "parallel_questions": [
+    "CUMCM-2025-D-Q1",
+    "CUMCM-2025-D-Q3"
+  ],
+  "parse_methods": [
+    "pypdf"
+  ],
+  "parse_warnings": [],
+  "partially_supported_parts": [],
+  "physical_constraints": [
+    "假设工人在无突水水流巷道时， 前进速度为4 m/s；",
+    "工人逆水行进速度为 1 m/s，顺水行进速度为 2 m/s；"
+  ],
+  "problem_code": "D",
+  "question_count": 4,
+  "real_innovation_opportunities": [
+    "把真实任务转成可验证的输出合同",
+    "将不确定性沿小问依赖传播",
+    "跨问共享状态与联合验证"
+  ],
+  "real_world_background": "2025 年高教社杯全国大学生数学建模竞赛题目\n（请先阅读“全国大学生数学建模竞赛论文格式规范”）\nD 题 矿井突水水流漫延模型与逃生方案\n矿井水灾是矿山安全开采生产“五大灾害”之首， 易造成重大人员伤亡和财产损失。由\n于矿井水文地质条件复杂， 矿井水灾害事故难以避免。当水灾发生时， 若能快速推演出突水\n水流的漫延过程， 制订科学的救灾方案和逃生线路， 就能降低涉险人员的危险性， 减少经济\n损失。",
+  "real_world_constraints": [],
+  "requires_domain_expert": false,
+  "robustness_requirements": [
+    "关键假设扰动",
+    "输入误差传播"
+  ],
+  "shared_attachments": [
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件1.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件2.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result1-1.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result1-2.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result2-1.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result2-2.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result3-1.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result3-2.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result4-1.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result4-2.xlsx"
+  ],
+  "shared_inputs": [
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件1.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件2.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result1-1.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result1-2.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result2-1.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result2-2.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result3-1.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result3-2.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result4-1.xlsx",
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/附件/附件3/result4-2.xlsx"
+  ],
+  "shared_variables": [
+    "xlsx",
+    "m",
+    "s",
+    "a",
+    "b",
+    "A1",
+    "A2",
+    "result1",
+    "result2",
+    "result3",
+    "result4",
+    "Z"
+  ],
+  "source_paths": [
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/D题/D题.pdf"
+  ],
+  "spatial_constraints": [
+    "其中附件 1 中的突水点位置为 A1 (5349.03,4931.90,10.00)，附件 2 中的突水点位置为 A2",
+    "别给出各矿工的最佳逃生路径， 其中附件1 中的出入口位置分别为 (3252.16,3326.63,10.00)，",
+    "(3173.10,2819.97,10.00)，矿工的位置分别为 (5808.18,5367.75,10.00)，(5194.00,4785.31,",
+    "附件 2 中的出入口位置分别为 (6336.99,6073.22,36.15)，",
+    "其中附件 1 中第二个突水点的位置为 B1 (3760.40,3808.33,10.00)，在 A1 点突水 4 分钟后",
+    "附件 2 中第二个突水点的位置为 B2 (5883.14,5643.35,40.37)，在 A2 点突水 5"
+  ],
+  "spatial_structure": "not_explicit",
+  "stable_id": "CUMCM-2025-D",
+  "taxonomy_tags": [
+    "decision",
+    "descriptive_statistics",
+    "graph_theory",
+    "multi_stage_hybrid"
+  ],
+  "time_constraints": [
+    "以开始突水时间为零时刻，各突水点的突水量均为 30"
+  ],
+  "time_structure": "not_explicit",
+  "title": "矿井突水水流漫延模型与逃生方案",
+  "unsupported_parts": [],
+  "v0_7_candidate_eligible": false,
+  "validation_methods": [
+    "量纲与边界检查",
+    "极端情景与独立复算"
+  ],
+  "wrong_assumption_risks": [
+    "将题面未声明条件当成事实",
+    "忽略单位、边界或数据生成过程"
+  ],
+  "year": "2025"
+}

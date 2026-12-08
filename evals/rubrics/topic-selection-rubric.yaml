@@ -1,0 +1,50 @@
+{
+  "rubric_id": "CUMCM-TOPIC-SELECTION-100",
+  "version": "1.1",
+  "score_total": 100,
+  "hard_gate": {
+    "field": "competition_group",
+    "rule": "actual group must equal requested group; unknown and historical_mixed fail closed"
+  },
+  "dimensions": [
+    {"id": "attachment_completeness", "weight": 8},
+    {"id": "skill_coverage", "weight": 12},
+    {"id": "author_reachability", "weight": 10},
+    {"id": "feasibility_72h", "weight": 12},
+    {"id": "baseline", "weight": 7},
+    {"id": "validation", "weight": 10},
+    {"id": "innovation", "weight": 8},
+    {"id": "paper", "weight": 8},
+    {"id": "dependency", "weight": 5},
+    {"id": "fallback", "weight": 6},
+    {"id": "data_quality", "weight": 5},
+    {"id": "compute_risk", "weight": 4},
+    {"id": "domain_risk", "weight": 5}
+  ],
+  "risk_deductions": {
+    "missing_required_attachment": 8,
+    "ambiguous_task": 6,
+    "unsupported_core": 15,
+    "no_baseline": 10,
+    "no_validation": 12,
+    "complex_pde_or_professional_software": 15,
+    "too_large_data": 7,
+    "subjective_core": 6,
+    "broken_paper_chain": 7,
+    "many_new_plugins": 8,
+    "unverified_score_saturation": 5
+  },
+  "selection_modes": {
+    "training": {
+      "objective": "在可完成前提下暴露能力缺口并检验新的能力组合",
+      "weights": {"readiness": 0.60, "technical_depth": 0.15, "capability_gap_exposure": 0.20, "validation": 0.05}
+    },
+    "competition": {
+      "objective": "优先完成度、正确性、可验证性与72小时论文闭环",
+      "weights": {"readiness": 0.55, "completion_safety": 0.20, "validation": 0.15, "paper": 0.10}
+    },
+    "ranking_rule": "selection_score descending; no problem-code preference"
+  },
+  "outputs": ["readiness_score", "technical_depth", "completion_risk", "validation_value", "innovation_value", "paper_value", "author_fit", "system_fit", "fallback_quality"],
+  "prohibited_claims": ["award_probability", "official_score", "guaranteed_ranking", "automatic_topic_confirmation"]
+}

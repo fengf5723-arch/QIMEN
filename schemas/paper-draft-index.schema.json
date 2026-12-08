@@ -1,0 +1,473 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "paper-draft-index",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "draft_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "parent_revision": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "strategy": {
+      "const": "fast_draft"
+    },
+    "activation": {
+      "type": "object",
+      "description": "Closed activation record. Exactly these three keys are allowed; create_draft refuses any other key with UNKNOWN_ACTIVATION_KEY before writing anything, and this schema refuses it here too. Storing the record does not create authorization.",
+      "properties": {
+        "explicit_fast_draft": {
+          "const": true
+        },
+        "instruction_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "explicit_fast_draft",
+        "instruction_ref",
+        "task_scope"
+      ],
+      "additionalProperties": false
+    },
+    "question_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "block_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "blocks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "question_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "status": {
+            "enum": [
+              "placeholder",
+              "provisional",
+              "resolved",
+              "stale",
+              "conflict"
+            ]
+          },
+          "dependency_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "depends_on_blocks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "claim_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "author_decision_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "size_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "path",
+                "size_bytes",
+                "sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "placeholders": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "number_bindings": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "dependency_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "display_value": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "display_rule": {
+                      "type": "string",
+                      "pattern": "^\\.\\d{1,2}[fg]$"
+                    },
+                    "claim_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "claim_source_path": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "dependency_id",
+                    "display_value",
+                    "display_rule",
+                    "claim_id",
+                    "claim_source_path"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "document_constant"
+                    },
+                    "category": {
+                      "enum": [
+                        "problem_constant",
+                        "formula_constant",
+                        "reference_year",
+                        "identifier"
+                      ]
+                    },
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "size_bytes": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "size_bytes",
+                        "sha256"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "json_pointer": {
+                      "type": "string",
+                      "pattern": "^/"
+                    },
+                    "display_rule": {
+                      "type": "string",
+                      "pattern": "^\\.\\d{1,2}[fg]$"
+                    },
+                    "display_value": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "category",
+                    "source",
+                    "json_pointer",
+                    "display_rule",
+                    "display_value"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "review_ref": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "size_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "path",
+                  "size_bytes",
+                  "sha256"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "block_id",
+          "title",
+          "question_id",
+          "role",
+          "content_sha256",
+          "status",
+          "dependency_ids",
+          "depends_on_blocks",
+          "claim_refs",
+          "author_decision_refs",
+          "placeholders",
+          "number_bindings",
+          "review_ref"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "question_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_experiment": {
+            "type": "string",
+            "minLength": 1
+          },
+          "json_pointer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "size_bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          },
+          "artifact_index": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "size_bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "question_id",
+          "source_experiment",
+          "json_pointer",
+          "source",
+          "artifact_index"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "role": {
+            "enum": [
+              "figure",
+              "table",
+              "reference",
+              "resource"
+            ]
+          },
+          "figure_spec": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "size_bytes",
+              "sha256"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "path",
+          "size_bytes",
+          "sha256",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      }
+    },
+    "milestone": {
+      "description": "Content-stage milestone owned by this immutable index. FAST_DRAFT_OPEN = skeleton only, no evidence dependency registered. RESULTS_BACKFILL = the revision carries evidence dependencies actually consumed through the existing validators. It is derived from the revision content, never assumed. Preview completion is NOT an index milestone: COMPLETE_PREVIEW_DRAFT is owned by the preview report (.agents/skills/qimen-typesetter/scripts/preview_fast_draft.py), which records the index milestone it previewed.",
+      "enum": [
+        "FAST_DRAFT_OPEN",
+        "RESULTS_BACKFILL"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "draft_id",
+    "revision",
+    "parent_revision",
+    "strategy",
+    "activation",
+    "question_ids",
+    "block_order",
+    "blocks",
+    "dependencies",
+    "resources",
+    "requirements",
+    "milestone"
+  ],
+  "additionalProperties": false
+}

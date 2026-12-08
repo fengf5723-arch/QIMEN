@@ -1,0 +1,21 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2019-A-Q1,CUMCM-2019-A,"问题 1. 某型号高压油管的内腔长度为 500mm，内直径为 10mm，供油入口
+A 处小孔的直径为 1.4mm， 通过单向阀开关控制供油时间的长短， 单向阀每打开
+一次后就要关闭 10ms。喷油器每秒工作 10 次，每次工作时喷油时间为 2.4ms，
+喷油器工作时从喷油嘴 B 处向外喷油的速率如图 2 所示。高压油泵在入口 A 处
+提供的压力恒为 160 MPa，高压油管内的初始压力为 100 ","[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported
+CUMCM-2019-A-Q2,CUMCM-2019-A,给出；确定,"[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2019-A-Q1""]","[""time_series""]",fully_supported
+CUMCM-2019-A-Q3,CUMCM-2019-A,给出,"[""decision_plan""]","[""CUMCM-2019-A-Q2""]",[],partially_supported
+CUMCM-2019-B-Q1,CUMCM-2019-B,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2019-B-Q2,CUMCM-2019-B,建立；给出,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2019-B-Q3,CUMCM-2019-B,给出,"[""model_definition_and_results""]","[""CUMCM-2019-B-Q1"", ""CUMCM-2019-B-Q2""]",[],partially_supported
+CUMCM-2019-B-Q4,CUMCM-2019-B,给出,"[""parameter_estimates""]",[],[],partially_supported
+CUMCM-2019-C-Q1,CUMCM-2019-C,分析；建立,"[""model_definition_and_results""]",[],"[""decision"", ""mechanistic_model""]",partially_supported
+CUMCM-2019-C-Q2,CUMCM-2019-C,给出；分析,"[""decision_plan"", ""model_definition_and_results""]",[],"[""queueing""]",partially_supported
+CUMCM-2019-C-Q3,CUMCM-2019-C,给出,"[""decision_plan""]",[],[],partially_supported
+CUMCM-2019-D-Q1,CUMCM-2019-D,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2019-D-Q2,CUMCM-2019-D,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2019-D-Q3,CUMCM-2019-D,建立,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2019-E-Q1,CUMCM-2019-E,计算,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-2019-E-Q2,CUMCM-2019-E,建立,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-2019-E-Q3,CUMCM-2019-E,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""multi_stage_hybrid""]",fully_supported

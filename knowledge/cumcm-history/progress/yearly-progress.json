@@ -1,0 +1,177 @@
+{
+  "1992": {
+    "finished_at": "2026-08-02T11:23:31+00:00",
+    "problem_count": 2,
+    "status": "completed"
+  },
+  "1992-2000": {
+    "finished_at": "2026-08-02T08:06:08+00:00",
+    "problem_count": 0,
+    "status": "completed"
+  },
+  "1993": {
+    "finished_at": "2026-08-02T11:23:30+00:00",
+    "problem_count": 2,
+    "status": "completed"
+  },
+  "1994": {
+    "finished_at": "2026-08-02T11:23:30+00:00",
+    "problem_count": 2,
+    "status": "completed"
+  },
+  "1995": {
+    "finished_at": "2026-08-02T11:23:30+00:00",
+    "problem_count": 2,
+    "status": "completed"
+  },
+  "1996": {
+    "finished_at": "2026-08-02T11:23:29+00:00",
+    "problem_count": 2,
+    "status": "completed"
+  },
+  "1997": {
+    "finished_at": "2026-08-02T11:23:29+00:00",
+    "problem_count": 2,
+    "status": "completed"
+  },
+  "1998": {
+    "finished_at": "2026-08-02T11:23:29+00:00",
+    "problem_count": 2,
+    "status": "completed"
+  },
+  "1999": {
+    "finished_at": "2026-08-02T11:23:29+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2000": {
+    "finished_at": "2026-08-02T11:23:28+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2001": {
+    "finished_at": "2026-08-02T11:46:58+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2002": {
+    "finished_at": "2026-08-02T11:20:17+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2003": {
+    "finished_at": "2026-08-02T11:46:49+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2004": {
+    "finished_at": "2026-08-02T11:20:09+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2005": {
+    "finished_at": "2026-08-02T11:46:47+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2006": {
+    "finished_at": "2026-08-02T11:46:44+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2007": {
+    "finished_at": "2026-08-02T11:41:40+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2008": {
+    "finished_at": "2026-08-02T11:31:44+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2009": {
+    "finished_at": "2026-08-02T11:31:39+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2010": {
+    "finished_at": "2026-08-02T11:31:34+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2011": {
+    "finished_at": "2026-08-02T11:31:30+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2012": {
+    "finished_at": "2026-08-02T11:31:25+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2013": {
+    "finished_at": "2026-08-02T11:31:19+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2014": {
+    "finished_at": "2026-08-02T11:30:24+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2015": {
+    "finished_at": "2026-08-02T11:30:19+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2016": {
+    "finished_at": "2026-08-02T11:35:19+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2017": {
+    "finished_at": "2026-08-02T11:30:08+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2018": {
+    "finished_at": "2026-08-02T11:45:43+00:00",
+    "problem_count": 4,
+    "status": "completed"
+  },
+  "2019": {
+    "finished_at": "2026-08-02T11:45:40+00:00",
+    "problem_count": 5,
+    "status": "completed"
+  },
+  "2020": {
+    "finished_at": "2026-08-02T11:45:38+00:00",
+    "problem_count": 5,
+    "status": "completed"
+  },
+  "2021": {
+    "finished_at": "2026-08-02T11:29:46+00:00",
+    "problem_count": 5,
+    "status": "completed"
+  },
+  "2022": {
+    "finished_at": "2026-08-02T11:29:39+00:00",
+    "problem_count": 5,
+    "status": "completed"
+  },
+  "2023": {
+    "finished_at": "2026-08-02T11:29:32+00:00",
+    "problem_count": 5,
+    "status": "completed"
+  },
+  "2024": {
+    "finished_at": "2026-08-02T11:29:27+00:00",
+    "problem_count": 5,
+    "status": "completed"
+  },
+  "2025": {
+    "finished_at": "2026-08-02T11:29:20+00:00",
+    "problem_count": 5,
+    "status": "completed"
+  }
+}

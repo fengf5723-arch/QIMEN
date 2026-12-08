@@ -1,0 +1,24 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2007-A-Q1,CUMCM-2007-A,预测,"[""future_predictions""]",[],"[""forecasting""]",fully_supported
+CUMCM-2007-A-Q2,CUMCM-2007-A,分析,"[""future_predictions""]",[],"[""forecasting"", ""multi_stage_hybrid""]",fully_supported
+CUMCM-2007-A-Q3,CUMCM-2007-A,建立,"[""future_predictions"", ""model_definition_and_results""]","[""CUMCM-2007-A-Q2""]","[""forecasting""]",fully_supported
+CUMCM-2007-A-Q4,CUMCM-2007-A,附录2 人口数据（《中国人口统计年鉴》中的部分数据）及其说明,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2007-B-Q1,CUMCM-2007-B,给出；评价,"[""scores_and_interpretation"", ""model_definition_and_results""]",[],"[""routing""]",fully_supported
+CUMCM-2007-B-Q2,CUMCM-2007-B,给出,"[""parameter_estimates"", ""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2007-C-Q1,CUMCM-2007-C,给出,"[""decision_plan"", ""computed_quantities""]",[],[],partially_supported
+CUMCM-2007-C-Q2,CUMCM-2007-C,评价,"[""decision_plan"", ""scores_and_interpretation""]",[],[],partially_supported
+CUMCM-2007-C-Q3,CUMCM-2007-C,评价,"[""decision_plan"", ""scores_and_interpretation""]",[],[],partially_supported
+CUMCM-2007-C-Q4,CUMCM-2007-C,设计,"[""decision_plan""]","[""CUMCM-2007-C-Q3""]",[],partially_supported
+CUMCM-2007-D-Q1,CUMCM-2007-D,"（请先阅读 “对论文格式的统一要求”）
+D题：体能测试时间安排","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2007-D-Q2,CUMCM-2007-D,某校按照教学计划安排各班学生进行体能测试，以了解学生的身体状况。测试包括身高与体重、立定跳远、肺活量、握力和台阶试验共5个项目，均由电子仪器自动测量、记录并保存信息。该校引进身高与体重测量仪器3台，立定跳远、肺活量测量仪器各1台，握力和台阶试验测量仪器各2台。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2007-D-Q3,CUMCM-2007-D,身高与体重、立定跳远、肺活量、握力4个项目每台仪器每个学生的平均测试（包括学生的转换）时间分别为10秒、20秒、20秒、15秒，台阶试验每台仪器一次测试5个学生，需要3分30秒。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2007-D-Q4,CUMCM-2007-D,每个学生测试每个项目前要录入个人信息，即学号，平均需时5秒。仪器在每个学生测量完毕后学号将自动后移一位，于是如果前后测试的学生学号相连，就可以省去录入时间，而同一班学生的学号是相连的。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2007-D-Q5,CUMCM-2007-D,学校安排每天的测试时间为8：00－12：10与13：30－16：45两个时间段。5项测试都在最多容纳150个学生的小型场所进行，测试项目没有固定的先后顺序。参加体能测试的各班人数见附表。,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""integer_programming""]",fully_supported
+CUMCM-2007-D-Q6,CUMCM-2007-D,学校要求同一班的所有学生在同一时间段内完成所有项目的测试，并且在整个测试所需时间段数最少的条件下，尽量节省学生的等待时间。,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""queueing""]",partially_supported
+CUMCM-2007-D-Q7,CUMCM-2007-D,给出,"[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-2007-D-Q6""]",[],partially_supported
+CUMCM-2007-D-Q8,CUMCM-2007-D,最后，请对学校以后的体能测试就以下方面提出建议，并说明理由：如引进各项测量仪器的数量；测试场所的人员容量；一个班的学生是否需要分成几个组进行测试等。,"[""evidence_based_recommendations""]",[],"[""decision""]",fully_supported
+CUMCM-2007-D-Q9,CUMCM-2007-D,"附表 参加体能测试的各班人数
+班号 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
+人数 | 41 | 45 | 44 | 44 | 26 | 44 | 42 | 20 | 20 | 38 | 37 | 25 | 45 | 45 | 45
+班号 | 16 | 17 | 18 | 19 | 20 | 21 | 22 ","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported

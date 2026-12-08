@@ -1,0 +1,75 @@
+{
+  "stable_id": "CUMCM-2002-D",
+  "year": "2002",
+  "problem_code": "D",
+  "title": "赛程安排",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 4,
+  "real_world_background": "D题 赛程安排\n你所在的年级有5个班，每班一支球队在同一块场地上进行单循环赛, 共要进行10场比赛. 如何安排赛程使对各队来说都尽量公平呢. 下面是随便安排的一个赛程: 记5支球队为A, B, C, D, E，在下表左半部分的右上三角的10个空格中, 随手填上1,2,10, 就得到一个赛程, 即第1场A对B, 第2场B对C, , 第10场C对E. 为方便起见将这些数字沿对角线对称地填入左下三角.\n这个赛程的公平性如何呢, 不妨只看看各队每两场比赛中间得到的休整时间是否均等. 表的右半部分是各队每两场比赛间相隔的场次数, 显然这个赛程对A, E有利, 对D则不公平.\n从上面的例子出发讨论以下问题:\n对于5支球队的比赛, 给出一个各队每两场比赛中间都至少相隔一场的赛程.\n当n支球队比赛时, 各队每两场比赛中间相隔的场次数的上限是多少.\n在达到2) 的上限的条件下, 给出n=8, n=9的赛程, 并说明它们的编制过程.\n除了每两场比赛间相隔场次数这一指标外, 你还能给出哪些指标来衡量一个赛程的优劣, 并说明3) 中给出的赛程达到这些指标的程度.\n| A | B | C | D | E | 每两场比赛间相隔场次数\nA | X | 1 | 9 | 3 | 6 | 1, 2, 2\nB | 1 | X | 2 | 5 | 8 | 0, 2, 2\nC | 9 | 2 | X | 7 | 10 | 4, 1, 0\nD | 3 | 5 | 7 | X | 4 | 0, 0, 1\nE | 6 | 8 | 10 | 4 | X | 1, 1, 1",
+  "taxonomy_tags": [
+    "scheduling",
+    "comprehensive_evaluation"
+  ],
+  "field_tags": [
+    "sports"
+  ],
+  "baseline_methods": [
+    "等权线性加权",
+    "单指标排序"
+  ],
+  "candidate_models": [
+    "规则调度基线",
+    "整数规划调度",
+    "等权基线",
+    "熵权/CRITIC+TOPSIS"
+  ],
+  "validation_methods": [
+    "权重扰动",
+    "方法间排序一致性",
+    "指标方向审计"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/2002/CD2002.DOC"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "D题 赛程安排\n你所在的年级有5个班，每班一支球队在同一块场地上进行单循环赛, 共要进行10场比赛. 如何安排赛程使对各队来说都尽量公平呢. 下面是随便安排的一个赛程: 记5支球队为A, B, C, D, E，在下表左半部分的右上三角的10个空格中, 随手填上1,2,10, 就得到一个赛程, 即第1场A对B, 第2场B对C, , 第10场C对E. 为方便起见将这些数字沿对角线对称地填入左下三角.\n这个赛程的公平性如何呢, 不妨只看看各队每两场比赛中间得到的休整时间是否均等"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "low",
+  "difficulty_score": 2,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2002/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

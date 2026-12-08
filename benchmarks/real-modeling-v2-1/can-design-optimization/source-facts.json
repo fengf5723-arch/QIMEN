@@ -1,0 +1,36 @@
+{
+  "case_id": "CUMCM-2006-C-Q4-Q5-nonlinear-optimization",
+  "case_cleanliness": "PARTIAL",
+  "source_problem": "CUMCM-2006-C",
+  "source_title": "易拉罐形状和尺寸的最优设计",
+  "source_question": "Q4-Q5",
+  "source_authority": [
+    {
+      "path": "knowledge/cumcm-history/problems/2006/C/evidence-map.json",
+      "sha256": "610707175fb1ed999bc5c97d83a2a72e4df568bc757d7878a079cb9eff1ff68d",
+      "role": "official-statement extraction"
+    }
+  ],
+  "facts": {
+    "beverage_volume_ml": {"value": 355.0, "status": "FACT", "unit": "mL", "source_location": "Q3-Q4"},
+    "geometry": {"value": "right circular cylinder body plus right circular frustum top", "status": "FACT", "unit": "shape", "source_location": "Q4"},
+    "goal": {"value": "propose and assess an optimal can shape and dimensions", "status": "FACT", "unit": "design output", "source_location": "Q4-Q5"},
+    "body_thickness_mm": {"value": 0.10, "status": "ASSUMPTION", "unit": "mm", "reason": "controlled design scenario; no measurement supplied"},
+    "frustum_thickness_mm": {"value": 0.10, "status": "ASSUMPTION", "unit": "mm", "reason": "same sheet as body"},
+    "bottom_thickness_mm": {"value": 0.20, "status": "ASSUMPTION", "unit": "mm", "reason": "pressure and forming allowance scenario"},
+    "top_thickness_mm": {"value": 0.24, "status": "ASSUMPTION", "unit": "mm", "reason": "opening and forming allowance scenario"},
+    "minimum_neck_reduction_mm": {"value": 3.0, "status": "ASSUMPTION", "unit": "mm", "reason": "forces the Q4 frustum geometry to be represented"},
+    "maximum_neck_reduction_mm": {"value": 9.0, "status": "ASSUMPTION", "unit": "mm", "reason": "bounded manufacturability scenario"},
+    "maximum_frustum_slope_deg": {"value": 35.0, "status": "ASSUMPTION", "unit": "degree", "reason": "bounded forming slope scenario"},
+    "height_diameter_ratio": {"value": [1.4, 2.2], "status": "ASSUMPTION", "unit": "dimensionless", "reason": "handling and slenderness scenario"}
+  },
+  "variables": {
+    "body_radius_mm": [28.0, 40.0],
+    "top_radius_mm": [20.0, 36.0],
+    "body_height_mm": [65.0, 150.0],
+    "frustum_height_mm": [8.0, 32.0]
+  },
+  "baseline": {"body_radius_mm": 33.0, "top_radius_mm": 27.0, "frustum_height_mm": 15.0},
+  "multistart_seed": 20260830,
+  "validation_tolerances": {"volume_mm3": 0.01, "constraint_mm": 1e-5, "objective_mm3": 1e-7}
+}

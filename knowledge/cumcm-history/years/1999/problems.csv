@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-1999-A,1999,A,自动化车床管理,2,0,1,fully_supported,"[""scheduling""]","[""industry"", ""public_management""]"
+CUMCM-1999-B,1999,B,钻井布局,4,0,4,unsupported,"[""decision"", ""optimization"", ""spatial_analysis"", ""multi_stage_hybrid""]","[""general""]"
+CUMCM-1999-C,1999,C,煤矸石堆积（大专组）,2,0,1,fully_supported,"[""forecasting""]","[""agriculture""]"
+CUMCM-1999-D,1999,D,钻井布局（大专组）,5,0,4,unsupported,"[""decision"", ""optimization"", ""spatial_analysis"", ""multi_stage_hybrid""]","[""general""]"

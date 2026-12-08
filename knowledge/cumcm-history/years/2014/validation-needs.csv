@@ -1,0 +1,7 @@
+﻿validation,problem_count
+约束逐项复算,4
+目标值独立重算,4
+可行性与敏感性分析,4
+按时间顺序留出,1
+Rolling-origin回测,1
+与朴素基线同起点比较,1

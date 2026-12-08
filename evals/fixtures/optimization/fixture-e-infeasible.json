@@ -1,0 +1,104 @@
+{
+  "task": {
+    "question_id": "Q3",
+    "type": "linear_programming",
+    "objective_sense": "minimize",
+    "name": "synthetic_infeasible_constraints"
+  },
+  "data": {
+    "files": [],
+    "parameters": {
+      "synthetic": true,
+      "fixture_seed": 20260726,
+      "decision_maker": "synthetic test planner",
+      "decision_scope": "engineering workflow verification only"
+    },
+    "units": {
+      "quantity": "synthetic unit",
+      "objective": "synthetic score"
+    }
+  },
+  "variables": [
+    {
+      "name": "x",
+      "symbol": "x",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": 10,
+      "unit": "quantity",
+      "meaning": "conflicted quantity",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    }
+  ],
+  "objectives": [
+    {
+      "name": "cost",
+      "sense": "minimize",
+      "weight": 1.0,
+      "unit": "synthetic cost",
+      "source": "deterministic synthetic fixture",
+      "coefficients": {
+        "x": 1.0
+      }
+    }
+  ],
+  "constraints": {
+    "groups": [
+      {
+        "name": "minimum_x",
+        "type": "greater_equal",
+        "hard": true,
+        "rhs": 5.0,
+        "unit": "quantity",
+        "source": "deterministic synthetic fixture",
+        "coefficients": {
+          "x": 1.0
+        }
+      },
+      {
+        "name": "maximum_x",
+        "type": "less_equal",
+        "hard": true,
+        "rhs": 3.0,
+        "unit": "quantity",
+        "source": "deterministic synthetic fixture",
+        "coefficients": {
+          "x": 1.0
+        }
+      }
+    ]
+  },
+  "solver": {
+    "preferred": "scipy_highs",
+    "time_limit_seconds": 30.0,
+    "mip_gap": 0.0,
+    "threads": null,
+    "allow_fallback": true,
+    "allow_commercial": false,
+    "enumeration_limit": 200000
+  },
+  "baseline": {
+    "enabled": true,
+    "method": "explicit",
+    "random_seed": 20260726,
+    "iterations": 1000,
+    "values": {
+      "x": 0.0
+    }
+  },
+  "analysis": {
+    "sensitivity": true,
+    "scenarios": [],
+    "multiobjective": false
+  },
+  "output": {
+    "save_solution": true,
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

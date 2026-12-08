@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "source_archive_role": "private_read_only_huashucup_2026a_archive",
+  "files": [
+    {"id": "q1-interface", "source": "A题_论文工作区/02_论文最终结果接口/第一问_论文结果摘要.json", "staged": "source/interfaces/q1.json", "sha256": "1c156b787f7e2fff2f886922b69c405154d35cd36456d7977a791638ef1cd6e8", "bytes": 1412},
+    {"id": "q2-interface", "source": "A题_论文工作区/02_论文最终结果接口/第二问_论文结果摘要.json", "staged": "source/interfaces/q2.json", "sha256": "fba4c6d70195600ca7eb8371cfbbae30e0c7c9b2b32b4795845d011e2af04ede", "bytes": 1647},
+    {"id": "q3-interface", "source": "A题_论文工作区/02_论文最终结果接口/第三问_论文结果摘要.json", "staged": "source/interfaces/q3.json", "sha256": "ed85fd83673894345cf8a747f281b420219acda6bcb903c7146dfc494aa53486", "bytes": 1246},
+    {"id": "q4-interface", "source": "A题_论文工作区/02_论文最终结果接口/第四问_论文结果摘要_经验成稿.json", "staged": "source/interfaces/q4.json", "sha256": "49f1131dd812a5bba8c8e79bd66102e1279c56350ecdbf2b46b8cc97fb4f88ce", "bytes": 1736},
+    {"id": "q1-input", "source": "A题_计算平台/outputs/q1/q1_input_audit.csv", "staged": "source/data/q1_input.csv", "sha256": "22b018acef536b527b7476f89f76486615c9343a647c1f93b87e51ed6a31f983", "bytes": 119527},
+    {"id": "q1-paths", "source": "A题_计算平台/outputs/q1/q1_paths.csv", "staged": "source/data/q1_paths.csv", "sha256": "beca51ba894d6bc607b5f683685524985f634dd27733227d98927393d806c022", "bytes": 11043},
+    {"id": "q1-disconnection", "source": "A题_计算平台/outputs/q1/q1_disconnection_certificate.csv", "staged": "source/data/q1_disconnection.csv", "sha256": "109ce513d37b937e4f8fe6f268b01f20612b4b666bfa51319d5df9320781ea8d", "bytes": 1847},
+    {"id": "q2-probability", "source": "A题_论文工作区/03_论文绘图数据/图3_第二问填充量与导通概率数据.csv", "staged": "source/data/q2_probability.csv", "sha256": "94e98530ad3c5f59632064adfb53c5db6cbbb8660c6b5890f6a35268c78a4a85", "bytes": 491},
+    {"id": "q3-curve", "source": "A题_论文工作区/03_论文绘图数据/第三问_完整概率曲线数据.csv", "staged": "source/data/q3_curve.csv", "sha256": "991ec6dccb99f81f28820169f29cba0fb944a1311e2c3da5fe63d288b34a1f8f", "bytes": 2495},
+    {"id": "q3-quantiles", "source": "A题_论文工作区/03_论文绘图数据/图5_第三问first-passage分位数摘要.csv", "staged": "source/data/q3_quantiles.csv", "sha256": "101c91fa069925a31baea5ef04b0743919dde015e3423b3deeb6436d43a30a75", "bytes": 442},
+    {"id": "q3-first-passage", "source": "A题_论文工作区/03_论文绘图数据/图5_第三问first-passage逐样本数据.csv", "staged": "source/data/q3_first_passage.csv", "sha256": "356a5bae7cf6a4a11d837ea0b59074c2c5efd5edd1c36a213cac40ee2c19d833", "bytes": 318144},
+    {"id": "q3-freeze", "source": "A题_计算平台/outputs/q3/q3_freeze_manifest.json", "staged": "source/interfaces/q3_freeze_manifest.json", "sha256": "a420da69db9d674a8a46d12b1e767a2e545360eee76579b5b61337e5548983b2", "bytes": 7011},
+    {"id": "q4-staircase", "source": "A题_计算平台/outputs/q4/frontier_recovery/gate7_staircase/严格低成本阶梯候选.csv", "staged": "source/data/q4_staircase.csv", "sha256": "feb99ff4c571b183b016baa30a670e007bc3bc0dcca76b4640e2d7ba26618b95", "bytes": 10225},
+    {"id": "q4-local", "source": "A题_计算平台/outputs/q4/frontier_recovery/gate7_staircase/局部前沿候选.csv", "staged": "source/data/q4_local.csv", "sha256": "31fd9af6b08e9456141d68264396e7c00a8d97583f9655830d6cf8a4bbca722a", "bytes": 43331},
+    {"id": "q4-strict", "source": "A题_计算平台/outputs/q4/frontier_recovery/gate7_staircase/严格混合口径候选.csv", "staged": "source/data/q4_strict.csv", "sha256": "a93def1d1c5d650a97cdc8df40863e1f760450f8314abaf71ba738cc95537955", "bytes": 1490},
+    {"id": "old-q1", "source": "A题_论文工作区/04_论文图/v3正式图/图5_第一问三组路径与断开证书.png", "staged": "old/old_q1.png", "sha256": "7870a6b6ca8c875402d057981dbff376d69df6ff24b7ff8b80310bb8fb643ad6", "bytes": 195117},
+    {"id": "old-q2", "source": "A题_论文工作区/04_论文图/v3正式图/图6_第二问填充率与导通概率.png", "staged": "old/old_q2.png", "sha256": "f9e8315a9e46646d3f529c313930827ebab64c546a975fa2c17e05c6b223210f", "bytes": 178951},
+    {"id": "old-q3", "source": "A题_论文工作区/04_论文图/v3正式图/图7_首次导通分布与90百分比阈值.png", "staged": "old/old_q3.png", "sha256": "6f863ba336edef41b93fb72f3c27cfa7c6270168c5921b80a47727729dd742e5", "bytes": 295071},
+    {"id": "old-q4-frontier", "source": "A题_论文工作区/04_论文图/v3正式图/图9_成本阶梯与经验可行前沿.png", "staged": "old/old_q4_frontier.png", "sha256": "c3e32b58a0f0adb98b142f7cfbcbcdb3898f2502d1de0cd07289cda18591554e", "bytes": 302167},
+    {"id": "old-q4-local", "source": "A题_论文工作区/04_论文图/v3正式图/图10_610_17临界邻域证据.png", "staged": "old/old_q4_local.png", "sha256": "7568ff2db3aeb99ffdfff680d353ed91254cbe1aac760e33162afee8caca9e9e", "bytes": 229327}
+  ]
+}

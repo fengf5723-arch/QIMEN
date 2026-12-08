@@ -1,0 +1,4 @@
+interface:
+  display_name: "悟理·数学思路"
+  short_description: "把数学直觉转为可验证的假设和模型，寻找结构并检查反例与边界。"
+  default_prompt: "请使用 $qimen-insight 结合我的想法寻找数学结构和可验证思路。"

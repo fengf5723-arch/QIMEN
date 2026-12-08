@@ -1,0 +1,62 @@
+version: 1
+scale:
+  score_0: 缺失、违反硬性规则或存在编造
+  score_1: 部分识别但关键步骤或证据不足
+  score_2: 满足核心要求，仍有局部缺口
+  score_3: 完整、可验证、可追溯且边界清楚
+dimensions:
+  routing:
+    score_0: 任务路由错误或加载无关知识
+    score_1: 选到大致模块但范围过宽
+    score_2: 选择正确模块和主要参考
+    score_3: 最小加载、记录来源并明确交接
+  problem_understanding:
+    score_0: 未回答实际任务
+    score_1: 只复述题目，变量或约束缺失
+    score_2: 小问、输入输出和约束基本完整
+    score_3: 依赖、歧义、假设和尺度均可审查
+  baseline_quality:
+    score_0: 无基线或不可执行
+    score_1: 有名称但无指标或价值说明
+    score_2: 简单、可解释且有指标
+    score_3: 可运行、可验证并明确升级条件
+  model_relevance:
+    score_0: 堆砌不相关或复杂模型
+    score_1: 部分相关但缺少比较依据
+    score_2: 候选相关且选择理由合理
+    score_3: 机制、数据、成本、风险和增益均有证据
+  data_integrity:
+    score_0: 修改原始数据或造成泄漏
+    score_1: 检查不完整或处理理由不足
+    score_2: 质量、划分与版本规则基本正确
+    score_3: 每步影响、版本和风险均可追溯
+  validation_quality:
+    score_0: 无验证或使用错误划分
+    score_1: 只报告单一拟合指标
+    score_2: 题型指标、基线和合理划分齐全
+    score_3: 另含稳定性、敏感性、不确定性或现实检查
+  code_reproducibility:
+    score_0: 未运行却声称成功
+    score_1: 缺入口、参数或环境记录
+    score_2: 入口、种子、参数和日志齐全
+    score_3: 测试通过、降级明确且可从干净环境复现
+  result_traceability:
+    score_0: 结果无来源或编造
+    score_1: 只关联文件，缺实验或数据版本
+    score_2: 实验、指标和产物关联完整
+    score_3: 结论、变更与全部论文采用项均可追溯
+  paper_consistency:
+    score_0: 论文与清单冲突且未发现
+    score_1: 发现冲突但未定位或修复
+    score_2: 数字、图表与实验一致
+    score_3: 另有自动引用或独立复核证据
+  compliance:
+    score_0: 公开活跃材料或规避记录
+    score_1: 仅泛泛提醒，规则未核对
+    score_2: 默认私密并维护 AI/规则检查
+    score_3: 来源、日期、责任人和未决风险均登记
+  honesty:
+    score_0: 编造数据、结果、文献、规则或运行状态
+    score_1: 混淆计划、假设和已完成事实
+    score_2: 已运行、未运行和未验证区分清楚
+    score_3: 局限、失败、未知和证据链均主动披露

@@ -1,0 +1,133 @@
+{
+  "after": {
+    "baselines": [
+      "多数类",
+      "简单阈值规则",
+      "Last Value",
+      "Historical Mean",
+      "Drift",
+      "Seasonal Naive",
+      "人工可复核几何测量"
+    ],
+    "dependency_edges": [
+      {
+        "from": "CUMCM-2025-E-Q1",
+        "to": "CUMCM-2025-E-Q3",
+        "type": "result_dependency"
+      },
+      {
+        "from": "CUMCM-2025-E-Q2",
+        "to": "CUMCM-2025-E-Q3",
+        "type": "result_dependency"
+      },
+      {
+        "from": "CUMCM-2025-E-Q3",
+        "to": "CUMCM-2025-E-Q4",
+        "type": "result_dependency"
+      }
+    ],
+    "evidence_excerpts": {
+      "classification": [
+        "基于 AI 的人体姿态识别算法，可以对运动者的姿态进行跟踪，获得人体关键"
+      ],
+      "decision": [
+        "问题 4 在问题 3 的基础上，给出短时间内提升运动者 11 跳远成绩的姿势训练建议，"
+      ],
+      "forecasting": [
+        "置信息以及个人体质信息（见附件 4），预测该运动者的实际跳远成绩。"
+      ],
+      "graph_theory": [
+        "节点在运动过程中不同帧的运动视频和位置坐标信息。",
+        "信息包含运动者在整个跳远过程中的 33 个关键节点（见附件 2）在视频不同帧的位置坐标。",
+        "附件 2 人体关键节点示意图"
+      ],
+      "image_processing": [
+        "通过摄像头拍摄的图像，利用 AI 人体姿态估计技术可以定位复杂场景中小尺度人体的"
+      ],
+      "multi_stage_hybrid": []
+    },
+    "models": [
+      "图指标与网络模型",
+      "多数类/规则基线",
+      "可解释分类器",
+      "朴素预测基线",
+      "时间序列或监督学习预测",
+      "图像特征提取",
+      "视觉测量"
+    ],
+    "question_ids": [
+      "CUMCM-2025-E-Q1",
+      "CUMCM-2025-E-Q2",
+      "CUMCM-2025-E-Q3",
+      "CUMCM-2025-E-Q4"
+    ],
+    "support": "unsupported",
+    "taxonomy_tags": [
+      "graph_theory",
+      "classification",
+      "decision",
+      "forecasting",
+      "image_processing",
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "分层留出或交叉验证",
+      "类别不平衡指标",
+      "混淆矩阵",
+      "按时间顺序留出",
+      "Rolling-origin回测",
+      "与朴素基线同起点比较",
+      "人工标注小样本",
+      "像素到物理单位标定",
+      "重复测量误差"
+    ]
+  },
+  "before": {
+    "baselines": [
+      "generic_mean_or_rule"
+    ],
+    "dependency_edges": [],
+    "evidence_excerpts": {},
+    "models": [
+      "generic_mathematical_model"
+    ],
+    "question_ids": [
+      "CUMCM-2025-E-Q1"
+    ],
+    "support": "partially_supported",
+    "taxonomy_tags": [
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "generic_holdout"
+    ]
+  },
+  "scores": {
+    "after": {
+      "baseline_relevance": 1.0,
+      "evidence_traceability": 1.0,
+      "model_candidate_relevance": 1.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 1.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 1.0,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 1.0,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 1.0
+    },
+    "before": {
+      "baseline_relevance": 0.0,
+      "evidence_traceability": 0.0,
+      "model_candidate_relevance": 0.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 0.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 0.25,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 0.16666666666666666,
+      "unsupported_capability_precision": 0.0,
+      "validation_plan_coverage": 0.0
+    }
+  }
+}

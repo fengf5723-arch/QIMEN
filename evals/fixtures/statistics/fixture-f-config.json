@@ -1,0 +1,82 @@
+{
+  "task": {
+    "question_id": "QF",
+    "type": "correlation",
+    "objective": "association",
+    "research_question": "Synthetic fixture F engineering-contract verification",
+    "sample_unit": "one deterministic synthetic observation",
+    "causal_claim_supported": false
+  },
+  "data": {
+    "file": "data/processed/fixture-f-data.csv",
+    "id_column": "sample_id",
+    "weight_column": null,
+    "pair_id_column": null,
+    "synthetic": true,
+    "source": "deterministic synthetic engineering fixture"
+  },
+  "variables": {
+    "metadata_file": "data/processed/fixture-f-variables.json"
+  },
+  "analysis": {
+    "outcome": null,
+    "predictors": [
+      "treated",
+      "effect_strong",
+      "effect_moderate",
+      "null_one",
+      "null_two"
+    ],
+    "controls": [],
+    "group": null,
+    "population_mean": null,
+    "paired_columns": [],
+    "interactions": [],
+    "polynomial_terms": [],
+    "transformations": {}
+  },
+  "hypotheses": {
+    "file": "data/processed/fixture-f-hypotheses.json",
+    "alpha": 0.05,
+    "alternative": "two_sided",
+    "multiple_testing": "benjamini_hochberg",
+    "family_id": "fixture_f_prespecified"
+  },
+  "models": {
+    "baseline": [
+      "intercept_only"
+    ],
+    "candidates": [
+      "pearson",
+      "spearman"
+    ],
+    "selected": "pearson",
+    "regularization_alphas": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "classification_threshold": 0.5
+  },
+  "missing": {
+    "strategy": "report",
+    "group_column": null,
+    "user_values": {}
+  },
+  "validation": {
+    "holdout": false,
+    "test_size": 0.25,
+    "cross_validation_folds": 5,
+    "bootstrap_iterations": 500,
+    "robust_standard_errors": "hc3",
+    "random_seed": 20260726
+  },
+  "output": {
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

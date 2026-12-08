@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "description": "可迁移的视觉证据 Pattern。只描述触发条件与信息策略，不绑定具体论文的图形、配色或布局。",
+  "patterns": [
+    {
+      "pattern_id": "critical_region_zoom",
+      "trigger": {
+        "mathematical_objects": ["threshold", "first_passage", "saturation", "knee", "piecewise"],
+        "claim_keywords": ["阈值", "临界", "饱和", "拐点", "首次", "超过", "threshold", "saturation", "critical"]
+      },
+      "strategy": "正文主图聚焦关键区间并标注临界点定义；完整参数范围或其余区间移入附录图。",
+      "effect": "评委第一眼看到论文真正发现的数学结构，而不是被全范围曲线稀释。",
+      "anti_pattern": "只在正文放一张全范围小字号曲线，让临界结构靠读者自己找。"
+    },
+    {
+      "pattern_id": "constraint_overlay",
+      "trigger": {
+        "mathematical_objects": ["optimum", "feasible_region", "pareto", "binding_constraint"],
+        "claim_keywords": ["约束", "边界", "可行", "binding", "pareto", "frontier"]
+      },
+      "strategy": "在结果曲线或前沿上同时绘制约束线、可行域边界与所选最优点，并区分已评估点与推导区域。",
+      "effect": "最优解的产生原因可见：评委能看到解被哪条约束顶住。",
+      "anti_pattern": "只画最优点数值，或将未评估区域涂成可行域。"
+    },
+    {
+      "pattern_id": "model_vs_reality",
+      "trigger": {
+        "mathematical_objects": ["fit", "prediction", "validation"],
+        "claim_keywords": ["拟合", "预测", "真实", "误差", "验证", "fit", "predict", "observed", "validation"]
+      },
+      "strategy": "同一图内并置真实值、模型预测值与误差表示；预测-真实图配参考线。",
+      "effect": "避免只给指标数字不给直观证据；模型误差结构直接可见。",
+      "anti_pattern": "只报告 R^2 或误差表，不展示任何点级证据。"
+    },
+    {
+      "pattern_id": "baseline_overlay",
+      "trigger": {
+        "mathematical_objects": ["comparison", "evaluation", "ranking"],
+        "claim_keywords": ["基线", "等权", "对照", "优于", "baseline", "equal weight", "compare"]
+      },
+      "strategy": "主结果与同口径基线（等权、朴素、多数类等）画在同一坐标系内，用同一度量与尺度。",
+      "effect": "提升量一目了然，避免截断坐标轴夸大差异。",
+      "anti_pattern": "只画主方法得分且截断 y 轴。"
+    },
+    {
+      "pattern_id": "compression_chain",
+      "trigger": {
+        "mathematical_objects": ["state_compression", "dimension_reduction", "pruning", "search_reduction"],
+        "claim_keywords": ["压缩", "降维", "剪枝", "单调", "规模", "compression", "pruning", "reduction"]
+      },
+      "strategy": "按算法阶段展示登记的候选规模递减链（对数轴），每段标注压缩来源。",
+      "effect": "把方法层面的创新变成可见证据，而不是文字声明。",
+      "anti_pattern": "登记数之外估计候选数量，或把运行时间当作结构证明。"
+    },
+    {
+      "pattern_id": "phase_annotation",
+      "trigger": {
+        "mathematical_objects": ["piecewise", "phase", "regime"],
+        "claim_keywords": ["相变", "阶段", "分段", "状态", "phase", "regime", "piecewise"]
+      },
+      "strategy": "在阈值两侧直接标注各相/阶段的名称与判定条件，配合阈值线。",
+      "effect": "分段结构的判读不需要回读正文。",
+      "anti_pattern": "用颜色暗示分段却不给定义或阈值来源。"
+    },
+    {
+      "pattern_id": "uncertainty_honesty",
+      "trigger": {
+        "mathematical_objects": ["stochastic", "repeated_simulation", "interval"],
+        "claim_keywords": ["随机", "重复", "区间", "波动", "置信", "repetition", "interval", "stochastic"]
+      },
+      "strategy": "仅当重复运行已登记时绘制命名区间并在图注标明重复数与区间定义；否则明确点预测。",
+      "effect": "不确定性诚实可见，同时禁止给确定性结果加误差装饰。",
+      "anti_pattern": "给确定性/优化结果加误差棒，或用未登记的带宽暗示精度。"
+    }
+  ]
+}

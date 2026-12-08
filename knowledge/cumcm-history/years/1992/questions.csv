@@ -1,0 +1,13 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-1992-A-Q1,CUMCM-1992-A,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1992-B-Q1,CUMCM-1992-B,"生命蛋白质分子的组成时，遇到的首要问题就是如何将它的分子量 X 分解为几个氨基酸的已知
+分子量 a[i]（i =1,2,…,n)之和。某实验室所研究的问题中：
+n = 18,
+a [1: 18] = 57,71,87,97,99,101,103,113, 114,115,128,129,131,137,147,156,163,186.
+x 为正整数≤1000。","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1992-B-Q2,CUMCM-1992-B,计算,"[""computed_quantities""]","[""CUMCM-1992-B-Q1""]",[],partially_supported
+CUMCM-1992-B-Q3,CUMCM-1992-B,"的数学模型与方法在一般情形下进行讨论。
+（华东理工大学俞文 ci、复旦大学谭永基提供）
+注 1992 年优秀论文及评阅人文章没有正式发表。
+2
+全国大学生数学建模竞赛","[""model_definition_and_results""]",[],[],partially_supported

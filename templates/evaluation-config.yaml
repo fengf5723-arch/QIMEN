@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "task": {
+    "question_id": "Q1",
+    "type": "comprehensive_ranking",
+    "output": "ranking",
+    "purpose": "Describe the real evaluation purpose before running."
+  },
+  "data": {
+    "file": "data/raw/evaluation.csv",
+    "object_id_column": "object_id",
+    "object_name_column": "object_name",
+    "group_columns": [],
+    "synthetic": false,
+    "source": "Record the source; do not invent observations or surveys.",
+    "time_scope": null
+  },
+  "indicators": {
+    "metadata_file": "evaluation-indicators.yaml"
+  },
+  "preprocessing": {
+    "missing_strategy": "report",
+    "outlier_strategy": "report",
+    "default_normalization": "minmax",
+    "constant_column_strategy": "reject"
+  },
+  "weighting": {
+    "methods": ["equal", "entropy", "critic"],
+    "selected_method": "entropy",
+    "combination": null,
+    "ahp": null
+  },
+  "evaluation": {
+    "methods": ["weighted_score", "topsis"],
+    "selected_method": "topsis",
+    "fuzzy": null,
+    "pca": null
+  },
+  "stability": {
+    "normalization_comparison": true,
+    "weight_perturbation": true,
+    "perturbation_iterations": 200,
+    "perturbation_scale": 0.1,
+    "bootstrap": true,
+    "bootstrap_iterations": 500,
+    "top_k": 3,
+    "random_seed": 20260726
+  },
+  "output": {
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "baseline": {
+    "evidence_files_present": true,
+    "failure_path": "src/cumcm_lab/workflows/failures.py",
+    "fully_supported_claim_allowed": true,
+    "missing_evidence_files": [],
+    "result_evidence": [
+      "prediction-phase2-smoke",
+      "optimization-phase3-smoke",
+      "evaluation-phase4-smoke",
+      "statistics-phase5-smoke",
+      "stabilization-v0.5.1-smoke",
+      "phase6-artifact-v2-smoke",
+      "paper-quality-v0.6.0-smoke"
+    ],
+    "supporting_cli": "cumcm-lab prediction run; cumcm-lab optimization run",
+    "supporting_module": "src/cumcm_lab/prediction/baselines.py; src/cumcm_lab/optimization/baselines.py",
+    "supporting_schema": "schemas/prediction-config.schema.json; schemas/optimization-config.schema.json",
+    "supporting_test": "tests/test_baselines.py; tests/test_optimization_model.py"
+  },
+  "data_audit": {
+    "evidence_files_present": true,
+    "failure_path": "knowledge/cumcm-history/unreadable-files.json",
+    "fully_supported_claim_allowed": true,
+    "missing_evidence_files": [],
+    "result_evidence": [
+      "prediction-phase2-smoke",
+      "optimization-phase3-smoke",
+      "evaluation-phase4-smoke",
+      "statistics-phase5-smoke",
+      "stabilization-v0.5.1-smoke",
+      "phase6-artifact-v2-smoke",
+      "paper-quality-v0.6.0-smoke"
+    ],
+    "supporting_cli": "scripts/build_cumcm_history.py",
+    "supporting_module": "src/cumcm_lab/history/attachments.py",
+    "supporting_schema": "schemas/history-attachment.schema.json",
+    "supporting_test": "tests/test_history_attachment_profiles.py"
+  },
+  "defense_preparation": {
+    "evidence_files_present": true,
+    "failure_path": "src/cumcm_lab/paper_strategy/validation.py",
+    "fully_supported_claim_allowed": true,
+    "missing_evidence_files": [],
+    "result_evidence": [
+      "prediction-phase2-smoke",
+      "optimization-phase3-smoke",
+      "evaluation-phase4-smoke",
+      "statistics-phase5-smoke",
+      "stabilization-v0.5.1-smoke",
+      "phase6-artifact-v2-smoke",
+      "paper-quality-v0.6.0-smoke"
+    ],
+    "supporting_cli": "cumcm-lab paper defense",
+    "supporting_module": "src/cumcm_lab/paper_strategy/defense.py",
+    "supporting_schema": "schemas/claim-ledger.schema.json",
+    "supporting_test": "tests/test_defense_generation.py"
+  },
+  "implementation": {
+    "evidence_files_present": true,
+    "failure_path": "src/cumcm_lab/workflows/failures.py",
+    "fully_supported_claim_allowed": true,
+    "missing_evidence_files": [],
+    "result_evidence": [
+      "prediction-phase2-smoke",
+      "optimization-phase3-smoke",
+      "evaluation-phase4-smoke",
+      "statistics-phase5-smoke",
+      "stabilization-v0.5.1-smoke",
+      "phase6-artifact-v2-smoke",
+      "paper-quality-v0.6.0-smoke"
+    ],
+    "supporting_cli": "cumcm-lab <domain> run",
+    "supporting_module": "src/cumcm_lab/prediction/pipeline.py; src/cumcm_lab/optimization/pipeline.py; src/cumcm_lab/evaluation/pipeline.py; src/cumcm_lab/statistics/pipeline.py",
+    "supporting_schema": "schemas/prediction-config.schema.json; schemas/optimization-config.schema.json; schemas/evaluation-config.schema.json; schemas/statistics-config.schema.json",
+    "supporting_test": "tests/test_prediction_pipeline.py; tests/test_optimization_solvers.py; tests/test_evaluation_integration.py; tests/test_statistics_workflow.py"
+  },
+  "model_selection": {
+    "evidence_files_present": true,
+    "failure_path": "src/cumcm_lab/workflows/failures.py",
+    "fully_supported_claim_allowed": true,
+    "missing_evidence_files": [],
+    "result_evidence": [
+      "prediction-phase2-smoke",
+      "optimization-phase3-smoke",
+      "evaluation-phase4-smoke",
+      "statistics-phase5-smoke",
+      "stabilization-v0.5.1-smoke",
+      "phase6-artifact-v2-smoke",
+      "paper-quality-v0.6.0-smoke"
+    ],
+    "supporting_cli": "cumcm-lab prediction run; cumcm-lab evaluation run; cumcm-lab statistics run",
+    "supporting_module": "src/cumcm_lab/prediction/selection.py; src/cumcm_lab/evaluation/selection.py; src/cumcm_lab/statistics/selection.py",
+    "supporting_schema": "schemas/prediction-config.schema.json; schemas/evaluation-config.schema.json; schemas/statistics-config.schema.json",
+    "supporting_test": "tests/test_prediction_pipeline.py; tests/test_evaluation_config_selection.py; tests/test_statistics_config_contract.py"
+  },
+  "nature_collaboration": {
+    "evidence_files_present": true,
+    "failure_path": "src/cumcm_lab/paper_strategy/nature_adapter.py",
+    "fully_supported_claim_allowed": true,
+    "missing_evidence_files": [],
+    "result_evidence": [
+      "prediction-phase2-smoke",
+      "optimization-phase3-smoke",
+      "evaluation-phase4-smoke",
+      "statistics-phase5-smoke",
+      "stabilization-v0.5.1-smoke",
+      "phase6-artifact-v2-smoke",
+      "paper-quality-v0.6.0-smoke"
+    ],
+    "supporting_cli": "cumcm-lab paper handoff/import-result",
+    "supporting_module": "src/cumcm_lab/paper_strategy/nature_adapter.py",
+    "supporting_schema": "schemas/claim-ledger.schema.json",
+    "supporting_test": "tests/test_nature_handoff.py; tests/test_nature_discovery.py"
+  },
+  "paper_generation": {
+    "evidence_files_present": true,
+    "failure_path": "src/cumcm_lab/paper_strategy/validation.py",
+    "fully_supported_claim_allowed": true,
+    "missing_evidence_files": [],
+    "result_evidence": [
+      "prediction-phase2-smoke",
+      "optimization-phase3-smoke",
+      "evaluation-phase4-smoke",
+      "statistics-phase5-smoke",
+      "stabilization-v0.5.1-smoke",
+      "phase6-artifact-v2-smoke",
+      "paper-quality-v0.6.0-smoke"
+    ],
+    "supporting_cli": "cumcm-lab paper prepare/enhance/audit",
+    "supporting_module": "src/cumcm_lab/reporting/paper_renderer.py; src/cumcm_lab/paper_strategy/pipeline.py",
+    "supporting_schema": "schemas/claim-ledger.schema.json",
+    "supporting_test": "tests/test_paper_renderer.py; tests/test_paper_strategy_pipeline.py"
+  },
+  "problem_analysis": {
+    "evidence_files_present": true,
+    "failure_path": "knowledge/cumcm-history/progress/failed.json",
+    "fully_supported_claim_allowed": true,
+    "missing_evidence_files": [],
+    "result_evidence": [
+      "prediction-phase2-smoke",
+      "optimization-phase3-smoke",
+      "evaluation-phase4-smoke",
+      "statistics-phase5-smoke",
+      "stabilization-v0.5.1-smoke",
+      "phase6-artifact-v2-smoke",
+      "paper-quality-v0.6.0-smoke"
+    ],
+    "supporting_cli": "scripts/search_cumcm_history.py",
+    "supporting_module": "src/cumcm_lab/history/analysis.py",
+    "supporting_schema": "schemas/history-problem.schema.json",
+    "supporting_test": "tests/test_problem_routing_from_history.py"
+  },
+  "validation": {
+    "evidence_files_present": true,
+    "failure_path": "src/cumcm_lab/workflows/gates.py",
+    "fully_supported_claim_allowed": true,
+    "missing_evidence_files": [],
+    "result_evidence": [
+      "prediction-phase2-smoke",
+      "optimization-phase3-smoke",
+      "evaluation-phase4-smoke",
+      "statistics-phase5-smoke",
+      "stabilization-v0.5.1-smoke",
+      "phase6-artifact-v2-smoke",
+      "paper-quality-v0.6.0-smoke"
+    ],
+    "supporting_cli": "scripts/validate_results.py",
+    "supporting_module": "src/cumcm_lab/prediction/backtesting.py; src/cumcm_lab/optimization/validation.py; src/cumcm_lab/evaluation/validation.py; src/cumcm_lab/statistics/validation.py",
+    "supporting_schema": "schemas/result-manifest.schema.json",
+    "supporting_test": "tests/test_backtesting.py; tests/test_optimization_model.py; tests/test_evaluation_stability.py; tests/test_statistics_inference_math.py"
+  }
+}

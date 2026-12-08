@@ -1,0 +1,37 @@
+﻿problem_id,dimension,status,reason
+CUMCM-2013-A,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2013-A,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代
+CUMCM-2013-A,baseline,requires_new_plugin,"缺少可执行的专项感知/空间处理闭环：['signal_processing', 'spatial_analysis']"
+CUMCM-2013-A,model_selection,requires_new_plugin,"缺少可执行的专项感知/空间处理闭环：['signal_processing', 'spatial_analysis']"
+CUMCM-2013-A,implementation,requires_new_plugin,"缺少可执行的专项感知/空间处理闭环：['signal_processing', 'spatial_analysis']"
+CUMCM-2013-A,validation,requires_new_plugin,"缺少可执行的专项感知/空间处理闭环：['signal_processing', 'spatial_analysis']"
+CUMCM-2013-A,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2013-A,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2013-A,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2013-B,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2013-B,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2013-B,baseline,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2013-B,model_selection,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2013-B,implementation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2013-B,validation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2013-B,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2013-B,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2013-B,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2013-C,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2013-C,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代；但当前证据集合未同时满足结果证据门槛
+CUMCM-2013-C,baseline,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2013-C,model_selection,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2013-C,implementation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2013-C,validation,fully_supported,需求落在预测、优化、综合评价或统计推断的现有可执行闭环内
+CUMCM-2013-C,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2013-C,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2013-C,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2013-D,problem_analysis,partially_supported,结构化拆题有代码、Schema、CLI和测试，但语义判断仍需逐题证据复核
+CUMCM-2013-D,data_audit,partially_supported,表格、文本、文档和图像元数据可审计；图像/视频语义不以OCR或文件名替代
+CUMCM-2013-D,baseline,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2013-D,model_selection,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2013-D,implementation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2013-D,validation,requires_new_plugin,缺少可执行的专项感知/空间处理闭环：['spatial_analysis']
+CUMCM-2013-D,paper_generation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备
+CUMCM-2013-D,nature_collaboration,partially_supported,本地具备证据门控的handoff/import闭环，外部Nature Skill仍是独立协作能力
+CUMCM-2013-D,defense_preparation,fully_supported,当前v0.6.0代码、Schema、CLI、测试、失败路径和历史烟雾证据齐备

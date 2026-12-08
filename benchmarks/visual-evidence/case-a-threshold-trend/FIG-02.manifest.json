@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-08-28T12:46:07.684694+00:00",
+  "backend": "matplotlib",
+  "backend_version": "3.11.1",
+  "python_version": "3.13.5",
+  "profile": {
+    "name": "competition_single_column",
+    "width_mm": 89.0,
+    "height_mm": 62.0,
+    "minimum_text_pt": 5.5
+  },
+  "outputs": [
+    {
+      "path": "FIG-02.svg",
+      "format": "svg",
+      "sha256": "ba1703f49c8d92d7a1ebc9ded22056663c8d5eba4e7f88db4154a4aae086550e",
+      "bytes": 15101
+    },
+    {
+      "path": "FIG-02.pdf",
+      "format": "pdf",
+      "sha256": "68a7917b1fd8307577a6a74c58787f6fcb3995ddac74da05851e53f99882ae03",
+      "bytes": 23623
+    },
+    {
+      "path": "FIG-02.png",
+      "format": "png",
+      "sha256": "685f82aa4194013cae1c3cd610feee53f573016b53fc46d55be986071e8f71e3",
+      "bytes": 74468
+    }
+  ],
+  "object_qa": {
+    "passed": true,
+    "findings": [],
+    "metrics": {
+      "profile": "competition_single_column",
+      "canvas_pixels": [
+        350,
+        244
+      ],
+      "figure_size_mm": [
+        89.0,
+        62.0
+      ],
+      "annotation_count": 4,
+      "minimum_annotation_pt": 6.6,
+      "annotation_overlap_count": 0,
+      "rendering_warning_count": 0,
+      "missing_glyph_warning_count": 0
+    }
+  },
+  "bundle_qa": {
+    "passed": true,
+    "findings": [],
+    "metrics": {
+      "formats": [
+        "pdf",
+        "png",
+        "svg"
+      ],
+      "svg_text_nodes": 20,
+      "png_dimensions": [
+        1261,
+        878
+      ],
+      "byte_sizes": {
+        "svg": 15101,
+        "pdf": 23623,
+        "png": 74468
+      }
+    }
+  },
+  "provenance": {
+    "case": "case-a-threshold-trend",
+    "template_id": "threshold-phase",
+    "panel_data": "N-scan (seeded fixture)",
+    "evidence_source": "benchmarks/visual-evidence fixture (synthetic, seed=7)",
+    "fixture": "synthetic seeded demo data, not competition results"
+  }
+}

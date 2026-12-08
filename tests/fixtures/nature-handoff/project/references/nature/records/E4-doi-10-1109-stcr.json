@@ -1,0 +1,19 @@
+{
+  "record_id": "E4-doi-10.1109-stcr",
+  "record_type": "proceedings-article",
+  "citation_id": "10.1109/stcr55312.2022.10009230",
+  "title": "Millimeter Wave Channel in Urban Micro / Urban Macro Environments: Path Loss Model and its Effect on Channel Capacity",
+  "container": "2022 Smart Technologies, Communication and Robotics (STCR)",
+  "issued": "2022-12-10",
+  "retrieved_at": "2026-09-19T00:00:00+00:00",
+  "retrieval_route": "CrossRef works query, metadata record returned (HTTP 200)",
+  "establishes": [
+    "an urban-macro path-loss modelling literature exists that the arm did not consult; existence and venue only"
+  ],
+  "does_not_establish": [
+    "anything about content; the article was not read"
+  ],
+  "raw_vs_normalized": "normalized",
+  "raw_source": "references/nature/raw/ref-verifier-raw.md",
+  "verification_status": "VERIFIED_METADATA_ONLY"
+}

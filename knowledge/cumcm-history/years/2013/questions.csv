@@ -1,0 +1,25 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2013-A-Q1,CUMCM-2013-A,设计,"[""decision_plan""]",[],"[""queueing"", ""spatial_analysis""]",unsupported
+CUMCM-2013-A-Q2,CUMCM-2013-A,"视频1（附件1）和视频2（附件2）中的两个交通事故处于同一路段的同一横断面，且完全占用两条车道。请研究以下问题：
+根据视频1（附件1），描述视频中交通事故发生至撤离期间,事故所处横断面实际通行能力的变化过程。","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2013-A-Q3,CUMCM-2013-A,分析,"[""model_definition_and_results""]","[""CUMCM-2013-A-Q1""]","[""queueing""]",partially_supported
+CUMCM-2013-A-Q4,CUMCM-2013-A,"假如视频1（附件1）中的交通事故所处横断面距离上游路口变为140米，路段下游方向需求不变，路段上游车流量为1500pcu/h,事故发生时车辆初始排队长度为零，且事故持续不撤离。请估算，从事故发生开始，经过多长时间，车辆排队长度将到达上游路口。
+附件1：视频1
+附件2：视频2
+附件3：视频1中交通事故位置示意图
+附件4：上游路口交通组织方案图
+附件5：上游路口信号配时方案图
+注：只考虑四轮及以上机动","[""decision_plan""]",[],"[""queueing"", ""signal_processing""]",unsupported
+CUMCM-2013-B-Q1,CUMCM-2013-B,建立,"[""model_definition_and_results""]",[],"[""graph_theory""]",fully_supported
+CUMCM-2013-B-Q2,CUMCM-2013-B,设计,"[""model_definition_and_results""]",[],"[""graph_theory""]",fully_supported
+CUMCM-2013-B-Q3,CUMCM-2013-B,给出；设计；确定,"[""model_definition_and_results""]","[""CUMCM-2013-B-Q2""]",[],partially_supported
+CUMCM-2013-C-Q1,CUMCM-2013-C,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2013-C-Q2,CUMCM-2013-C,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2013-C-Q3,CUMCM-2013-C,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""forecasting""]",fully_supported
+CUMCM-2013-D-Q1,CUMCM-2013-D,给出；分析,"[""ranking""]",[],"[""comprehensive_evaluation"", ""descriptive_statistics""]",fully_supported
+CUMCM-2013-D-Q2,CUMCM-2013-D,2. 试统计20天中各天使用公共自行车的不同借车卡（即借车人）数量，并统计数据中出现过的每张借车卡累计借车次数的分布情况。,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""descriptive_statistics""]",fully_supported
+CUMCM-2013-D-Q3,CUMCM-2013-D,分析；给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""descriptive_statistics""]",fully_supported
+CUMCM-2013-D-Q4,CUMCM-2013-D,评价,"[""scores_and_interpretation""]","[""CUMCM-2013-D-Q3""]",[],partially_supported
+CUMCM-2013-D-Q5,CUMCM-2013-D,"5. 找出公共自行车服务系统的其他运行规律，提出改进建议。
+附件1：公共自行车数据（内含20个Excel文件）
+附件2：公共自行车站点分布图","[""evidence_based_recommendations""]",[],"[""decision"", ""descriptive_statistics""]",fully_supported

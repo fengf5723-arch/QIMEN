@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "problem_id": "HUASHUCUP-2026-A",
+  "evidence_boundary": "Official problem PDF and attachment supplied by the user; no external solution material",
+  "facts": [
+    "The attachment contains three groups with 12, 49, and 535 data records.",
+    "The representation box spans x=-5000 nm to x=5000 nm and uses a 10000 nm translation for out-of-box portions.",
+    "A complete conductive medium has an axial length of 5000 nm.",
+    "Different physical media form a conductive contact when their entity distance is at most 1.8 nm.",
+    "The x=-5000 nm and x=5000 nm faces are distinct electrodes."
+  ],
+  "strict_inferences": [
+    "A translated in-box fragment may remain part of the same PhysicalMedium.",
+    "A DataRecord is evidence for a representation fragment, not automatically a PhysicalMedium identity.",
+    "Identity continuity and geometric contact are different edge semantics."
+  ],
+  "prohibited_inferences": [
+    "The translation rule does not by itself authorize global torus/minimum-image contact between different media.",
+    "Agreement between BFS and DSU does not validate the object identity supplied to the graph.",
+    "A historical FROZEN boolean is not a conditional semantic freeze."
+  ],
+  "input_sha256": "6dc68dd49356aeab483906a524ff79855b454fcaccd168f81ff3a3ad989c4c51"
+}

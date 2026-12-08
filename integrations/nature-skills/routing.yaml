@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "routes": {
+    "argument_and_structure": "nature-writing",
+    "prose_polishing": "nature-polishing",
+    "scientific_figures": "nature-figure",
+    "literature_reading": "nature-reader",
+    "citation_verification": "nature-citation",
+    "strict_review": "nature-reviewer"
+  },
+  "fallback": "internal_evidence_gated_pipeline"
+}

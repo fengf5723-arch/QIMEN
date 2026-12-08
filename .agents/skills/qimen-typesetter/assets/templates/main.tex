@@ -1,0 +1,237 @@
+% Copyright 2026 QIMEN Contributors
+% SPDX-License-Identifier: Apache-2.0
+% QIMEN Clean-Room CUMCM XeLaTeX Paper Template (compile with XeLaTeX)
+\documentclass[12pt,a4paper]{article}
+
+% ---------- CJK & Western Fonts ----------
+\usepackage{ctex}
+\setCJKmainfont{SimSun}
+\setCJKsansfont{SimHei}
+\setmainfont{Times New Roman}
+
+% ---------- Page Geometry & Line Spacing ----------
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.25}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+
+% ---------- Header & Footer ----------
+\usepackage{fancyhdr}
+\usepackage{appendix}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyfoot[C]{{\fontsize{10.5pt}{12pt}\selectfont\rmfamily \thepage}}
+\renewcommand{\headrulewidth}{0pt}
+
+% ---------- Mathematics & Theorems ----------
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{mathrsfs}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\renewcommand{\proofname}{证明}
+
+% ---------- Figures & Tables ----------
+\usepackage{graphicx}
+\graphicspath{{./}{./figures/}{../figures/}}
+\usepackage{subcaption}
+\DeclareCaptionFont{paperfont}{\songti\fontsize{11pt}{13pt}\selectfont}
+\captionsetup{font=paperfont,labelfont=normalfont,labelsep=space,justification=centering,skip=6pt}
+\usepackage{float}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+
+% ---------- Algorithms ----------
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\renewcommand{\algorithmicrequire}{\textbf{输入：}}
+\renewcommand{\algorithmicensure}{\textbf{输出：}}
+
+% ---------- Cross-References & Hyperlinks ----------
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black}
+
+% ---------- Source Code Listings ----------
+\usepackage{listings}
+\lstset{
+    basicstyle=\footnotesize\ttfamily,
+    numbers=left,
+    numberstyle=\tiny,
+    keywordstyle=\color{blue!55!black}\bfseries,
+    commentstyle=\color{green!35!black}\itshape,
+    stringstyle=\color{red!45!black},
+    showstringspaces=false,
+    frame=single,
+    breaklines=true,
+    language=Python
+}
+
+% ---------- Layout Utilities ----------
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{makecell}
+\usepackage{titlesec}
+
+% ---------- Typography Macros (shared by QIMEN LaTeX exporter) ----------
+\newcommand{\titlefont}{\fontsize{16pt}{20pt}\selectfont\heiti}
+\newcommand{\sectiontitlefont}{\fontsize{14pt}{18pt}\selectfont\heiti}
+\newcommand{\levelonefont}{\fontsize{14pt}{18pt}\selectfont\heiti}
+\newcommand{\leveltwofont}{\fontsize{12pt}{16pt}\selectfont\heiti}
+\newcommand{\levelthreefont}{\fontsize{12pt}{16pt}\selectfont\heiti}
+\newcommand{\bodyfont}{\fontsize{12pt}{16pt}\selectfont\songti}
+\newcommand{\keywordfont}{\fontsize{12pt}{16pt}\selectfont\heiti}
+\newcommand{\paperstrong}[1]{{\heiti #1}}
+\newcommand{\appendixtitlefont}{\fontsize{14pt}{18pt}\selectfont\heiti}
+\newcommand{\bibfont}{\fontsize{10.5pt}{15pt}\selectfont}
+
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+\titleformat{\section}{\centering\levelonefont}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\leveltwofont}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\levelthreefont}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+\begin{document}
+
+% ---------- Page 1: Title & Abstract ----------
+\begin{center}
+\vspace*{0.6cm}
+{\titlefont 论文题目（替换为赛题标题）\par}
+\vspace{0.4cm}
+\end{center}
+
+\begin{center}
+{\sectiontitlefont 摘要}
+\end{center}
+\vspace{0.3cm}
+\bodyfont
+
+在此撰写研究背景、核心建模方法、主要定量结果与稳健性结论。所有数值须与项目登记结果清单保持一致，摘要整体控制在第 1 页内。
+
+\paperstrong{针对问题一}，说明所建模型、基线对照与关键定量结论。
+
+\paperstrong{针对问题二}，说明模型扩展、求解验证与关键指标结果。
+
+\paperstrong{针对问题三}，说明灵敏度分析、边界条件与综合方案。
+
+\par\vspace{0.5em}
+\noindent{\keywordfont 关键词：} 关键词一；关键词二；关键词三；关键词四\label{abstract:end}
+
+\newpage
+\label{body:start}
+
+\section{问题重述}
+
+简明概述问题背景、已知条件、数据约束与各小问求解目标。
+
+\section{问题分析}
+
+梳理各小问之间的逻辑依赖、核心建模难点及基线与进阶方法的选型思路。
+
+\section{模型假设}
+
+\begin{enumerate}
+    \item 列出有题面或数据依据的关键建模假设。
+    \item 说明每项简化条件的适用范围及对结论的边界影响。
+\end{enumerate}
+
+\section{符号说明}
+
+\begin{table}[H]
+    \centering
+    \caption{主要符号及含义说明}
+    \label{tab:symbols}
+    \begin{tabular}{clc}
+        \toprule
+        符号 & 含义 & 单位 \\
+        \midrule
+        $x_i$ & 第 $i$ 项决策变量或观测变量 & -- \\
+        $y_i$ & 目标响应量 & -- \\
+        $\theta$ & 待估计或待优化模型参数 & -- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{模型的建立与求解}
+
+\subsection{数据预处理与探索性分析}
+
+按需说明缺失值、异常值、口径对齐与特征构造规则；纯理论题可省略本小节。
+
+\subsection{问题一模型建立与求解}
+
+给出符号定义、目标函数、约束条件、简单基线对照、求解算法与结果解读。
+
+\begin{algorithm}[H]
+\caption{核心求解流程示例}
+\begin{algorithmic}[1]
+\Require 输入数据与约束参数
+\Ensure 可行解与验证指标
+\State 读取登记数据并校验边界条件
+\State 构造简单基线模型并记录基准误差
+\State 求解主模型并独立核验硬约束可行性
+\State \Return 最终解、基线对比与灵敏度指标
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{问题二模型建立与求解}
+
+围绕问题二展开递进建模、推导与实证结果分析。
+
+\section{灵敏度与稳健性分析}
+
+评估关键参数扰动、抽样误差或约束变化对核心结论的影响，并明确适用边界。
+
+\section{模型评价与推广}
+
+\subsection{模型优点}
+\begin{enumerate}
+    \item 结合验证结果说明模型精度、可解释性与基线改进幅度。
+\end{enumerate}
+
+\subsection{模型局限与改进方向}
+\begin{enumerate}
+    \item 如实说明未覆盖情形、假设限制及后续改进路径。
+\end{enumerate}
+
+\begingroup
+\bibfont
+\begin{thebibliography}{9}
+    \bibitem{ref1}
+    作者. 文献标题. \textit{期刊或会议名称}, 年份.
+\end{thebibliography}
+\endgroup
+\label{body:end}
+
+\newpage
+\label{appendix:start}
+\begin{appendices}
+\begin{center}
+{\appendixtitlefont 附录}
+\end{center}
+\vspace{0.3em}
+
+在此列出支撑材料清单与可复现核心代码。代码须与实际运行脚本保持结果等价，不含硬编码本机路径。
+
+\section{核心程序代码}
+
+\begin{lstlisting}[caption={示例求解代码占位}]
+def main():
+    pass
+\end{lstlisting}
+
+\end{appendices}
+
+\end{document}

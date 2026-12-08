@@ -1,0 +1,55 @@
+﻿problem_id,year,problem_code,title,competition_group,question_count,attachment_count,taxonomy_tags,difficulty_score,skill_support,risk_72h
+CUMCM-1999-A,1999,A,自动化车床管理,undergraduate,2,0,"[""scheduling""]",1,fully_supported,low
+CUMCM-1999-B,1999,B,钻井布局,undergraduate,4,0,"[""decision"", ""optimization"", ""spatial_analysis"", ""multi_stage_hybrid""]",4,unsupported,high
+CUMCM-2000-A,2000,A,DNA 序列分类,undergraduate,6,0,"[""classification"", ""comprehensive_evaluation"", ""scheduling"", ""multi_stage_hybrid""]",3,partially_supported,medium
+CUMCM-2000-B,2000,B,钢管订购和运输,undergraduate,3,0,[],1,partially_supported,low
+CUMCM-2001-A,2001,A,血管的三维重建,undergraduate,1,100,[],1,partially_supported,low
+CUMCM-2001-B,2001,B,公交车调度,undergraduate,2,0,"[""integer_programming"", ""scheduling""]",1,fully_supported,low
+CUMCM-2002-A,2002,A,车灯线光源的优化设计,undergraduate,3,0,"[""descriptive_statistics"", ""optimization""]",1,fully_supported,low
+CUMCM-2002-B,2002,B,彩票中的数学,undergraduate,3,0,"[""decision""]",1,fully_supported,low
+CUMCM-2003-A,2003,A,SARS的传播,undergraduate,4,1,"[""forecasting"", ""multi_stage_hybrid"", ""statistical_inference""]",3,fully_supported,medium
+CUMCM-2003-B,2003,B,露天矿生产的车辆安排,undergraduate,2,0,"[""routing"", ""multi_stage_hybrid""]",1,fully_supported,low
+CUMCM-2004-A,2004,A,奥运会临时超市网点设计,undergraduate,1,1,"[""descriptive_statistics"", ""facility_location"", ""routing"", ""spatial_analysis"", ""multi_stage_hybrid""]",3,unsupported,medium
+CUMCM-2004-B,2004,B,电力市场的输电阻塞管理,undergraduate,1,0,"[""scheduling"", ""forecasting"", ""spatial_analysis"", ""multi_stage_hybrid""]",3,unsupported,medium
+CUMCM-2005-A,2005,A,长江水质的评价和预测,undergraduate,4,5,"[""forecasting"", ""classification"", ""comprehensive_evaluation"", ""decision"", ""physical_modeling"", ""multi_stage_hybrid""]",4,partially_supported,high
+CUMCM-2005-B,2005,B,DVD在线租赁,undergraduate,4,1,"[""comprehensive_evaluation"", ""forecasting"", ""optimization"", ""multi_stage_hybrid""]",3,fully_supported,medium
+CUMCM-2006-A,2006,A,出版社的资源配置,undergraduate,3,5,"[""decision"", ""optimization""]",1,fully_supported,low
+CUMCM-2006-B,2006,B,艾滋病疗法的评价及疗效的预测,undergraduate,3,2,"[""forecasting"", ""comprehensive_evaluation""]",1,fully_supported,low
+CUMCM-2007-A,2007,A,中国人口增长预测,undergraduate,4,3,"[""forecasting"", ""multi_stage_hybrid""]",2,fully_supported,low
+CUMCM-2007-B,2007,B,乘公交，看奥运,undergraduate,2,6,"[""routing""]",1,fully_supported,low
+CUMCM-2008-A,2008,A,数码相机定位,undergraduate,6,0,"[""parameter_estimation"", ""image_processing""]",3,unsupported,medium
+CUMCM-2008-B,2008,B,高等教育学费标准探讨,undergraduate,4,0,"[""decision""]",2,fully_supported,low
+CUMCM-2009-A,2009,A,制动器试验台的控制方法分析,undergraduate,6,1,"[""comprehensive_evaluation"", ""control"", ""optimization"", ""multi_stage_hybrid""]",4,unsupported,high
+CUMCM-2009-B,2009,B,眼科病床的合理安排,undergraduate,5,0,"[""comprehensive_evaluation"", ""queueing"", ""decision"", ""multi_stage_hybrid""]",3,partially_supported,medium
+CUMCM-2010-A,2010,A,储油罐的变位识别与罐容表标定,undergraduate,2,2,"[""parameter_estimation"", ""classification"", ""multi_stage_hybrid"", ""reliability""]",2,partially_supported,low
+CUMCM-2010-B,2010,B,2010年上海世博会影响力的定量评估,undergraduate,2,0,"[""forecasting""]",1,fully_supported,low
+CUMCM-2011-A,2011,A,城市表层土壤重金属污染分析,undergraduate,4,1,"[""spatial_analysis"", ""descriptive_statistics""]",3,unsupported,medium
+CUMCM-2011-B,2011,B,交巡警服务平台的设置与调度,undergraduate,2,2,"[""scheduling"", ""graph_theory""]",1,fully_supported,low
+CUMCM-2012-A,2012,A,葡萄酒的评价,undergraduate,4,3,"[""classification"", ""statistical_inference""]",2,partially_supported,low
+CUMCM-2012-B,2012,B,太阳能小屋的设计,undergraduate,3,12,"[""optimization"", ""spatial_analysis""]",2,unsupported,low
+CUMCM-2013-A,2013,A,车道被占用对城市道路通行能力的影响,undergraduate,4,210,"[""queueing"", ""signal_processing"", ""spatial_analysis"", ""multi_stage_hybrid""]",4,unsupported,high
+CUMCM-2013-B,2013,B,碎纸片的拼接复原,undergraduate,3,665,"[""graph_theory""]",1,fully_supported,low
+CUMCM-2014-A,2014,A,嫦娥三号软着陆轨道设计与控制策略,undergraduate,3,4,"[""control"", ""optimization"", ""spatial_analysis"", ""multi_stage_hybrid""]",3,unsupported,medium
+CUMCM-2014-B,2014,B,创意平板折叠桌,undergraduate,3,1,"[""optimization"", ""multi_stage_hybrid""]",1,fully_supported,low
+CUMCM-2015-A,2015,A,太阳影子定位,undergraduate,4,2,"[""integer_programming""]",2,fully_supported,low
+CUMCM-2015-B,2015,B,“互联网+”时代的出租车资源配置,undergraduate,3,0,[],1,partially_supported,low
+CUMCM-2016-A,2016,A,系泊系统的设计,undergraduate,3,0,"[""graph_theory"", ""spatial_analysis"", ""optimization"", ""multi_stage_hybrid""]",3,unsupported,medium
+CUMCM-2016-B,2016,B,小区开放对道路通行的影响,undergraduate,4,0,"[""decision"", ""comprehensive_evaluation"", ""multi_stage_hybrid"", ""optimization""]",3,fully_supported,medium
+CUMCM-2017-A,2017,A,CT系统参数标定及成像,undergraduate,4,1,"[""parameter_estimation"", ""multi_stage_hybrid""]",2,fully_supported,low
+CUMCM-2017-B,2017,B,“拍照赚钱”的任务定价,undergraduate,4,3,"[""parameter_estimation"", ""time_series""]",2,fully_supported,low
+CUMCM-2018-A,2018,A,高温作业专用服装设计,undergraduate,2,1,"[""descriptive_statistics"", ""optimization"", ""time_series"", ""multi_stage_hybrid""]",2,fully_supported,low
+CUMCM-2018-B,2018,B,附件1：智能加工系统的组成与作业流程,undergraduate,4,5,"[""signal_processing"", ""scheduling"", ""classification"", ""multi_stage_hybrid""]",4,unsupported,high
+CUMCM-2019-A,2019,A,高压油管的压力控制,undergraduate,3,3,"[""optimization"", ""time_series""]",1,fully_supported,low
+CUMCM-2019-B,2019,B,“同心协力”策略研究,undergraduate,4,1,"[""descriptive_statistics"", ""optimization""]",2,fully_supported,low
+CUMCM-2020-A,2020,A,炉温曲线,undergraduate,4,3,"[""spatial_analysis"", ""optimization"", ""mechanistic_model"", ""multi_stage_hybrid""]",4,unsupported,high
+CUMCM-2020-B,2020,B,穿越沙漠,undergraduate,2,2,"[""spatial_analysis"", ""optimization""]",2,unsupported,low
+CUMCM-2021-A,2021,A,“FAST”主动反射面的形状调节,undergraduate,3,4,"[""graph_theory"", ""signal_processing"", ""physical_modeling"", ""spatial_analysis"", ""multi_stage_hybrid""]",3,unsupported,medium
+CUMCM-2021-B,2021,B,乙醇偶合制备 C4 烯烃,undergraduate,2,2,"[""optimization""]",1,fully_supported,low
+CUMCM-2022-A,2022,A,波浪能最大输出功率设计,undergraduate,4,7,"[""optimization"", ""time_series"", ""descriptive_statistics"", ""physical_modeling"", ""multi_stage_hybrid""]",3,fully_supported,medium
+CUMCM-2022-B,2022,B,无人机遂行编队飞行中的纯方位无源定位,undergraduate,2,0,"[""signal_processing"", ""descriptive_statistics"", ""physical_modeling"", ""optimization"", ""multi_stage_hybrid""]",3,unsupported,medium
+CUMCM-2023-A,2023,A,定日镜场的优化设计,undergraduate,3,3,"[""spatial_analysis"", ""control"", ""monte_carlo"", ""optimization"", ""parameter_estimation"", ""multi_stage_hybrid""]",4,unsupported,high
+CUMCM-2023-B,2023,B,多波束测线问题,undergraduate,4,3,"[""optimization"", ""signal_processing"", ""spatial_analysis"", ""descriptive_statistics"", ""multi_stage_hybrid""]",4,unsupported,high
+CUMCM-2024-A,2024,A,“板凳龙” 闹元宵,undergraduate,5,3,"[""spatial_analysis""]",3,unsupported,medium
+CUMCM-2024-B,2024,B,生产过程中的决策问题,undergraduate,4,0,"[""decision"", ""scheduling"", ""optimization"", ""multi_stage_hybrid""]",3,fully_supported,medium
+CUMCM-2025-A,2025,A,烟幕干扰弹的投放策略,undergraduate,5,3,"[""optimization"", ""time_series""]",2,fully_supported,low
+CUMCM-2025-B,2025,B,碳化硅外延层厚度的确定,undergraduate,3,4,"[""reliability""]",1,partially_supported,low

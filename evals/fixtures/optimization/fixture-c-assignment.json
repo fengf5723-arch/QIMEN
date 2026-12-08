@@ -1,0 +1,172 @@
+{
+  "task": {
+    "question_id": "Q4",
+    "type": "assignment",
+    "objective_sense": "minimize",
+    "name": "synthetic_assignment_with_forbidden_pair"
+  },
+  "data": {
+    "files": [],
+    "parameters": {
+      "synthetic": true,
+      "fixture_seed": 20260726,
+      "decision_maker": "synthetic test planner",
+      "decision_scope": "engineering workflow verification only"
+    },
+    "units": {
+      "quantity": "synthetic unit",
+      "objective": "synthetic score"
+    }
+  },
+  "variables": [
+    {
+      "name": "x_a_1",
+      "symbol": "x_a_1",
+      "index": "agents_by_tasks",
+      "type": "binary",
+      "lower_bound": 0,
+      "upper_bound": 1,
+      "unit": "quantity",
+      "meaning": "assign agent a to task 1",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "x_a_2",
+      "symbol": "x_a_2",
+      "index": "agents_by_tasks",
+      "type": "binary",
+      "lower_bound": 0,
+      "upper_bound": 1,
+      "unit": "quantity",
+      "meaning": "assign agent a to task 2",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "x_b_1",
+      "symbol": "x_b_1",
+      "index": "agents_by_tasks",
+      "type": "binary",
+      "lower_bound": 0,
+      "upper_bound": 0,
+      "unit": "quantity",
+      "meaning": "forbidden agent b to task 1",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "x_b_2",
+      "symbol": "x_b_2",
+      "index": "agents_by_tasks",
+      "type": "binary",
+      "lower_bound": 0,
+      "upper_bound": 1,
+      "unit": "quantity",
+      "meaning": "assign agent b to task 2",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    }
+  ],
+  "objectives": [
+    {
+      "name": "assignment_cost",
+      "sense": "minimize",
+      "weight": 1.0,
+      "unit": "synthetic cost",
+      "source": "deterministic synthetic fixture",
+      "coefficients": {
+        "x_a_1": 1.0,
+        "x_a_2": 4.0,
+        "x_b_1": 2.0,
+        "x_b_2": 1.0
+      }
+    }
+  ],
+  "constraints": {
+    "groups": [
+      {
+        "name": "task_1_once",
+        "type": "equal",
+        "hard": true,
+        "rhs": 1.0,
+        "coefficients": {
+          "x_a_1": 1.0,
+          "x_b_1": 1.0
+        },
+        "unit": "assignment",
+        "source": "deterministic synthetic fixture"
+      },
+      {
+        "name": "task_2_once",
+        "type": "equal",
+        "hard": true,
+        "rhs": 1.0,
+        "coefficients": {
+          "x_a_2": 1.0,
+          "x_b_2": 1.0
+        },
+        "unit": "assignment",
+        "source": "deterministic synthetic fixture"
+      },
+      {
+        "name": "agent_a_capacity",
+        "type": "less_equal",
+        "hard": true,
+        "rhs": 1.0,
+        "coefficients": {
+          "x_a_1": 1.0,
+          "x_a_2": 1.0
+        },
+        "unit": "assignment",
+        "source": "deterministic synthetic fixture"
+      },
+      {
+        "name": "agent_b_capacity",
+        "type": "less_equal",
+        "hard": true,
+        "rhs": 1.0,
+        "coefficients": {
+          "x_b_1": 1.0,
+          "x_b_2": 1.0
+        },
+        "unit": "assignment",
+        "source": "deterministic synthetic fixture"
+      }
+    ]
+  },
+  "solver": {
+    "preferred": "enumeration",
+    "time_limit_seconds": 30.0,
+    "mip_gap": 0.0,
+    "threads": null,
+    "allow_fallback": true,
+    "allow_commercial": false,
+    "enumeration_limit": 200000
+  },
+  "baseline": {
+    "enabled": true,
+    "method": "explicit",
+    "random_seed": 20260726,
+    "iterations": 1000,
+    "values": {
+      "x_a_1": 1.0,
+      "x_a_2": 0.0,
+      "x_b_1": 0.0,
+      "x_b_2": 1.0
+    }
+  },
+  "analysis": {
+    "sensitivity": true,
+    "scenarios": [],
+    "multiobjective": false
+  },
+  "output": {
+    "save_solution": true,
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

@@ -1,0 +1,53 @@
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Local secrets and editor/OS files
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Private competition workspaces and transient outputs
+workspace/*
+!workspace/README.md
+work/
+outputs/
+reports/
+tmp/
+temp/
+*.log
+
+# Local tool state
+.workbuddy/
+.runtime/
+
+# Local packaging and tooling
+*.whl
+*.zip
+node_modules/
+*.tmp
+*.bak
+
+# MATLAB examples write run products beside the script.
+examples/matlab/*/output/
+
+# Generated local handoff views; evidence authority stays local.
+/CONTEXT_INDEX.json
+/CURRENT_STATE.md
+/HANDOFF_COMPACT.md

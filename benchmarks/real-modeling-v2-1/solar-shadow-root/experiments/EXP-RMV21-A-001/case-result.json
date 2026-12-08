@@ -1,0 +1,124 @@
+{
+  "case_id": "CUMCM-2015-A-Q2-root-geometry",
+  "source": "CUMCM-2015-A Q2 + official Attachment 1 retained rows",
+  "case_cleanliness": "PARTIAL",
+  "problem_type": "NONLINEAR_ROOT_GEOMETRIC_CLOSURE",
+  "problem_understanding": "HIGH",
+  "mathematical_abstraction": "HIGH",
+  "structure_discovery": "HIGH",
+  "baseline": "length-only bounded residual model",
+  "primary_model": "four coordinate closure equations in latitude, longitude, height, and frame rotation",
+  "mathematical_characteristics": {
+    "decision_variables": 4,
+    "objective_structure": "none",
+    "residual_structure": false,
+    "equation_structure": true,
+    "dynamics": false,
+    "constraints": [
+      "geographic bounds",
+      "positive solar elevation"
+    ],
+    "discreteness": "continuous",
+    "smoothness": "smooth",
+    "derivative_availability": "finite_difference",
+    "initial_condition": false,
+    "boundary_condition": false,
+    "objective_count": 0,
+    "bounds_available": true,
+    "special_structure": null,
+    "interpolation_goal": null
+  },
+  "solver_family_decision": {
+    "family": "ROOT_SYSTEM",
+    "scipy_api": "scipy.optimize.root",
+    "reasoning": [
+      "the target is F(x)=0 rather than minimization"
+    ],
+    "claim_limit": "candidate root only until the original equations are back-substituted"
+  },
+  "solver_selection_correct": true,
+  "scipy_api": "scipy.optimize.root",
+  "root_candidates_found": 1,
+  "primary_result": {
+    "latitude_deg": 18.336166611536285,
+    "longitude_deg_east": 109.69761582991502,
+    "rod_height_m": 1.9634670675643322,
+    "axis_rotation_rad": 0.260580986904503
+  },
+  "root_candidate_summaries": [
+    {
+      "parameters": [
+        18.336166611536285,
+        109.69761582991502,
+        1.9634670675643322,
+        0.260580986904503
+      ],
+      "solver_success": true,
+      "solver_message": "The solution converged.",
+      "recomputed_root_residual_l2": 4.407810088960431e-11,
+      "all_data_rmse_m": 0.00027622407182247276
+    }
+  ],
+  "residual_vector": [
+    9.117595567431636e-12,
+    2.498917739401918e-11,
+    -0.00012706092755743192,
+    -2.2950882147210194e-05
+  ],
+  "max_abs_residual": 3.5025649047781826e-11,
+  "l2_residual": 4.407810088960431e-11,
+  "all_data_rmse_m": 0.00027622407182247276,
+  "withheld_rmse_m": 0.0003132086572165313,
+  "rotation_invariant_error_m2": 6.661338147750939e-16,
+  "independent_validator": "PASS",
+  "negative_case": {
+    "candidate": {
+      "latitude_deg": 18.336166611536285,
+      "longitude_deg_east": 109.94761582991502,
+      "rod_height_m": 1.9634670675643322,
+      "axis_rotation_rad": 0.260580986904503
+    },
+    "validator_passed": false,
+    "residual_max": 0.01618340256304851
+  },
+  "negative_case_blocked": true,
+  "least_squares_stability_comparison": {
+    "role": "comparison_only",
+    "success": true,
+    "parameters": {
+      "latitude_deg": 18.333084347796415,
+      "longitude_deg_east": 109.69356379010053,
+      "rod_height_m": 1.9641465531389783,
+      "axis_rotation_rad": 0.2605939327042412
+    },
+    "all_data_rmse_m": 0.00016365833140058556,
+    "parameter_delta_from_root": [
+      -0.0030822637398699726,
+      -0.004052039814496311,
+      0.0006794855746461437,
+      1.2945799738206532e-05
+    ]
+  },
+  "symbolic_used": "rotation/norm equivalence",
+  "symbolic_value": "HIGH",
+  "symbolic_check": {
+    "check": "SYMBOLIC_EQUIVALENCE",
+    "status": "VERIFIED",
+    "message": "expressions are equivalent",
+    "details": {
+      "difference": "0"
+    }
+  },
+  "physical_plausibility": true,
+  "post_solve_structure": {
+    "closure_jacobian_condition_number": 412.92523830533537,
+    "finding": "withheld residual and root-to-least-squares parameter movement expose sensitivity to the two-row exact closure and approximate ephemeris"
+  },
+  "potential_innovation": "rotation-invariant shadow length can reduce orientation before location solving",
+  "user_innovation_confirmed": false,
+  "figure_count": 1,
+  "figure_claim": "the root-geometry replay follows the retained official shadow endpoint path",
+  "figure": "benchmarks/real-modeling-v2-1/solar-shadow-root/experiments/EXP-RMV21-A-001/EXP-RMV21-A-001-shadow-geometry.png",
+  "limitation": "only nine head/tail workbook rows and a low-order solar formula are available; this is not an official location answer",
+  "case_passed": true
+}

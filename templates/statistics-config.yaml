@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "task": {
+    "question_id": "Q1",
+    "type": "linear_relationship",
+    "objective": "explanation",
+    "research_question": "在控制其他预先指定变量后，x1 与 y 的关联方向和大小是什么？",
+    "sample_unit": "待填写",
+    "causal_claim_supported": false
+  },
+  "data": {
+    "file": "data/raw/statistics.csv",
+    "id_column": "sample_id",
+    "weight_column": null,
+    "pair_id_column": null,
+    "synthetic": false,
+    "source": "待填写并核验"
+  },
+  "variables": {
+    "metadata_file": "statistics-variables.yaml"
+  },
+  "analysis": {
+    "outcome": "y",
+    "predictors": ["x1", "x2"],
+    "controls": [],
+    "group": null,
+    "population_mean": null,
+    "paired_columns": [],
+    "interactions": [],
+    "polynomial_terms": [],
+    "transformations": {}
+  },
+  "hypotheses": {
+    "file": "hypotheses.yaml",
+    "alpha": 0.05,
+    "alternative": "two_sided",
+    "multiple_testing": "benjamini_hochberg",
+    "family_id": "primary_relationships"
+  },
+  "models": {
+    "baseline": ["intercept_only", "simple_mean"],
+    "candidates": ["linear_regression", "ridge", "lasso"],
+    "selected": "linear_regression",
+    "regularization_alphas": [0.01, 0.1, 1.0, 10.0],
+    "classification_threshold": 0.5
+  },
+  "missing": {
+    "strategy": "report",
+    "group_column": null,
+    "user_values": {}
+  },
+  "validation": {
+    "holdout": true,
+    "test_size": 0.2,
+    "cross_validation_folds": 5,
+    "bootstrap_iterations": 500,
+    "robust_standard_errors": "hc3",
+    "random_seed": 20260726
+  },
+  "output": {
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

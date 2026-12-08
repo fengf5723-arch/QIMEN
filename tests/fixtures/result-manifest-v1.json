@@ -1,0 +1,13 @@
+{
+  "manifest_version": 1,
+  "project": {
+    "name": "golden-v1",
+    "updated_at": "2026-07-30T00:00:00+00:00"
+  },
+  "questions": {
+    "QE": {
+      "result_type": "evaluation"
+    }
+  },
+  "change_log": []
+}

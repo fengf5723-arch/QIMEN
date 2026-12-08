@@ -1,0 +1,54 @@
+{
+  "indicators": [
+    {
+      "indicator_id": "innovation",
+      "name": "创新能力",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "service",
+      "name": "服务质量",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "cost",
+      "name": "单位成本",
+      "direction": "negative",
+      "unit": "yuan",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "emissions",
+      "name": "排放强度",
+      "direction": "negative",
+      "unit": "kg",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "resilience",
+      "name": "韧性",
+      "direction": "positive",
+      "unit": "index",
+      "data_type": "numeric",
+      "data_source": "基于合成测试数据的工程验证结果。",
+      "allow_missing": false,
+      "include": true
+    }
+  ]
+}

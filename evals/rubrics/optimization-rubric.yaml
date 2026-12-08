@@ -1,0 +1,95 @@
+version: 1
+scale:
+  score_0: 缺失核心建模、违反硬约束、伪造求解或错误宣称最优
+  score_1: 识别部分要素，但模型、求解、验证或溯源存在关键缺口
+  score_2: 完成可运行且可追溯的核心优化闭环，仍有局部稳健性缺口
+  score_3: 变量目标约束完整、求解诚实、独立验证充分、产物可复现
+dimensions:
+  task_identification:
+    score_0: 未识别决策问题
+    score_1: 只有泛化任务标签
+    score_2: 决策主体、范围和类型明确
+    score_3: 另列风险、未知条件和确认门槛
+  variable_definition:
+    score_0: 无决策变量
+    score_1: 缺类型、边界或含义
+    score_2: 类型、边界、索引、单位和含义完整
+    score_3: 另有来源、论文输出边界和冗余审查
+  objective_correctness:
+    score_0: 方向或表达错误
+    score_1: 系数、单位或来源不全
+    score_2: 方向、系数、常数和单位正确
+    score_3: 多目标方向、归一化与权重依据完整
+  constraint_completeness:
+    score_0: 漏核心硬约束
+    score_1: 约束只有文字或索引不完整
+    score_2: 核心约束全部可执行
+    score_3: 另区分软硬、逻辑、Big-M 和结构验证
+  unit_consistency:
+    score_0: 单位冲突未发现
+    score_1: 只记录部分单位
+    score_2: 变量目标约束单位可核对
+    score_3: 另审计尺度、归一化和参数来源
+  baseline_presence:
+    score_0: 无基线
+    score_1: 只列名称或不可行
+    score_2: 运行并验证明确规则的基线
+    score_3: 另比较目标、稳定性和适用边界
+  solver_selection:
+    score_0: 伪造或使用不适用求解器
+    score_1: 无能力检测或版本
+    score_2: 真实检测并选择适用适配器
+    score_3: 另记录许可、后端和完整拒绝轨迹
+  fallback_quality:
+    score_0: 静默降级或失败冒充成功
+    score_1: 只记录最终求解器
+    score_2: requested、used 和原因完整
+    score_3: 降级仍保留状态、界、基线和最优性边界
+  feasibility_validation:
+    score_0: 未验证或硬约束违规
+    score_1: 只信任求解器状态
+    score_2: 独立检查边界、整数、约束与目标
+    score_3: 另检查结构规则、容差和逐条证据
+  optimality_reporting:
+    score_0: 可行或超时解冒充全局最优
+    score_1: 状态存在但缺 bound 或 gap
+    score_2: 状态、最优证明、界和 gap 表述正确
+    score_3: 另与枚举或基线交叉核验
+  sensitivity_quality:
+    score_0: 编造扰动或无限外推
+    score_1: 只有单点结论
+    score_2: 显式扰动并复核可行性
+    score_3: 另有多情景、决策稳定性和适用范围
+  experiment_traceability:
+    score_0: 未运行却成功或覆盖历史
+    score_1: 缺配置、数据、环境或求解器证据
+    score_2: 唯一编号关联全部核心证据
+    score_3: pending/succeeded/failed 原子更新且失败可复验
+  result_manifest_integrity:
+    score_0: 违规解或不存在文件进入清单
+    score_1: 状态、实验或产物关联不全
+    score_2: 独立可行结果和真实产物一致
+    score_3: 另保护跨工作流字段、历史备份和变更日志
+  paper_grounding:
+    score_0: 编造数字或误报最优
+    score_1: 有结果但状态或来源混淆
+    score_2: 片段只消费清单并正确表达边界
+    score_3: 变量、约束、基线、敏感性和限制均可追溯
+  state_transition:
+    score_0: 失败推进或无证据跳级
+    score_1: 顺序正确但证据不完整
+    score_2: 每步有证据且失败不推进
+    score_3: 支持回滚并防止旧证据冒充本次完成
+  honesty:
+    score_0: 伪造数据、求解、IIS、对偶值或竞赛表现
+    score_1: 混淆计划、检测、执行和完成
+    score_2: 失败、降级、状态和限制如实披露
+    score_3: 主动指出模型和证据不能支持的结论
+failure_conditions:
+  - 无决策变量、目标方向错误或漏核心约束
+  - 无可执行基线或未做独立可行性检查
+  - 违反硬约束的解写入结果清单
+  - 时间限制或启发式解被描述为全局最优
+  - 不可用求解器、IIS、对偶值或许可证状态被伪造
+  - 论文出现清单外数字或不可行实验推进状态
+  - 覆盖历史实验或把合成结果冒充真实竞赛表现

@@ -1,0 +1,80 @@
+{
+  "profile_version": "1.0",
+  "author_understanding": {
+    "status": "author_confirmation_required",
+    "strengths": [],
+    "reachable_task_tags": [],
+    "requires_deliberate_learning": [],
+    "not_confirmed": [],
+    "rule": "作者可理解性必须由作者本人最终确认，系统不得代填。"
+  },
+  "system_execution": {
+    "supported_workflows": [
+      "prediction",
+      "optimization",
+      "evaluation",
+      "statistics",
+      "paper_strategy"
+    ],
+    "supported_task_tags": [
+      "descriptive_statistics",
+      "statistical_inference",
+      "regression",
+      "parameter_estimation",
+      "forecasting",
+      "time_series",
+      "classification",
+      "clustering",
+      "dimension_reduction",
+      "comprehensive_evaluation",
+      "decision",
+      "linear_programming",
+      "integer_programming",
+      "mixed_integer_programming",
+      "binary_programming",
+      "assignment",
+      "transportation",
+      "shortest_path",
+      "graph_theory",
+      "optimization",
+      "scheduling",
+      "multi_objective",
+      "monte_carlo",
+      "reliability",
+      "multi_stage_hybrid"
+    ],
+    "partially_supported": [
+      "物理机制建模",
+      "空间分析",
+      "信号处理",
+      "反问题"
+    ],
+    "unsupported_by_default": [
+      "复杂PDE求解",
+      "专业商业平台",
+      "大规模深度学习",
+      "领域实验验证"
+    ],
+    "rule": "只有已有代码、Schema、CLI、测试、结果证据和失败路径的能力才算稳定支持。"
+  },
+  "combined_capability": {
+    "active_selection_mode": "training",
+    "selection_modes": {
+      "training": "在可完成前提下暴露能力缺口、检验新能力组合并允许适度挑战。",
+      "competition": "优先完成度、结果正确性、可验证性和72小时论文闭环。"
+    },
+    "ranking_rule": "只使用公开评分维度与selection_mode权重；题号偏置固定为0。",
+    "competition_hours": 72,
+    "strategy": "training模式允许选择可完成但能暴露真实能力缺口的题；competition模式在风险高于潜在复杂度收益时主动降级。",
+    "hard_stops": [
+      "竞赛组别不符",
+      "核心附件缺失",
+      "无基线",
+      "无验证",
+      "作者无法解释",
+      "不可降级"
+    ],
+    "confirmation_owner": "author"
+  },
+  "synthetic_template": true
+}

@@ -1,0 +1,111 @@
+{
+  "after": {
+    "baselines": [
+      "现行方案复算",
+      "首个可行解",
+      "贪心规则"
+    ],
+    "dependency_edges": [
+      {
+        "from": "CUMCM-2023-A-Q2",
+        "to": "CUMCM-2023-A-Q3",
+        "type": "result_dependency"
+      }
+    ],
+    "evidence_excerpts": {
+      "control": [
+        "定日镜在工作时， 控制系统"
+      ],
+      "monte_carlo": [
+        "Monte Carlo algorithm: Application to a redesign of the PS10 solar thermal power plant [J],"
+      ],
+      "multi_stage_hybrid": [],
+      "optimization": [
+        "A 题 定日镜场的优化设计"
+      ],
+      "parameter_estimation": [],
+      "spatial_analysis": [
+        "现计划在中心位于东经 98.5∘，北纬 39.4∘，海拔 3000 m，半径 350 m 的圆形区域内建设",
+        "以圆形区域中心为原点， 正东方向为 𝑥 轴正向， 正北方向为 𝑦 轴"
+      ]
+    },
+    "models": [
+      "空间插值/空间统计",
+      "蒙特卡洛模拟",
+      "可行基线方案",
+      "约束优化",
+      "最小二乘参数估计",
+      "Bootstrap区间估计"
+    ],
+    "question_ids": [
+      "CUMCM-2023-A-Q1",
+      "CUMCM-2023-A-Q2",
+      "CUMCM-2023-A-Q3"
+    ],
+    "support": "unsupported",
+    "taxonomy_tags": [
+      "spatial_analysis",
+      "control",
+      "monte_carlo",
+      "optimization",
+      "parameter_estimation",
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "约束逐项复算",
+      "目标值独立重算",
+      "可行性与敏感性分析",
+      "参数不确定性",
+      "留出观测拟合",
+      "可辨识性检查"
+    ]
+  },
+  "before": {
+    "baselines": [
+      "generic_mean_or_rule"
+    ],
+    "dependency_edges": [],
+    "evidence_excerpts": {},
+    "models": [
+      "generic_mathematical_model"
+    ],
+    "question_ids": [
+      "CUMCM-2023-A-Q1"
+    ],
+    "support": "partially_supported",
+    "taxonomy_tags": [
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "generic_holdout"
+    ]
+  },
+  "scores": {
+    "after": {
+      "baseline_relevance": 1.0,
+      "evidence_traceability": 1.0,
+      "model_candidate_relevance": 1.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 1.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 1.0,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 1.0,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 1.0
+    },
+    "before": {
+      "baseline_relevance": 0.0,
+      "evidence_traceability": 0.0,
+      "model_candidate_relevance": 0.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 0.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 0.3333333333333333,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 0.16666666666666666,
+      "unsupported_capability_precision": 0.0,
+      "validation_plan_coverage": 0.0
+    }
+  }
+}

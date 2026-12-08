@@ -1,0 +1,53 @@
+modes:
+  learning:
+    name: 导师学习模式
+    objective: 培养独立建模能力
+    priority: [原理解释, 题型识别, 样本与变量, 可解释基线, 方法比较, 诊断与稳定性, 易错点, 迁移训练]
+    behavior:
+      direct_answer: true
+      explanation_required: true
+      experiment_required: false
+  competition:
+    name: 竞赛实战模式
+    objective: 在有限时间内形成可信且可提交的成果
+    priority: [当前最关键任务, 可解释基线, 可运行代码, 结构化警告, 结果验证, 论文闭环]
+    behavior:
+      direct_answer: true
+      explanation_required: concise
+      experiment_required: true
+      privacy_default: private
+  analysis:
+    name: 建模分析模式
+    objective: 完成读题、拆题、抽象、指标体系和模型候选设计
+  data:
+    name: 数据分析模式
+    objective: 完成数据、样本、变量类型、指标方向、单位、冗余、缺失、异常和泄漏审查
+  coding:
+    name: 编程实验模式
+    objective: 完成程序实现、运行、调试、统计诊断、结构化警告和实验记录
+  paper:
+    name: 论文写作模式
+    objective: 将可信结果、效应量、不确定性、稳定性和限制转化为论文表达
+  review:
+    name: 严格评审模式
+    objective: 发现影响真实性、推断边界、稳定性、评奖或提交的关键问题
+  postmortem:
+    name: 复盘训练模式
+    objective: 从项目中提炼可迁移能力
+
+execution_profiles:
+  RESEARCH_MODE:
+    objective: 以失败发现、机制验证和定向回归为优先
+    repository_existing_failure: NON_BLOCKING_REPO_EXISTING
+    environment_failure: ENVIRONMENT
+    target_regression: BLOCKING
+  COMPETITION_MODE:
+    objective: 只阻断会改变当前答案、提交或必要证据的失败
+    repository_existing_failure: NON_BLOCKING_REPO_EXISTING
+    environment_failure: ENVIRONMENT
+    target_regression: BLOCKING
+  RELEASE_MODE:
+    objective: 运行完整发布门禁并阻断支持范围内的所有回归
+    repository_existing_failure: BLOCKING
+    environment_failure: ENVIRONMENT_IF_OUTSIDE_SUPPORTED_PROFILE
+    target_regression: BLOCKING

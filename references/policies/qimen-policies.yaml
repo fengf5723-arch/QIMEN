@@ -1,0 +1,87 @@
+# QIMEN 跨 Skill 统一策略注册表（唯一权威 / single source of truth）。
+#
+# 跨 Skill 规则只在本文件定义一次。Skill 文档（SKILL.md 与其 references/*.md）
+# 只允许引用本文件的 policy id、并写清自己的作用域，不得各自复述或改写同一规则。
+# 机器校验入口：scripts/check_policy_consistency.py；契约说明：docs/contracts/policy-registry.md。
+#
+# 文件格式：受限 YAML 子集（块映射、块序列、流序列、标量与整行注释），
+# 由 check_policy_consistency.py 自带解析器读取，不依赖 PyYAML。
+version: 1
+registry_id: qimen-policies
+authority: Paper Strategy
+statement: 本文件是 QIMEN 跨 Skill 规则的唯一权威定义处；Skill 只能引用这里的 policy id 并声明作用域，不得各自定义相互冲突的规则。
+scanned_globs: [.agents/skills/**/*.md, references/**/*.md]
+binding:
+  registry_path: references/policies/qimen-policies.yaml
+  required_citation_sites:
+    - path: .agents/skills/qimen-trust/references/refine-mode.md
+      policies: [external-style-skills, provider-authority, external-write-scope, evidence-authority]
+    - path: .agents/skills/qimen-typesetter/references/workflow.md
+      policies: [external-style-skills]
+    - path: .agents/skills/qimen-typesetter/references/standalone-workflow.md
+      policies: [external-style-skills]
+policies:
+  - id: external-style-skills
+    title: 外部风格技能使用边界
+    statement: 外部风格技能（humanizer、humanizer-zh、paper-spine 等）只允许作为 Claim 强度与事实冻结之后的可选后置自然度步骤，且只允许产生由 qimen-argument 接受的候选表达；正式论文主线的写作与内容生产不得触发、导入或依赖这些技能，也不得为它们新增配置、确认门或中间产物。
+    scope:
+      skills: [qimen-trust, qimen-argument, qimen-typesetter]
+      stages: [claim-calibration, reviewer-trust, step4, step5]
+      allowed_mode: 冻结后的候选表达优化（可选、可放弃）
+      forbidden_mode: 正式论文主线写作或内容生产依赖
+    authority: qimen-argument（Paper Strategy 内容权）裁决候选表达是否被接受；外部风格技能自身不拥有事实、Claim、状态或交付 authority。
+    rationale: trust 需要强度冻结后改善自然度，typesetter 的正式主线写作禁止依赖外部风格技能；两条规则并不对立，冲突只来自作用域缺失。本策略把它们拆成互斥的两种模式：允许“冻结后的候选表达优化”，禁止“主线写作依赖”。
+    applies_when:
+      - 事实、数字与 Claim 强度已经冻结，输入与输出都只是候选表达
+      - 候选表达必须经 qimen-argument 接受后才可能进入正文，且不改变数字、锁定术语、限定范围与结论强度
+    does_not_apply_when:
+      - 正式论文主线写作、内容生产、章节组织、排版装配，或任何门禁把该技能当作依赖
+      - 结果未登记、Claim 强度未冻结，或产物被直接写入 Author / Refined 稿
+  - id: provider-authority
+    title: 外部能力提供者不得绕过 QIMEN 门禁
+    statement: 外部能力提供者（外部 provider、外部模型服务、外部技能、Nature Skills 等）不得绕过 QIMEN 的 state、trust、review、delivery 门禁：其产物一律只是候选，必须经过既有状态推进、信任校准、评审与交付门禁，不得独立推进项目状态、升级 Claim 或宣布 submission-ready。
+    scope:
+      skills: [qimen-router, qimen-argument, qimen-trust, qimen-review, qimen-figure, qimen-delivery, qimen-typesetter]
+      stages: [all]
+      allowed_mode: 提供候选产物或诊断，交由既有门禁裁决
+      forbidden_mode: 绕过或替代 state / trust / review / delivery 门禁
+    authority: QIMEN 既有门禁与 Paper Strategy；任何外部提供者都不拥有 status、Claim 或交付 authority。
+    rationale: 1.0.1 冻结行为里状态推进、Claim 上限和交付凭证都由 QIMEN 自己的门禁与证据链决定；外部提供者只要绕过其中任一环，同一篇论文就会出现两套互相不认的权威。
+    applies_when:
+      - 任何外部技能、外部模型服务或外部提供者参与论文生产、审查、重写或交付候选
+      - 外部产物试图影响项目状态、Claim 强度、评审结论或交付凭证
+    does_not_apply_when:
+      - 外部技能仅被读取目录与文件以判断是否安装（不产生内容、不影响状态）
+      - 外部提供者的产物进入独立诊断或对照实验，且明确不推进状态、不进入正式 Claim
+  - id: external-write-scope
+    title: 跨 Skill 与外部提供者的正文改写权限
+    statement: 正式论文正文（Technical / Author / Refined 层）的内容权属于 Paper Strategy：qimen-argument 拥有正式内容权，qimen-typesetter 只在既有授权范围内组织与装配已批准内容；qimen-trust、qimen-review、qimen-figure、qimen-delivery 及任何外部 provider 只能给出表达建议、findings、图产物或投影副本，不得改写、覆盖或自行更新正文。
+    scope:
+      skills: [qimen-argument, qimen-typesetter, qimen-trust, qimen-review, qimen-figure, qimen-delivery]
+      stages: [step4, step5, delivery]
+      can_write_main_text: [qimen-argument, qimen-typesetter]
+      advice_or_findings_only: [qimen-trust, qimen-review, qimen-figure, qimen-delivery, external-providers]
+    authority: Paper Strategy（qimen-argument 拥有正式内容权）；版式层只在批准与冻结哈希范围内改动。
+    rationale: 多个 Skill 都能产出文字，如果每个 Skill 各自声明能否改正文，就会出现同一篇论文被覆盖或被静默重写；把写入权限集中登记后，建议层与写入层不再互相越权。
+    applies_when:
+      - 任何 Skill 或外部 provider 打算生成、修改、覆盖或回填论文正文与三层稿
+      - 需要判断某个产物是“候选建议”还是“已接受的正文改动”
+    does_not_apply_when:
+      - 只读检查、只做差异审计或只输出 findings，且不写入正文文件
+      - 作者本人在 human/ 目录中的原始回答与确认（不由 Skill 代写）
+  - id: evidence-authority
+    title: 科学事实的唯一权威链
+    statement: 科学事实的唯一权威链是“已登记实验 + Results Manifest + Verified Claim Ledger”：事实只能来自已登记的 validated 实验，论文数字只能来自 Results Manifest 及其源实验，Claim 类型、强度与范围只能来自 Verified Claim Ledger；Skill、外部技能、模型会话或作者口述都不能新增、替换或覆盖这些事实。
+    scope:
+      skills: [qimen-modeling, qimen-experiment, qimen-analysis, qimen-argument, qimen-trust, qimen-figure, qimen-review, qimen-delivery, qimen-typesetter]
+      stages: [step2, step3, step4, step5, delivery]
+      allowed_mode: 只读消费并引用登记事实
+      forbidden_mode: 新增、替换、覆盖或凭空补齐事实与数字
+    authority: Results Manifest（事实）与 Verified Claim Ledger（Claim 强度）；qimen-argument 按 Paper Strategy 内容权实现，不改变事实。
+    rationale: 表达层与交付层都不产生证据；一旦允许任何 Skill 或外部提供者自造数字或升级 Claim，trust 的表达、review 的 findings 和 delivery 的完整性核对就失去可核验的共同基准。
+    applies_when:
+      - 生成或改写任何数字、结论、证据等级、limitation 与文献支撑
+      - 判断某条陈述是否属于已验证事实、作者观点或仅解释性推测
+    does_not_apply_when:
+      - 表达措辞、语序、图表读法与版式层面的调整，且不改变数字与证据强度
+      - 明确标注为 synthetic_test 或 provisional 的烟雾输入，且不进入正式 Claim

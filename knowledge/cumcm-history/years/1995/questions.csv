@@ -1,0 +1,20 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-1995-A-Q1,CUMCM-1995-A,计算,"[""computed_quantities""]",[],"[""spatial_analysis""]",unsupported
+CUMCM-1995-A-Q2,CUMCM-1995-A,计算,"[""computed_quantities""]",[],"[""spatial_analysis""]",unsupported
+CUMCM-1995-A-Q3,CUMCM-1995-A,建立,"[""computed_quantities"", ""model_definition_and_results""]",[],[],partially_supported
+CUMCM-1995-A-Q4,CUMCM-1995-A,"向角误差不超过0.01 度），要求飞机飞行方向角调整的幅度尽量小。
+设该区域4个顶点的坐标为：（0，0），（160，0），（160，160），（0，160）。
+记录数据为：
+飞机编号 横坐标X 纵坐标Y 方向角（度）
+1 150 140 243
+2 85 85 236
+3 150 155 220.5
+4 145 50 159
+5 130 150 230
+新进入 0 0 52
+注：方向角指飞行方向与","[""question_specific_quantitative_or_explanatory_output""]",[],"[""spatial_analysis""]",unsupported
+CUMCM-1995-A-Q5,CUMCM-1995-A,评价,"[""scores_and_interpretation"", ""model_definition_and_results""]",[],[],partially_supported
+CUMCM-1995-B-Q1,CUMCM-1995-B,"（2） 在所给方案的一个运行周期内，每一时刻天车和冶炼炉处于什么状态（画出〈〈天车—炉
+子作业运行图〉〉）；","[""decision_plan""]",[],"[""time_series""]",fully_supported
+CUMCM-1995-B-Q2,CUMCM-1995-B,（3） 一份供现场人员使用的〈〈调度规则说明书〉〉；,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""scheduling""]",fully_supported
+CUMCM-1995-B-Q3,CUMCM-1995-B,计算；估计,"[""decision_plan"", ""evidence_based_recommendations"", ""computed_quantities""]",[],"[""decision"", ""descriptive_statistics"", ""scheduling"", ""multi_stage_hybrid""]",fully_supported

@@ -1,0 +1,9 @@
+{
+  "manifest_version": 2,
+  "project": {
+    "name": "unsupported-future",
+    "updated_at": "2026-07-30T00:00:00+00:00"
+  },
+  "questions": {},
+  "change_log": []
+}

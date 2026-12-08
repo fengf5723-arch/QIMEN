@@ -1,0 +1,20 @@
+{
+  "capability": "literature.search",
+  "skill": "nature-academic-search",
+  "claims": [
+    "C1 3GPP UMa NLOS is the applicable published family for this scenario",
+    "C2 the 3GPP model is a deterministic median plus log-normal shadowing",
+    "C3 TR 38.901 models are scenario-specific and need local validation",
+    "C4 table-quoted constants must be re-checked, not trusted on authority",
+    "C5 COST-231 Hata has no retrievable applicability evidence here"
+  ],
+  "evidence_ids": [
+    "E1-3gpp-tr38901",
+    "E2-doi-10.14357",
+    "E3-doi-10.1109-vtc",
+    "E4-doi-10.1109-stcr",
+    "E5-arxiv-2601-04202",
+    "E6-uma-table-structure",
+    "E7-cost231-evidence-gap"
+  ]
+}

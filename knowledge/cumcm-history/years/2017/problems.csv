@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2017-A,2017,A,CT系统参数标定及成像,4,1,2,fully_supported,"[""parameter_estimation"", ""multi_stage_hybrid""]","[""industry"", ""physics_engineering""]"
+CUMCM-2017-B,2017,B,“拍照赚钱”的任务定价,4,3,2,fully_supported,"[""parameter_estimation"", ""time_series""]","[""industry"", ""economics""]"
+CUMCM-2017-C,2017,C,颜色与物质浓度辨识,1,3,2,unsupported,"[""comprehensive_evaluation"", ""image_processing""]","[""general""]"
+CUMCM-2017-D,2017,D,巡检线路的排班,3,1,2,fully_supported,"[""scheduling"", ""optimization"", ""routing"", ""time_series"", ""multi_stage_hybrid""]","[""industry""]"

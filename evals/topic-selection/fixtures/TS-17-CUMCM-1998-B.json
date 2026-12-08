@@ -1,0 +1,193 @@
+{
+  "alternative_models": [
+    "贪心/规则启发式",
+    "精确求解器降级方案"
+  ],
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "attachment_formats": [],
+  "baseline_methods": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "business_constraints": [],
+  "candidate_models": [
+    "最短路/网络优化",
+    "可行基线方案",
+    "约束优化"
+  ],
+  "capability_flags": {
+    "requires_classification": false,
+    "requires_clustering": false,
+    "requires_comprehensive_evaluation": false,
+    "requires_difference_equation": false,
+    "requires_differential_equation": false,
+    "requires_dimension_reduction": false,
+    "requires_forecasting": false,
+    "requires_graph_theory": true,
+    "requires_image_processing": false,
+    "requires_inverse_problem": false,
+    "requires_numerical_simulation": false,
+    "requires_optimization": true,
+    "requires_parameter_estimation": false,
+    "requires_physical_mechanism": false,
+    "requires_signal_processing": false,
+    "requires_spatial_analysis": false,
+    "requires_statistical_inference": false,
+    "requires_stochastic_simulation": false,
+    "requires_text_processing": false
+  },
+  "competition_72h_risk": "low",
+  "competition_group": "historical_mixed",
+  "competition_group_evidence": {
+    "classification_basis": "分组制度建立前的统一历史题，不反向标成本科组。",
+    "evidence_excerpt": "官方竞赛历史说明自1999年起分本科组和专科组。",
+    "group": "historical_mixed",
+    "rule_id": "CUMCM-PRE-GROUP-1992-1998",
+    "source_kind": "official_history",
+    "source_path": "原始下载/1992-2000/赛题_中文1992_2000.pdf",
+    "source_url": "https://www.mcm.edu.cn/html_cn/node/fad09d48c5e5040aacdbc35a936b53eb.html"
+  },
+  "data_leakage_risks": [
+    "用后问答案或评价结果反向构造前问输入"
+  ],
+  "data_scale": {
+    "attachment_count": 0,
+    "data_columns": 0,
+    "data_rows": 0,
+    "table_count": 0
+  },
+  "data_sources": [
+    "problem_statement_or_external_collection"
+  ],
+  "data_types": [
+    "time_series"
+  ],
+  "data_units": [],
+  "difficulty_score": 2,
+  "error_propagation": [
+    {
+      "from": "CUMCM-1998-B-Q2",
+      "risk": "upstream estimation or decision uncertainty must be propagated",
+      "to": "CUMCM-1998-B-Q3"
+    }
+  ],
+  "evidence_excerpts": {
+    "optimization": [
+      "1. 若分三组（路）巡视，试设计总路程最短且各组尽可能均衡的巡视路线。"
+    ],
+    "routing": [
+      "B 题 灾情巡视路线",
+      "巡视路线指从县政府所在地出发，走遍各乡（镇）、村，又回到县政府所在",
+      "地的路线。"
+    ]
+  },
+  "field_tags": [
+    "general"
+  ],
+  "fixture_id": "TS-17-CUMCM-1998-B",
+  "fully_supported_parts": [
+    "routing",
+    "optimization"
+  ],
+  "implicit_conditions": [
+    "给出这种分组下你认为最",
+    "出在这种最短时间完成巡视的要求下，你认为最佳的巡视路线。"
+  ],
+  "innovation_focus": "现实约束、可行性证明与方案稳健性",
+  "input_boundary": "official_problem_and_attachment_metadata_only",
+  "low_award_risk": "给出目标值但不证明方案可行，也不复算约束",
+  "main_difficulty": "routing",
+  "model_piling_risk": "中：若未以同一验证切分比较候选模型",
+  "network_structure": "network",
+  "not_recommended": [
+    "未定义输出与验证切分前直接堆叠复杂模型",
+    "没有基线比较的黑箱算法",
+    "未复算约束的启发式最优声称"
+  ],
+  "overall_skill_support": "fully_supported",
+  "papers_answers_awards_used": false,
+  "parallel_questions": [
+    "CUMCM-1998-B-Q1",
+    "CUMCM-1998-B-Q2",
+    "CUMCM-1998-B-Q4"
+  ],
+  "parse_methods": [
+    "pypdf"
+  ],
+  "parse_warnings": [],
+  "partially_supported_parts": [],
+  "physical_constraints": [],
+  "problem_code": "B",
+  "question_count": 4,
+  "real_innovation_opportunities": [
+    "现实约束、可行性证明与方案稳健性",
+    "将不确定性沿小问依赖传播"
+  ],
+  "real_world_background": "B 题 灾情巡视路线\n下图为某县的乡（镇）、村公路网示意图，公路边的数字为该路段的公里数。为考察灾情、组织自救，县领导决定，带领有关部门负责人到全县\n各乡（镇）、村巡视。巡视路线指从县政府所在地出发，走遍各乡（镇）、村，又回到县政府所在\n地的路线。",
+  "real_world_constraints": [
+    "出在这种最短时间完成巡视的要求下，你认为最佳的巡视路线。",
+    "4. 若巡视组数已定（比如三组），要求尽快完成巡视，讨论 T，t 和 V 改变对最佳巡视路线"
+  ],
+  "requires_domain_expert": false,
+  "robustness_requirements": [
+    "关键假设扰动",
+    "输入误差传播",
+    "约束右端与目标权重敏感性"
+  ],
+  "shared_attachments": [],
+  "shared_inputs": [],
+  "shared_variables": [
+    "T",
+    "t",
+    "V"
+  ],
+  "source_paths": [
+    "原始下载/1992-2000/赛题_中文1992_2000.pdf"
+  ],
+  "spatial_constraints": [],
+  "spatial_structure": "not_explicit",
+  "stable_id": "CUMCM-1998-B",
+  "taxonomy_tags": [
+    "routing",
+    "optimization"
+  ],
+  "time_constraints": [
+    "2. 假定巡视人员在各乡（镇）停留时间 T=2 小时，在各村停留时间 t=1 小时，汽车行驶速",
+    "度 V=35 公里/小时。",
+    "要在 24 小时内完成巡视，至少应分几组；",
+    "3. 在上述关于 T , t和 V的假定下，如果巡视人员足够多，完成巡视的最短时间是多少；",
+    "出在这种最短时间完成巡视的要求下，你认为最佳的巡视路线。"
+  ],
+  "time_structure": "not_explicit",
+  "title": "灾情巡视路线",
+  "unsupported_parts": [],
+  "v0_7_candidate_eligible": false,
+  "validation_methods": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "wrong_assumption_risks": [
+    "将题面未声明条件当成事实",
+    "忽略单位、边界或数据生成过程"
+  ],
+  "year": "1998"
+}

@@ -1,0 +1,18 @@
+{
+  "fixture_notice": "SYNTHETIC TEST DATA - NOT REAL COMPETITION DATA",
+  "seed": 20260726,
+  "generated_at": "2026-07-26T00:00:00+00:00",
+  "files": [
+    "synthetic-trend.csv",
+    "synthetic-trend-seasonal.csv",
+    "synthetic-data-quality.csv",
+    "synthetic-zero-target.csv"
+  ],
+  "smoke_config": "prediction-smoke-config.yaml",
+  "intended_uses": {
+    "synthetic-trend.csv": "linear trend without seasonality",
+    "synthetic-trend-seasonal.csv": "trend plus fixed period 12",
+    "synthetic-data-quality.csv": "missing value, duplicate time, missing time, outlier",
+    "synthetic-zero-target.csv": "MAPE zero-value warning"
+  }
+}

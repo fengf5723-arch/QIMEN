@@ -1,0 +1,83 @@
+{
+  "stable_id": "CUMCM-1998-A",
+  "year": "1998",
+  "problem_code": "A",
+  "title": "投资的收益和风险",
+  "competition_group": "historical_mixed",
+  "competition_group_evidence": {
+    "group": "historical_mixed",
+    "rule_id": "CUMCM-PRE-GROUP-1992-1998",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1992-1998 年赛题按历史混合组别处理，不把现代本科/专科划分回推。",
+    "classification_basis": "historical_mixed_pre_group_policy"
+  },
+  "question_count": 5,
+  "real_world_background": "A题 投资的收益和风险\n市场上有 n种资产（如股票、债券、…）Si ( i=1,…n) 供投资者选择，某公司有数额为 M 的\n一笔相当大的资金可用作一个时期的投资。公司财务分析人员对这n 种资产进行了评估，估算出\n在这一时期内购买 Si 的平均收益率为 ir ，并预测出购买 Si 的风险损失率为 iq 。考虑到投资越分\n散，总的风险越小，公司确定，当用这笔资金购买若干种资产时，总体风险可用所投资的 Si 中\n最大的一个风险来度量。",
+  "taxonomy_tags": [
+    "optimization",
+    "forecasting"
+  ],
+  "field_tags": [
+    "economics"
+  ],
+  "baseline_methods": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则",
+    "Last Value",
+    "Historical Mean",
+    "Drift",
+    "Seasonal Naive"
+  ],
+  "candidate_models": [
+    "可行基线方案",
+    "约束优化",
+    "朴素预测基线",
+    "时间序列或监督学习预测"
+  ],
+  "validation_methods": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析",
+    "按时间顺序留出",
+    "Rolling-origin回测",
+    "与朴素基线同起点比较"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/1992-2000/赛题_中文1992_2000.pdf"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "A题 投资的收益和风险\n市场上有 n种资产（如股票、债券、…）Si ( i=1,…n) 供投资者选择，某公司有数额为 M 的\n一笔相当大的资金可用作一个时期的投资。公司财务分析人员对这n 种资产进行了评估，估算出\n在这一时期内购买 Si 的平均收益率为 ir ，并预测出购买 Si 的风险损失率为 iq 。考虑到投资越分\n散，总的风险越小，公司确定，当用这笔资金购买若干种资产时，总体风险可用所投资的 Si 中\n最大的一个风险来度量。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "low",
+  "difficulty_score": 2,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/1998/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

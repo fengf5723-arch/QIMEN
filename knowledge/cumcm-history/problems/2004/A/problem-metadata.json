@@ -1,0 +1,81 @@
+{
+  "stable_id": "CUMCM-2004-A",
+  "year": "2004",
+  "problem_code": "A",
+  "title": "奥运会临时超市网点设计",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "group": "undergraduate",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 1,
+  "real_world_background": "2004高教社杯全国大学生数学建模竞赛题目\n（请先阅读 “对论文格式的统一要求”）\nA题 奥运会临时超市网点设计\n感 谢： 北京市市政管理委员会\n北京市城市规划委员会\n2008年北京奥运会的建设工作已经进入全面设计和实施阶段。奥运会期间，在比赛主场馆的周边地区需要建设由小型商亭构建的临时商业网点，称为迷你超市（Mini Supermarket, 以下记做MS）网，以满足观众、游客、工作人员等在奥运会期间的购物需求，主要经营食品、奥运纪念品、旅游用品、文体用品和小日用品等。在比赛主场馆周边地区设置的这种MS，在地点、大小类型和总量方面有三个基本要求：满足奥运会期间的购物需求、分布基本均衡和商业上赢利。",
+  "taxonomy_tags": [
+    "descriptive_statistics",
+    "facility_location",
+    "routing",
+    "spatial_analysis",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "transportation",
+    "sports",
+    "public_management"
+  ],
+  "baseline_methods": [
+    "直接规则或常数参照",
+    "可人工复核的简化方案"
+  ],
+  "candidate_models": [
+    "稳健描述统计",
+    "分布可视化",
+    "贪心选址基线",
+    "设施选址模型",
+    "最短路/网络优化",
+    "空间插值/空间统计"
+  ],
+  "validation_methods": [
+    "量纲与边界检查",
+    "极端情景与独立复算"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/2004/A2004.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2004高教社杯全国大学生数学建模竞赛题目\n（请先阅读 “对论文格式的统一要求”）\nA题 奥运会临时超市网点设计\n感 谢： 北京市市政管理委员会\n北京市城市规划委员会\n2008年北京奥运会的建设工作已经进入全面设计和实施阶段。奥运会期间，在比赛主场馆的周边地区需要建设由小型商亭构建的临时商业网点，称为迷你超市（Mini Supermarket, 以下记做MS）网，以满足观众、游客、工作人员等在奥运会期间的购物需求，主要经营食品、奥运纪念品、旅游用品、文体用品和小日用品等。在比"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 1,
+  "competition_72h_risk": "medium",
+  "difficulty_score": 3,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2004/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

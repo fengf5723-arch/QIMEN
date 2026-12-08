@@ -1,0 +1,41 @@
+{
+  "baselines": [
+    "直接规则或常数参照",
+    "可人工复核的简化方案"
+  ],
+  "dependency_edges": [
+    {
+      "from": "CUMCM-2025-D-Q1",
+      "to": "CUMCM-2025-D-Q2",
+      "type": "result_dependency"
+    },
+    {
+      "from": "CUMCM-2025-D-Q3",
+      "to": "CUMCM-2025-D-Q4",
+      "type": "result_dependency"
+    }
+  ],
+  "models": [
+    "稳健描述统计",
+    "分布可视化",
+    "图指标与网络模型"
+  ],
+  "question_ids": [
+    "CUMCM-2025-D-Q1",
+    "CUMCM-2025-D-Q2",
+    "CUMCM-2025-D-Q3",
+    "CUMCM-2025-D-Q4"
+  ],
+  "stable_id": "CUMCM-2025-D",
+  "support": "fully_supported",
+  "taxonomy_tags": [
+    "decision",
+    "descriptive_statistics",
+    "graph_theory",
+    "multi_stage_hybrid"
+  ],
+  "validation": [
+    "量纲与边界检查",
+    "极端情景与独立复算"
+  ]
+}

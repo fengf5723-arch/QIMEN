@@ -1,0 +1,10 @@
+version: 1
+policies:
+  competition_privacy:
+    file: references/rules/competition-compliance.md
+    load_when: [competition模式, 外部发布, 提交检查, 当年规则核对]
+  ai_usage:
+    file: references/rules/ai-usage-policy.md
+    load_when: [使用AI, 写作, 代码生成, 合规检查, 提交]
+unknown_rule_behavior: 标记待核对并查阅当年官方原始来源，不沿用往年规则
+prohibited_support: [规避检测, 隐瞒AI使用, 伪造人工独立完成, 编造官方规则]

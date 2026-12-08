@@ -1,0 +1,15 @@
+# C228 Claim Map
+
+| Claim | Body Evidence | Evidence Type | Allowed Strength | Necessary Boundary |
+|---|---|---|---|---|
+| LSTM predicts six category-level daily wholesale-cost and sales-volume series. | Section 7.2.3, Tables 5–6, Appendices B/C/G/O. | Model output / in-sample fit | Directly identify both targets and the six-category scope. | Do not call the model a unified causal demand model. |
+| Forecast horizon is 2023-07-01 to 2023-07-07. | Section 7.2 and Appendices B/C/H. | Fixed task horizon | State “future seven days” with exact dates. | Do not extrapolate to long-term forecasting ability. |
+| Average R² exceeds 0.8. | Cost R² `0.62–0.96`; sales R² `0.75–0.86`; Tables 5–6. | In-sample fit statistic | Report the ranges/averages as training-window fit. | R² is not accuracy and is not independent forecast validation. |
+| Data split and evaluation protocol. | Appendix O sets `train_size` to 100% and computes metrics on `trainY/trainPredict`. | Implementation evidence | State that all history is used for training and metrics are in-sample. | No validation/test set, rolling-origin test, or observed-future evaluation is shown. |
+| Price elasticity modifies forecast demand. | Double-log OLS (4), estimated coefficients, correction equation (7). | Observational regression | Say estimated price–sales association is used as a demand correction. | No identification strategy supports a strong causal elasticity claim. |
+| Q2 searched profits are higher than the paper's general comparison. | Table 8 and section 7.4: `1745.22–1810.02` yuan versus inferred `1000–1500` yuan. | Model-based/historical comparison | Directly report both ranges and the comparison basis. | Not realized future profit and not a controlled counterfactual. |
+| GBest-PSO obtains the Q2 scheme. | Equations (8)–(16), 7 rounds × 300 iterations, Table 8. | Heuristic search | Say “searches/obtains a scheme.” | No global-optimality certificate. |
+| VIKOR leaves 40 Q3 candidates. | Sections 8.1.1–8.1.3: 48 → 45 → remove bottom five → 40. | Deterministic filtering/ranking | Directly report the candidate pipeline. | VIKOR score is the paper's demand ranking, not a universal demand truth. |
+| NSGA-II searches profit/demand Pareto solutions. | Equations (17)–(24), Figure 19, selected `f2=0.9667`. | Heuristic multi-objective result | State objectives, constraints, Pareto role, and selected demand score. | No global Pareto certificate; omit the internally inconsistent displayed `f1`. |
+| Q1 identifies category/item relations. | Partial correlations and FP-Growth support/confidence rules. | Observational association | Say “empirical association/co-occurrence.” | Do not state causation or proved substitution/complementarity. |
+| LSTM is stable. | Twenty small perturbations of chili wholesale cost; output `3.16–3.93`, fluctuation within 5%. | Local perturbation result | If used, limit stability to this constructed perturbation. | No generalization, external validation, or forecast-uncertainty certification. |

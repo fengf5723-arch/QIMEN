@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/warning.schema.json",
+  "title": "CUMCM structured warning registry",
+  "type": "object",
+  "required": ["schema_version", "updated_at", "warnings"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "updated_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/warning"}
+    }
+  },
+  "$defs": {
+    "warning": {
+      "type": "object",
+      "required": [
+        "warning_id",
+        "experiment_id",
+        "question_id",
+        "stage",
+        "category",
+        "code",
+        "message",
+        "severity",
+        "source_file",
+        "source_function",
+        "created_at",
+        "last_seen_at",
+        "occurrence_count",
+        "resolved",
+        "resolution",
+        "resolved_at",
+        "resolution_history",
+        "fingerprint"
+      ],
+      "properties": {
+        "warning_id": {
+          "type": "string",
+          "pattern": "^WARN-[A-Z0-9][A-Z0-9_-]*$"
+        },
+        "experiment_id": {"type": "string", "minLength": 1},
+        "question_id": {"type": "string", "minLength": 1},
+        "stage": {"type": "string", "minLength": 1},
+        "category": {"type": "string", "minLength": 1},
+        "code": {"type": "string", "minLength": 1},
+        "message": {"type": "string", "minLength": 1},
+        "severity": {
+          "enum": ["information", "warning", "high"]
+        },
+        "source_file": {"type": "string", "minLength": 1},
+        "source_function": {"type": "string", "minLength": 1},
+        "created_at": {"type": "string", "format": "date-time"},
+        "last_seen_at": {"type": "string", "format": "date-time"},
+        "occurrence_count": {"type": "integer", "minimum": 1},
+        "resolved": {"type": "boolean"},
+        "resolution": {"type": "string"},
+        "resolved_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "resolution_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["resolved_at", "resolution"],
+            "properties": {
+              "resolved_at": {"type": "string", "format": "date-time"},
+              "resolution": {"type": "string", "minLength": 1}
+            },
+            "additionalProperties": false
+          }
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"resolved": {"const": true}},
+            "required": ["resolved"]
+          },
+          "then": {
+            "properties": {
+              "resolution": {"minLength": 1},
+              "resolved_at": {"type": "string", "format": "date-time"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"resolved": {"const": false}},
+            "required": ["resolved"]
+          },
+          "then": {
+            "properties": {"resolved_at": {"type": "null"}}
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

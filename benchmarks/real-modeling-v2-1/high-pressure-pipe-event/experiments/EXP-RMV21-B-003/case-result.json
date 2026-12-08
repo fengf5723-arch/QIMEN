@@ -1,0 +1,105 @@
+{
+  "case_id": "CUMCM-2019-A-Q1-ode-event",
+  "source": "CUMCM-2019-A Q1 and official elastic-modulus attachment profile",
+  "case_cleanliness": "PARTIAL",
+  "problem_type": "ODE_IVP_WITH_CRITICAL_EVENT",
+  "problem_understanding": "HIGH",
+  "mathematical_abstraction": "HIGH",
+  "structure_discovery": "HIGH",
+  "baseline": "constant initial pressure-rate first-passage time",
+  "primary_model": "pressure-dependent scalar filling IVP with upward terminal event",
+  "mathematical_characteristics": {
+    "decision_variables": 0,
+    "objective_structure": "none",
+    "residual_structure": false,
+    "equation_structure": false,
+    "dynamics": true,
+    "constraints": [
+      "pressure below pump",
+      "upward terminal event"
+    ],
+    "discreteness": "continuous",
+    "smoothness": "smooth before pump pressure",
+    "derivative_availability": "analytic_rhs",
+    "initial_condition": true,
+    "boundary_condition": false,
+    "objective_count": 0,
+    "bounds_available": true,
+    "special_structure": null,
+    "interpolation_goal": null
+  },
+  "solver_family_decision": {
+    "family": "ODE_IVP",
+    "scipy_api": "scipy.integrate.solve_ivp",
+    "reasoning": [
+      "state dynamics are explicit",
+      "an initial state and integration interval are available"
+    ],
+    "claim_limit": "numerical trajectory; initial state, events, and invariants require replay"
+  },
+  "solver_selection_correct": true,
+  "scipy_api": "scipy.integrate.solve_ivp(events=...)",
+  "primary_result": {
+    "event_time_ms": 66.20721065656527,
+    "event_pressure_mpa": 150.0
+  },
+  "baseline_event_time_ms": 51.216322422365266,
+  "baseline_time_error_ms": -14.9908882342,
+  "independent_validator": "PASS",
+  "independent_validation": {
+    "passed": true,
+    "checks": {
+      "initial_condition": true,
+      "state_bounds": true,
+      "monotone_filling": true,
+      "event_residual": true,
+      "event_time_consistency": true,
+      "event_direction": true,
+      "positive_rate_interval": true
+    },
+    "initial_condition_error_mpa": 0.0,
+    "state_bound_violation_mpa": 0.0,
+    "monotonicity_violation_mpa": 0.0,
+    "event_residual_mpa": 0.0,
+    "event_time_oracle_ms": 66.20721065656501,
+    "event_time_error_ms": 2.5579538487363607e-13,
+    "quadrature_error_estimate_ms": 6.401418672800718e-12,
+    "rate_at_initial_mpa_per_ms": 0.9762512737182761,
+    "rate_at_target_mpa_per_ms": 0.46912842749223416,
+    "information_class": "INDEPENDENT_PRESSURE_DOMAIN_QUADRATURE"
+  },
+  "max_residual": 0.0,
+  "negative_case": {
+    "candidate": {
+      "event_time_ms": 62.234778017171344,
+      "event_pressure_mpa": 150.0
+    },
+    "validator_passed": false,
+    "event_time_error_ms": 3.9724326393936664
+  },
+  "negative_case_blocked": true,
+  "symbolic_used": "density-law derivative verification",
+  "symbolic_value": "HIGH",
+  "symbolic_check": {
+    "check": "DERIVATIVE_CHECK",
+    "status": "VERIFIED",
+    "message": "proposed derivative matches SymPy",
+    "details": {
+      "order": 1,
+      "sympy_derivative": "rho100*((P*b + a)/(a + 100*b))**(1/b)/(P*b + a)",
+      "difference": "0"
+    }
+  },
+  "physical_plausibility": true,
+  "post_solve_structure": {
+    "rate_drop_fraction": 0.5194593440012105,
+    "finding": "the inlet rate falls toward pump pressure, so the initial-tangent baseline reaches the threshold too early"
+  },
+  "potential_innovation": "autonomous first-passage time admits pressure-domain quadrature replay",
+  "user_innovation_confirmed": false,
+  "figure_count": 1,
+  "figure_claim": "the nonlinear trajectory reaches 150 MPa later than the constant-rate tangent while remaining below pump pressure",
+  "figure": "benchmarks/real-modeling-v2-1/high-pressure-pipe-event/experiments/EXP-RMV21-B-003/EXP-RMV21-B-003-pressure-event.png",
+  "limitation": "isolated injector-off filling segment and endpoint-linear modulus assumption; not a full periodic control policy",
+  "case_passed": true
+}

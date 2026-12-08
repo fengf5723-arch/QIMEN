@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "case_tier": "H2_TRANSFORMED_REALISTIC",
+  "candidate_hash": "417a153d62d547750eff53b1142ed52a8caa51dfbeb1288b6432b0fbb5cb2b09",
+  "bank_manifest": {
+    "schema_version": 2,
+    "banks": [
+      {
+        "bank_id": "h2-final-001",
+        "role": "holdout",
+        "content_hash": "1b47d61ea9113108bec6a442e6e5b5e29a405b5deeb5ccb48d3f7c89f50b9ddc",
+        "seed": 773821,
+        "generator_hash": "b2e150a15cb6eda8fd2029543b449bae6fddf657f28e7d29575b49f7f15b6f59",
+        "frozen_candidate_hash": "417a153d62d547750eff53b1142ed52a8caa51dfbeb1288b6432b0fbb5cb2b09"
+      }
+    ],
+    "uses": [
+      {
+        "bank_id": "h2-final-001",
+        "role": "holdout",
+        "candidate_hash": "417a153d62d547750eff53b1142ed52a8caa51dfbeb1288b6432b0fbb5cb2b09",
+        "purpose": "FINAL_EVALUATE"
+      }
+    ]
+  },
+  "certification": {
+    "requirement_kind": "POPULATION_PROBABILITY",
+    "state": "CERTIFIED_FEASIBLE",
+    "successes": 10969,
+    "trials": 12000,
+    "estimate": 0.9140833333333334,
+    "threshold": 0.9,
+    "confidence": 0.95,
+    "one_sided_lower": 0.9097815060220893,
+    "one_sided_upper": 0.9181984826580363,
+    "holdout_status": "CURRENT",
+    "evidence_escalation": "NO_STRONGER_CLAIM_NEEDED",
+    "explanation": "The one-sided lower confidence bound meets the threshold."
+  },
+  "mutations": {
+    "one_sided_bound_distinct_from_point_estimate": true,
+    "changed_candidate_reuse_caught": true
+  },
+  "capability_status": "TRANSFORMED_CASE_ACTIVE",
+  "generalization": "PARTIAL"
+}

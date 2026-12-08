@@ -1,0 +1,83 @@
+{
+  "stable_id": "CUMCM-2006-B",
+  "year": "2006",
+  "problem_code": "B",
+  "title": "艾滋病疗法的评价及疗效的预测",
+  "competition_group": "undergraduate",
+  "competition_group_evidence": {
+    "group": "undergraduate",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 3,
+  "real_world_background": "2006高教社杯全国大学生数学建模竞赛题目\n（请先阅读 “对论文格式的统一要求”）\nB题: 艾滋病疗法的评价及疗效的预测\n艾滋病是当前人类社会最严重的瘟疫之一，从1981年发现以来的20多年间，它已经吞噬了近3000万人的生命。艾滋病的医学全名为“获得性免疫缺损综合症”，英文简称AIDS，它是由艾滋病毒（医学全名为“人体免疫缺损病毒”, 英文简称HIV）引起的。这种病毒破坏人的免疫系统，使人体丧失抵抗各种疾病的能力，从而严重危害人的生命。",
+  "taxonomy_tags": [
+    "forecasting",
+    "comprehensive_evaluation"
+  ],
+  "field_tags": [
+    "health_medicine",
+    "economics"
+  ],
+  "baseline_methods": [
+    "Last Value",
+    "Historical Mean",
+    "Drift",
+    "Seasonal Naive",
+    "等权线性加权",
+    "单指标排序"
+  ],
+  "candidate_models": [
+    "朴素预测基线",
+    "时间序列或监督学习预测",
+    "等权基线",
+    "熵权/CRITIC+TOPSIS"
+  ],
+  "validation_methods": [
+    "按时间顺序留出",
+    "Rolling-origin回测",
+    "与朴素基线同起点比较",
+    "权重扰动",
+    "方法间排序一致性",
+    "指标方向审计"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/2006/B2006.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2006高教社杯全国大学生数学建模竞赛题目\n（请先阅读 “对论文格式的统一要求”）\nB题: 艾滋病疗法的评价及疗效的预测\n艾滋病是当前人类社会最严重的瘟疫之一，从1981年发现以来的20多年间，它已经吞噬了近3000万人的生命。艾滋病的医学全名为“获得性免疫缺损综合症”，英文简称AIDS，它是由艾滋病毒（医学全名为“人体免疫缺损病毒”, 英文简称HIV）引起的。这种病毒破坏人的免疫系统，使人体丧失抵抗各种疾病的能力，从而严重危害人的生命。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 2,
+  "competition_72h_risk": "low",
+  "difficulty_score": 1,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2006/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

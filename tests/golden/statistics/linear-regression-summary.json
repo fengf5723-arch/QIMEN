@@ -1,0 +1,25 @@
+{
+  "source_release": "v0.5.1",
+  "status": "succeeded",
+  "task_type": "linear_relationship",
+  "primary_method": "linear_regression",
+  "sample_size": 220,
+  "coefficients": {
+    "x1": 2.366728247931712,
+    "x2": -1.4026765966872297,
+    "x3": 0.6373776901067005
+  },
+  "metrics": {
+    "r_squared": 0.9673142412951625,
+    "rmse": 0.5867909145165887,
+    "mae": 0.44431297283945514
+  },
+  "multiple_testing_method": "holm",
+  "warning_codes": [
+    "LINEAR_DIAGNOSTIC_1",
+    "LINEAR_DIAGNOSTIC_2",
+    "LINEAR_DIAGNOSTIC_3",
+    "POTENTIAL_OUTLIERS"
+  ],
+  "state": "VALIDATED"
+}

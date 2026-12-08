@@ -1,0 +1,75 @@
+{
+  "attachment_count": 0,
+  "data_table_count": 0,
+  "missing_materials": [],
+  "official_problem_count": 2,
+  "primary_model_needs": [
+    [
+      "可行基线方案",
+      2
+    ],
+    [
+      "约束优化",
+      2
+    ],
+    [
+      "朴素预测基线",
+      1
+    ],
+    [
+      "时间序列或监督学习预测",
+      1
+    ],
+    [
+      "最短路/网络优化",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "optimization",
+      2
+    ],
+    [
+      "forecasting",
+      1
+    ],
+    [
+      "routing",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "约束逐项复算",
+      2
+    ],
+    [
+      "目标值独立重算",
+      2
+    ],
+    [
+      "可行性与敏感性分析",
+      2
+    ],
+    [
+      "按时间顺序留出",
+      1
+    ],
+    [
+      "Rolling-origin回测",
+      1
+    ],
+    [
+      "与朴素基线同起点比较",
+      1
+    ]
+  ],
+  "question_count": 9,
+  "representative_problem": "CUMCM-1998-A",
+  "skill_coverage": {
+    "fully_supported": 2
+  },
+  "typical_difficulty": "low",
+  "year": "1998"
+}

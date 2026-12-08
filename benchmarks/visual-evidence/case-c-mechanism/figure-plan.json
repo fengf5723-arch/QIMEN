@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "problem_type": "optimization",
+  "core_innovations": [
+    "利用单调性将连续时间搜索降维为首次事件求解"
+  ],
+  "items": [
+    {
+      "figure_id": "FIG-01",
+      "section": "model_building",
+      "purpose": "说明单调性如何把连续时间搜索降维为首次事件求解",
+      "figure_type": "mechanism",
+      "claim": {
+        "statement": "利用单调性将连续时间搜索降维为首次事件求解",
+        "justification": "OK"
+      },
+      "target_claim": null,
+      "mathematical_object": "mechanism",
+      "required_data": [
+        "mechanism-structure (fixture)"
+      ],
+      "priority": "S",
+      "placement": "body",
+      "merge_candidate": false,
+      "appendix_candidate": false,
+      "renderer": "python",
+      "validation_role": "mechanism",
+      "evidence_source": [
+        "benchmarks/visual-evidence fixture (mechanism structure)"
+      ],
+      "template_id": "mechanism-strategy",
+      "primary_chart": "mechanism_diagram",
+      "alternative_charts": [],
+      "selection_rationale": "Redesign Mode selects by data and mathematical semantics; 3D and radar remain conditional.",
+      "innovation_visible": true,
+      "patterns": [
+        {
+          "pattern_id": "critical_region_zoom",
+          "strategy": "正文主图聚焦关键区间并标注临界点定义；完整参数范围或其余区间移入附录图。",
+          "effect": "评委第一眼看到论文真正发现的数学结构，而不是被全范围曲线稀释。",
+          "anti_pattern": "只在正文放一张全范围小字号曲线，让临界结构靠读者自己找。"
+        },
+        {
+          "pattern_id": "compression_chain",
+          "strategy": "按算法阶段展示登记的候选规模递减链（对数轴），每段标注压缩来源。",
+          "effect": "把方法层面的创新变成可见证据，而不是文字声明。",
+          "anti_pattern": "登记数之外估计候选数量，或把运行时间当作结构证明。"
+        }
+      ],
+      "exemplar_hints": []
+    }
+  ],
+  "architecture_audit": [
+    {
+      "check_id": "problem_or_mechanism_figure",
+      "passed": true,
+      "detail": "论文需要至少一张问题抽象或机制图，让评委先理解模型对象。"
+    },
+    {
+      "check_id": "core_math_structure_figure",
+      "passed": false,
+      "detail": "核心数学结构（阈值/前沿/几何/扫描）需要一张 S/A 级图承载。"
+    },
+    {
+      "check_id": "model_validation_figure",
+      "passed": false,
+      "detail": "缺少模型验证图：指标之外的直观证据不可见。"
+    },
+    {
+      "check_id": "final_result_figure",
+      "passed": false,
+      "detail": "缺少承载最终决策或主结果的高优先级图。"
+    },
+    {
+      "check_id": "robustness_evidence",
+      "passed": false,
+      "detail": "缺少稳健性/敏感性证据图。"
+    },
+    {
+      "check_id": "no_duplicate_figures",
+      "passed": true,
+      "detail": "存在同类型同数学对象的重复图，应合并或降级："
+    },
+    {
+      "check_id": "no_table_restated",
+      "passed": true,
+      "detail": "疑似把表格重新画一遍，应确认图提供表格之外的规律："
+    },
+    {
+      "check_id": "innovation_visible",
+      "passed": true,
+      "detail": "核心创新必须至少出现在一张高曝光（S/A）图中。"
+    },
+    {
+      "check_id": "abstract_coverage",
+      "passed": true,
+      "detail": "摘要级发现应有可引用的视觉证据候选。"
+    },
+    {
+      "check_id": "evidence_chain_complete",
+      "passed": false,
+      "detail": "视觉论证链缺口：structure, validation, robustness"
+    }
+  ],
+  "top_visual_findings": [
+    {
+      "figure_id": "FIG-01",
+      "finding": "利用单调性将连续时间搜索降维为首次事件求解",
+      "supporting_figure_type": "mechanism"
+    }
+  ]
+}

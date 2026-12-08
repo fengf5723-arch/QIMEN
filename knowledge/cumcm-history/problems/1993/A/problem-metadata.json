@@ -1,0 +1,71 @@
+{
+  "stable_id": "CUMCM-1993-A",
+  "year": "1993",
+  "problem_code": "A",
+  "title": "非线性交调的频率设计",
+  "competition_group": "historical_mixed",
+  "competition_group_evidence": {
+    "group": "historical_mixed",
+    "rule_id": "CUMCM-PRE-GROUP-1992-1998",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1992-1998 年赛题按历史混合组别处理，不把现代本科/专科划分回推。",
+    "classification_basis": "historical_mixed_pre_group_policy"
+  },
+  "question_count": 4,
+  "real_world_background": "A题 非线性交调的频率设计\n如果一非线性器件的输入 u(t)与输出 y(t)的关系是 y(t) = u(t) + u2(t)（其中 t 是时间），那么当\n输入是包含频率 f1、f2 的信号 ut ft ft() c o s c o s= +22 12π π 时，输出 y(t)中将不仅包含输入信号\nff12、 ，而且还会出现2 112fff、 ± 等新的频率成分，这些新的频率称为交调。如果交调出现在\n原有频率 ff12、 的附近，就会形成噪声干扰，因此工程设计中对交调的出现有一定的要求。现有—SCS（非线性）系统，其输入输出关系由如下一组数据给出：\n输入 u 0 5 10 20 30 40 50 60 80\n输出 y 0 2.25 6.80 20.15 35.70 56.40 75.10 87.85 98.50\n输入信号为 ut A ft A ft A ft() c o s c o s c o s=+ +11 2 2 33222π π π ，其中 A1 = 25，A2 = 10，A3 = 45\n是输入信号的振幅。",
+  "taxonomy_tags": [
+    "signal_processing"
+  ],
+  "field_tags": [
+    "physics_engineering"
+  ],
+  "baseline_methods": [
+    "原始信号统计量",
+    "简单移动平均"
+  ],
+  "candidate_models": [
+    "滤波与频域分析"
+  ],
+  "validation_methods": [
+    "保留时序的分割验证",
+    "频域/时域交叉检查",
+    "噪声敏感性"
+  ],
+  "overall_skill_support": "unsupported",
+  "source_paths": [
+    "原始下载/1992-2000/赛题_中文1992_2000.pdf"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "A题 非线性交调的频率设计\n如果一非线性器件的输入 u(t)与输出 y(t)的关系是 y(t) = u(t) + u2(t)（其中 t 是时间），那么当\n输入是包含频率 f1、f2 的信号 ut ft ft() c o s c o s= +22 12π π 时，输出 y(t)中将不仅包含输入信号\nff12、 ，而且还会出现2 112fff、 ± 等新的频率成分，这些新的频率称为交调。如果交调出现在\n原有频率 ff12、 的附近，就会形成噪声干扰，因此工程设计中对交调的出现有一"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "medium",
+  "difficulty_score": 3,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/1993/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

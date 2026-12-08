@@ -1,0 +1,102 @@
+{
+  "after": {
+    "baselines": [
+      "直接规则或常数参照",
+      "可人工复核的简化方案"
+    ],
+    "dependency_edges": [
+      {
+        "from": "CUMCM-2025-D-Q1",
+        "to": "CUMCM-2025-D-Q2",
+        "type": "result_dependency"
+      },
+      {
+        "from": "CUMCM-2025-D-Q3",
+        "to": "CUMCM-2025-D-Q4",
+        "type": "result_dependency"
+      }
+    ],
+    "evidence_excerpts": {
+      "decision": [
+        "建议涉水通行。"
+      ],
+      "descriptive_statistics": [
+        "矿井巷道系统根据矿藏分布和矿脉走向布局，通常形成复杂的立体交叉三维网络结构。"
+      ],
+      "graph_theory": [
+        "当水流漫延到巷道的分叉节点处时， 水流向水平巷道和下"
+      ],
+      "multi_stage_hybrid": []
+    },
+    "models": [
+      "稳健描述统计",
+      "分布可视化",
+      "图指标与网络模型"
+    ],
+    "question_ids": [
+      "CUMCM-2025-D-Q1",
+      "CUMCM-2025-D-Q2",
+      "CUMCM-2025-D-Q3",
+      "CUMCM-2025-D-Q4"
+    ],
+    "support": "fully_supported",
+    "taxonomy_tags": [
+      "decision",
+      "descriptive_statistics",
+      "graph_theory",
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "量纲与边界检查",
+      "极端情景与独立复算"
+    ]
+  },
+  "before": {
+    "baselines": [
+      "generic_mean_or_rule"
+    ],
+    "dependency_edges": [],
+    "evidence_excerpts": {},
+    "models": [
+      "generic_mathematical_model"
+    ],
+    "question_ids": [
+      "CUMCM-2025-D-Q1"
+    ],
+    "support": "partially_supported",
+    "taxonomy_tags": [
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "generic_holdout"
+    ]
+  },
+  "scores": {
+    "after": {
+      "baseline_relevance": 1.0,
+      "evidence_traceability": 1.0,
+      "model_candidate_relevance": 1.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 1.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 1.0,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 1.0,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 1.0
+    },
+    "before": {
+      "baseline_relevance": 0.0,
+      "evidence_traceability": 0.0,
+      "model_candidate_relevance": 0.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 0.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 0.25,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 0.25,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 0.0
+    }
+  }
+}

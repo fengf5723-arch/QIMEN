@@ -1,0 +1,17 @@
+QIMEN (奇门) — Human-Guided Mathematical Modeling, Evidence & Publication Engine
+Copyright 2026 QIMEN Contributors
+
+This product includes software developed by the QIMEN Contributors
+(https://github.com/fengf5723-arch/QIMEN).
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Third-party Python packages are installed separately from PyPI under their
+respective licenses and are not vendored in this distribution. External host
+toolchains (XeLaTeX/TeX Live/MiKTeX, Typst, Perl, MATLAB, OriginPro, Draw.io,
+and LibreOffice) remain independent applications governed by their own licenses.
+See THIRD_PARTY_NOTICE.md for complete provenance and attribution details.

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "system": "thesis",
+  "thesis_type": "engineering",
+  "problem_type": "thesis-engineering",
+  "title": "",
+  "user_insight": "",
+  "research_nature": "design",
+  "problem_facts": {
+    "objectives": [],
+    "conditions": [],
+    "constraints": [],
+    "units": {}
+  },
+  "formalization": {
+    "definitions": [],
+    "symbols": [],
+    "assumptions": [],
+    "mathematical_translation": "",
+    "design_basis": "",
+    "derivation": "",
+    "objective_function": "",
+    "parameters": [],
+    "computational_convention": "",
+    "implementation": ""
+  },
+  "idea_argument_trace": [],
+  "equations": [],
+  "formula_implementation_trace": [],
+  "scientific_checks": [],
+  "experiment_records": [],
+  "sensitivity": {
+    "selected": [],
+    "rows": []
+  },
+  "data_files": [],
+  "code_files": [],
+  "figures": [],
+  "literature": {
+    "records": []
+  },
+  "terminology": [],
+  "output_requirements": {
+    "docx": true,
+    "pdf": true
+  },
+  "school_format": {
+    "template": null,
+    "requirements": []
+  }
+}

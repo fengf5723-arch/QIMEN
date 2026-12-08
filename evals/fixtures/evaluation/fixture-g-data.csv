@@ -1,0 +1,4 @@
+object_id,object_name,midpoint_without_target
+G01,非法一,10
+G02,非法二,20
+G03,非法三,30

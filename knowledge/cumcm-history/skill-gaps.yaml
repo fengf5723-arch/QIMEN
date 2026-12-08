@@ -1,0 +1,251 @@
+{
+  "skill_gaps": [
+    {
+      "affected_problem_count": 27,
+      "affected_question_count": 22,
+      "affected_recent_problem_count": 8,
+      "capability": "spatial_analysis",
+      "competition_value": 5,
+      "dependency_cost": 4,
+      "description": "缺少空间分析的完整可执行、可失败、可验证闭环",
+      "failure_risk": 3,
+      "gap_id": "GAP-SPATIAL_ANALYSIS",
+      "implementation_cost": 3,
+      "paper_quality_value": 4,
+      "priority_score": 120,
+      "reason_not_currently_supported": "缺少代码、Schema、CLI、测试、结果证据或失败路径中的至少一项",
+      "recommended_plugin": [
+        "gis"
+      ],
+      "recommended_version": "post-v0.7 roadmap",
+      "representative_problems": [
+        "CUMCM-1994-A",
+        "CUMCM-1995-A",
+        "CUMCM-1999-B",
+        "CUMCM-1999-D",
+        "CUMCM-2003-D",
+        "CUMCM-2004-A",
+        "CUMCM-2004-B",
+        "CUMCM-2005-C"
+      ],
+      "validation_difficulty": 3
+    },
+    {
+      "affected_problem_count": 14,
+      "affected_question_count": 17,
+      "affected_recent_problem_count": 6,
+      "capability": "classification",
+      "competition_value": 5,
+      "dependency_cost": 2,
+      "description": "缺少分类的完整可执行、可失败、可验证闭环",
+      "failure_risk": 3,
+      "gap_id": "GAP-CLASSIFICATION",
+      "implementation_cost": 3,
+      "paper_quality_value": 4,
+      "priority_score": 71,
+      "reason_not_currently_supported": "缺少代码、Schema、CLI、测试、结果证据或失败路径中的至少一项",
+      "recommended_plugin": [],
+      "recommended_version": "post-v0.7 roadmap",
+      "representative_problems": [
+        "CUMCM-2000-A",
+        "CUMCM-2004-D",
+        "CUMCM-2005-A",
+        "CUMCM-2006-D",
+        "CUMCM-2010-A",
+        "CUMCM-2012-A",
+        "CUMCM-2018-B",
+        "CUMCM-2018-C"
+      ],
+      "validation_difficulty": 3
+    },
+    {
+      "affected_problem_count": 8,
+      "affected_question_count": 10,
+      "affected_recent_problem_count": 5,
+      "capability": "signal_processing",
+      "competition_value": 5,
+      "dependency_cost": 4,
+      "description": "缺少信号处理的完整可执行、可失败、可验证闭环",
+      "failure_risk": 3,
+      "gap_id": "GAP-SIGNAL_PROCESSING",
+      "implementation_cost": 5,
+      "paper_quality_value": 4,
+      "priority_score": 44,
+      "reason_not_currently_supported": "缺少代码、Schema、CLI、测试、结果证据或失败路径中的至少一项",
+      "recommended_plugin": [
+        "signal-processing"
+      ],
+      "recommended_version": "post-v0.7 roadmap",
+      "representative_problems": [
+        "CUMCM-1993-A",
+        "CUMCM-2013-A",
+        "CUMCM-2018-B",
+        "CUMCM-2020-D",
+        "CUMCM-2021-A",
+        "CUMCM-2022-B",
+        "CUMCM-2023-B",
+        "CUMCM-2024-E"
+      ],
+      "validation_difficulty": 3
+    },
+    {
+      "affected_problem_count": 3,
+      "affected_question_count": 2,
+      "affected_recent_problem_count": 2,
+      "capability": "reliability",
+      "competition_value": 3,
+      "dependency_cost": 2,
+      "description": "缺少可靠性的完整可执行、可失败、可验证闭环",
+      "failure_risk": 3,
+      "gap_id": "GAP-RELIABILITY",
+      "implementation_cost": 3,
+      "paper_quality_value": 4,
+      "priority_score": 18,
+      "reason_not_currently_supported": "缺少代码、Schema、CLI、测试、结果证据或失败路径中的至少一项",
+      "recommended_plugin": [],
+      "recommended_version": "post-v0.7 roadmap",
+      "representative_problems": [
+        "CUMCM-2010-A",
+        "CUMCM-2025-B",
+        "CUMCM-2025-C"
+      ],
+      "validation_difficulty": 3
+    },
+    {
+      "affected_problem_count": 4,
+      "affected_question_count": 5,
+      "affected_recent_problem_count": 1,
+      "capability": "queueing",
+      "competition_value": 2,
+      "dependency_cost": 2,
+      "description": "缺少排队的完整可执行、可失败、可验证闭环",
+      "failure_risk": 3,
+      "gap_id": "GAP-QUEUEING",
+      "implementation_cost": 3,
+      "paper_quality_value": 4,
+      "priority_score": 16,
+      "reason_not_currently_supported": "缺少代码、Schema、CLI、测试、结果证据或失败路径中的至少一项",
+      "recommended_plugin": [],
+      "recommended_version": "post-v0.7 roadmap",
+      "representative_problems": [
+        "CUMCM-2007-D",
+        "CUMCM-2009-B",
+        "CUMCM-2013-A",
+        "CUMCM-2019-C"
+      ],
+      "validation_difficulty": 3
+    },
+    {
+      "affected_problem_count": 3,
+      "affected_question_count": 2,
+      "affected_recent_problem_count": 1,
+      "capability": "control",
+      "competition_value": 2,
+      "dependency_cost": 2,
+      "description": "缺少控制的完整可执行、可失败、可验证闭环",
+      "failure_risk": 3,
+      "gap_id": "GAP-CONTROL",
+      "implementation_cost": 3,
+      "paper_quality_value": 4,
+      "priority_score": 13,
+      "reason_not_currently_supported": "缺少代码、Schema、CLI、测试、结果证据或失败路径中的至少一项",
+      "recommended_plugin": [],
+      "recommended_version": "post-v0.7 roadmap",
+      "representative_problems": [
+        "CUMCM-2009-A",
+        "CUMCM-2014-A",
+        "CUMCM-2023-A"
+      ],
+      "validation_difficulty": 3
+    },
+    {
+      "affected_problem_count": 2,
+      "affected_question_count": 1,
+      "affected_recent_problem_count": 2,
+      "capability": "mechanistic_model",
+      "competition_value": 3,
+      "dependency_cost": 2,
+      "description": "缺少机理模型的完整可执行、可失败、可验证闭环",
+      "failure_risk": 5,
+      "gap_id": "GAP-MECHANISTIC_MODEL",
+      "implementation_cost": 3,
+      "paper_quality_value": 4,
+      "priority_score": 13,
+      "reason_not_currently_supported": "缺少代码、Schema、CLI、测试、结果证据或失败路径中的至少一项",
+      "recommended_plugin": [],
+      "recommended_version": "post-v0.7 roadmap",
+      "representative_problems": [
+        "CUMCM-2019-C",
+        "CUMCM-2020-A"
+      ],
+      "validation_difficulty": 5
+    },
+    {
+      "affected_problem_count": 1,
+      "affected_question_count": 0,
+      "affected_recent_problem_count": 1,
+      "capability": "clustering",
+      "competition_value": 2,
+      "dependency_cost": 2,
+      "description": "缺少聚类的完整可执行、可失败、可验证闭环",
+      "failure_risk": 3,
+      "gap_id": "GAP-CLUSTERING",
+      "implementation_cost": 3,
+      "paper_quality_value": 4,
+      "priority_score": 7,
+      "reason_not_currently_supported": "缺少代码、Schema、CLI、测试、结果证据或失败路径中的至少一项",
+      "recommended_plugin": [],
+      "recommended_version": "post-v0.7 roadmap",
+      "representative_problems": [
+        "CUMCM-2023-D"
+      ],
+      "validation_difficulty": 3
+    },
+    {
+      "affected_problem_count": 3,
+      "affected_question_count": 1,
+      "affected_recent_problem_count": 1,
+      "capability": "image_processing",
+      "competition_value": 2,
+      "dependency_cost": 4,
+      "description": "缺少图像处理的完整可执行、可失败、可验证闭环",
+      "failure_risk": 5,
+      "gap_id": "GAP-IMAGE_PROCESSING",
+      "implementation_cost": 5,
+      "paper_quality_value": 4,
+      "priority_score": 7,
+      "reason_not_currently_supported": "缺少代码、Schema、CLI、测试、结果证据或失败路径中的至少一项",
+      "recommended_plugin": [
+        "computer-vision"
+      ],
+      "recommended_version": "post-v0.7 roadmap",
+      "representative_problems": [
+        "CUMCM-2008-A",
+        "CUMCM-2017-C",
+        "CUMCM-2025-E"
+      ],
+      "validation_difficulty": 5
+    },
+    {
+      "affected_problem_count": 1,
+      "affected_question_count": 1,
+      "affected_recent_problem_count": 1,
+      "capability": "monte_carlo",
+      "competition_value": 2,
+      "dependency_cost": 2,
+      "description": "缺少蒙特卡洛的完整可执行、可失败、可验证闭环",
+      "failure_risk": 3,
+      "gap_id": "GAP-MONTE_CARLO",
+      "implementation_cost": 3,
+      "paper_quality_value": 4,
+      "priority_score": 7,
+      "reason_not_currently_supported": "缺少代码、Schema、CLI、测试、结果证据或失败路径中的至少一项",
+      "recommended_plugin": [],
+      "recommended_version": "post-v0.7 roadmap",
+      "representative_problems": [
+        "CUMCM-2023-A"
+      ],
+      "validation_difficulty": 3
+    }
+  ]
+}

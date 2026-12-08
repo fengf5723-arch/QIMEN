@@ -1,0 +1,104 @@
+{
+  "after": {
+    "baselines": [
+      "Last Value",
+      "Historical Mean",
+      "Drift",
+      "Seasonal Naive",
+      "现行方案复算",
+      "首个可行解",
+      "贪心规则"
+    ],
+    "dependency_edges": [
+      {
+        "from": "CUMCM-2024-C-Q2",
+        "to": "CUMCM-2024-C-Q3",
+        "type": "result_dependency"
+      }
+    ],
+    "evidence_excerpts": {
+      "forecasting": [
+        "问题 1 假定各种农作物未来的预期销售量、种植成本、亩产量和销售价格相对于 2023 年保持",
+        "问题 2 根据经验，小麦和玉米未来的预期销售量有增长的趋势，平均年增长率介于5%~10%",
+        "之间， 其他农作物未来每年的预期销售量相对于 2023 年大约有±5%的变化。"
+      ],
+      "optimization": [
+        "选择适宜的农作物，优化种植策略，有利于方便田间管理，提",
+        "请针对以下两种情况，分别给出该乡村 2024~2030 年农作物的最优种植方案，将",
+        "植风险，给出该乡村 2024~2030 年农作物的最优种植方案，将结果填入 result2.xlsx 中（模板文件见"
+      ]
+    },
+    "models": [
+      "朴素预测基线",
+      "时间序列或监督学习预测",
+      "可行基线方案",
+      "约束优化"
+    ],
+    "question_ids": [
+      "CUMCM-2024-C-Q1",
+      "CUMCM-2024-C-Q2",
+      "CUMCM-2024-C-Q3"
+    ],
+    "support": "fully_supported",
+    "taxonomy_tags": [
+      "forecasting",
+      "optimization"
+    ],
+    "validation": [
+      "按时间顺序留出",
+      "Rolling-origin回测",
+      "与朴素基线同起点比较",
+      "约束逐项复算",
+      "目标值独立重算",
+      "可行性与敏感性分析"
+    ]
+  },
+  "before": {
+    "baselines": [
+      "generic_mean_or_rule"
+    ],
+    "dependency_edges": [],
+    "evidence_excerpts": {},
+    "models": [
+      "generic_mathematical_model"
+    ],
+    "question_ids": [
+      "CUMCM-2024-C-Q1"
+    ],
+    "support": "partially_supported",
+    "taxonomy_tags": [
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "generic_holdout"
+    ]
+  },
+  "scores": {
+    "after": {
+      "baseline_relevance": 1.0,
+      "evidence_traceability": 1.0,
+      "model_candidate_relevance": 1.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 1.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 1.0,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 1.0,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 1.0
+    },
+    "before": {
+      "baseline_relevance": 0.0,
+      "evidence_traceability": 0.0,
+      "model_candidate_relevance": 0.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 0.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 0.3333333333333333,
+      "task_identification_precision": 0.0,
+      "task_identification_recall": 0.0,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 0.0
+    }
+  }
+}

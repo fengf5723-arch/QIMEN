@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/sample-bank-registry.schema.json",
+  "title": "CUMCM Search/Validation/Holdout Bank Registry",
+  "type": "object",
+  "required": ["schema_version", "banks", "uses"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "banks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["bank_id", "role", "content_hash"],
+        "properties": {
+          "bank_id": {"type": "string", "minLength": 1},
+          "role": {"enum": ["SEARCH_BANK", "VALIDATION_BANK", "FINAL_HOLDOUT"]},
+          "content_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "uses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["bank_id", "role", "candidate_hash", "purpose"],
+        "properties": {
+          "bank_id": {"type": "string", "minLength": 1},
+          "role": {"enum": ["SEARCH_BANK", "VALIDATION_BANK", "FINAL_HOLDOUT"]},
+          "candidate_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "purpose": {"enum": ["SEARCH", "TUNE", "VALIDATE", "FINAL_EVALUATE"]}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

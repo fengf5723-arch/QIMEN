@@ -1,0 +1,16 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-1998-A-Q1,CUMCM-1998-A,预测,"[""future_predictions""]",[],"[""forecasting""]",fully_supported
+CUMCM-1998-A-Q2,CUMCM-1998-A,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-1998-A-Q3,CUMCM-1998-A,计算,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-1998-A-Q4,CUMCM-1998-A,设计,"[""decision_plan""]",[],"[""optimization""]",fully_supported
+CUMCM-1998-A-Q5,CUMCM-1998-A,计算,"[""computed_quantities""]",[],[],partially_supported
+CUMCM-1998-B-Q1,CUMCM-1998-B,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization"", ""routing""]",fully_supported
+CUMCM-1998-B-Q2,CUMCM-1998-B,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""routing""]",fully_supported
+CUMCM-1998-B-Q3,CUMCM-1998-B,"3. 在上述关于 T , t和 V的假定下，如果巡视人员足够多，完成巡视的最短时间是多少；给
+出在这种最短时间完成巡视的要求下，你认为最佳的巡视路线。","[""question_specific_quantitative_or_explanatory_output""]","[""CUMCM-1998-B-Q2""]","[""routing""]",fully_supported
+CUMCM-1998-B-Q4,CUMCM-1998-B,"4. 若巡视组数已定（比如三组），要求尽快完成巡视，讨论 T，t 和 V 改变对最佳巡视路线
+的影响。
+（上海海运学院丁颂康提供）
+注 优秀论文及评阅人文章刊登在《数学的实践与认识》1999年第 1期上。
+13
+全国大学生数学建模竞赛","[""question_specific_quantitative_or_explanatory_output""]",[],"[""routing""]",fully_supported

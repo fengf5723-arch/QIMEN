@@ -1,0 +1,136 @@
+{
+  "attachment_count": 9,
+  "data_table_count": 9,
+  "missing_materials": [],
+  "official_problem_count": 5,
+  "primary_model_needs": [
+    [
+      "稳健描述统计",
+      3
+    ],
+    [
+      "分布可视化",
+      3
+    ],
+    [
+      "可行基线方案",
+      2
+    ],
+    [
+      "约束优化",
+      2
+    ],
+    [
+      "空间插值/空间统计",
+      2
+    ],
+    [
+      "朴素预测基线",
+      2
+    ],
+    [
+      "时间序列或监督学习预测",
+      2
+    ],
+    [
+      "Rolling-origin回测",
+      1
+    ],
+    [
+      "趋势季节模型",
+      1
+    ],
+    [
+      "滤波与频域分析",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "multi_stage_hybrid",
+      4
+    ],
+    [
+      "descriptive_statistics",
+      3
+    ],
+    [
+      "physical_modeling",
+      3
+    ],
+    [
+      "optimization",
+      2
+    ],
+    [
+      "spatial_analysis",
+      2
+    ],
+    [
+      "forecasting",
+      2
+    ],
+    [
+      "time_series",
+      1
+    ],
+    [
+      "signal_processing",
+      1
+    ],
+    [
+      "classification",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "约束逐项复算",
+      2
+    ],
+    [
+      "目标值独立重算",
+      2
+    ],
+    [
+      "可行性与敏感性分析",
+      2
+    ],
+    [
+      "按时间顺序留出",
+      2
+    ],
+    [
+      "Rolling-origin回测",
+      2
+    ],
+    [
+      "与朴素基线同起点比较",
+      2
+    ],
+    [
+      "保留时序的分割验证",
+      1
+    ],
+    [
+      "频域/时域交叉检查",
+      1
+    ],
+    [
+      "噪声敏感性",
+      1
+    ],
+    [
+      "分层留出或交叉验证",
+      1
+    ]
+  ],
+  "question_count": 17,
+  "representative_problem": "CUMCM-2022-A",
+  "skill_coverage": {
+    "fully_supported": 2,
+    "unsupported": 3
+  },
+  "typical_difficulty": "medium",
+  "year": "2022"
+}

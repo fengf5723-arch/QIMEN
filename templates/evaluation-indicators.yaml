@@ -1,0 +1,65 @@
+{
+  "indicators": [
+    {
+      "indicator_id": "benefit",
+      "name": "Benefit indicator",
+      "direction": "positive",
+      "unit": "unit",
+      "data_type": "numeric",
+      "data_source": "Record the real source.",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "cost",
+      "name": "Cost indicator",
+      "direction": "negative",
+      "unit": "currency",
+      "data_type": "numeric",
+      "data_source": "Record the real source.",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "target",
+      "name": "Target-nearness indicator",
+      "direction": "midpoint",
+      "unit": "unit",
+      "data_type": "numeric",
+      "target_value": 50,
+      "maximum_deviation": 50,
+      "data_source": "Record the real source.",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "acceptable_range",
+      "name": "Interval-optimal indicator",
+      "direction": "interval",
+      "unit": "unit",
+      "data_type": "numeric",
+      "interval": [20, 40],
+      "maximum_deviation": 20,
+      "data_source": "Record the real source.",
+      "allow_missing": false,
+      "include": true
+    },
+    {
+      "indicator_id": "grade",
+      "name": "Controlled qualitative grade",
+      "direction": "qualitative",
+      "unit": null,
+      "data_type": "qualitative",
+      "qualitative_mapping": {
+        "poor": 0,
+        "fair": 1,
+        "good": 2,
+        "excellent": 3
+      },
+      "data_source": "Record the real rubric or survey source.",
+      "allow_missing": false,
+      "include": false,
+      "exclusion_reason": "Enable only after confirming the controlled mapping."
+    }
+  ]
+}

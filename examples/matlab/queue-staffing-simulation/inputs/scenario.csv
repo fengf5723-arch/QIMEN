@@ -1,0 +1,11 @@
+parameter,value,unit
+open_minutes,480,min
+mean_interarrival_min,1.5,min
+mean_service_min,4,min
+wait_threshold_min,5,min
+p90_target_min,8,min
+service_level_target,0.9,1
+cost_per_server_yuan,800,yuan_per_day
+fixed_staff,3,person
+n_replications,40,1
+base_seed,20260927,1

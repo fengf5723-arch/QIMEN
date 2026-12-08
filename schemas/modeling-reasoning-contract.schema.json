@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/modeling-reasoning-contract.schema.json",
+  "title": "CUMCM Modeling Reasoning Contract (P0 authority)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "contract_id",
+    "question_id",
+    "source_experiment",
+    "problem",
+    "interpretation",
+    "candidate_models",
+    "selection",
+    "validation"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "contract_id": { "type": "string", "minLength": 1 },
+    "question_id": { "type": "string", "minLength": 1 },
+    "source_experiment": { "type": "string", "minLength": 1 },
+    "experiment_binding": {
+      "type": "object",
+      "required": ["status", "source_experiment", "evidence_refs"],
+      "properties": {
+        "status": { "enum": ["BOUND", "MISSING", "STALE"] },
+        "source_experiment": { "type": "string", "minLength": 1 },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "candidate_competition": {
+      "type": "object",
+      "required": ["status", "evidence_refs"],
+      "properties": {
+        "status": {
+          "enum": [
+            "STRUCTURALLY_DISTINCT",
+            "STRUCTURALLY_DUPLICATE",
+            "NOT_APPLICABLE",
+            "NOT_ASSESSED"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "claim_semantics": {
+      "type": "object",
+      "properties": {
+        "causality": {
+          "type": "object",
+          "required": ["claim_status", "evidence_status", "evidence_refs"],
+          "properties": {
+            "claim_status": {
+              "enum": [
+                "ASSOCIATIONAL",
+                "MECHANISTIC_ASSUMPTION",
+                "QUASI_CAUSAL",
+                "CAUSAL_IDENTIFIED"
+              ]
+            },
+            "evidence_status": {
+              "enum": [
+                "ASSOCIATIONAL",
+                "MECHANISTIC_ASSUMPTION",
+                "QUASI_CAUSAL",
+                "CAUSAL_IDENTIFIED"
+              ]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "strength": {
+          "type": "object",
+          "required": ["claim_status", "evidence_status", "evidence_refs"],
+          "properties": {
+            "claim_status": {
+              "enum": ["HEURISTIC", "EMPIRICAL", "VALIDATED", "ROBUST", "PROVEN"]
+            },
+            "evidence_status": {
+              "enum": ["HEURISTIC", "EMPIRICAL", "VALIDATED", "ROBUST", "PROVEN"]
+            },
+            "evidence_refs": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "problem": {
+      "type": "object",
+      "required": [
+        "problem_types",
+        "required_capabilities",
+        "target_status",
+        "target_alignment",
+        "objectives",
+        "hard_constraints"
+      ],
+      "properties": {
+        "problem_types": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "required_capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "target_status": { "type": "string", "minLength": 1 },
+        "target_alignment": { "type": "string", "minLength": 1 },
+        "objectives": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "objective_id",
+              "statement",
+              "priority",
+              "source_ref",
+              "model_mapping"
+            ],
+            "properties": {
+              "objective_id": { "type": "string", "minLength": 1 },
+              "statement": { "type": "string", "minLength": 1 },
+              "priority": { "type": "string", "minLength": 1 },
+              "source_ref": { "type": "string", "minLength": 1 },
+              "model_mapping": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "requirement_records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["statement"],
+            "properties": {
+              "requirement_id": { "type": "string", "minLength": 1 },
+              "statement": { "type": "string", "minLength": 1 },
+              "classification": {
+                "enum": [
+                  "HARD_CONSTRAINT",
+                  "SOFT_CONSTRAINT",
+                  "OBJECTIVE",
+                  "ASSUMPTION"
+                ]
+              },
+              "constraint_id": { "type": "string", "minLength": 1 },
+              "source_ref": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "hard_constraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["constraint_id"],
+            "properties": {
+              "constraint_id": { "type": "string", "minLength": 1 },
+              "status": { "type": "string" },
+              "requirement_class": {
+                "enum": [
+                  "HARD",
+                  "MUST",
+                  "SHALL",
+                  "AT_LEAST",
+                  "AT_MOST",
+                  "PHYSICAL_FEASIBILITY",
+                  "LEGAL_TRANSITION"
+                ]
+              },
+              "statement": { "type": "string", "minLength": 1 },
+              "source_ref": { "type": "string", "minLength": 1 },
+              "mathematical_expression": { "type": "string", "minLength": 1 },
+              "constrained_variables": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 },
+                "uniqueItems": true
+              },
+              "enforcement_refs": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 },
+                "uniqueItems": true
+              },
+              "validation_refs": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 },
+                "uniqueItems": true
+              },
+              "validation_information_class": {
+                "enum": [
+                  "SELF_CONSISTENCY",
+                  "INDEPENDENT_RECOMPUTATION",
+                  "PHYSICAL_FEASIBILITY",
+                  "NEGATIVE_TEST",
+                  "BOUNDARY_TEST",
+                  "EXTERNAL_INVARIANT"
+                ]
+              },
+              "negative_case": {
+                "type": "object",
+                "required": ["description", "test_ref"],
+                "properties": {
+                  "description": { "type": "string", "minLength": 1 },
+                  "test_ref": { "type": "string", "minLength": 1 }
+                },
+                "additionalProperties": false
+              },
+              "dependent_claim_ids": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "uniqueItems": true
+              },
+              "dependent_figure_ids": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "uniqueItems": true
+              },
+              "dependent_paper_refs": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "uniqueItems": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "interpretation": {
+      "type": "object",
+      "required": [
+        "state",
+        "alternatives",
+        "selected_interpretation_id",
+        "resolution_method",
+        "resolution_evidence_refs",
+        "outcome_invariant_across_interpretations"
+      ],
+      "properties": {
+        "state": { "type": "string", "minLength": 1 },
+        "alternatives": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["interpretation_id", "statement", "plausible", "outcome_signature"],
+            "properties": {
+              "interpretation_id": { "type": "string", "minLength": 1 },
+              "statement": { "type": "string", "minLength": 1 },
+              "plausible": { "type": "boolean" },
+              "outcome_signature": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "selected_interpretation_id": { "type": "string", "minLength": 1 },
+        "resolution_method": { "type": "string", "minLength": 1 },
+        "resolution_evidence_refs": { "type": "array", "items": { "type": "string" } },
+        "outcome_invariant_across_interpretations": { "type": "boolean" }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "assumption_id",
+          "statement",
+          "material",
+          "provenance",
+          "evidence_refs"
+        ],
+        "properties": {
+          "assumption_id": { "type": "string", "minLength": 1 },
+          "statement": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string" },
+          "material": { "type": "boolean" },
+          "provenance": { "type": "string", "minLength": 1 },
+          "evidence_refs": { "type": "array", "items": { "type": "string" } },
+          "validation_status": { "type": "string" },
+          "sensitivity_status": { "type": "string" },
+          "outcome_flip": { "type": "boolean" }
+        }
+      }
+    },
+    "candidate_models": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["model_id", "model_class", "capabilities", "status"],
+        "properties": {
+          "model_id": { "type": "string", "minLength": 1 },
+          "model_class": { "type": "string", "minLength": 1 },
+          "capabilities": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "capability_evidence_refs": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "data_requirements": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "status": {
+            "enum": ["BASELINE", "SELECTED", "REJECTED", "CANDIDATE"]
+          },
+          "assumption_ids": { "type": "array", "items": { "type": "string" } },
+          "complexity": { "type": "string" },
+          "structural_family": { "type": "string", "minLength": 1 },
+          "rejection_basis_status": {
+            "enum": [
+              "EVIDENCE_BACKED",
+              "NOT_APPLICABLE",
+              "NOT_ASSESSED",
+              "IRRELEVANT",
+              "ARTIFICIAL"
+            ]
+          },
+          "rejection_reason": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "required": [
+        "selected_model_id",
+        "criteria",
+        "rationale",
+        "alternatives_unnecessary_reason",
+        "evidence_refs"
+      ],
+      "properties": {
+        "selected_model_id": { "type": "string", "minLength": 1 },
+        "criteria": { "type": "array", "items": { "type": "string" } },
+        "rationale": { "type": "string", "minLength": 1 },
+        "alternatives_unnecessary_reason": { "type": ["string", "null"] },
+        "evidence_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": ["methods", "fit_only", "evidence_refs", "falsification_paths"],
+      "properties": {
+        "methods": { "type": "array", "items": { "type": "string" } },
+        "fit_only": { "type": "boolean" },
+        "evidence_refs": { "type": "array", "items": { "type": "string" } },
+        "validated": { "type": "boolean" },
+        "falsification_paths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["test", "evidence_ref"],
+            "properties": {
+              "test": { "type": "string", "minLength": 1 },
+              "evidence_ref": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "optimization": {
+      "type": "object",
+      "properties": {
+        "applicable": { "type": "boolean" },
+        "objective_alignment": { "type": "string" },
+        "implemented_constraint_ids": { "type": "array", "items": { "type": "string" } },
+        "method_class": { "type": "string" },
+        "certificate": { "type": "string" },
+        "solver_converged": { "type": "boolean" },
+        "engineering_feasibility": { "type": "string" }
+      }
+    },
+    "baseline": { "type": "object" },
+    "units": {
+      "type": "object",
+      "properties": {
+        "applicable": { "type": "boolean" },
+        "status": { "type": "string" },
+        "checks": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "data_design": { "type": "object" },
+    "robustness": { "type": "object" },
+    "identifiability": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_APPLICABLE",
+            "NOT_ASSESSED",
+            "NON_IDENTIFIABLE",
+            "LOCALLY_IDENTIFIABLE",
+            "GLOBALLY_IDENTIFIABLE",
+            "IDENTIFIABLE"
+          ]
+        },
+        "unique_parameter_claim": { "type": "boolean" },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "reproducibility": { "type": "object" },
+    "disclosure_acknowledgements": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}

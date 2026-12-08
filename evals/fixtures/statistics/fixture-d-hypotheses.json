@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "synthetic_notice": "基于合成测试数据的工程验证结果。",
+  "hypotheses": [
+    {
+      "hypothesis_id": "H-D1",
+      "null_hypothesis": "All three group means are equal.",
+      "alternative_hypothesis": "At least one group mean differs.",
+      "alternative": "two_sided",
+      "alpha": 0.05,
+      "primary_test": "welch_anova",
+      "fallback_test": "kruskal_wallis",
+      "effect_size": "eta_squared",
+      "multiple_testing": "holm",
+      "prespecified": true,
+      "term": null,
+      "variables": []
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+﻿problem_id,year,problem_code,question_id,objective,expected_output,taxonomy_tags,support,upstream_questions
+CUMCM-1999-A,1999,A,CUMCM-1999-A-Q1,确定,"[""parameter_estimates""]","[""scheduling""]",fully_supported,[]
+CUMCM-1999-A,1999,A,CUMCM-1999-A-Q2,设计,"[""question_specific_quantitative_or_explanatory_output""]","[""scheduling""]",fully_supported,[]
+CUMCM-1999-B,1999,B,CUMCM-1999-B-Q1,"为进行辅助决策，勘探部门要求我们研究如下问题：
+1）假定网格的横向和纵向是固定的（比如东西向和南北向），并规定两点间的距离为其横向
+14
+距离（横坐标之差绝对值）及纵向距离（纵坐标之差绝对值）的最大值。在平面上平行移动网格","[""question_specific_quantitative_or_explanatory_output""]","[""decision""]",fully_supported,[]
+CUMCM-1999-B,1999,B,CUMCM-1999-B-Q2,计算,"[""computed_quantities""]","[""optimization""]",fully_supported,[]
+CUMCM-1999-B,1999,B,CUMCM-1999-B-Q3,给出；计算,"[""computed_quantities""]",[],partially_supported,[]
+CUMCM-1999-B,1999,B,CUMCM-1999-B-Q4,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2000-A,2000,A,CUMCM-2000-A-Q1,"作为研究 DNA 序列的结构的尝试，提出以下对序列集合进行分类的问题：
+1）下面有 20 个已知类别的人工制造的序列，其中序列标号 1—10 为 A 类，11-20 为 B 类。","[""class_labels""]","[""classification""]",partially_supported,[]
+CUMCM-2000-A,2000,A,CUMCM-2000-A-Q2,"请从中提取特征，构造分类方法，并用这些已知类别的序列，衡量你的方法是否足够好。然后用
+你认为满意的方法，对另外 20 个未标明类别的人工序列（标号 21—40）进行分类，把结果用序
+号（按从小到大的顺序）标明它们的类别（无法分类的不写入）：
+A 类 ； B 类 。","[""class_labels""]","[""classification"", ""scheduling""]",partially_supported,[]
+CUMCM-2000-A,2000,A,CUMCM-2000-A-Q3,给出,"[""class_labels"", ""computed_quantities""]","[""classification""]",partially_supported,[]
+CUMCM-2000-A,2000,A,CUMCM-2000-A-Q4,给出,"[""class_labels""]","[""classification"", ""comprehensive_evaluation""]",partially_supported,[]
+CUMCM-2000-A,2000,A,CUMCM-2000-A-Q5,给出,"[""class_labels"", ""model_definition_and_results""]","[""classification""]",partially_supported,[]
+CUMCM-2000-A,2000,A,CUMCM-2000-A-Q6,"附录 2： 测试集（人工制造）
+1:
+tttagctcagtccagctagctagtttacaatttcgacaccagtttcgcaccatcttaaatttcgatccgtaccgtaatttagcttagatttggatttaaaggattt
+agattgacc
+2:
+tttagtacagtagctcagtccaagaacgatgtttaccgtaacdgtqacgtaccgtacgcta","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2000-B,2000,B,CUMCM-2000-B-Q1,制定,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2000-B,2000,B,CUMCM-2000-B-Q2,分析；给出,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2000-B,2000,B,CUMCM-2000-B-Q3,给出,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2001-A,2001,A,CUMCM-2001-A-Q1,计算,"[""computed_quantities""]",[],partially_supported,[]
+CUMCM-2001-B,2001,B,CUMCM-2001-B-Q1,设计,"[""decision_plan""]","[""scheduling""]",fully_supported,[]
+CUMCM-2001-B,2001,B,CUMCM-2001-B-Q2,设计,"[""decision_plan"", ""model_definition_and_results""]","[""integer_programming"", ""scheduling""]",fully_supported,[]
+CUMCM-2002-A,2002,A,CUMCM-2002-A-Q1,设计,"[""computed_quantities""]",[],partially_supported,[]
+CUMCM-2002-A,2002,A,CUMCM-2002-A-Q2,（2）对得到的线光源长度，在有标尺的坐标系中画出测试屏上反射光的亮区。,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2002-A,2002,A,CUMCM-2002-A-Q3,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2002-B,2002,B,CUMCM-2002-B-Q1,分析,"[""decision_plan"", ""scores_and_interpretation""]",[],partially_supported,[]
+CUMCM-2002-B,2002,B,CUMCM-2002-B-Q2,设计,"[""decision_plan"", ""evidence_based_recommendations""]","[""decision""]",fully_supported,[]
+CUMCM-2002-B,2002,B,CUMCM-2002-B-Q3,"（3）给报纸写一篇短文，供彩民参考。
+表三
+中 奖
+等 级 | 10 选 6+1（6+1/10） | 10 选 6+1（6+1/10）
+中 奖
+等 级 | 基 本 号 码 特别号码 | 说 明
+一等奖 | abcdef g | 选7中（6+1）
+二等奖 | abcdef | 选7中（6）
+三等奖 | abcdeX Xbcdef | 选7中（5）
+四等奖 | abcdXX XbcdeX XXcdef","[""decision_plan""]",[],partially_supported,[]
+CUMCM-2003-A,2003,A,CUMCM-2003-A-Q1,评价,"[""scores_and_interpretation"", ""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2003-A,2003,A,CUMCM-2003-A-Q2,建立；估计,"[""future_predictions"", ""model_definition_and_results""]","[""forecasting""]",fully_supported,[]
+CUMCM-2003-A,2003,A,CUMCM-2003-A-Q3,建立,"[""future_predictions"", ""model_definition_and_results""]","[""forecasting""]",fully_supported,[]
+CUMCM-2003-A,2003,A,CUMCM-2003-A-Q4,建立；分析；计算；解释；判断,"[""future_predictions"", ""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]","[""forecasting"", ""multi_stage_hybrid"", ""statistical_inference""]",fully_supported,"[""CUMCM-2003-A-Q3""]"
+CUMCM-2003-B,2003,B,CUMCM-2003-B-Q1,1.总运量（吨公里）最小，同时出动最少的卡车，从而运输成本最小；,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2003-B,2003,B,CUMCM-2003-B-Q2,建立；给出,"[""model_definition_and_results""]","[""multi_stage_hybrid""]",fully_supported,[]
+CUMCM-2004-A,2004,A,CUMCM-2004-A-Q1,"2．为简化起见，假定国家体育场（鸟巢）容量为10万人，国家体育馆容量为6万人，国家游泳中心（水立方）容量为4万人。三个场馆的每个看台容量均为1万人，出口对准一个商区，各商区面积相同。
+附录
+对观众发放的问卷调查，收回率为33%，三次共收回10000多份。具体数据请在access数据库中索取，其中年龄分4档：1）20岁以下，2）20—30岁，3）30—50岁，4）50岁以上；出行方式分4种：出租、公","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2004-B,2004,B,CUMCM-2004-B-Q1,给出；预测；计算；设计,"[""future_predictions"", ""decision_plan"", ""computed_quantities""]","[""forecasting"", ""scheduling"", ""multi_stage_hybrid""]",fully_supported,[]
+CUMCM-2005-A,2005,A,CUMCM-2005-A-Q1,评价,"[""scores_and_interpretation""]","[""comprehensive_evaluation""]",fully_supported,[]
+CUMCM-2005-A,2005,A,CUMCM-2005-A-Q2,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2005-A,2005,A,CUMCM-2005-A-Q3,预测,"[""future_predictions""]","[""forecasting""]",fully_supported,[]
+CUMCM-2005-A,2005,A,CUMCM-2005-A-Q4,预测,"[""future_predictions"", ""evidence_based_recommendations""]","[""forecasting"", ""classification"", ""decision"", ""multi_stage_hybrid""]",partially_supported,[]
+CUMCM-2005-B,2005,B,CUMCM-2005-B-Q1,"（请先阅读 “对论文格式的统一要求”）
+B题： DVD在线租赁
+随着信息时代的到来，网络成为人们生活中越来越不可或缺的元素之一。许多网站利用其强大的资源和知名度，面向其会员群提供日益专业化和便捷化的服务。例如，音像制品的在线租赁就是一种可行的服务。这项服务充分发挥了网络的诸多优势，包括传播范围广泛、直达核心消费群、强烈的互动性、感官性强、成本相对低廉等，为顾客提供更为周到的服务。","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2005-B,2005,B,CUMCM-2005-B-Q2,给出,"[""ranking""]","[""comprehensive_evaluation"", ""optimization""]",fully_supported,[]
+CUMCM-2005-B,2005,B,CUMCM-2005-B-Q3,继续考虑表2，并假设表2中DVD的现有数量全部为0。如果你是网站经营管理人员，你如何决定每种DVD的购买量，以及如何对这些DVD进行分配，才能使一个月内95%的会员得到他想看的DVD，并且满意度最大？,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2005-B,2005,B,CUMCM-2005-B-Q4,预测,"[""future_predictions"", ""model_definition_and_results""]","[""forecasting""]",fully_supported,[]
+CUMCM-2006-A,2006,A,CUMCM-2006-A-Q1,"（请先阅读 “对论文格式的统一要求”）
+A题:出版社的资源配置
+出版社的资源主要包括人力资源、生产资源、资金和管理资源等，它们都捆绑在书号上，经过各个部门的运作，形成成本（策划成本、编辑成本、生产成本、库存成本、销售成本、财务与管理成本等）和利润。","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2006-A,2006,A,CUMCM-2006-A-Q2,分析；优化；给出,"[""decision_plan"", ""evidence_based_recommendations""]","[""decision"", ""optimization""]",fully_supported,[]
+CUMCM-2006-A,2006,A,CUMCM-2006-A-Q3,"附件4：各课程计划申请或实际获得的书号数列表（6年）；
+附件5：9个分社人力资源细目。","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2006-B,2006,B,CUMCM-2006-B-Q1,预测,"[""future_predictions""]","[""forecasting""]",fully_supported,[]
+CUMCM-2006-B,2006,B,CUMCM-2006-B-Q2,评价,"[""future_predictions"", ""scores_and_interpretation""]","[""comprehensive_evaluation"", ""forecasting""]",fully_supported,[]
+CUMCM-2006-B,2006,B,CUMCM-2006-B-Q3,评价,"[""future_predictions"", ""scores_and_interpretation""]","[""forecasting""]",fully_supported,[]
+CUMCM-2007-A,2007,A,CUMCM-2007-A-Q1,预测,"[""future_predictions""]","[""forecasting""]",fully_supported,[]
+CUMCM-2007-A,2007,A,CUMCM-2007-A-Q2,分析,"[""future_predictions""]","[""forecasting"", ""multi_stage_hybrid""]",fully_supported,[]
+CUMCM-2007-A,2007,A,CUMCM-2007-A-Q3,建立,"[""future_predictions"", ""model_definition_and_results""]","[""forecasting""]",fully_supported,"[""CUMCM-2007-A-Q2""]"
+CUMCM-2007-A,2007,A,CUMCM-2007-A-Q4,附录2 人口数据（《中国人口统计年鉴》中的部分数据）及其说明,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2007-B,2007,B,CUMCM-2007-B-Q1,给出；评价,"[""scores_and_interpretation"", ""model_definition_and_results""]","[""routing""]",fully_supported,[]
+CUMCM-2007-B,2007,B,CUMCM-2007-B-Q2,给出,"[""parameter_estimates"", ""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2008-A,2008,A,CUMCM-2008-A-Q1,"（请先阅读“全国大学生数学建模竞赛论文格式规范”）
+A题 数码相机定位","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2008-A,2008,A,CUMCM-2008-A-Q2,确定；设计,"[""question_specific_quantitative_or_explanatory_output""]","[""parameter_estimation""]",fully_supported,[]
+CUMCM-2008-A,2008,A,CUMCM-2008-A-Q3,建立,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2008-A,2008,A,CUMCM-2008-A-Q4,给出,"[""computed_quantities""]","[""image_processing""]",unsupported,[]
+CUMCM-2008-A,2008,A,CUMCM-2008-A-Q5,设计,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2008-A,2008,A,CUMCM-2008-A-Q6,建立,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2008-B,2008,B,CUMCM-2008-B-Q1,"（请先阅读“全国大学生数学建模竞赛论文格式规范”）
+B题 高等教育学费标准探讨
+高等教育事关高素质人才培养、国家创新能力增强、和谐社会建设的大局，因此受到党和政府及社会各方面的高度重视和广泛关注。培养质量是高等教育的一个核心指标，不同的学科、专业在设定不同的培养目标后，其质量需要有相应的经费保障。高等教育属于非义务教育，其经费在世界各国都由政府财政拨款、学校自筹、社会捐赠和学费收入等几部分组成。对","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2008-B,2008,B,CUMCM-2008-B-Q2,学费问题涉及到每一个大学生及其家庭，是一个敏感而又复杂的问题：过高的学费会使很多学生无力支付，过低的学费又使学校财力不足而无法保证质量。学费问题近来在各种媒体上引起了热烈的讨论。,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2008-B,2008,B,CUMCM-2008-B-Q3,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2008-B,2008,B,CUMCM-2008-B-Q4,分析,"[""evidence_based_recommendations""]","[""decision""]",fully_supported,"[""CUMCM-2008-B-Q3""]"
+CUMCM-2009-A,2009,A,CUMCM-2009-A-Q1,1. 设车辆单个前轮的滚动半径为0.286 m，制动时承受的载荷为6230 N，求等效的转动惯量。,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2009-A,2009,A,CUMCM-2009-A-Q2,"2. 飞轮组由3个外直径1 m、内直径0.2 m的环形钢制飞轮组成，厚度分别为0.0392 m、0.0784 m、0.1568 m，钢材密度为7810 kg/m3，基础惯量为10 kg·m2，问可以组成哪些机械惯量？设电动机能补偿的能量相应的惯量的范围为 [-30, 30] kg·m2，对于问题1中得到的等效的转动惯量，需要用电动机补偿多大的惯量？","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,"[""CUMCM-2009-A-Q1""]"
+CUMCM-2009-A,2009,A,CUMCM-2009-A-Q3,建立；计算,"[""computed_quantities"", ""model_definition_and_results""]",[],partially_supported,"[""CUMCM-2009-A-Q1"", ""CUMCM-2009-A-Q2""]"
+CUMCM-2009-A,2009,A,CUMCM-2009-A-Q4,设计；评价,"[""scores_and_interpretation""]",[],partially_supported,[]
+CUMCM-2009-A,2009,A,CUMCM-2009-A-Q5,给出,"[""scores_and_interpretation"", ""computed_quantities"", ""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2009-A,2009,A,CUMCM-2009-A-Q6,给出,"[""scores_and_interpretation"", ""computed_quantities""]",[],partially_supported,[]
+CUMCM-2009-B,2009,B,CUMCM-2009-B-Q1,分析,"[""scores_and_interpretation"", ""model_definition_and_results""]","[""comprehensive_evaluation""]",fully_supported,[]
+CUMCM-2009-B,2009,B,CUMCM-2009-B-Q2,建立；评价,"[""scores_and_interpretation"", ""model_definition_and_results""]",[],partially_supported,"[""CUMCM-2009-B-Q1""]"
+CUMCM-2009-B,2009,B,CUMCM-2009-B-Q3,问题三：作为病人，自然希望尽早知道自己大约何时能住院。能否根据当时住院病人及等待住院病人的统计情况，在病人门诊时即告知其大致入住时间区间。,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2009-B,2009,B,CUMCM-2009-B-Q4,问题四：若该住院部周六、周日不安排手术，请你们重新回答问题二，医院的手术时间安排是否应作出相应调整?,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,"[""CUMCM-2009-B-Q2""]"
+CUMCM-2009-B,2009,B,CUMCM-2009-B-Q5,建立,"[""decision_plan"", ""evidence_based_recommendations"", ""model_definition_and_results""]","[""decision""]",fully_supported,[]
+CUMCM-2010-A,2010,A,CUMCM-2010-A-Q1,建立,"[""model_definition_and_results""]","[""parameter_estimation""]",fully_supported,[]
+CUMCM-2010-A,2010,A,CUMCM-2010-A-Q2,建立；分析,"[""parameter_estimates"", ""model_definition_and_results""]","[""parameter_estimation"", ""multi_stage_hybrid"", ""reliability""]",partially_supported,[]
+CUMCM-2010-B,2010,B,CUMCM-2010-B-Q1,"（请先阅读“全国大学生数学建模竞赛论文格式规范”）
+B题 2010年上海世博会影响力的定量评估","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2010-B,2010,B,CUMCM-2010-B-Q2,建立,"[""model_definition_and_results""]","[""forecasting""]",fully_supported,[]
+CUMCM-2011-A,2011,A,CUMCM-2011-A-Q1,给出,"[""question_specific_quantitative_or_explanatory_output""]","[""spatial_analysis"", ""descriptive_statistics""]",unsupported,[]
+CUMCM-2011-A,2011,A,CUMCM-2011-A-Q2,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2011-A,2011,A,CUMCM-2011-A-Q3,分析,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2011-A,2011,A,CUMCM-2011-A-Q4,分析,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2011-B,2011,B,CUMCM-2011-B-Q1,给出；确定,"[""decision_plan""]","[""scheduling""]",fully_supported,[]
+CUMCM-2011-B,2011,B,CUMCM-2011-B-Q2,分析；给出,"[""decision_plan""]","[""graph_theory"", ""scheduling""]",fully_supported,[]
+CUMCM-2012-A,2012,A,CUMCM-2012-A-Q1,分析,"[""scores_and_interpretation""]","[""statistical_inference""]",fully_supported,[]
+CUMCM-2012-A,2012,A,CUMCM-2012-A-Q2,2. 根据酿酒葡萄的理化指标和葡萄酒的质量对这些酿酒葡萄进行分级。,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2012-A,2012,A,CUMCM-2012-A-Q3,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2012-A,2012,A,CUMCM-2012-A-Q4,分析,"[""scores_and_interpretation""]",[],partially_supported,[]
+CUMCM-2012-B,2012,B,CUMCM-2012-B-Q1,问题1：请根据山西省大同市的气象数据，仅考虑贴附安装方式，选定光伏电池组件，对小屋（见附件2）的部分外表面进行铺设，并根据电池组件分组数量和容量，选配相应的逆变器的容量和数量。,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2012-B,2012,B,CUMCM-2012-B-Q2,问题2：电池板的朝向与倾角均会影响到光伏电池的工作效率，请选择架空方式安装光伏电池，重新考虑问题1。,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,"[""CUMCM-2012-B-Q1""]"
+CUMCM-2012-B,2012,B,CUMCM-2012-B-Q3,给出；设计,"[""parameter_estimates"", ""computed_quantities""]","[""optimization""]",fully_supported,"[""CUMCM-2012-B-Q2""]"
+CUMCM-2013-A,2013,A,CUMCM-2013-A-Q1,设计,"[""decision_plan""]","[""queueing"", ""spatial_analysis""]",unsupported,[]
+CUMCM-2013-A,2013,A,CUMCM-2013-A-Q2,"视频1（附件1）和视频2（附件2）中的两个交通事故处于同一路段的同一横断面，且完全占用两条车道。请研究以下问题：
+根据视频1（附件1），描述视频中交通事故发生至撤离期间,事故所处横断面实际通行能力的变化过程。","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2013-A,2013,A,CUMCM-2013-A-Q3,分析,"[""model_definition_and_results""]","[""queueing""]",partially_supported,"[""CUMCM-2013-A-Q1""]"
+CUMCM-2013-A,2013,A,CUMCM-2013-A-Q4,"假如视频1（附件1）中的交通事故所处横断面距离上游路口变为140米，路段下游方向需求不变，路段上游车流量为1500pcu/h,事故发生时车辆初始排队长度为零，且事故持续不撤离。请估算，从事故发生开始，经过多长时间，车辆排队长度将到达上游路口。
+附件1：视频1
+附件2：视频2
+附件3：视频1中交通事故位置示意图
+附件4：上游路口交通组织方案图
+附件5：上游路口信号配时方案图
+注：只考虑四轮及以上机动","[""decision_plan""]","[""queueing"", ""signal_processing""]",unsupported,[]
+CUMCM-2013-B,2013,B,CUMCM-2013-B-Q1,建立,"[""model_definition_and_results""]","[""graph_theory""]",fully_supported,[]
+CUMCM-2013-B,2013,B,CUMCM-2013-B-Q2,设计,"[""model_definition_and_results""]","[""graph_theory""]",fully_supported,[]
+CUMCM-2013-B,2013,B,CUMCM-2013-B-Q3,给出；设计；确定,"[""model_definition_and_results""]",[],partially_supported,"[""CUMCM-2013-B-Q2""]"
+CUMCM-2014-A,2014,A,CUMCM-2014-A-Q1,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2014-A,2014,A,CUMCM-2014-A-Q2,确定,"[""question_specific_quantitative_or_explanatory_output""]","[""control"", ""optimization""]",unsupported,[]
+CUMCM-2014-A,2014,A,CUMCM-2014-A-Q3,设计,"[""question_specific_quantitative_or_explanatory_output""]","[""control""]",unsupported,[]
+CUMCM-2014-B,2014,B,CUMCM-2014-B-Q1,建立,"[""parameter_estimates"", ""model_definition_and_results""]","[""multi_stage_hybrid""]",fully_supported,[]
+CUMCM-2014-B,2014,B,CUMCM-2014-B-Q2,设计；确定,"[""parameter_estimates""]","[""optimization""]",fully_supported,[]
+CUMCM-2014-B,2014,B,CUMCM-2014-B-Q3,设计；给出,"[""parameter_estimates"", ""model_definition_and_results""]","[""optimization""]",fully_supported,[]
+CUMCM-2015-A,2015,A,CUMCM-2015-A-Q1,建立,"[""parameter_estimates"", ""model_definition_and_results""]","[""integer_programming""]",fully_supported,[]
+CUMCM-2015-A,2015,A,CUMCM-2015-A-Q2,建立；给出,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2015-A,2015,A,CUMCM-2015-A-Q3,建立；给出,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2015-A,2015,A,CUMCM-2015-A-Q4,估计；建立；确定,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2015-B,2015,B,CUMCM-2015-B-Q1,建立,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2015-B,2015,B,CUMCM-2015-B-Q2,分析,"[""decision_plan""]",[],partially_supported,[]
+CUMCM-2015-B,2015,B,CUMCM-2015-B-Q3,设计,"[""decision_plan""]",[],partially_supported,[]
+CUMCM-2016-A,2016,A,CUMCM-2016-A-Q1,计算,"[""computed_quantities""]","[""graph_theory"", ""spatial_analysis""]",unsupported,[]
+CUMCM-2016-A,2016,A,CUMCM-2016-A-Q2,计算,"[""computed_quantities""]","[""spatial_analysis""]",unsupported,"[""CUMCM-2016-A-Q1""]"
+CUMCM-2016-A,2016,A,CUMCM-2016-A-Q3,给出；计算,"[""parameter_estimates"", ""computed_quantities""]","[""spatial_analysis""]",unsupported,[]
+CUMCM-2016-B,2016,B,CUMCM-2016-B-Q1,评价,"[""scores_and_interpretation""]","[""comprehensive_evaluation""]",fully_supported,[]
+CUMCM-2016-B,2016,B,CUMCM-2016-B-Q2,建立,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2016-B,2016,B,CUMCM-2016-B-Q3,建立,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2016-B,2016,B,CUMCM-2016-B-Q4,4. 根据你们的研究结果，从交通通行的角度，向城市规划和交通管理部门提出你们关于小区开放的合理化建议。,"[""evidence_based_recommendations""]","[""decision""]",fully_supported,"[""CUMCM-2016-B-Q3""]"
+CUMCM-2017-A,2017,A,CUMCM-2017-A-Q1,确定,"[""question_specific_quantitative_or_explanatory_output""]","[""parameter_estimation""]",fully_supported,[]
+CUMCM-2017-A,2017,A,CUMCM-2017-A-Q2,确定；给出,"[""parameter_estimates""]","[""parameter_estimation""]",fully_supported,"[""CUMCM-2017-A-Q1""]"
+CUMCM-2017-A,2017,A,CUMCM-2017-A-Q3,给出,"[""parameter_estimates""]","[""parameter_estimation""]",fully_supported,"[""CUMCM-2017-A-Q2""]"
+CUMCM-2017-A,2017,A,CUMCM-2017-A-Q4,分析；设计,"[""parameter_estimates"", ""model_definition_and_results""]","[""parameter_estimation"", ""multi_stage_hybrid""]",fully_supported,"[""CUMCM-2017-A-Q3""]"
+CUMCM-2017-B,2017,B,CUMCM-2017-B-Q1,"（请先阅读“全国大学生数学建模竞赛论文格式规范”）
+B题 “拍照赚钱”的任务定价
+“拍照赚钱”是移动互联网下的一种自助式服务模式。用户下载APP，注册成为APP的会员，然后从APP上领取需要拍照的任务（比如上超市去检查某种商品的上架情况），赚取APP对任务所标定的酬金。这种基于移动互联网的自助式劳务众包平台，为企业提供各种商业检查和信息搜集，相比传统的市场调查方式可以大大节省调查成本，而且有效地保","[""question_specific_quantitative_or_explanatory_output""]","[""parameter_estimation"", ""time_series""]",fully_supported,[]
+CUMCM-2017-B,2017,B,CUMCM-2017-B-Q2,给出；分析；设计,"[""decision_plan""]",[],partially_supported,[]
+CUMCM-2017-B,2017,B,CUMCM-2017-B-Q3,实际情况下，多个任务可能因为位置比较集中，导致用户会争相选择，一种考虑是将这些任务联合在一起打包发布。在这种考虑下，如何修改前面的定价模型，对最终的任务完成情况又有什么影响？,"[""model_definition_and_results""]",[],partially_supported,"[""CUMCM-2017-B-Q2""]"
+CUMCM-2017-B,2017,B,CUMCM-2017-B-Q4,给出,"[""decision_plan"", ""scores_and_interpretation""]",[],partially_supported,[]
+CUMCM-2018-A,2018,A,CUMCM-2018-A-Q1,确定,"[""question_specific_quantitative_or_explanatory_output""]","[""optimization""]",fully_supported,[]
+CUMCM-2018-A,2018,A,CUMCM-2018-A-Q2,确定,"[""parameter_estimates""]","[""optimization""]",fully_supported,[]
+CUMCM-2018-B,2018,B,CUMCM-2018-B-Q1,"1．系统的场景及实物图说明
+在附图1中，中间设备是自带清洗槽和机械手的轨道式自动引导车RGV，清洗槽每次只能清洗1个物料，机械手臂前端有2个手爪，通过旋转可以先后各抓取1个物料，完成上下料作业。两边排列的是CNC，每台CNC前方各安装有一段物料传送带。右侧为上料传送带，负责为CNC输送生料（未加工的物料）；左边为下料传送带，负责将成料（加工并清洗完成的物料）送出系统。其他为保证系统正常运行的辅助设","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2018-B,2018,B,CUMCM-2018-B-Q2,"2．系统的构成及说明
+智能加工系统由8台CNC、1台带机械手和清洗槽的RGV、1条RGV直线轨道、1条上料传送带和1条下料传送带等附属设备构成。
+（1）CNC：在上料传送带和下料传送带的两侧各安装4台CNC，等距排列，每台CNC同一时间只能安装1种刀具加工1个物料。
+如果物料的加工过程需要两道工序，则需要有不同的CNC安装不同的刀具分别加工完成，在加工过程中不能更换刀具。第一和第二道工序需要在不同","[""question_specific_quantitative_or_explanatory_output""]","[""scheduling"", ""signal_processing""]",unsupported,[]
+CUMCM-2018-B,2018,B,CUMCM-2018-B-Q3,确定,"[""question_specific_quantitative_or_explanatory_output""]","[""signal_processing""]",unsupported,[]
+CUMCM-2018-B,2018,B,CUMCM-2018-B-Q4,"（5）RGV在完成一项作业任务后，立即判别执行下一个作业指令。此时，如果没有接到其他的作业指令，则RGV就在原地等待直到下一个作业指令。
+某CNC完成一个物料的加工作业任务后，即刻向RGV发出需求信号。如果RGV没能即刻到达为其上下料，该CNC就会出现等待。
+（6）系统周而复始地重复（3）至（5），直到系统停止作业，RGV回到初始位置。","[""question_specific_quantitative_or_explanatory_output""]","[""classification"", ""signal_processing""]",unsupported,[]
+CUMCM-2019-A,2019,A,CUMCM-2019-A-Q1,"问题 1. 某型号高压油管的内腔长度为 500mm，内直径为 10mm，供油入口
+A 处小孔的直径为 1.4mm， 通过单向阀开关控制供油时间的长短， 单向阀每打开
+一次后就要关闭 10ms。喷油器每秒工作 10 次，每次工作时喷油时间为 2.4ms，
+喷油器工作时从喷油嘴 B 处向外喷油的速率如图 2 所示。高压油泵在入口 A 处
+提供的压力恒为 160 MPa，高压油管内的初始压力为 100 ","[""question_specific_quantitative_or_explanatory_output""]","[""optimization""]",fully_supported,[]
+CUMCM-2019-A,2019,A,CUMCM-2019-A-Q2,给出；确定,"[""question_specific_quantitative_or_explanatory_output""]","[""time_series""]",fully_supported,"[""CUMCM-2019-A-Q1""]"
+CUMCM-2019-A,2019,A,CUMCM-2019-A-Q3,给出,"[""decision_plan""]",[],partially_supported,"[""CUMCM-2019-A-Q2""]"
+CUMCM-2019-B,2019,B,CUMCM-2019-B-Q1,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2019-B,2019,B,CUMCM-2019-B-Q2,建立；给出,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2019-B,2019,B,CUMCM-2019-B-Q3,给出,"[""model_definition_and_results""]",[],partially_supported,"[""CUMCM-2019-B-Q1"", ""CUMCM-2019-B-Q2""]"
+CUMCM-2019-B,2019,B,CUMCM-2019-B-Q4,给出,"[""parameter_estimates""]",[],partially_supported,[]
+CUMCM-2020-A,2020,A,CUMCM-2020-A-Q1,建立；给出,"[""model_definition_and_results""]","[""spatial_analysis""]",unsupported,[]
+CUMCM-2020-A,2020,A,CUMCM-2020-A-Q2,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2020-A,2020,A,CUMCM-2020-A-Q3,确定,"[""question_specific_quantitative_or_explanatory_output""]","[""optimization"", ""spatial_analysis""]",unsupported,[]
+CUMCM-2020-A,2020,A,CUMCM-2020-A-Q4,给出,"[""question_specific_quantitative_or_explanatory_output""]","[""multi_stage_hybrid"", ""optimization""]",fully_supported,"[""CUMCM-2020-A-Q3""]"
+CUMCM-2020-B,2020,B,CUMCM-2020-B-Q1,（7）玩家在矿山停留时，可通过挖矿获得资金，挖矿一天获得的资金量称为基础收益。如果挖矿，消耗的资源数量为基础消耗量的倍；如果不挖矿，消耗的资源数量为基础消耗量。到达矿山当天不能挖矿。沙暴日也可挖矿。,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2020-B,2020,B,CUMCM-2020-B-Q2,建立；给出；确定,"[""decision_plan"", ""model_definition_and_results""]","[""spatial_analysis"", ""optimization""]",unsupported,[]
+CUMCM-2021-A,2021,A,CUMCM-2021-A-Q1,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2021-A,2021,A,CUMCM-2021-A-Q2,确定；建立,"[""model_definition_and_results""]","[""graph_theory""]",fully_supported,[]
+CUMCM-2021-A,2021,A,CUMCM-2021-A-Q3,计算；给出,"[""decision_plan"", ""parameter_estimates"", ""computed_quantities""]","[""graph_theory"", ""signal_processing"", ""physical_modeling"", ""spatial_analysis"", ""multi_stage_hybrid""]",unsupported,[]
+CUMCM-2021-B,2021,B,CUMCM-2021-B-Q1,分析,"[""question_specific_quantitative_or_explanatory_output""]","[""optimization""]",fully_supported,[]
+CUMCM-2021-B,2021,B,CUMCM-2021-B-Q2,设计；解释,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2022-A,2022,A,CUMCM-2022-A-Q1,建立；计算；给出,"[""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]","[""time_series""]",fully_supported,[]
+CUMCM-2022-A,2022,A,CUMCM-2022-A-Q2,建立；计算,"[""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]","[""optimization""]",fully_supported,[]
+CUMCM-2022-A,2022,A,CUMCM-2022-A-Q3,建立；计算；给出,"[""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]","[""time_series""]",fully_supported,[]
+CUMCM-2022-A,2022,A,CUMCM-2022-A-Q4,建立；计算,"[""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]","[""optimization"", ""physical_modeling""]",fully_supported,[]
+CUMCM-2022-B,2022,B,CUMCM-2022-B-Q1,建立；给出,"[""decision_plan"", ""model_definition_and_results""]","[""signal_processing"", ""descriptive_statistics""]",unsupported,[]
+CUMCM-2022-B,2022,B,CUMCM-2022-B-Q2,设计,"[""decision_plan""]",[],partially_supported,[]
+CUMCM-2023-A,2023,A,CUMCM-2023-A-Q1,计算,"[""computed_quantities""]",[],partially_supported,[]
+CUMCM-2023-A,2023,A,CUMCM-2023-A-Q2,设计,"[""parameter_estimates""]",[],partially_supported,[]
+CUMCM-2023-A,2023,A,CUMCM-2023-A-Q3,设计；计算；分析,"[""parameter_estimates"", ""computed_quantities""]","[""monte_carlo"", ""parameter_estimation""]",partially_supported,"[""CUMCM-2023-A-Q2""]"
+CUMCM-2023-B,2023,B,CUMCM-2023-B-Q1,建立；计算,"[""computed_quantities"", ""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2023-B,2023,B,CUMCM-2023-B-Q2,建立；计算,"[""computed_quantities"", ""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2023-B,2023,B,CUMCM-2023-B-Q3,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2023-B,2023,B,CUMCM-2023-B-Q4,设计,"[""computed_quantities""]","[""optimization"", ""spatial_analysis""]",unsupported,[]
+CUMCM-2024-A,2024,A,CUMCM-2024-A-Q1,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2024-A,2024,A,CUMCM-2024-A-Q2,确定；给出,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,"[""CUMCM-2024-A-Q1""]"
+CUMCM-2024-A,2024,A,CUMCM-2024-A-Q3,确定,"[""question_specific_quantitative_or_explanatory_output""]","[""spatial_analysis""]",unsupported,[]
+CUMCM-2024-A,2024,A,CUMCM-2024-A-Q4,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,"[""CUMCM-2024-A-Q3""]"
+CUMCM-2024-A,2024,A,CUMCM-2024-A-Q5,确定,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,"[""CUMCM-2024-A-Q4""]"
+CUMCM-2024-B,2024,B,CUMCM-2024-B-Q1,设计；给出,"[""decision_plan""]","[""optimization""]",fully_supported,[]
+CUMCM-2024-B,2024,B,CUMCM-2024-B-Q2,给出,"[""decision_plan""]","[""decision""]",fully_supported,[]
+CUMCM-2024-B,2024,B,CUMCM-2024-B-Q3,给出,"[""decision_plan""]","[""decision"", ""scheduling""]",fully_supported,"[""CUMCM-2024-B-Q2""]"
+CUMCM-2024-B,2024,B,CUMCM-2024-B-Q4,"问题 4 假设问题 2 和问题 3 中零配件、 半成品和成品的次品率均是通过抽样检测方法
+（例如，你在问题 1 中使用的方法）得到的，请重新完成问题 2 和问题 3。
+附录 说明
+(1) 半成品、成品的次品率是将正品零配件（或者半成品）装配后的产品次品率；
+(2) 不合格成品中的调换损失是指除调换次品之外的损失 （如： 物流成本、企业信誉等） 。
+(3) 购买单价、 检测成本、 装配成本、 市场售","[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,"[""CUMCM-2024-B-Q1"", ""CUMCM-2024-B-Q2"", ""CUMCM-2024-B-Q3""]"
+CUMCM-2025-A,2025,A,CUMCM-2025-A-Q1,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2025-A,2025,A,CUMCM-2025-A-Q2,确定,"[""question_specific_quantitative_or_explanatory_output""]","[""optimization""]",fully_supported,[]
+CUMCM-2025-A,2025,A,CUMCM-2025-A-Q3,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2025-A,2025,A,CUMCM-2025-A-Q4,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2025-A,2025,A,CUMCM-2025-A-Q5,给出,"[""question_specific_quantitative_or_explanatory_output""]",[],partially_supported,[]
+CUMCM-2025-B,2025,B,CUMCM-2025-B-Q1,建立,"[""model_definition_and_results""]",[],partially_supported,[]
+CUMCM-2025-B,2025,B,CUMCM-2025-B-Q2,设计；给出,"[""computed_quantities"", ""model_definition_and_results""]","[""reliability""]",partially_supported,"[""CUMCM-2025-B-Q1""]"
+CUMCM-2025-B,2025,B,CUMCM-2025-B-Q3,计算；分析；给出,"[""computed_quantities"", ""model_definition_and_results""]",[],partially_supported,"[""CUMCM-2025-B-Q2""]"

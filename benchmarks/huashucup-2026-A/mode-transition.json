@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-08-10T00:00:00+08:00",
+  "project_activity": "SKILL_DEVELOPMENT_POSTMORTEM",
+  "execution_profile": "RESEARCH_MODE",
+  "benchmark_kind": "FAILURE_DRIVEN_REGRESSION",
+  "flags": {
+    "HUASHU_COMPETITION_SOLVING": "CLOSED",
+    "FINAL_ANSWER_PURSUIT": false,
+    "PAPER_POLISHING": false,
+    "FULL_Q2_Q4_RECOMPUTE": false,
+    "FAILURE_DRIVEN_BENCHMARK": true,
+    "SKILL_DEVELOPMENT": true
+  },
+  "scope": "Generic semantic-contract, invalidation, evidence and competition-gate development only"
+}

@@ -1,0 +1,10 @@
+﻿status,capability_gap,problem_count,examples
+unsupported,spatial_analysis,14,"[""CUMCM-1999-B"", ""CUMCM-2004-A"", ""CUMCM-2004-B"", ""CUMCM-2011-A"", ""CUMCM-2012-B"", ""CUMCM-2013-A"", ""CUMCM-2014-A"", ""CUMCM-2016-A""]"
+partial,classification,5,"[""CUMCM-2000-A"", ""CUMCM-2005-A"", ""CUMCM-2010-A"", ""CUMCM-2012-A"", ""CUMCM-2018-B""]"
+unsupported,signal_processing,5,"[""CUMCM-2013-A"", ""CUMCM-2018-B"", ""CUMCM-2021-A"", ""CUMCM-2022-B"", ""CUMCM-2023-B""]"
+unsupported,control,3,"[""CUMCM-2009-A"", ""CUMCM-2014-A"", ""CUMCM-2023-A""]"
+partial,queueing,2,"[""CUMCM-2009-B"", ""CUMCM-2013-A""]"
+partial,reliability,2,"[""CUMCM-2010-A"", ""CUMCM-2025-B""]"
+unsupported,image_processing,1,"[""CUMCM-2008-A""]"
+partial,mechanistic_model,1,"[""CUMCM-2020-A""]"
+partial,monte_carlo,1,"[""CUMCM-2023-A""]"

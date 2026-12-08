@@ -1,0 +1,82 @@
+{
+  "case_id": "CUMCM-2015-A-Q2-root-geometry",
+  "case_cleanliness": "PARTIAL",
+  "source_problem": "CUMCM-2015-A",
+  "source_title": "太阳影子定位",
+  "source_question": "Q2",
+  "source_authority": [
+    {
+      "path": "knowledge/cumcm-history/problems/2015/A/evidence-map.json",
+      "sha256": "fa87c9a23abbef8ff65b1df6093c08c177a0bfa717b769cc6cc2ee6b3500702c",
+      "role": "official-statement extraction"
+    },
+    {
+      "path": "knowledge/cumcm-history/attachments/ATT-eb8ba8679a9d4c69/profile.json",
+      "sha256": "afd59ffb95096dfce0d4cde7faed7714a6cfe001cfecc911888eb75b505ab6a8",
+      "role": "official Attachment 1 workbook profile"
+    }
+  ],
+  "facts": {
+    "measurement_date": {
+      "value": "2015-04-18",
+      "status": "FACT",
+      "unit": "calendar date",
+      "source_location": "Attachment 1 worksheet heading"
+    },
+    "time_standard": {
+      "value": "Beijing time",
+      "status": "FACT",
+      "unit": "UTC+8",
+      "source_location": "Attachment 1 time column"
+    },
+    "coordinate_contract": {
+      "value": "rod foot is the origin; ground is the xy plane; rod is vertical",
+      "status": "FACT",
+      "unit": "geometry",
+      "source_location": "Attachment 1 worksheet heading"
+    },
+    "task": {
+      "value": "infer one or more possible locations from fixed-rod shadow-tip coordinates",
+      "status": "FACT",
+      "unit": "problem output",
+      "source_location": "evidence-map Q2"
+    },
+    "beijing_standard_meridian": {
+      "value": 120.0,
+      "status": "ASSUMPTION",
+      "unit": "degree east",
+      "reason": "standard UTC+8 solar-time conversion"
+    },
+    "solar_declination_model": {
+      "value": "delta = 23.45 deg * sin(2*pi*(284+n)/365)",
+      "status": "ASSUMPTION",
+      "unit": "degree",
+      "reason": "transparent low-order astronomical baseline; no ephemeris dependency"
+    },
+    "equation_of_time_model": {
+      "value": "9.87*sin(2B)-7.53*cos(B)-1.5*sin(B), B=2*pi*(n-81)/364",
+      "status": "ASSUMPTION",
+      "unit": "minute",
+      "reason": "transparent solar-time correction"
+    }
+  },
+  "observations": [
+    {"time": "14:42:00", "x_m": 1.0365, "y_m": 0.4973},
+    {"time": "14:45:00", "x_m": 1.0699, "y_m": 0.5029},
+    {"time": "14:48:00", "x_m": 1.1038, "y_m": 0.5085},
+    {"time": "14:51:00", "x_m": 1.1383, "y_m": 0.5142},
+    {"time": "15:30:00", "x_m": 1.6438, "y_m": 0.5892},
+    {"time": "15:33:00", "x_m": 1.6882, "y_m": 0.5952},
+    {"time": "15:36:00", "x_m": 1.7337, "y_m": 0.6013},
+    {"time": "15:39:00", "x_m": 1.7801, "y_m": 0.6074},
+    {"time": "15:42:00", "x_m": 1.8277, "y_m": 0.6135}
+  ],
+  "model_domain": {
+    "latitude_deg": [-60.0, 60.0],
+    "longitude_deg_east": [70.0, 140.0],
+    "rod_height_m": [0.2, 10.0],
+    "axis_rotation_rad": [-3.141592653589793, 3.141592653589793]
+  },
+  "closure_observation_indices": [0, 8],
+  "validation_observation_indices": [1, 2, 3, 4, 5, 6, 7]
+}

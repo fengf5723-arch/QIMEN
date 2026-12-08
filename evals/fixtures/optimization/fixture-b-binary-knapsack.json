@@ -1,0 +1,149 @@
+{
+  "task": {
+    "question_id": "Q2",
+    "type": "knapsack",
+    "objective_sense": "maximize",
+    "name": "synthetic_binary_knapsack"
+  },
+  "data": {
+    "files": [],
+    "parameters": {
+      "synthetic": true,
+      "fixture_seed": 20260726,
+      "decision_maker": "synthetic test planner",
+      "decision_scope": "engineering workflow verification only"
+    },
+    "units": {
+      "quantity": "synthetic unit",
+      "objective": "synthetic score"
+    }
+  },
+  "variables": [
+    {
+      "name": "select_1",
+      "symbol": "select_1",
+      "index": null,
+      "type": "binary",
+      "lower_bound": 0,
+      "upper_bound": 1,
+      "unit": "quantity",
+      "meaning": "select item 1",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "select_2",
+      "symbol": "select_2",
+      "index": null,
+      "type": "binary",
+      "lower_bound": 0,
+      "upper_bound": 1,
+      "unit": "quantity",
+      "meaning": "select item 2",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "select_3",
+      "symbol": "select_3",
+      "index": null,
+      "type": "binary",
+      "lower_bound": 0,
+      "upper_bound": 1,
+      "unit": "quantity",
+      "meaning": "select item 3",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    },
+    {
+      "name": "select_4",
+      "symbol": "select_4",
+      "index": null,
+      "type": "binary",
+      "lower_bound": 0,
+      "upper_bound": 1,
+      "unit": "quantity",
+      "meaning": "select item 4",
+      "include_in_paper": true,
+      "source": "deterministic synthetic fixture"
+    }
+  ],
+  "objectives": [
+    {
+      "name": "total_value",
+      "sense": "maximize",
+      "weight": 1.0,
+      "unit": "synthetic value",
+      "source": "deterministic synthetic fixture",
+      "coefficients": {
+        "select_1": 10.0,
+        "select_2": 7.0,
+        "select_3": 12.0,
+        "select_4": 8.0
+      }
+    }
+  ],
+  "constraints": {
+    "groups": [
+      {
+        "name": "capacity",
+        "type": "less_equal",
+        "hard": true,
+        "rhs": 10.0,
+        "unit": "weight unit",
+        "meaning": "synthetic knapsack capacity",
+        "source": "deterministic synthetic fixture",
+        "coefficients": {
+          "select_1": 4.0,
+          "select_2": 3.0,
+          "select_3": 6.0,
+          "select_4": 5.0
+        }
+      }
+    ]
+  },
+  "solver": {
+    "preferred": "scipy_milp",
+    "time_limit_seconds": 30.0,
+    "mip_gap": 0.0,
+    "threads": null,
+    "allow_fallback": true,
+    "allow_commercial": false,
+    "enumeration_limit": 200000
+  },
+  "baseline": {
+    "enabled": true,
+    "method": "explicit",
+    "random_seed": 20260726,
+    "iterations": 1000,
+    "values": {
+      "select_1": 0.0,
+      "select_2": 0.0,
+      "select_3": 0.0,
+      "select_4": 0.0
+    }
+  },
+  "analysis": {
+    "sensitivity": [
+      {
+        "kind": "constraint_rhs",
+        "name": "capacity",
+        "values": [
+          9.0,
+          10.0,
+          11.0
+        ]
+      }
+    ],
+    "scenarios": [],
+    "multiobjective": false
+  },
+  "output": {
+    "save_solution": true,
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "after": {
+    "baselines": [
+      "现行方案复算",
+      "首个可行解",
+      "贪心规则",
+      "量纲一致的简化机理",
+      "静态平衡近似"
+    ],
+    "dependency_edges": [
+      {
+        "from": "CUMCM-2020-A-Q3",
+        "to": "CUMCM-2020-A-Q4",
+        "type": "result_dependency"
+      }
+    ],
+    "evidence_excerpts": {
+      "mechanistic_model": [
+        "本题旨在通过机理模型来进行分析研究。"
+      ],
+      "multi_stage_hybrid": [
+        "请结合问题3，进一步给出最优炉温曲线，以及各温区设定的温度及传送带过炉速度，并给出相应的指标值。"
+      ],
+      "optimization": [
+        "请确定在此要求下的最优炉温曲线，以及各温区的设定温度和传送带的过炉速度，并给出相应的面积。",
+        "请结合问题3，进一步给出最优炉温曲线，以及各温区设定的温度及传送带过炉速度，并给出相应的指标值。"
+      ],
+      "spatial_analysis": [
+        "某回焊炉内有11个小温区及炉前区域和炉后区域（如图1），每个小温区长度为30.5 cm，相邻小温区之间有5 cm的间隙，炉前区域和炉后区域长度均为25 cm。",
+        "炉前区域、炉后区域以及小温区之间的间隙不做特殊的温度控制，其温度与相邻温区的温度有关，各温区边界附近的温度也可能受到相邻温区温度的影响。",
+        "在设定各温区的温度和传送带的过炉速度后，可以通过温度传感器测试某些位置上焊接区域中心的温度，称之为炉温曲线（即焊接区域中心温度曲线）。"
+      ]
+    },
+    "models": [
+      "空间插值/空间统计",
+      "可行基线方案",
+      "约束优化",
+      "守恒/受力机理模型",
+      "参数标定"
+    ],
+    "question_ids": [
+      "CUMCM-2020-A-Q1",
+      "CUMCM-2020-A-Q2",
+      "CUMCM-2020-A-Q3",
+      "CUMCM-2020-A-Q4"
+    ],
+    "support": "unsupported",
+    "taxonomy_tags": [
+      "spatial_analysis",
+      "optimization",
+      "mechanistic_model",
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "约束逐项复算",
+      "目标值独立重算",
+      "可行性与敏感性分析",
+      "量纲检查",
+      "守恒/边界条件检查",
+      "参数敏感性"
+    ]
+  },
+  "before": {
+    "baselines": [
+      "generic_mean_or_rule"
+    ],
+    "dependency_edges": [],
+    "evidence_excerpts": {},
+    "models": [
+      "generic_mathematical_model"
+    ],
+    "question_ids": [
+      "CUMCM-2020-A-Q1"
+    ],
+    "support": "partially_supported",
+    "taxonomy_tags": [
+      "multi_stage_hybrid"
+    ],
+    "validation": [
+      "generic_holdout"
+    ]
+  },
+  "scores": {
+    "after": {
+      "baseline_relevance": 1.0,
+      "evidence_traceability": 1.0,
+      "model_candidate_relevance": 1.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 1.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 1.0,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 1.0,
+      "unsupported_capability_precision": 1.0,
+      "validation_plan_coverage": 1.0
+    },
+    "before": {
+      "baseline_relevance": 0.0,
+      "evidence_traceability": 0.0,
+      "model_candidate_relevance": 0.0,
+      "model_piling_rate": 0.0,
+      "question_dependency_accuracy": 0.0,
+      "retrieval_precision": 1.0,
+      "retrieval_recall": 0.25,
+      "task_identification_precision": 1.0,
+      "task_identification_recall": 0.25,
+      "unsupported_capability_precision": 0.0,
+      "validation_plan_coverage": 0.0
+    }
+  }
+}

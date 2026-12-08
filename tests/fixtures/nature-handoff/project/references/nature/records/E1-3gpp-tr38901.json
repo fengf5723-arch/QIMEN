@@ -1,0 +1,22 @@
+{
+  "record_id": "E1-3gpp-tr38901",
+  "record_type": "standard",
+  "citation_id": "3GPP TR 38.901",
+  "canonical_url": "https://www.3gpp.org/ftp/Specs/archive/38_series/38.901/",
+  "retrieved_at": "2026-09-19T00:00:00+00:00",
+  "retrieval_route": "3GPP public archive directory listing (HTTP 200)",
+  "document_downloaded": false,
+  "establishes": [
+    "the identifier exists and is current: releases through 38901-j40.zip, 2026-06-23",
+    "the document family is titled 'Study on channel model for frequencies from 0.5 to 100 GHz', which covers the 2.6 GHz scenario",
+    "the path loss table carries path loss in dB with fc in GHz and d in metres, a shadow-fading standard deviation column and an applicability range column"
+  ],
+  "does_not_establish": [
+    "the numeric coefficients of the UMa NLOS expression",
+    "the shadow-fading standard deviation value",
+    "the numeric applicability range"
+  ],
+  "raw_vs_normalized": "normalized",
+  "raw_source": "references/nature/raw/academic-search-raw.md",
+  "verification_status": "IDENTIFIER_VERIFIED_CONTENT_UNVERIFIED"
+}

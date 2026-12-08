@@ -1,0 +1,27 @@
+{
+  "record_id": "E5-arxiv-2601-04202",
+  "record_type": "preprint",
+  "citation_id": "10.48550/arXiv.2601.04202",
+  "title": "TeleTables: A Benchmark for Large Language Models in Telecom Table Interpretation",
+  "authors": [
+    "Anas Ezzakri",
+    "Nicola Piovesan",
+    "Mohamed Sana",
+    "Antonio De Domenico",
+    "Fadhel Ayed",
+    "Haozhe Zhang"
+  ],
+  "versions": {
+    "v1": "2025-12-05",
+    "v2": "2026-09-04"
+  },
+  "retrieved_at": "2026-09-19T00:00:00+00:00",
+  "retrieval_route": "https://arxiv.org/abs/2601.04202 (HTTP 200), abstract read",
+  "establishes": [
+    "language models perform poorly on 3GPP specifications; no general-purpose model exceeds 41% closed-book accuracy on 3GPP tables, and accuracy degrades with reasoning depth and structural complexity"
+  ],
+  "modelling_consequence": "a constant quoted out of a 3GPP table may not be accepted on authority; it must be re-checked against local data",
+  "raw_vs_normalized": "normalized",
+  "raw_source": "references/nature/raw/academic-search-raw.md",
+  "verification_status": "VERIFIED_METADATA_AND_ABSTRACT"
+}

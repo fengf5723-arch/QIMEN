@@ -1,0 +1,4 @@
+interface:
+  display_name: "传习·学习复盘"
+  short_description: "讲解数学建模原理与模型选择，结合练习和复盘帮助理解验证方法。"
+  default_prompt: "请使用 $qimen-coach 讲解当前建模方法，帮助我理解并复盘。"

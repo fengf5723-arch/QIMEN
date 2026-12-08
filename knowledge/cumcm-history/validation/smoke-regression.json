@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-08-02T15:19:59+00:00",
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "project": "prediction-phase2-smoke",
+      "passed": true,
+      "detail": "prediction-phase2-smoke:81:2f3241fd20f3"
+    },
+    {
+      "project": "optimization-phase3-smoke",
+      "passed": true,
+      "detail": "optimization-phase3-smoke:427:81bf55667f96"
+    },
+    {
+      "project": "evaluation-phase4-smoke",
+      "passed": true,
+      "detail": "evaluation-phase4-smoke:679:e0da4d374f9b"
+    },
+    {
+      "project": "statistics-phase5-smoke",
+      "passed": true,
+      "detail": "statistics-phase5-smoke:299:5a264e2fd983"
+    },
+    {
+      "project": "stabilization-v0.5.1-smoke",
+      "passed": true,
+      "detail": "stabilization-v0.5.1-smoke:318:63ca8ce06f74"
+    },
+    {
+      "project": "phase6-artifact-v2-smoke",
+      "passed": true,
+      "detail": "v2=36, tree=b5d182ebee49"
+    },
+    {
+      "project": "paper-quality-v0.6.0-smoke",
+      "passed": true,
+      "detail": "[OK] Five paper smokes passed; prediction:EXP-Q1-006, optimization:EXP-Q1-008, statistics:EXP-QA-003, nature-unsafe:EXP-Q1-005, missing-author:EXP-Q1-005; tree=14fa545cc78b"
+    }
+  ],
+  "read_only_contract": "validators compare smoke tree hashes before and after"
+}

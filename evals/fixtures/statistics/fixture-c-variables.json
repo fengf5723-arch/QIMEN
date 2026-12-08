@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "synthetic_notice": "基于合成测试数据的工程验证结果。",
+  "variables": [
+    {
+      "name": "sample_id",
+      "display_name": "sample_id",
+      "type": "nominal",
+      "role": "identifier",
+      "unit": null,
+      "source": "deterministic synthetic engineering fixture",
+      "reasonable_range": null,
+      "levels": [],
+      "reference_level": null,
+      "encoding": "none",
+      "missing_strategy": "report",
+      "transformation": "none",
+      "include_in_model": false,
+      "exclusion_reason": "tracking identifier only"
+    },
+    {
+      "name": "x1",
+      "display_name": "x1",
+      "type": "continuous",
+      "role": "predictor",
+      "unit": "synthetic_unit",
+      "source": "deterministic synthetic engineering fixture",
+      "reasonable_range": null,
+      "levels": [],
+      "reference_level": null,
+      "encoding": "numeric",
+      "missing_strategy": "report",
+      "transformation": "none",
+      "include_in_model": true,
+      "exclusion_reason": null
+    },
+    {
+      "name": "x2",
+      "display_name": "x2",
+      "type": "binary",
+      "role": "predictor",
+      "unit": "synthetic_unit",
+      "source": "deterministic synthetic engineering fixture",
+      "reasonable_range": null,
+      "levels": [
+        0,
+        1
+      ],
+      "reference_level": 0,
+      "encoding": "binary",
+      "missing_strategy": "report",
+      "transformation": "none",
+      "include_in_model": true,
+      "exclusion_reason": null
+    },
+    {
+      "name": "x3",
+      "display_name": "x3",
+      "type": "continuous",
+      "role": "predictor",
+      "unit": "synthetic_unit",
+      "source": "deterministic synthetic engineering fixture",
+      "reasonable_range": null,
+      "levels": [],
+      "reference_level": null,
+      "encoding": "numeric",
+      "missing_strategy": "report",
+      "transformation": "none",
+      "include_in_model": true,
+      "exclusion_reason": null
+    },
+    {
+      "name": "outcome",
+      "display_name": "outcome",
+      "type": "binary",
+      "role": "outcome",
+      "unit": "synthetic_unit",
+      "source": "deterministic synthetic engineering fixture",
+      "reasonable_range": null,
+      "levels": [
+        0,
+        1
+      ],
+      "reference_level": 0,
+      "encoding": "binary",
+      "missing_strategy": "report",
+      "transformation": "none",
+      "include_in_model": true,
+      "exclusion_reason": null
+    }
+  ]
+}

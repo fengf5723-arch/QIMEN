@@ -1,0 +1,21 @@
+{
+  "object_ids": ["object-1", "object-2"],
+  "indicator_ids": ["benefit", "cost", "target", "acceptable_range"],
+  "grades": ["excellent", "good", "fair", "poor"],
+  "grade_scores": [100, 80, 60, 40],
+  "source": "Provide a real rubric, membership function, or observed membership matrix.",
+  "relation_matrix": [
+    [
+      [0.50, 0.30, 0.15, 0.05],
+      [0.30, 0.40, 0.20, 0.10],
+      [0.20, 0.35, 0.30, 0.15],
+      [0.45, 0.35, 0.15, 0.05]
+    ],
+    [
+      [0.25, 0.40, 0.25, 0.10],
+      [0.20, 0.35, 0.30, 0.15],
+      [0.35, 0.40, 0.20, 0.05],
+      [0.30, 0.45, 0.20, 0.05]
+    ]
+  ]
+}

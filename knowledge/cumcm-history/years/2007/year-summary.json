@@ -1,0 +1,92 @@
+{
+  "attachment_count": 11,
+  "data_table_count": 3,
+  "missing_materials": [],
+  "official_problem_count": 4,
+  "primary_model_needs": [
+    [
+      "朴素预测基线",
+      1
+    ],
+    [
+      "时间序列或监督学习预测",
+      1
+    ],
+    [
+      "最短路/网络优化",
+      1
+    ],
+    [
+      "由任务约束选择的可解释模型",
+      1
+    ],
+    [
+      "整数规划",
+      1
+    ],
+    [
+      "排队论近似",
+      1
+    ],
+    [
+      "离散事件模拟",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "multi_stage_hybrid",
+      2
+    ],
+    [
+      "forecasting",
+      1
+    ],
+    [
+      "routing",
+      1
+    ],
+    [
+      "integer_programming",
+      1
+    ],
+    [
+      "decision",
+      1
+    ],
+    [
+      "queueing",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "量纲与边界检查",
+      3
+    ],
+    [
+      "极端情景与独立复算",
+      3
+    ],
+    [
+      "按时间顺序留出",
+      1
+    ],
+    [
+      "Rolling-origin回测",
+      1
+    ],
+    [
+      "与朴素基线同起点比较",
+      1
+    ]
+  ],
+  "question_count": 19,
+  "representative_problem": "CUMCM-2007-D",
+  "skill_coverage": {
+    "fully_supported": 2,
+    "partially_supported": 2
+  },
+  "typical_difficulty": "low",
+  "year": "2007"
+}

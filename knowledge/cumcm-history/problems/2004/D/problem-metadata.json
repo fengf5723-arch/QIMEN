@@ -1,0 +1,83 @@
+{
+  "stable_id": "CUMCM-2004-D",
+  "year": "2004",
+  "problem_code": "D",
+  "title": "公务员招聘",
+  "competition_group": "vocational_college",
+  "competition_group_evidence": {
+    "group": "vocational_college",
+    "rule_id": "CUMCM-AB-CD-1999-2009",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1999-2018 年 A/B 为本科组，C/D 为专科组。",
+    "classification_basis": "ab_undergraduate_cd_vocational_1999_2018"
+  },
+  "question_count": 4,
+  "real_world_background": "2004高教社杯全国大学生数学建模竞赛题目\n（请先阅读 “对论文格式的统一要求”）\nD题 公务员招聘\n我国公务员制度已实施多年，1993年10月1日颁布施行的《国家公务员暂行条例》规定：“国家行政机关录用担任主任科员以下的非领导职务的国家公务员，采用公开考试、严格考核的办法，按照德才兼备的标准择优录用”。目前, 我国招聘公务员的程序一般分三步进行：公开考试（笔试）、面试考核、择优录取。现有某市直属单位因工作需要，拟向社会公开招聘8名公务员，具体的招聘办法和程序如下：\n（一）公开考试：凡是年龄不超过30周岁，大学专科以上学历，身体健康者均可报名参加考试，考试科目有：综合基础知识、专业知识和“行政职业能力测验”三个部分，每科满分为100分。",
+  "taxonomy_tags": [
+    "classification",
+    "comprehensive_evaluation",
+    "decision",
+    "multi_stage_hybrid"
+  ],
+  "field_tags": [
+    "health_medicine",
+    "public_management"
+  ],
+  "baseline_methods": [
+    "多数类",
+    "简单阈值规则",
+    "等权线性加权",
+    "单指标排序"
+  ],
+  "candidate_models": [
+    "多数类/规则基线",
+    "可解释分类器",
+    "等权基线",
+    "熵权/CRITIC+TOPSIS"
+  ],
+  "validation_methods": [
+    "分层留出或交叉验证",
+    "类别不平衡指标",
+    "混淆矩阵",
+    "权重扰动",
+    "方法间排序一致性",
+    "指标方向审计"
+  ],
+  "overall_skill_support": "partially_supported",
+  "source_paths": [
+    "原始下载/2004/D2004.doc"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "2004高教社杯全国大学生数学建模竞赛题目\n（请先阅读 “对论文格式的统一要求”）\nD题 公务员招聘\n我国公务员制度已实施多年，1993年10月1日颁布施行的《国家公务员暂行条例》规定：“国家行政机关录用担任主任科员以下的非领导职务的国家公务员，采用公开考试、严格考核的办法，按照德才兼备的标准择优录用”。目前, 我国招聘公务员的程序一般分三步进行：公开考试（笔试）、面试考核、择优录取。现有某市直属单位因工作需要，拟向社会公开招聘8名公务员，具体的招聘办法和程序如下：\n（一）公"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "medium",
+  "difficulty_score": 3,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/2004/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

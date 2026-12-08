@@ -1,0 +1,639 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/result-manifest.schema.json",
+  "title": "CUMCM paper result manifest",
+  "type": "object",
+  "required": ["manifest_version", "project", "questions", "change_log"],
+  "properties": {
+    "manifest_version": {"const": 1},
+    "project": {
+      "type": "object",
+      "required": ["name", "updated_at"],
+      "properties": {
+        "name": {"type": "string"},
+        "updated_at": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "questions": {
+      "type": "object",
+      "patternProperties": {
+        "^Q[A-Za-z0-9_-]*$": {
+          "oneOf": [
+            {"$ref": "#/$defs/predictionResult"},
+            {"$ref": "#/$defs/optimizationResult"},
+            {"$ref": "#/$defs/evaluationResult"},
+            {"$ref": "#/$defs/statisticsResult"}
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "change_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["timestamp", "action", "source_experiment"],
+        "properties": {
+          "timestamp": {"type": "string"},
+          "action": {"type": "string"},
+          "source_experiment": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "sidecar_artifacts": {
+      "$ref": "#/$defs/sidecarArtifacts"
+    }
+  },
+  "$defs": {
+    "sidecarFileArtifact": {
+      "type": "object",
+      "required": ["path", "format", "size_bytes", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "format": {"type": "string", "minLength": 1},
+        "size_bytes": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "sidecarTableArtifact": {
+      "type": "object",
+      "required": ["path", "format", "size_bytes", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "format": {"type": "string", "minLength": 1},
+        "size_bytes": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+        "row_count": {"type": "integer", "minimum": 0},
+        "columns": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "numeric_summary": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["count", "min", "max"],
+            "properties": {
+              "count": {"type": "integer", "minimum": 0},
+              "min": {"type": "number"},
+              "max": {"type": "number"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "json_type": {"type": "string", "minLength": 1},
+        "top_level_keys": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "key_count": {"type": "integer", "minimum": 0},
+        "item_count": {"type": "integer", "minimum": 0},
+        "parse_error": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "sidecarArtifacts": {
+      "type": "object",
+      "required": ["mode", "collected_at", "tables", "figures", "scripts", "freeze_sha256"],
+      "properties": {
+        "mode": {"type": "string", "minLength": 1},
+        "collected_at": {"type": "string", "minLength": 1},
+        "tables": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/sidecarTableArtifact"}
+        },
+        "figures": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/sidecarFileArtifact"}
+        },
+        "scripts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/sidecarFileArtifact"}
+        },
+        "freeze_sha256": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-fA-F]{64}$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "figure": {
+      "type": "object",
+      "required": ["path", "generated_by", "experiment_id"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "generated_by": {"type": "string", "minLength": 1},
+        "experiment_id": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "table": {
+      "type": "object",
+      "required": ["path", "data_source", "experiment_id"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "data_source": {"type": "string", "minLength": 1},
+        "experiment_id": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "conclusion": {
+      "type": "object",
+      "required": ["text", "supports"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "supports": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "additionalProperties": false
+    },
+    "warningRecord": {
+      "type": "object",
+      "required": [
+        "warning_id",
+        "experiment_id",
+        "question_id",
+        "code",
+        "message",
+        "severity",
+        "resolved"
+      ],
+      "properties": {
+        "warning_id": {
+          "type": "string",
+          "pattern": "^WARN-[A-Z0-9][A-Z0-9_-]*$"
+        },
+        "experiment_id": {"type": "string", "minLength": 1},
+        "question_id": {"type": "string", "minLength": 1},
+        "code": {"type": "string", "minLength": 1},
+        "message": {"type": "string", "minLength": 1},
+        "severity": {"enum": ["information", "warning", "high"]},
+        "resolved": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "statisticsValidation": {
+      "type": "object",
+      "required": ["status", "gates", "details"],
+      "properties": {
+        "status": {"const": "passed"},
+        "gates": {
+          "type": "object",
+          "required": [
+            "baseline_present",
+            "interval_present",
+            "effect_size_present",
+            "diagnostics_present",
+            "multicollinearity_checked",
+            "sample_out_validation",
+            "robustness_present",
+            "multiple_testing_completed",
+            "no_unresolved_high_warnings",
+            "artifacts_registered"
+          ],
+          "properties": {
+            "baseline_present": {"const": true},
+            "interval_present": {"const": true},
+            "effect_size_present": {"const": true},
+            "diagnostics_present": {"const": true},
+            "multicollinearity_checked": {"const": true},
+            "sample_out_validation": {"const": true},
+            "robustness_present": {"const": true},
+            "multiple_testing_completed": {"const": true},
+            "no_unresolved_high_warnings": {"const": true},
+            "artifacts_registered": {"const": true}
+          },
+          "additionalProperties": false
+        },
+        "details": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "predictionResult": {
+      "type": "object",
+      "required": [
+        "selected_model",
+        "source_experiment",
+        "metrics",
+        "key_results",
+        "forecast_horizon",
+        "baseline_comparison",
+        "future_predictions_file",
+        "backtest_predictions_file",
+        "figures",
+        "tables",
+        "conclusions",
+        "validation",
+        "limitations",
+        "status"
+      ],
+      "properties": {
+        "result_type": {"const": "prediction"},
+        "selected_model": {"type": "string"},
+        "source_experiment": {
+          "type": "string",
+          "pattern": "^EXP-[A-Z0-9_-]+-[0-9]{3,}$"
+        },
+        "hard_constraint_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "forecast_horizon": {"type": "integer", "minimum": 1},
+        "metrics": {"type": "object"},
+        "key_results": {"type": "object"},
+        "baseline_comparison": {"type": "object"},
+        "future_predictions_file": {"type": "string", "minLength": 1},
+        "backtest_predictions_file": {"type": "string", "minLength": 1},
+        "figures": {"type": "array", "items": {"$ref": "#/$defs/figure"}},
+        "tables": {"type": "array", "items": {"$ref": "#/$defs/table"}},
+        "conclusions": {"type": "array", "items": {"$ref": "#/$defs/conclusion"}},
+        "validation": {"type": "array", "items": {"type": "string"}},
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "status": {"enum": ["unverified", "validated"]}
+      },
+      "additionalProperties": false
+    },
+    "optimizationResult": {
+      "type": "object",
+      "required": [
+        "result_type",
+        "selected_model",
+        "source_experiment",
+        "task_type",
+        "objective_sense",
+        "objective_value",
+        "solver",
+        "solution_status",
+        "proven_optimal",
+        "best_bound",
+        "absolute_gap",
+        "relative_gap",
+        "runtime_seconds",
+        "formulation_summary",
+        "feasibility",
+        "decision_variables_file",
+        "constraint_check_file",
+        "baseline_comparison",
+        "key_decisions",
+        "binding_constraints",
+        "sensitivity",
+        "scenarios",
+        "figures",
+        "tables",
+        "conclusions",
+        "validation",
+        "limitations",
+        "status"
+      ],
+      "properties": {
+        "result_type": {"const": "optimization"},
+        "selected_model": {"type": "string", "minLength": 1},
+        "source_experiment": {
+          "type": "string",
+          "pattern": "^EXP-[A-Z0-9_-]+-[0-9]{3,}$"
+        },
+        "task_type": {"type": "string", "minLength": 1},
+        "objective_sense": {"enum": ["minimize", "maximize"]},
+        "objective_value": {"type": "number"},
+        "solver": {
+          "type": "object",
+          "required": ["requested", "used", "version", "raw_status"],
+          "properties": {
+            "requested": {"type": "string"},
+            "used": {"type": "string", "minLength": 1},
+            "version": {"type": ["string", "null"]},
+            "raw_status": {"type": "string"}
+          },
+          "additionalProperties": false
+        },
+        "solution_status": {
+          "enum": [
+            "optimal",
+            "feasible",
+            "time_limit",
+            "iteration_limit",
+            "unknown"
+          ]
+        },
+        "proven_optimal": {"type": "boolean"},
+        "best_bound": {"type": ["number", "null"]},
+        "absolute_gap": {"type": ["number", "null"], "minimum": 0},
+        "relative_gap": {"type": ["number", "null"], "minimum": 0},
+        "runtime_seconds": {"type": "number", "minimum": 0},
+        "formulation_summary": {
+          "type": "object",
+          "required": [
+            "variable_count",
+            "integer_variable_count",
+            "binary_variable_count",
+            "constraint_count",
+            "nonzero_count"
+          ],
+          "properties": {
+            "variable_count": {"type": "integer", "minimum": 1},
+            "integer_variable_count": {"type": "integer", "minimum": 0},
+            "binary_variable_count": {"type": "integer", "minimum": 0},
+            "constraint_count": {"type": "integer", "minimum": 0},
+            "nonzero_count": {"type": "integer", "minimum": 0},
+            "objective_names": {"type": "array", "items": {"type": "string"}},
+            "units": {"type": "array", "items": {"type": "string"}},
+            "sources": {"type": "array", "items": {"type": "string"}}
+          },
+          "additionalProperties": false
+        },
+        "feasibility": {
+          "type": "object",
+          "required": [
+            "feasible",
+            "maximum_bound_violation",
+            "maximum_integrality_violation",
+            "maximum_constraint_violation",
+            "objective_value_recalculated",
+            "objective_recalculation_error"
+          ],
+          "properties": {
+            "feasible": {"const": true},
+            "maximum_bound_violation": {"type": "number", "minimum": 0},
+            "maximum_integrality_violation": {"type": "number", "minimum": 0},
+            "maximum_constraint_violation": {"type": "number", "minimum": 0},
+            "objective_value_recalculated": {"type": "number"},
+            "objective_recalculation_error": {"type": ["number", "null"], "minimum": 0}
+          },
+          "additionalProperties": true
+        },
+        "decision_variables_file": {"type": "string", "minLength": 1},
+        "constraint_check_file": {"type": "string", "minLength": 1},
+        "baseline_comparison": {"type": "object"},
+        "key_decisions": {"type": "array", "items": {"type": "object"}},
+        "binding_constraints": {"type": "array", "items": {"type": "object"}},
+        "sensitivity": {"type": "array", "items": {"type": "string"}},
+        "scenarios": {"type": "array", "items": {"type": "string"}},
+        "figures": {"type": "array", "items": {"$ref": "#/$defs/figure"}},
+        "tables": {"type": "array", "items": {"$ref": "#/$defs/table"}},
+        "conclusions": {"type": "array", "items": {"$ref": "#/$defs/conclusion"}},
+        "validation": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "status": {"const": "validated"}
+      },
+      "additionalProperties": false
+    },
+    "statisticsResult": {
+      "type": "object",
+      "required": [
+        "result_type",
+        "selected_model",
+        "source_experiment",
+        "analysis_objective",
+        "model_type",
+        "sample_size",
+        "outcome",
+        "predictors",
+        "controls",
+        "coefficients_file",
+        "diagnostics_file",
+        "model_comparison_file",
+        "hypothesis_results_file",
+        "effect_sizes_file",
+        "primary_results",
+        "validation",
+        "robustness",
+        "warning_snapshot_file",
+        "unresolved_warnings",
+        "figures",
+        "tables",
+        "conclusions",
+        "limitations",
+        "status"
+      ],
+      "properties": {
+        "result_type": {"const": "statistics"},
+        "selected_model": {"type": "string", "minLength": 1},
+        "source_experiment": {
+          "type": "string",
+          "pattern": "^EXP-[A-Z0-9_-]+-[0-9]{3,}$"
+        },
+        "hard_constraint_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "analysis_objective": {"type": "string", "minLength": 1},
+        "model_type": {"type": "string", "minLength": 1},
+        "sample_size": {"type": "integer", "minimum": 1},
+        "outcome": {"type": "string", "minLength": 1},
+        "predictors": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "controls": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "coefficients_file": {"type": "string", "minLength": 1},
+        "diagnostics_file": {"type": "string", "minLength": 1},
+        "model_comparison_file": {"type": "string", "minLength": 1},
+        "hypothesis_results_file": {"type": "string", "minLength": 1},
+        "effect_sizes_file": {"type": "string", "minLength": 1},
+        "primary_results": {"type": "object", "minProperties": 1},
+        "validation": {"$ref": "#/$defs/statisticsValidation"},
+        "robustness": {"type": "object", "minProperties": 1},
+        "warning_snapshot_file": {"type": "string", "minLength": 1},
+        "unresolved_warnings": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/warningRecord"}
+        },
+        "figures": {"type": "array", "items": {"$ref": "#/$defs/figure"}},
+        "tables": {"type": "array", "items": {"$ref": "#/$defs/table"}},
+        "conclusions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/conclusion"}},
+        "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "status": {"const": "validated"}
+      },
+      "additionalProperties": false
+    },
+    "evaluationResult": {
+      "type": "object",
+      "required": [
+        "result_type",
+        "selected_model",
+        "task_type",
+        "task_purpose",
+        "indicator_summary",
+        "preprocessing_summary",
+        "selected_weight_method",
+        "selected_evaluation_method",
+        "normalization_method",
+        "ahp_consistency_ratio",
+        "source_experiment",
+        "object_count",
+        "indicator_count",
+        "ranking_file",
+        "score_file",
+        "weight_file",
+        "stability_file",
+        "top_objects",
+        "weights",
+        "weight_sum",
+        "baseline_comparison",
+        "rank_stability",
+        "warning_snapshot_file",
+        "unresolved_warnings",
+        "figures",
+        "tables",
+        "conclusions",
+        "validation",
+        "limitations",
+        "status"
+      ],
+      "properties": {
+        "result_type": {"const": "evaluation"},
+        "selected_model": {"type": "string", "minLength": 1},
+        "task_type": {"type": "string", "minLength": 1},
+        "task_purpose": {"type": "string"},
+        "indicator_summary": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "indicator_id",
+              "name",
+              "direction",
+              "unit",
+              "data_source"
+            ],
+            "properties": {
+              "indicator_id": {"type": "string", "minLength": 1},
+              "name": {"type": "string", "minLength": 1},
+              "direction": {
+                "enum": [
+                  "positive",
+                  "negative",
+                  "midpoint",
+                  "interval",
+                  "qualitative"
+                ]
+              },
+              "unit": {"type": ["string", "null"]},
+              "data_source": {"type": ["string", "null"]}
+            },
+            "additionalProperties": true
+          }
+        },
+        "preprocessing_summary": {"type": "object", "minProperties": 1},
+        "selected_weight_method": {
+          "enum": ["equal", "entropy", "critic", "ahp", "combination"]
+        },
+        "selected_evaluation_method": {
+          "enum": ["weighted_score", "topsis", "fuzzy", "pca"]
+        },
+        "normalization_method": {
+          "enum": ["minmax", "range", "vector", "zscore", "robust"]
+        },
+        "hard_constraint_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "ahp_consistency_ratio": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "source_experiment": {
+          "type": "string",
+          "pattern": "^EXP-[A-Z0-9_-]+-[0-9]{3,}$"
+        },
+        "object_count": {"type": "integer", "minimum": 1},
+        "indicator_count": {"type": "integer", "minimum": 1},
+        "ranking_file": {"type": "string", "minLength": 1},
+        "score_file": {"type": "string", "minLength": 1},
+        "weight_file": {"type": "string", "minLength": 1},
+        "stability_file": {"type": "string", "minLength": 1},
+        "top_objects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "object"}
+        },
+        "weights": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "weight_sum": {
+          "type": "number",
+          "minimum": 0.999999999,
+          "maximum": 1.000000001
+        },
+        "baseline_comparison": {"type": "object", "minProperties": 1},
+        "rank_stability": {
+          "type": "object",
+          "required": [
+            "spearman",
+            "kendall",
+            "top_k_consistency",
+            "first_place_retention",
+            "bootstrap_iterations",
+            "perturbation_iterations"
+          ],
+          "properties": {
+            "spearman": {"type": "number", "minimum": -1, "maximum": 1},
+            "kendall": {"type": "number", "minimum": -1, "maximum": 1},
+            "top_k_consistency": {"type": "number", "minimum": 0, "maximum": 1},
+            "first_place_retention": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "bootstrap_iterations": {"type": "integer", "minimum": 0},
+            "perturbation_iterations": {"type": "integer", "minimum": 0}
+          },
+          "anyOf": [
+            {
+              "required": ["perturbation_iterations"],
+              "properties": {
+                "perturbation_iterations": {"type": "integer", "minimum": 1}
+              }
+            },
+            {
+              "required": ["bootstrap_iterations"],
+              "properties": {
+                "bootstrap_iterations": {"type": "integer", "minimum": 1}
+              }
+            }
+          ],
+          "additionalProperties": true
+        },
+        "warning_snapshot_file": {"type": "string", "minLength": 1},
+        "unresolved_warnings": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/warningRecord"}
+        },
+        "figures": {"type": "array", "items": {"$ref": "#/$defs/figure"}},
+        "tables": {"type": "array", "items": {"$ref": "#/$defs/table"}},
+        "conclusions": {"type": "array", "items": {"$ref": "#/$defs/conclusion"}},
+        "validation": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "status": {"const": "validated"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

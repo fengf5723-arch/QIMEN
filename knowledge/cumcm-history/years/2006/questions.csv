@@ -1,0 +1,19 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2006-A-Q1,CUMCM-2006-A,"（请先阅读 “对论文格式的统一要求”）
+A题:出版社的资源配置
+出版社的资源主要包括人力资源、生产资源、资金和管理资源等，它们都捆绑在书号上，经过各个部门的运作，形成成本（策划成本、编辑成本、生产成本、库存成本、销售成本、财务与管理成本等）和利润。","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2006-A-Q2,CUMCM-2006-A,分析；优化；给出,"[""decision_plan"", ""evidence_based_recommendations""]",[],"[""decision"", ""optimization""]",fully_supported
+CUMCM-2006-A-Q3,CUMCM-2006-A,"附件4：各课程计划申请或实际获得的书号数列表（6年）；
+附件5：9个分社人力资源细目。","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2006-B-Q1,CUMCM-2006-B,预测,"[""future_predictions""]",[],"[""forecasting""]",fully_supported
+CUMCM-2006-B-Q2,CUMCM-2006-B,评价,"[""future_predictions"", ""scores_and_interpretation""]",[],"[""comprehensive_evaluation"", ""forecasting""]",fully_supported
+CUMCM-2006-B-Q3,CUMCM-2006-B,评价,"[""future_predictions"", ""scores_and_interpretation""]",[],"[""forecasting""]",fully_supported
+CUMCM-2006-C-Q1,CUMCM-2006-C,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported
+CUMCM-2006-C-Q2,CUMCM-2006-C,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported
+CUMCM-2006-C-Q3,CUMCM-2006-C,取一个饮料量为355毫升的易拉罐，例如355毫升的可口可乐饮料罐，测量你们认为验证模型所需要的数据，例如易拉罐各部分的直径、高度，厚度等，并把数据列表加以说明；如果数据不是你们自己测量得到的，那么你们必须注明出处。,"[""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2006-C-Q4,CUMCM-2006-C,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported
+CUMCM-2006-C-Q5,CUMCM-2006-C,设计,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""optimization""]",fully_supported
+CUMCM-2006-C-Q6,CUMCM-2006-C,用你们做本题以及以前学习和实践数学建模的亲身体验，写一篇短文(不超过1000字，你们的论文中必须包括这篇短文)，阐述什么是数学建模、它的关键步骤，以及难点。,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2006-D-Q1,CUMCM-2006-D,（1）根据《煤矿安全规程》第一百三十三条的分类标准 (见附件2)，鉴别该矿是属于“低瓦斯矿井”还是“高瓦斯矿井”。,"[""class_labels""]",[],"[""classification""]",partially_supported
+CUMCM-2006-D-Q2,CUMCM-2006-D,判断,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2006-D-Q3,CUMCM-2006-D,确定；解释,"[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported

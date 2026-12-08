@@ -1,0 +1,18 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2022-A-Q1,CUMCM-2022-A,建立；计算；给出,"[""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]",[],"[""time_series""]",fully_supported
+CUMCM-2022-A-Q2,CUMCM-2022-A,建立；计算,"[""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]",[],"[""optimization""]",fully_supported
+CUMCM-2022-A-Q3,CUMCM-2022-A,建立；计算；给出,"[""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]",[],"[""time_series""]",fully_supported
+CUMCM-2022-A-Q4,CUMCM-2022-A,建立；计算,"[""parameter_estimates"", ""computed_quantities"", ""model_definition_and_results""]",[],"[""optimization"", ""physical_modeling""]",fully_supported
+CUMCM-2022-B-Q1,CUMCM-2022-B,建立；给出,"[""decision_plan"", ""model_definition_and_results""]",[],"[""signal_processing"", ""descriptive_statistics""]",unsupported
+CUMCM-2022-B-Q2,CUMCM-2022-B,设计,"[""decision_plan""]",[],[],partially_supported
+CUMCM-2022-C-Q1,CUMCM-2022-C,分析,"[""question_specific_quantitative_or_explanatory_output""]",[],"[""forecasting""]",fully_supported
+CUMCM-2022-C-Q2,CUMCM-2022-C,分析；给出,"[""class_labels""]",[],"[""classification""]",partially_supported
+CUMCM-2022-C-Q3,CUMCM-2022-C,分析,"[""class_labels""]",[],"[""classification""]",partially_supported
+CUMCM-2022-C-Q4,CUMCM-2022-C,分析,"[""class_labels""]",[],"[""classification"", ""spatial_analysis""]",unsupported
+CUMCM-2022-D-Q1,CUMCM-2022-D,建立；给出,"[""decision_plan"", ""model_definition_and_results""]",[],[],partially_supported
+CUMCM-2022-D-Q2,CUMCM-2022-D,建立；给出,"[""decision_plan"", ""model_definition_and_results""]","[""CUMCM-2022-D-Q1""]","[""spatial_analysis""]",unsupported
+CUMCM-2022-D-Q3,CUMCM-2022-D,给出,"[""decision_plan""]",[],[],partially_supported
+CUMCM-2022-E-Q1,CUMCM-2022-E,分析；建立；预测,"[""future_predictions"", ""scores_and_interpretation"", ""model_definition_and_results""]",[],"[""forecasting""]",fully_supported
+CUMCM-2022-E-Q2,CUMCM-2022-E,预测；制定；计算,"[""future_predictions"", ""computed_quantities""]","[""CUMCM-2022-E-Q1""]","[""forecasting"", ""descriptive_statistics"", ""multi_stage_hybrid""]",fully_supported
+CUMCM-2022-E-Q3,CUMCM-2022-E,计算,"[""computed_quantities""]","[""CUMCM-2022-E-Q1"", ""CUMCM-2022-E-Q2""]",[],partially_supported
+CUMCM-2022-E-Q4,CUMCM-2022-E,制定,"[""future_predictions""]","[""CUMCM-2022-E-Q2"", ""CUMCM-2022-E-Q3""]","[""forecasting""]",fully_supported

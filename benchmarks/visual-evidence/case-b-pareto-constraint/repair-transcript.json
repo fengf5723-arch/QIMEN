@@ -1,0 +1,43 @@
+{
+  "case": "case-b-pareto-constraint",
+  "fixture_notice": "合成演示数据（固定种子），非竞赛真实结果",
+  "rounds": [
+    {
+      "round_index": 1,
+      "critique": {
+        "figure_id": "FIG-03",
+        "round_index": 1,
+        "claim": "推荐方案位于成本约束边界顶住的前沿位置，权衡结构清楚",
+        "keep": [
+          "数学结论以单一主视觉承载",
+          "已选方案高亮与前沿标签"
+        ],
+        "remove": [],
+        "change": [],
+        "missing": [],
+        "why": "Mock 判定：对渲染图形对象做确定性检查，仅验证修复循环与验收要点。",
+        "paper_value": "HIGH",
+        "ai_style_risk": "LOW",
+        "evidence_clarity": 88,
+        "exemplar_level": "CLOSE",
+        "benchmark": {
+          "claim_clarity": 8.0,
+          "mathematical_relevance": 9.0,
+          "information_density": 7.0,
+          "figure_type_suitability": 8.0,
+          "annotation_quality": 8.0,
+          "academic_consistency": 8.0,
+          "paper_integration": 7.0,
+          "ai_style_risk_inverse": 9.0,
+          "reproducibility": 8.0,
+          "exemplar_similarity": 7.5
+        },
+        "composite_benchmark": 80.3,
+        "mock": true,
+        "source": "mock_feature_critic"
+      },
+      "repair_instructions": []
+    }
+  ],
+  "stopped_because": "no actionable findings; figure accepted"
+}

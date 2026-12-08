@@ -1,0 +1,241 @@
+% QIMEN APMCM English LaTeX Template (MIT License).
+% Original standalone template for Asia and Pacific Mathematical Contest in Modeling (APMCM).
+% Compile with: xelatex (two passes) or latexmk -xelatex.
+% Always verify formatting, anonymity, page limits, and AI disclosure rules against
+% the current year's official APMCM contest notice before submission.
+\documentclass[12pt,a4paper]{article}
+
+% ---------- Page Layout ----------
+\usepackage[margin=1in,headheight=15pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% ---------- Fonts (XeLaTeX) ----------
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Consolas}{\setmonofont[Scale=0.88]{Consolas}}{}
+
+% ---------- Mathematics & Theorems ----------
+\usepackage{amsmath,amssymb,amsthm,bm}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+% ---------- Tables, Figures & Lists ----------
+\usepackage{graphicx}
+\graphicspath{{./}{./figures/}{../figures/}{./images/}}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[table]{xcolor}
+\usepackage{lastpage}
+
+% ---------- Code Listings ----------
+\usepackage{listings}
+\lstset{
+  basicstyle=\footnotesize\ttfamily,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{red!50!black},
+  backgroundcolor=\color{gray!5},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  tabsize=4,
+  language=Python
+}
+
+% ---------- Section Headings ----------
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\itshape\bfseries}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% ---------- Headers & Footers (Page 2 onward) ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Team \#\teamcontrolnumber}
+\fancyhead[R]{\small Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------- English Labels ----------
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+\renewcommand{\refname}{References}
+\renewcommand{\contentsname}{Contents}
+
+% ---------- Hyperlinks (Anonymized PDF Metadata) ----------
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdfauthor={},
+  pdftitle={},
+  pdfsubject={},
+  pdfkeywords={}
+}
+
+% ---------- Contest Metadata (Replace before submission; NO personal/school info) ----------
+\newcommand{\contestyear}{2026}
+\newcommand{\contestname}{APMCM}
+\newcommand{\problemchosen}{A}
+\newcommand{\teamcontrolnumber}{APMCM0000}
+\newcommand{\papertitle}{Mathematical Modeling Paper Title (Placeholder)}
+\newcommand{\paperkeywords}{mathematical modeling; quantitative analysis; sensitivity analysis}
+
+% ---------- Compatibility Font Hooks ----------
+\providecommand{\titlefont}{\Large\bfseries}
+\providecommand{\sectiontitlefont}{\large\bfseries}
+\providecommand{\keywordfont}{\bfseries}
+\providecommand{\bodyfont}{\normalsize}
+\providecommand{\paperstrong}[1]{\textbf{#1}}
+
+% ---------- Framed Executive / Policy Memorandum Environment ----------
+\definecolor{apmcmmemoborder}{HTML}{2C3E50}
+\definecolor{apmcmmemoshade}{HTML}{F4F6F9}
+\newenvironment{apmcmmemo}[3]{%
+  \par\medskip\noindent
+  \begingroup
+  \setlength{\fboxsep}{8pt}%
+  \setlength{\fboxrule}{0.8pt}%
+  \fcolorbox{apmcmmemoborder}{apmcmmemoshade}{%
+    \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+      {\large\bfseries MEMORANDUM}\par\vspace{4pt}%
+      {\color{apmcmmemoborder}\hrule height 0.6pt}\vspace{5pt}%
+      \renewcommand{\arraystretch}{1.18}%
+      \begin{tabular}{@{} l @{\hspace{0.9em}} >{\raggedright\arraybackslash}p{\dimexpr\linewidth-6.5em\relax} @{}}
+        \textbf{TO:} & #1 \\
+        \textbf{FROM:} & Team \#\teamcontrolnumber \\
+        \textbf{DATE:} & #3 \\
+        \textbf{SUBJECT:} & #2
+      \end{tabular}%
+    }%
+  }%
+  \endgroup
+  \par\vspace{6pt}%
+}{%
+  \par\vspace{6pt}{\color{apmcmmemoborder}\hrule height 0.8pt}\vspace{6pt}\par
+}
+
+\begin{document}
+
+% ==================== PAGE 1: DEDICATED SUMMARY SHEET ====================
+% Strictly NO student names, advisor names, or institution names anywhere.
+\thispagestyle{empty}
+\begin{center}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c r @{}}
+\toprule
+\textbf{Problem Chosen} & \textbf{\contestyear~\contestname} & \textbf{Team Control Number} \\
+\Large\textbf{\problemchosen} & \textbf{Summary Sheet} & \Large\textbf{\teamcontrolnumber} \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\vspace{0.8em}
+\begin{center}
+{\titlefont \papertitle\par}
+\vspace{0.6em}
+{\sectiontitlefont Summary\par}
+\end{center}
+\vspace{0.2em}
+
+% Replace with concise problem restatement, methods, verified quantitative results,
+% main conclusions, and explicit scope limitations. Keep the Summary Sheet on Page 1.
+This placeholder summary outlines the problem statement, modeling framework, verified numerical findings, and scope boundaries. Replace this text with evidence-backed results from executed experiments without claiming unverified optimality or causality.
+
+\vspace{0.8em}
+\noindent{\keywordfont Keywords:} \paperkeywords\label{abstract:end}
+
+\clearpage
+% ==================== PAGE 2: DIRECTORY / CONTENTS ====================
+\tableofcontents
+\clearpage
+
+% ==================== PAGE 3+: MAIN BODY (<= 25 PAGES; APPENDICES UNLIMITED) ====================
+\label{body:start}
+
+\section{Introduction and Problem Restatement}
+State the background, specific tasks, input data, and modeling objectives concisely in your own words.
+
+\section{Assumptions and Justifications}
+\begin{enumerate}[leftmargin=2em]
+  \item State each modeling assumption clearly together with its mathematical justification and scope of validity.
+  \item Record simplifying conditions explicitly so that sensitivity analysis can test their impact.
+\end{enumerate}
+
+\section{Notations}
+Table~\ref{tab:notations} defines the core mathematical symbols and units used throughout this paper.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of primary notations and units.}
+\label{tab:notations}
+\begin{tabular}{clc}
+\toprule
+Symbol & Definition & Unit \\
+\midrule
+$x_i$ & Decision or state variable for index $i$ & dimensionless \\
+$f(\bm{x})$ & Objective function value & problem-specific \\
+$\theta$ & Calibrated model parameter & problem-specific \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Model Formulation and Solution}
+Using the symbols in Table~\ref{tab:notations}, the baseline formulation is expressed in Equation~\eqref{eq:model}:
+\begin{equation}\label{eq:model}
+  \min_{\bm{x}} \; f(\bm{x}) \quad \text{subject to} \quad g_j(\bm{x}) \le 0, \quad j = 1, \ldots, m.
+\end{equation}
+Explain the derivation, solver selection, independent feasibility verification, and quantitative outcomes. Figure~\ref{fig:overview} illustrates the modeling workflow placeholder and must be replaced with an actual data-backed English figure.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\parbox[c][26mm][c]{0.78\textwidth}{\centering Figure placeholder: replace with verified English plot (PDF or high-resolution PNG).}}
+\caption{Placeholder overview figure without experimental data.}
+\label{fig:overview}
+\end{figure}
+
+\section{Sensitivity Analysis and Validation}
+Report parameter perturbations, cross-checks, and baseline comparisons with explicit uncertainty bounds. Follow the current year's official APMCM contest notice~\cite{apmcm-notice} for formatting and submission compliance.
+
+\section{Strengths, Weaknesses, and Extensions}
+Summarize evidence-backed strengths, explicitly disclose scope limits and failure modes, and outline concrete extensions without overclaiming unverified performance.
+
+\label{body:end}
+
+\begin{thebibliography}{99}
+\bibitem{apmcm-notice} Organizing Committee of the Asia and Pacific Mathematical Contest in Modeling (APMCM). Official Contest Notice and Submission Guidelines (verify against current year's official release).
+\end{thebibliography}
+
+\section*{AI Usage Declaration}
+\addcontentsline{toc}{section}{AI Usage Declaration}
+% Verify required format against the current year's official APMCM AI policy.
+Placeholder: disclose all AI tools (name, version, purpose, and human verification steps) actually used during the contest, or state explicitly that no AI tools were used. Do not submit this placeholder unmodified.
+
+\clearpage
+\section*{Appendices}
+\addcontentsline{toc}{section}{Appendices}
+\subsection*{Appendix A: Core Implementation Code}
+\begin{lstlisting}[caption={Example solver snippet placeholder.}]
+def objective(x):
+    """Replace with verified modeling implementation."""
+    return sum(v * v for v in x)
+\end{lstlisting}
+
+\end{document}

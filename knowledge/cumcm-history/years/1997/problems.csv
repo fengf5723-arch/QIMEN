@@ -1,0 +1,3 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-1997-A,1997,A,零件的参数设计,5,0,2,fully_supported,"[""parameter_estimation"", ""descriptive_statistics""]","[""industry""]"
+CUMCM-1997-B,1997,B,截断切割,5,0,2,fully_supported,"[""optimization""]","[""industry""]"

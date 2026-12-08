@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/evaluation-config.schema.json",
+  "title": "CUMCM evaluation configuration",
+  "type": "object",
+  "required": [
+    "task",
+    "data",
+    "indicators",
+    "preprocessing",
+    "weighting",
+    "evaluation",
+    "stability",
+    "output"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "task": {
+      "type": "object",
+      "required": ["question_id", "type", "output", "purpose"],
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "pattern": "^Q[A-Za-z0-9_-]*$"
+        },
+        "type": {
+          "enum": [
+            "comprehensive_ranking",
+            "scheme_selection",
+            "development_evaluation",
+            "performance_evaluation",
+            "risk_grading",
+            "service_quality",
+            "ecological_evaluation",
+            "competitiveness",
+            "policy_comparison",
+            "grading",
+            "indicator_screening",
+            "indicator_system_design"
+          ]
+        },
+        "output": {
+          "enum": ["ranking", "grading", "selection", "indicator_system"]
+        },
+        "purpose": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "file",
+        "object_id_column",
+        "object_name_column",
+        "group_columns"
+      ],
+      "properties": {
+        "file": {"type": "string", "minLength": 1},
+        "object_id_column": {"type": "string", "minLength": 1},
+        "object_name_column": {"type": "string", "minLength": 1},
+        "group_columns": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        },
+        "synthetic": {"type": "boolean"},
+        "source": {"type": "string"},
+        "time_scope": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "indicators": {
+      "type": "object",
+      "required": ["metadata_file"],
+      "properties": {
+        "metadata_file": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "preprocessing": {
+      "type": "object",
+      "required": [
+        "missing_strategy",
+        "outlier_strategy",
+        "default_normalization",
+        "constant_column_strategy"
+      ],
+      "properties": {
+        "missing_strategy": {"const": "report"},
+        "outlier_strategy": {"const": "report"},
+        "default_normalization": {
+          "enum": ["minmax", "range", "vector", "zscore", "robust"]
+        },
+        "constant_column_strategy": {"enum": ["reject", "zeros"]}
+      },
+      "additionalProperties": false
+    },
+    "weighting": {
+      "type": "object",
+      "required": ["methods", "selected_method", "combination", "ahp"],
+      "properties": {
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["equal", "entropy", "critic", "ahp", "combination"]
+          },
+          "contains": {"const": "equal"}
+        },
+        "selected_method": {
+          "enum": ["equal", "entropy", "critic", "ahp", "combination"]
+        },
+        "combination": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": [
+                "subjective_method",
+                "objective_method",
+                "alpha",
+                "alpha_source"
+              ],
+              "properties": {
+                "subjective_method": {"enum": ["ahp"]},
+                "objective_method": {"enum": ["entropy", "critic", "equal"]},
+                "alpha": {"type": "number", "minimum": 0, "maximum": 1},
+                "alpha_source": {"type": "string", "minLength": 1},
+                "alpha_grid": {
+                  "type": "array",
+                  "items": {"type": "number", "minimum": 0, "maximum": 1}
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "ahp": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": ["matrix_file", "source", "confirmed_by_human"],
+              "properties": {
+                "matrix_file": {"type": "string", "minLength": 1},
+                "source": {"type": "string", "minLength": 1},
+                "method": {"enum": ["eigenvector", "geometric_mean"]},
+                "consistency_threshold": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                },
+                "confirmed_by_human": {"type": "boolean"}
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "evaluation": {
+      "type": "object",
+      "required": ["methods", "selected_method", "fuzzy", "pca"],
+      "properties": {
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["weighted_score", "topsis", "fuzzy", "pca"]
+          }
+        },
+        "selected_method": {
+          "enum": ["weighted_score", "topsis", "fuzzy", "pca"]
+        },
+        "fuzzy": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": ["grades"],
+              "properties": {
+                "grades": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {"type": "string", "minLength": 1}
+                },
+                "membership_file": {"type": "string", "minLength": 1},
+                "relation_matrix": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  }
+                },
+                "grade_scores": {
+                  "type": "array",
+                  "items": {"type": "number"}
+                },
+                "operator": {"const": "weighted_average"}
+              },
+              "additionalProperties": false,
+              "anyOf": [
+                {"required": ["membership_file"]},
+                {"required": ["relation_matrix"]}
+              ]
+            }
+          ]
+        },
+        "pca": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "properties": {
+                "matrix": {"enum": ["correlation", "covariance"]},
+                "variance_threshold": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                },
+                "component_count": {
+                  "type": ["integer", "null"],
+                  "minimum": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "stability": {
+      "type": "object",
+      "required": [
+        "normalization_comparison",
+        "weight_perturbation",
+        "perturbation_iterations",
+        "perturbation_scale",
+        "bootstrap",
+        "bootstrap_iterations",
+        "top_k",
+        "random_seed"
+      ],
+      "properties": {
+        "normalization_comparison": {"const": true},
+        "weight_perturbation": {"type": "boolean"},
+        "perturbation_iterations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "perturbation_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "bootstrap": {"type": "boolean"},
+        "bootstrap_iterations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "top_k": {"type": "integer", "minimum": 1},
+        "random_seed": {"type": "integer"}
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "type": "object",
+      "required": [
+        "save_tables",
+        "save_figures",
+        "update_manifest",
+        "render_paper",
+        "update_state"
+      ],
+      "properties": {
+        "save_tables": {"const": true},
+        "save_figures": {"const": true},
+        "update_manifest": {"const": true},
+        "render_paper": {"type": "boolean"},
+        "update_state": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

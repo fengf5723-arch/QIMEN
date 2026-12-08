@@ -1,0 +1,73 @@
+{
+  "stable_id": "CUMCM-1997-B",
+  "year": "1997",
+  "problem_code": "B",
+  "title": "截断切割",
+  "competition_group": "historical_mixed",
+  "competition_group_evidence": {
+    "group": "historical_mixed",
+    "rule_id": "CUMCM-PRE-GROUP-1992-1998",
+    "source_kind": "packaged_history_index",
+    "source_path": "knowledge/cumcm-history/competition-group-policy.json",
+    "evidence_excerpt": "1992-1998 年赛题按历史混合组别处理，不把现代本科/专科划分回推。",
+    "classification_basis": "historical_mixed_pre_group_policy"
+  },
+  "question_count": 5,
+  "real_world_background": "B 题 截断切割\n某些工业部门（如贵重石材加工等）采用截断切割的加工方式。这里“截断切割”是指将物\n体沿某个切割平面分成两部分。从一个长方体中加工出一个已知尺寸、位置预定的长方体（这两\n个长方体的对应表面是平行的），通常要经过 6 次截断切割。",
+  "taxonomy_tags": [
+    "optimization"
+  ],
+  "field_tags": [
+    "industry"
+  ],
+  "baseline_methods": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "candidate_models": [
+    "可行基线方案",
+    "约束优化"
+  ],
+  "validation_methods": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ],
+  "overall_skill_support": "fully_supported",
+  "source_paths": [
+    "原始下载/1992-2000/赛题_中文1992_2000.pdf"
+  ],
+  "evidence_excerpts": {
+    "index": [
+      "B 题 截断切割\n某些工业部门（如贵重石材加工等）采用截断切割的加工方式。这里“截断切割”是指将物\n体沿某个切割平面分成两部分。从一个长方体中加工出一个已知尺寸、位置预定的长方体（这两\n个长方体的对应表面是平行的），通常要经过 6 次截断切割。"
+    ]
+  },
+  "artifact_contract": [
+    "problem-metadata.json",
+    "problem-summary.md",
+    "question-structure.json",
+    "question-structure.md",
+    "dependency-graph.json",
+    "data-requirements.json",
+    "attachment-map.json",
+    "model-candidates.json",
+    "baseline-plan.json",
+    "validation-plan.json",
+    "difficulty-assessment.json",
+    "skill-coverage.json",
+    "innovation-opportunities.json",
+    "risk-register.json",
+    "evidence-map.json"
+  ],
+  "attachment_count": 0,
+  "competition_72h_risk": "low",
+  "difficulty_score": 2,
+  "provenance": {
+    "materialized_from": [
+      "knowledge/cumcm-history/index/problems.jsonl",
+      "knowledge/cumcm-history/years/1997/problems.csv"
+    ],
+    "note": "Restored layout from packaged history index; not newly scraped official PDFs."
+  }
+}

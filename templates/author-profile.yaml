@@ -1,0 +1,13 @@
+{
+  "author": {
+    "writing_samples": [],
+    "preferred_structure": "reality_then_model",
+    "explanation_level": "undergraduate",
+    "sentence_length": "medium",
+    "preserve_original_phrasing": true,
+    "preferred_terms": [],
+    "avoided_phrases": [],
+    "phrases_to_preserve": [],
+    "synthetic_test_mode": false
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "figure_id": "FIG-Q1-CONCLUSION-01",
+  "question_id": "Q1",
+  "core_conclusion": "Replace this sentence with one evidence-bounded conclusion.",
+  "reviewer_question": "What specific reviewer doubt does this figure resolve?",
+  "why_figure": "Explain why prose or a table alone is insufficient.",
+  "evidence_role": "conclusion",
+  "modality": "trend_uncertainty",
+  "backend": "matplotlib",
+  "claim_ids": ["CLAIM-Q1-001"],
+  "source_evidence": [
+    {
+      "source_id": "source-main",
+      "path": "outputs/tables/example.csv",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "evidence_type": "registered_result_table",
+      "source_experiment": "EXP-REPLACE"
+    }
+  ],
+  "epistemic_boundary": {
+    "allowed_claims": ["Only registered findings may be stated."],
+    "required_qualifiers": ["State the sample, interval, and validation boundary."],
+    "forbidden_claims": ["Do not upgrade association, feasibility, or point estimates." ]
+  },
+  "panels": [
+    {
+      "panel_id": "a",
+      "question": "What is the primary evidence?",
+      "visual": "Registered estimate with its uncertainty.",
+      "source_ids": ["source-main"],
+      "annotations": ["unit", "sample size", "interval definition"]
+    }
+  ],
+  "statistics": {
+    "n_definition": "Replace",
+    "center": "Replace",
+    "interval": "Replace"
+  },
+  "layout": {
+    "profile": "single_column",
+    "width_mm": 89,
+    "height_mm": 60,
+    "minimum_text_pt": 6,
+    "reading_order": ["a"]
+  },
+  "caption": {
+    "lead": "State the conclusion, not merely the chart type.",
+    "methods": "State the source, sample, estimator, and visual encoding.",
+    "uncertainty": "Define every interval or error bar.",
+    "limitations": "State what this figure cannot establish."
+  },
+  "qa": {
+    "required_checks": ["source_hash", "editable_svg_text", "final_size_text", "clipping", "caption_consistency"],
+    "reviewer_checks": ["The figure resolves its declared reviewer question."]
+  },
+  "status": "planned"
+}

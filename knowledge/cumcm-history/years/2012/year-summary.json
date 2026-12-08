@@ -1,0 +1,129 @@
+{
+  "attachment_count": 21,
+  "data_table_count": 21,
+  "missing_materials": [],
+  "official_problem_count": 4,
+  "primary_model_needs": [
+    [
+      "空间插值/空间统计",
+      2
+    ],
+    [
+      "多数类/规则基线",
+      1
+    ],
+    [
+      "可解释分类器",
+      1
+    ],
+    [
+      "效应量与置信区间",
+      1
+    ],
+    [
+      "参数或非参数检验",
+      1
+    ],
+    [
+      "可行基线方案",
+      1
+    ],
+    [
+      "约束优化",
+      1
+    ],
+    [
+      "Rolling-origin回测",
+      1
+    ],
+    [
+      "趋势季节模型",
+      1
+    ],
+    [
+      "最短路/网络优化",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "spatial_analysis",
+      2
+    ],
+    [
+      "classification",
+      1
+    ],
+    [
+      "statistical_inference",
+      1
+    ],
+    [
+      "optimization",
+      1
+    ],
+    [
+      "decision",
+      1
+    ],
+    [
+      "time_series",
+      1
+    ],
+    [
+      "routing",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "量纲与边界检查",
+      2
+    ],
+    [
+      "极端情景与独立复算",
+      2
+    ],
+    [
+      "分层留出或交叉验证",
+      1
+    ],
+    [
+      "类别不平衡指标",
+      1
+    ],
+    [
+      "混淆矩阵",
+      1
+    ],
+    [
+      "效应量与置信区间",
+      1
+    ],
+    [
+      "假设诊断",
+      1
+    ],
+    [
+      "多重比较控制",
+      1
+    ],
+    [
+      "约束逐项复算",
+      1
+    ],
+    [
+      "目标值独立重算",
+      1
+    ]
+  ],
+  "question_count": 12,
+  "representative_problem": "CUMCM-2012-A",
+  "skill_coverage": {
+    "fully_supported": 1,
+    "partially_supported": 1,
+    "unsupported": 2
+  },
+  "typical_difficulty": "low",
+  "year": "2012"
+}

@@ -1,0 +1,30 @@
+{
+  "attachment_count": 0,
+  "data_table_count": 0,
+  "missing_materials": [],
+  "official_problem_count": 2,
+  "primary_model_needs": [
+    [
+      "由任务约束选择的可解释模型",
+      2
+    ]
+  ],
+  "primary_taxonomy": [],
+  "primary_validation_needs": [
+    [
+      "量纲与边界检查",
+      2
+    ],
+    [
+      "极端情景与独立复算",
+      2
+    ]
+  ],
+  "question_count": 4,
+  "representative_problem": "CUMCM-1992-B",
+  "skill_coverage": {
+    "partially_supported": 2
+  },
+  "typical_difficulty": "low",
+  "year": "1992"
+}

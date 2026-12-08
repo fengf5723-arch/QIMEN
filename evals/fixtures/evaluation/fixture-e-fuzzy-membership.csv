@@ -1,0 +1,16 @@
+object_id,indicator_id,excellent,good,fair,poor
+E01,reliability,0.65,0.25,0.08,0.02
+E01,comfort,0.5,0.35,0.12,0.03
+E01,complaints,0.7,0.2,0.08,0.02
+E02,reliability,0.4,0.4,0.15,0.05
+E02,comfort,0.7,0.2,0.08,0.02
+E02,complaints,0.45,0.35,0.15,0.05
+E03,reliability,0.25,0.4,0.25,0.1
+E03,comfort,0.3,0.45,0.2,0.05
+E03,complaints,0.2,0.35,0.3,0.15
+E04,reliability,0.75,0.18,0.05,0.02
+E04,comfort,0.25,0.4,0.25,0.1
+E04,complaints,0.75,0.18,0.05,0.02
+E05,reliability,0.5,0.35,0.12,0.03
+E05,comfort,0.55,0.32,0.1,0.03
+E05,complaints,0.55,0.3,0.12,0.03

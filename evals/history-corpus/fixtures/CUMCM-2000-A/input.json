@@ -1,0 +1,14 @@
+{
+  "attachment_structure": [],
+  "isolation_rule": "only the source statement object and attachment structure are inputs",
+  "source_paths": [
+    "原始下载/1992-2000/赛题_中文1992_2000.pdf"
+  ],
+  "stable_id": "CUMCM-2000-A",
+  "statement_sha256": "6d9c5d058ec0ec2eec523c5c319510eb3ac942040885cc30bf6473b14567b8ef",
+  "strata": [
+    "early_low_attachment",
+    "evaluation",
+    "multi_question"
+  ]
+}

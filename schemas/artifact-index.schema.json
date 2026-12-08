@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cumcm-modeling-lab.local/schemas/artifact-index.schema.json",
+  "title": "CUMCM Artifact Index",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/v1"
+    },
+    {
+      "$ref": "#/$defs/v2"
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+    },
+    "v1Artifact": {
+      "type": "object",
+      "required": [
+        "path",
+        "kind",
+        "sha256",
+        "size_bytes"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mutable": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "v1": {
+      "type": "object",
+      "required": [
+        "experiment_id",
+        "question_id",
+        "artifacts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "experiment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question_id": {
+          "type": "string"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/v1Artifact"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "v2Artifact": {
+      "type": "object",
+      "required": [
+        "role",
+        "kind",
+        "category",
+        "original_mutability",
+        "original_path",
+        "size_bytes",
+        "sha256",
+        "snapshot_path",
+        "snapshot_size_bytes",
+        "snapshot_sha256",
+        "content_type",
+        "document_schema_version",
+        "verification_policy"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "immutable_experiment",
+            "shared_mutable",
+            "derived_snapshot",
+            "external_input"
+          ]
+        },
+        "original_mutability": {
+          "enum": [
+            "immutable_experiment",
+            "shared_mutable",
+            "derived_snapshot",
+            "external_input"
+          ]
+        },
+        "original_path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "snapshot_path": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/relativePath"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "snapshot_size_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "snapshot_sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_schema_version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "verification_policy": {
+          "enum": [
+            "original_strict",
+            "snapshot_strict",
+            "external_strict"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "v2": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "artifact_index_version",
+        "experiment_id",
+        "question_id",
+        "status",
+        "created_at",
+        "artifacts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "artifact_index_version": {
+          "const": 2
+        },
+        "experiment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "succeeded",
+            "failed",
+            "rejected"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/v2Artifact"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

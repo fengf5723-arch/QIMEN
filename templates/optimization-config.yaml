@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "task": {
+    "question_id": "Q1",
+    "type": "linear_programming",
+    "objective_sense": "minimize",
+    "name": "replace_with_problem_name"
+  },
+  "data": {
+    "files": [],
+    "parameters": {},
+    "units": {}
+  },
+  "variables": [
+    {
+      "name": "x",
+      "symbol": "x",
+      "index": null,
+      "type": "continuous",
+      "lower_bound": 0,
+      "upper_bound": null,
+      "unit": "quantity",
+      "meaning": "replace with the decision meaning",
+      "include_in_paper": true,
+      "source": "configuration"
+    }
+  ],
+  "objectives": [
+    {
+      "name": "total_cost",
+      "sense": "minimize",
+      "weight": 1.0,
+      "unit": "cost",
+      "source": "configuration",
+      "coefficients": {"x": 1.0},
+      "constant": 0.0
+    }
+  ],
+  "constraints": {
+    "groups": [
+      {
+        "name": "minimum_requirement",
+        "type": "greater_equal",
+        "hard": true,
+        "rhs": 1.0,
+        "unit": "quantity",
+        "meaning": "replace with the real requirement",
+        "source": "configuration",
+        "coefficients": {"x": 1.0},
+        "constant": 0.0
+      }
+    ]
+  },
+  "solver": {
+    "preferred": "auto",
+    "time_limit_seconds": 300.0,
+    "mip_gap": 0.01,
+    "threads": null,
+    "allow_fallback": true,
+    "allow_commercial": false,
+    "enumeration_limit": 200000
+  },
+  "baseline": {
+    "enabled": true,
+    "method": "greedy",
+    "random_seed": 20260726,
+    "iterations": 1000,
+    "values": {}
+  },
+  "analysis": {
+    "sensitivity": true,
+    "scenarios": [],
+    "multiobjective": false
+  },
+  "output": {
+    "save_solution": true,
+    "save_tables": true,
+    "save_figures": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

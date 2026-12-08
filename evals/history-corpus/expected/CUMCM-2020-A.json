@@ -1,0 +1,45 @@
+{
+  "baselines": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则",
+    "量纲一致的简化机理",
+    "静态平衡近似"
+  ],
+  "dependency_edges": [
+    {
+      "from": "CUMCM-2020-A-Q3",
+      "to": "CUMCM-2020-A-Q4",
+      "type": "result_dependency"
+    }
+  ],
+  "models": [
+    "空间插值/空间统计",
+    "可行基线方案",
+    "约束优化",
+    "守恒/受力机理模型",
+    "参数标定"
+  ],
+  "question_ids": [
+    "CUMCM-2020-A-Q1",
+    "CUMCM-2020-A-Q2",
+    "CUMCM-2020-A-Q3",
+    "CUMCM-2020-A-Q4"
+  ],
+  "stable_id": "CUMCM-2020-A",
+  "support": "unsupported",
+  "taxonomy_tags": [
+    "spatial_analysis",
+    "optimization",
+    "mechanistic_model",
+    "multi_stage_hybrid"
+  ],
+  "validation": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析",
+    "量纲检查",
+    "守恒/边界条件检查",
+    "参数敏感性"
+  ]
+}

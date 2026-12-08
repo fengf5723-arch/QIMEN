@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2014-A,2014,A,嫦娥三号软着陆轨道设计与控制策略,3,4,3,unsupported,"[""control"", ""optimization"", ""spatial_analysis"", ""multi_stage_hybrid""]","[""industry"", ""energy""]"
+CUMCM-2014-B,2014,B,创意平板折叠桌,3,1,1,fully_supported,"[""optimization"", ""multi_stage_hybrid""]","[""industry"", ""physics_engineering""]"
+CUMCM-2014-C,2014,C,生猪养殖场的经营管理,4,0,2,fully_supported,"[""forecasting"", ""optimization""]","[""agriculture"", ""economics"", ""public_management""]"
+CUMCM-2014-D,2014,D,储药柜的设计,4,2,2,fully_supported,"[""optimization""]","[""general""]"

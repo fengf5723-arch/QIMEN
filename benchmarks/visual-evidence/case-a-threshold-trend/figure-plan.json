@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "problem_type": "optimization",
+  "core_innovations": [
+    "当 N 超过约 610 后，成功概率的边际增益进入饱和区"
+  ],
+  "items": [
+    {
+      "figure_id": "FIG-01",
+      "section": "model_results",
+      "purpose": "展示成功概率随参数 N 的变化并定位饱和区",
+      "figure_type": "temporal_evolution",
+      "claim": {
+        "statement": "当 N 超过约 610 后，成功概率的边际增益进入饱和区",
+        "justification": "OK"
+      },
+      "target_claim": "支持参数压缩和最终优化区间选择",
+      "mathematical_object": "threshold",
+      "required_data": [
+        "N-scan (seeded fixture)"
+      ],
+      "priority": "A",
+      "placement": "body",
+      "merge_candidate": false,
+      "appendix_candidate": false,
+      "renderer": "python",
+      "validation_role": "evidence",
+      "evidence_source": [
+        "benchmarks/visual-evidence fixture (synthetic, seed=7)"
+      ],
+      "template_id": "threshold-phase",
+      "primary_chart": "line",
+      "alternative_charts": [
+        "step",
+        "interval_plot",
+        "small_multiples"
+      ],
+      "selection_rationale": "Redesign Mode selects by data and mathematical semantics; 3D and radar remain conditional.",
+      "innovation_visible": false,
+      "patterns": [
+        {
+          "pattern_id": "critical_region_zoom",
+          "strategy": "正文主图聚焦关键区间并标注临界点定义；完整参数范围或其余区间移入附录图。",
+          "effect": "评委第一眼看到论文真正发现的数学结构，而不是被全范围曲线稀释。",
+          "anti_pattern": "只在正文放一张全范围小字号曲线，让临界结构靠读者自己找。"
+        }
+      ],
+      "exemplar_hints": []
+    }
+  ],
+  "architecture_audit": [
+    {
+      "check_id": "problem_or_mechanism_figure",
+      "passed": false,
+      "detail": "论文需要至少一张问题抽象或机制图，让评委先理解模型对象。"
+    },
+    {
+      "check_id": "core_math_structure_figure",
+      "passed": true,
+      "detail": "核心数学结构（阈值/前沿/几何/扫描）需要一张 S/A 级图承载。"
+    },
+    {
+      "check_id": "model_validation_figure",
+      "passed": false,
+      "detail": "缺少模型验证图：指标之外的直观证据不可见。"
+    },
+    {
+      "check_id": "final_result_figure",
+      "passed": true,
+      "detail": "缺少承载最终决策或主结果的高优先级图。"
+    },
+    {
+      "check_id": "robustness_evidence",
+      "passed": false,
+      "detail": "缺少稳健性/敏感性证据图。"
+    },
+    {
+      "check_id": "no_duplicate_figures",
+      "passed": true,
+      "detail": "存在同类型同数学对象的重复图，应合并或降级："
+    },
+    {
+      "check_id": "no_table_restated",
+      "passed": true,
+      "detail": "疑似把表格重新画一遍，应确认图提供表格之外的规律："
+    },
+    {
+      "check_id": "innovation_visible",
+      "passed": false,
+      "detail": "核心创新必须至少出现在一张高曝光（S/A）图中。"
+    },
+    {
+      "check_id": "abstract_coverage",
+      "passed": true,
+      "detail": "摘要级发现应有可引用的视觉证据候选。"
+    },
+    {
+      "check_id": "evidence_chain_complete",
+      "passed": false,
+      "detail": "视觉论证链缺口：problem, validation, robustness"
+    }
+  ],
+  "top_visual_findings": [
+    {
+      "figure_id": "FIG-01",
+      "finding": "当 N 超过约 610 后，成功概率的边际增益进入饱和区",
+      "supporting_figure_type": "temporal_evolution"
+    }
+  ]
+}

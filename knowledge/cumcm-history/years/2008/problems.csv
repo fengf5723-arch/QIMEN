@@ -1,0 +1,5 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2008-A,2008,A,数码相机定位,6,0,3,unsupported,"[""parameter_estimation"", ""image_processing""]","[""transportation""]"
+CUMCM-2008-B,2008,B,高等教育学费标准探讨,4,0,2,fully_supported,"[""decision""]","[""industry"", ""economics"", ""public_management"", ""physics_engineering""]"
+CUMCM-2008-C,2008,C,地面搜索,1,0,2,unsupported,"[""spatial_analysis"", ""routing""]","[""transportation""]"
+CUMCM-2008-D,2008,D,NBA赛程的分析与评价,5,1,4,unsupported,"[""scheduling"", ""optimization"", ""spatial_analysis"", ""multi_stage_hybrid""]","[""sports""]"

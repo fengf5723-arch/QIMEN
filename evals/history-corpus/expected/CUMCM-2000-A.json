@@ -1,0 +1,41 @@
+{
+  "baselines": [
+    "多数类",
+    "简单阈值规则",
+    "等权线性加权",
+    "单指标排序"
+  ],
+  "dependency_edges": [],
+  "models": [
+    "多数类/规则基线",
+    "可解释分类器",
+    "等权基线",
+    "熵权/CRITIC+TOPSIS",
+    "规则调度基线",
+    "整数规划调度"
+  ],
+  "question_ids": [
+    "CUMCM-2000-A-Q1",
+    "CUMCM-2000-A-Q2",
+    "CUMCM-2000-A-Q3",
+    "CUMCM-2000-A-Q4",
+    "CUMCM-2000-A-Q5",
+    "CUMCM-2000-A-Q6"
+  ],
+  "stable_id": "CUMCM-2000-A",
+  "support": "partially_supported",
+  "taxonomy_tags": [
+    "classification",
+    "comprehensive_evaluation",
+    "scheduling",
+    "multi_stage_hybrid"
+  ],
+  "validation": [
+    "分层留出或交叉验证",
+    "类别不平衡指标",
+    "混淆矩阵",
+    "权重扰动",
+    "方法间排序一致性",
+    "指标方向审计"
+  ]
+}

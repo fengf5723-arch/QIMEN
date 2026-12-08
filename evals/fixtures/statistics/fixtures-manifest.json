@@ -1,0 +1,159 @@
+{
+  "fixture_version": 1,
+  "random_seed": 20260726,
+  "generated_at": "2026-07-27T00:00:00+08:00",
+  "synthetic_notice": "基于合成测试数据的工程验证结果。",
+  "fixture_count": 8,
+  "fixtures": [
+    {
+      "id": "A",
+      "slug": "linear",
+      "title": "Known-coefficient linear regression with mild heteroscedasticity",
+      "row_count": 220,
+      "data_file": "fixture-a-data.csv",
+      "variables_file": "fixture-a-variables.json",
+      "hypotheses_file": "fixture-a-hypotheses.json",
+      "config_file": "fixture-a-config.json",
+      "expected": {
+        "coefficient_signs": {
+          "x1": "positive",
+          "x2": "negative",
+          "x3": "positive"
+        },
+        "data_generating_coefficients": {
+          "intercept": 4.0,
+          "x1": 2.3,
+          "x2": -1.4,
+          "x3": 0.65
+        },
+        "diagnostic": "mild heteroscedasticity; HC3 inference is appropriate"
+      }
+    },
+    {
+      "id": "B",
+      "slug": "collinearity",
+      "title": "Strong predictor collinearity for VIF and Ridge checks",
+      "row_count": 180,
+      "data_file": "fixture-b-data.csv",
+      "variables_file": "fixture-b-variables.json",
+      "hypotheses_file": "fixture-b-hypotheses.json",
+      "config_file": "fixture-b-config.json",
+      "expected": {
+        "diagnostic": "high VIF for x1 and x2",
+        "comparison": "Ridge should be reported as a stability/prediction comparator"
+      }
+    },
+    {
+      "id": "C",
+      "slug": "logistic",
+      "title": "Binary outcome from a known logistic probability mechanism",
+      "row_count": 360,
+      "data_file": "fixture-c-data.csv",
+      "variables_file": "fixture-c-variables.json",
+      "hypotheses_file": "fixture-c-hypotheses.json",
+      "config_file": "fixture-c-config.json",
+      "expected": {
+        "coefficient_signs": {
+          "x1": "positive",
+          "x2": "negative",
+          "x3": "positive"
+        },
+        "data_generating_log_odds": {
+          "intercept": -0.35,
+          "x1": 1.1,
+          "x2": -0.8,
+          "x3": 0.45
+        },
+        "diagnostic": "both outcome classes present without complete separation"
+      }
+    },
+    {
+      "id": "D",
+      "slug": "groups",
+      "title": "Three-group comparison with unequal variances",
+      "row_count": 180,
+      "data_file": "fixture-d-data.csv",
+      "variables_file": "fixture-d-variables.json",
+      "hypotheses_file": "fixture-d-hypotheses.json",
+      "config_file": "fixture-d-config.json",
+      "expected": {
+        "group_means": {
+          "A": 10.0,
+          "B": 12.0,
+          "C": 15.0
+        },
+        "group_standard_deviations": {
+          "A": 0.8,
+          "B": 1.6,
+          "C": 3.0
+        },
+        "diagnostic": "unequal variance; Welch and non-parametric checks required"
+      }
+    },
+    {
+      "id": "E",
+      "slug": "paired",
+      "title": "Paired before-and-after observations",
+      "row_count": 120,
+      "data_file": "fixture-e-data.csv",
+      "variables_file": "fixture-e-variables.json",
+      "hypotheses_file": "fixture-e-hypotheses.json",
+      "config_file": "fixture-e-config.json",
+      "expected": {
+        "mean_change": 3.2,
+        "direction": "after minus before is positive",
+        "diagnostic": "pair identifiers are unique and complete"
+      }
+    },
+    {
+      "id": "F",
+      "slug": "multiple-testing",
+      "title": "Multiple-test family containing real and null effects",
+      "row_count": 180,
+      "data_file": "fixture-f-data.csv",
+      "variables_file": "fixture-f-variables.json",
+      "hypotheses_file": "fixture-f-hypotheses.json",
+      "config_file": "fixture-f-config.json",
+      "expected": {
+        "true_effects": [
+          "effect_strong",
+          "effect_moderate"
+        ],
+        "null_effects": [
+          "null_one",
+          "null_two"
+        ],
+        "diagnostic": "explicit treated/outcome pairs retain raw and Benjamini-Hochberg adjusted p-values"
+      }
+    },
+    {
+      "id": "G",
+      "slug": "assumption-violation",
+      "title": "Strong heteroscedasticity and a declared influential observation",
+      "row_count": 180,
+      "data_file": "fixture-g-data.csv",
+      "variables_file": "fixture-g-variables.json",
+      "hypotheses_file": "fixture-g-hypotheses.json",
+      "config_file": "fixture-g-config.json",
+      "expected": {
+        "diagnostic": "strong heteroscedasticity and influential G180; do not delete it automatically, use HC3 and sensitivity analysis",
+        "declared_influential_id": "G180"
+      }
+    },
+    {
+      "id": "H",
+      "slug": "complete-separation",
+      "title": "Invalid logistic sample with deterministic complete separation",
+      "row_count": 120,
+      "data_file": "fixture-h-data.csv",
+      "variables_file": "fixture-h-variables.json",
+      "hypotheses_file": "fixture-h-hypotheses.json",
+      "config_file": "fixture-h-config.json",
+      "expected": {
+        "failure": "complete separation must produce a non-zero run exit",
+        "manifest": "must not replace the last successful result",
+        "warning_severity": "high"
+      }
+    }
+  ]
+}

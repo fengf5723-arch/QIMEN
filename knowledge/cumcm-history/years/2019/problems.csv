@@ -1,0 +1,6 @@
+﻿stable_id,year,problem_code,title,question_count,attachment_count,difficulty_score,overall_skill_support,taxonomy_tags,field_tags
+CUMCM-2019-A,2019,A,高压油管的压力控制,3,3,1,fully_supported,"[""optimization"", ""time_series""]","[""sports""]"
+CUMCM-2019-B,2019,B,“同心协力”策略研究,4,1,2,fully_supported,"[""descriptive_statistics"", ""optimization""]","[""industry""]"
+CUMCM-2019-C,2019,C,2019 高教社杯全国大学生数学建模竞赛题目,3,0,2,partially_supported,"[""queueing"", ""decision"", ""mechanistic_model"", ""multi_stage_hybrid""]","[""transportation"", ""economics"", ""public_management""]"
+CUMCM-2019-D,2019,D,空气质量数据的校准,3,3,1,fully_supported,"[""forecasting""]","[""environment"", ""health_medicine"", ""industry""]"
+CUMCM-2019-E,2019,E,“薄利多销”分析,3,10,1,fully_supported,"[""multi_stage_hybrid""]","[""economics""]"

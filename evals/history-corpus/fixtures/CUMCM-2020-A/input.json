@@ -1,0 +1,50 @@
+{
+  "attachment_structure": [
+    {
+      "extension": ".docx",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "embedded_document_appendix",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2020/CUMCM2020Probelms.rar!/A/2020A-炉温曲线.docx#embedded-appendices",
+      "sha256": "5c8023b4e2b3c4ca81790c58ba69d56f0f39afe6bc5598d4aa5c0d9be8d0d386"
+    },
+    {
+      "extension": ".csv",
+      "profile_summary": {
+        "column_count": 1,
+        "kind": "delimited_table",
+        "row_count": 1,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2020/CUMCM2020Probelms.rar!/A/result.csv",
+      "sha256": "2b995aa4a1f3e24ff0e88755ab56091bb68b8bebbaa473c884ab01963e521137"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 2,
+        "kind": "workbook",
+        "row_count": 710,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2020/CUMCM2020Probelms.rar!/A/附件.xlsx",
+      "sha256": "fc42c478d1b37796de5157125d9ea9e33c75d29ba7d7af9885b340fd41ab1e7c"
+    }
+  ],
+  "isolation_rule": "only the source statement object and attachment structure are inputs",
+  "source_paths": [
+    "原始下载/2020/CUMCM2020Probelms.rar!/A/2020A-炉温曲线.docx"
+  ],
+  "stable_id": "CUMCM-2020-A",
+  "statement_sha256": "d7f05d7b3ca6aee5714e26896e691bee07d42d9219761b55a88371263742f0b3",
+  "strata": [
+    "recent_data",
+    "optimization",
+    "mechanistic",
+    "multi_question",
+    "unsupported"
+  ]
+}

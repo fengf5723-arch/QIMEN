@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "task": {
+    "question_id": "Q1",
+    "type": "time_series",
+    "forecast_horizon": 6,
+    "unit": null
+  },
+  "data": {
+    "file": "data/raw/example.csv",
+    "time_column": "date",
+    "target_column": "value",
+    "feature_columns": [],
+    "future_feature_file": null,
+    "frequency": "auto",
+    "seasonal_period": null
+  },
+  "split": {
+    "method": "rolling_origin",
+    "initial_train_size": null,
+    "test_size": null,
+    "folds": 5,
+    "step": 1,
+    "window_size": null
+  },
+  "preprocessing": {
+    "missing_strategy": "report",
+    "outlier_strategy": "report",
+    "scaling": "none",
+    "transform": "none"
+  },
+  "models": {
+    "enabled": [
+      "last_value",
+      "historical_mean",
+      "drift",
+      "moving_average",
+      "linear_trend"
+    ],
+    "optional": [
+      "seasonal_naive",
+      "exponential_smoothing",
+      "arima"
+    ],
+    "parameters": {
+      "moving_average": {"window": 3},
+      "polynomial_trend": {"degree": 2},
+      "ar": {"lags": 3},
+      "arima": {"order": [1, 1, 0]},
+      "ridge": {"lags": 6, "alpha": 1.0}
+    }
+  },
+  "selection": {
+    "primary_metric": "rmse",
+    "secondary_metrics": ["mae", "smape"],
+    "complexity_penalty": false,
+    "minimum_improvement": 0.01
+  },
+  "output": {
+    "save_predictions": true,
+    "save_figures": true,
+    "save_tables": true,
+    "update_manifest": true,
+    "render_paper": true,
+    "update_state": true
+  }
+}

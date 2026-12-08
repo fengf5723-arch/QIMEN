@@ -1,0 +1,4 @@
+interface:
+  display_name: "奇门·总入口"
+  short_description: "分流数模竞赛、训练与工科或数学毕业论文，识别进度并保留作者决定。"
+  default_prompt: "请使用 $qimen-router 根据我的研究任务选择入口，保留已有想法和决定并继续工作。"

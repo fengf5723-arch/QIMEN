@@ -1,0 +1,11 @@
+﻿question_id,problem_id,objective,expected_output,upstream,tags,support
+CUMCM-2010-A-Q1,CUMCM-2010-A,建立,"[""model_definition_and_results""]",[],"[""parameter_estimation""]",fully_supported
+CUMCM-2010-A-Q2,CUMCM-2010-A,建立；分析,"[""parameter_estimates"", ""model_definition_and_results""]",[],"[""parameter_estimation"", ""multi_stage_hybrid"", ""reliability""]",partially_supported
+CUMCM-2010-B-Q1,CUMCM-2010-B,"（请先阅读“全国大学生数学建模竞赛论文格式规范”）
+B题 2010年上海世博会影响力的定量评估","[""question_specific_quantitative_or_explanatory_output""]",[],[],partially_supported
+CUMCM-2010-B-Q2,CUMCM-2010-B,建立,"[""model_definition_and_results""]",[],"[""forecasting""]",fully_supported
+CUMCM-2010-C-Q1,CUMCM-2010-C,设计,"[""decision_plan""]",[],"[""routing""]",fully_supported
+CUMCM-2010-C-Q2,CUMCM-2010-C,设计；估计,"[""decision_plan""]",[],"[""spatial_analysis""]",unsupported
+CUMCM-2010-C-Q3,CUMCM-2010-C,给出,"[""decision_plan""]",[],"[""multi_stage_hybrid""]",fully_supported
+CUMCM-2010-D-Q1,CUMCM-2010-D,设计,"[""decision_plan"", ""scores_and_interpretation""]",[],[],partially_supported
+CUMCM-2010-D-Q2,CUMCM-2010-D,设计；评价,"[""decision_plan"", ""scores_and_interpretation""]",[],[],partially_supported

@@ -1,0 +1,141 @@
+{
+  "attachment_count": 13,
+  "data_table_count": 19,
+  "missing_materials": [],
+  "official_problem_count": 5,
+  "primary_model_needs": [
+    [
+      "可行基线方案",
+      4
+    ],
+    [
+      "约束优化",
+      4
+    ],
+    [
+      "Rolling-origin回测",
+      3
+    ],
+    [
+      "趋势季节模型",
+      3
+    ],
+    [
+      "空间插值/空间统计",
+      2
+    ],
+    [
+      "稳健描述统计",
+      2
+    ],
+    [
+      "分布可视化",
+      2
+    ],
+    [
+      "朴素预测基线",
+      2
+    ],
+    [
+      "时间序列或监督学习预测",
+      2
+    ],
+    [
+      "蒙特卡洛模拟",
+      1
+    ]
+  ],
+  "primary_taxonomy": [
+    [
+      "multi_stage_hybrid",
+      5
+    ],
+    [
+      "optimization",
+      4
+    ],
+    [
+      "time_series",
+      3
+    ],
+    [
+      "spatial_analysis",
+      2
+    ],
+    [
+      "descriptive_statistics",
+      2
+    ],
+    [
+      "forecasting",
+      2
+    ],
+    [
+      "control",
+      1
+    ],
+    [
+      "monte_carlo",
+      1
+    ],
+    [
+      "parameter_estimation",
+      1
+    ],
+    [
+      "signal_processing",
+      1
+    ]
+  ],
+  "primary_validation_needs": [
+    [
+      "约束逐项复算",
+      4
+    ],
+    [
+      "目标值独立重算",
+      4
+    ],
+    [
+      "可行性与敏感性分析",
+      4
+    ],
+    [
+      "按时间顺序留出",
+      2
+    ],
+    [
+      "Rolling-origin回测",
+      2
+    ],
+    [
+      "与朴素基线同起点比较",
+      2
+    ],
+    [
+      "参数不确定性",
+      1
+    ],
+    [
+      "留出观测拟合",
+      1
+    ],
+    [
+      "可辨识性检查",
+      1
+    ],
+    [
+      "保留时序的分割验证",
+      1
+    ]
+  ],
+  "question_count": 18,
+  "representative_problem": "CUMCM-2023-A",
+  "skill_coverage": {
+    "fully_supported": 2,
+    "partially_supported": 1,
+    "unsupported": 2
+  },
+  "typical_difficulty": "medium",
+  "year": "2023"
+}

@@ -1,0 +1,147 @@
+% QIMEN MathorCup 大数据赛独立模板（MIT）。
+% 同目录放 qimen-paper.sty。本模板的文献在文末 thebibliography，不走 GB/T 7714。
+% 编译：xelatex 两遍（或 latexmk -xelatex）。国赛 main.tex 仍用 gbt7714 与 bibtex8。
+% 2026 年大数据赛格式，组委会 2026 年 10 月修订。
+% 格式与模板：https://m.saikr.com/contest/notice_detail/49567
+% AI 规定：https://m.saikr.com/contest/notice_detail/49194
+% 使用前核对当年官方规则。
+% 不含承诺书。承诺书由队员手写或电子签名后另行扫描，不在这里生成签名。
+% 最终 PDF 按「题号+报名系统里的参赛队号」原样命名，不增删 MCB 等前缀。
+\documentclass[UTF8,a4paper,zihao=-4,linespread=1.25,fontset=windows]{ctexart}
+% 官方 Word 模板的纸张和边距；字号、行距、标题风格为本模板选值，非统一硬性要求。
+\usepackage[top=20mm,bottom=20mm,left=25mm,right=25mm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx,float,booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage[font=small,labelsep=space]{caption}
+\usepackage{listings}
+\usepackage{qimen-paper}
+\usepackage[hidelinks]{hyperref}
+\setmainfont{Times New Roman}
+\hypersetup{pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\ctexset{
+  section={format=\zihao{4}\heiti\centering,number=\arabic{section},
+    beforeskip=1.2ex,afterskip=1ex},
+  subsection={format=\zihao{-4}\heiti,number=\arabic{section}.\arabic{subsection},
+    beforeskip=0.8ex,afterskip=0.5ex},
+  subsubsection={format=\zihao{-4}\heiti,
+    number=\arabic{section}.\arabic{subsection}.\arabic{subsubsection}}
+}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,columns=fullflexible,
+  showstringspaces=false}
+
+% 用报名系统中的完整队号替换，不填写姓名、学校、院系或指导教师。
+\renewcommand{\teamnumber}{MC0000}
+% 赛道必须与所选题号一致：B 题填 B，不能保留默认 A。提交检查会核对这一项。
+\newcommand{\papertrack}{A}
+\newcommand{\papertitle}{基于某模型的问题研究（占位）}
+\newcommand{\paperkeywords}{关键词一；关键词二；关键词三}
+
+% 本模板不加载 qimen-cumcm.cls，但正文沿用同一组字体命令；在这里补齐，
+% 避免直接 xelatex mathorcup.tex 时报 Undefined control sequence。
+\providecommand{\titlefont}{\zihao{3}\heiti\centering}
+\providecommand{\sectiontitlefont}{\zihao{4}\heiti}
+\providecommand{\keywordfont}{\heiti}
+\providecommand{\appendixtitlefont}{\zihao{4}\heiti}
+\providecommand{\bodyfont}{\zihao{-4}\songti}
+\providecommand{\paperstrong}[1]{{\heiti #1}}
+
+\begin{document}
+% 第一页：保留官方 Word 模板的队伍编号、赛道、题目、摘要、关键词。
+\pagenumbering{gobble}
+\pagestyle{empty}
+\begin{flushright}
+\begin{tabular}{|c|c|}\hline
+队伍编号 & \teamnumber \\\hline
+赛道 & \papertrack \\\hline
+\end{tabular}
+\end{flushright}
+\begin{center}
+{\zihao{4}\songti \papertitle\par}
+\vspace{1em}
+{\zihao{-4}\songti 摘\quad 要\par}
+\end{center}
+（摘要正文占位。填写问题、方法、主要结果和结论；本示例不含计算结果。）
+
+\vspace{1em}
+\noindent 关键词：\paperkeywords
+\clearpage
+
+% 第二页为目录；摘要和目录不显示页码，正文从 1 开始连续编号。
+\tableofcontents
+\clearpage
+\qimenbody
+
+\section{问题重述}
+（填写问题背景及各小问要求。）
+
+\section{问题分析与模型假设}
+\subsection{问题分析}
+（填写分析思路。本段为占位文字。）
+\subsection{模型假设}
+（填写假设及其适用条件。）
+
+\section{符号说明}
+\begin{table}[H]
+\centering
+\caption{符号说明}\label{tab:symbols}
+\begin{tabular}{ccc}
+\toprule
+符号 & 含义 & 单位 \\
+\midrule
+$x_i$ & 第 $i$ 个决策变量 & 待填写 \\
+$f(\bm{x})$ & 目标函数 & 待填写 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{模型的建立与求解}
+符号见表~\ref{tab:symbols}。下面的公式仅演示排版，不代表已建立或求解模型：
+\begin{equation}\label{eq:model}
+  \min_{\bm{x}} f(\bm{x})\quad
+  \text{s.t.}\quad g_j(\bm{x})\leq 0,\quad j=1,\ldots,m.
+\end{equation}
+（在此填写式~\eqref{eq:model} 的变量定义、推导、求解过程和真实结果。）
+\begin{figure}[H]
+\centering
+\fbox{\parbox[c][24mm][c]{0.72\linewidth}{\centering 图形占位框}}
+\caption{图形占位，不含实验数据}\label{fig:blank}
+\end{figure}
+图~\ref{fig:blank} 应替换为依据真实结果绘制的图。
+
+\section{模型检验与评价}
+（填写检验依据、灵敏度分析、优点和局限。）
+引用按正文出现的次序编号，格式见文献\cite{mc-format}、\cite{mc-ai}。
+提交入口与文件名见文献\cite{mc-signup}。引用书籍时须在编号处注明页码。本示例没有引用书籍。
+
+% 官方三种著录，加上 AI 工具那一种。编号由引用次序生成，不要改成 GB/T 7714。
+% 书籍：\bibitem{book} 作者，书名，出版地：出版社，出版年。
+% 期刊：\bibitem{article} 作者，论文名，杂志名，卷期号：起止页码，出版年。
+% 网上资源：\bibitem{web} 作者，资源标题，网址，访问时间（年月日）。
+% AI 工具：\bibitem{ai-tool} 工具名称，版本/型号，开发机构/公司，使用日期。
+% 示例：DeepSeek，DeepSeek-R1-0528，深度求索（DeepSeek），2025-11-25。
+\begin{thebibliography}{99}
+\bibitem{mc-format} MathorCup数学应用挑战赛组委会，2026年MathorCup数学应用挑战赛—大数据挑战赛论文格式及提交规范，\url{https://m.saikr.com/contest/notice_detail/49567}，2026年10月23日。
+\bibitem{mc-ai} MathorCup数学应用挑战赛组委会，MathorCup数学应用挑战赛人工智能工具使用规定（试行），\url{https://m.saikr.com/contest/notice_detail/49194}，2026年10月23日。
+\bibitem{mc-signup} MathorCup数学应用挑战赛组委会，2026年第七届MathorCup数学应用挑战赛—大数据竞赛报名页，\url{https://www.saikr.com/vse/bigdata2026}，2026年10月23日。
+\end{thebibliography}
+
+% 2026 官方要求：声明紧接参考文献之后，不能只放在附录中。
+\section*{AI 工具使用声明}
+\addcontentsline{toc}{section}{AI 工具使用声明}
+（按实际记录填写使用的工具、用途及人工核对情况。本段是声明占位，不能直接提交。）
+% 仅在确实未使用任何 AI 工具时，整段替换为官方原句：本参赛队未使用任何AI工具
+% 使用 AI 时，支撑材料必须另含“AI工具使用详情说明.pdf”，写明：
+% 工具和版本、目的和环节、关键提示词与回复、采纳内容和人工修改情况。
+% AI 辅助编程还需在源程序注释中写工具名称、版本、开发机构、使用日期。
+
+\clearpage
+\section*{附录}
+\addcontentsline{toc}{section}{附录}
+\subsection*{软件、命令与源程序}
+（填写实际使用的软件名称、命令和全部自编计算机源程序；有自编程序时，源文件仍须作为支撑材料提供。）
+\subsection*{支撑材料说明}
+（列出程序、非赛题原始数据、结果及说明；使用 AI 时列出 AI工具使用详情说明.pdf。）
+\end{document}

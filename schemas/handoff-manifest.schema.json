@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qimen.local/schemas/handoff-manifest.schema.json",
+  "title": "QIMEN Handoff Manifest",
+  "description": "Producer-neutral handoff contract. Every producer (qimen-fast-draft, qimen-experiment, nature-literature, nature-writing, external providers) emits this document. A handoff never grants scientific authority: QIMEN gates re-validate it before any consumption purpose is satisfied.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_kind",
+    "handoff_id",
+    "task_id",
+    "producer",
+    "capability",
+    "capability_version",
+    "claims",
+    "evidence",
+    "artifacts",
+    "assumptions",
+    "uncertainties",
+    "verification_status",
+    "human_review_required",
+    "human_review",
+    "producer_payload",
+    "generation_record"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "manifest_kind": {
+      "const": "producer-handoff",
+      "description": "Distinguishes an upstream producer handoff from QIMEN Delivery's own delivery-staging manifest."
+    },
+    "handoff_id": { "type": "string", "pattern": "^handoff-[A-Za-z0-9]+$" },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Producer task identity, for example the fast-draft id. Interpreted by the producer, recorded by QIMEN."
+    },
+    "producer": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "capability": { "type": "string", "minLength": 1 },
+    "capability_version": { "type": "string", "minLength": 1 },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim_id", "statement", "evidence_ids", "artifact_ids"],
+        "properties": {
+          "claim_id": { "type": "string", "minLength": 1 },
+          "statement": { "type": "string", "minLength": 1 },
+          "strength": {
+            "enum": ["A", "B", "C", "D", "E"],
+            "description": "Evidence class used by qimen-trust: A strict, B strong deterministic, C independent empirical, D estimate, E interpretation."
+          },
+          "evidence_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "artifact_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "evidence": { "$ref": "#/$defs/references" },
+    "artifacts": { "$ref": "#/$defs/references" },
+    "assumptions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "uncertainties": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "verification_status": {
+      "enum": [
+        "VERIFIED",
+        "PARTIAL",
+        "NEEDS_HUMAN",
+        "CONFLICT",
+        "UNAVAILABLE",
+        "INVALID_EVIDENCE",
+        "NOT_EVALUATED"
+      ],
+      "description": "The producer's own claim about its output. QIMEN recomputes the authoritative verdict and never trusts this field alone."
+    },
+    "human_review_required": { "type": "boolean" },
+    "human_review": {
+      "type": "object",
+      "description": "Required non-empty for purposes that need human authority when human_review_required is true. Producer-specific keys are allowed.",
+      "additionalProperties": true
+    },
+    "producer_payload": {
+      "type": "object",
+      "description": "Producer-owned fields, validated by the producer's own schema. QIMEN treats it as data, never as authority.",
+      "additionalProperties": true
+    },
+    "generation_record": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["started_at", "finished_at", "interface"],
+      "properties": {
+        "started_at": { "type": "string", "minLength": 1 },
+        "finished_at": { "type": "string", "minLength": 1 },
+        "interface": { "type": "string", "minLength": 1 },
+        "implementation_sha256": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": ["path", "sha256", "size_bytes"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stable identifier other fields bind to. Every claims[].evidence_ids and claims[].artifact_ids entry must resolve to a declared id, otherwise verify_handoff refuses the handoff."
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Project-relative POSIX path. Absolute paths and traversal are rejected by verify_handoff."
+          },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "size_bytes": { "type": "integer", "minimum": 0 },
+          "role": { "type": "string" },
+          "kind": { "type": "string" }
+        }
+      }
+    }
+  }
+}

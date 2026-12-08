@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/benchmark-case.schema.json",
+  "title": "CUMCM unseen benchmark case",
+  "type": "object",
+  "required": [
+    "schema_version", "case_id", "problem_name", "problem_source",
+    "problem_year", "problem_category", "is_unseen",
+    "input_artifacts", "expected_outputs",
+    "human_intervention_allowed",
+    "time_budget", "compute_budget", "model_budget",
+    "status"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "case_id": {"type": "string", "pattern": "^CASE-[A-Z0-9][A-Z0-9_-]*$"},
+    "problem_name": {"type": "string", "minLength": 1},
+    "problem_source": {"type": "string", "minLength": 1},
+    "problem_year": {"type": "integer", "minimum": 1992},
+    "problem_category": {
+      "enum": [
+        "PHYSICS_MECHANISM",
+        "DATA_PREDICTION",
+        "OPTIMIZATION",
+        "EVALUATION_DECISION",
+        "STATISTICS",
+        "GRAPH_NETWORK",
+        "MIXED"
+      ]
+    },
+    "is_unseen": {"type": "boolean"},
+    "input_artifacts": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "expected_outputs": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "human_intervention_allowed": {"type": "boolean"},
+    "time_budget": {"type": ["integer", "null"], "minimum": 0},
+    "compute_budget": {"type": ["integer", "null"], "minimum": 0},
+    "model_budget": {"type": ["integer", "null"], "minimum": 0},
+    "status": {
+      "enum": ["DRAFT", "READY", "RUNNING", "COMPLETED", "RETIRED"]
+    },
+    "notes": {"type": "string"}
+    ,"benchmark_kind": {"enum": ["UNSEEN_EVALUATION", "FAILURE_DRIVEN_REGRESSION"]}
+    ,"artifact_manifest": {"type": ["string", "null"], "minLength": 1}
+  },
+  "additionalProperties": false
+}

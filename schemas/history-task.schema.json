@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cumcm-modeling-lab.local/schemas/history-task.schema.json",
+  "title": "Historical corpus task",
+  "type": "object",
+  "required": ["task_id", "task_type", "year", "problem_code", "source_path", "input_sha256", "status", "started_at", "finished_at", "output_paths", "warnings", "error", "retry_count"],
+  "properties": {
+    "task_id": {"type": "string", "minLength": 1},
+    "task_type": {"enum": ["document_parse", "question_analysis", "attachment_profile", "spreadsheet_sheet", "archive", "problem_analysis", "year_summary", "cross_year_analysis", "index_build", "evaluation"]},
+    "year": {"type": "string"},
+    "problem_code": {"type": "string"},
+    "source_path": {"type": "string"},
+    "input_sha256": {"type": "string"},
+    "status": {"enum": ["pending", "running", "completed", "failed", "skipped"]},
+    "started_at": {"type": "string"},
+    "finished_at": {"type": "string"},
+    "output_paths": {"type": "array", "items": {"type": "string"}},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "error": {"type": "string"},
+    "retry_count": {"type": "integer", "minimum": 0}
+  },
+  "additionalProperties": false
+}

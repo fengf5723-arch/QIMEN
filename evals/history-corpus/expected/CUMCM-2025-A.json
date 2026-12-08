@@ -1,0 +1,32 @@
+{
+  "baselines": [
+    "现行方案复算",
+    "首个可行解",
+    "贪心规则"
+  ],
+  "dependency_edges": [],
+  "models": [
+    "可行基线方案",
+    "约束优化",
+    "Rolling-origin回测",
+    "趋势季节模型"
+  ],
+  "question_ids": [
+    "CUMCM-2025-A-Q1",
+    "CUMCM-2025-A-Q2",
+    "CUMCM-2025-A-Q3",
+    "CUMCM-2025-A-Q4",
+    "CUMCM-2025-A-Q5"
+  ],
+  "stable_id": "CUMCM-2025-A",
+  "support": "fully_supported",
+  "taxonomy_tags": [
+    "optimization",
+    "time_series"
+  ],
+  "validation": [
+    "约束逐项复算",
+    "目标值独立重算",
+    "可行性与敏感性分析"
+  ]
+}

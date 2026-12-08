@@ -1,0 +1,38 @@
+{
+  "attachment_references": [],
+  "failed_pages": [],
+  "figure_captions": [],
+  "headings": [],
+  "page_map": [],
+  "parse_method": "python-docx",
+  "tables": [
+    {
+      "column_count": 2,
+      "row_count": 13,
+      "sample": [
+        [
+          "变量",
+          "单位"
+        ],
+        [
+          "PM2.5",
+          "g/m3"
+        ],
+        [
+          "PM10",
+          "g/m3"
+        ]
+      ],
+      "table_index": 0
+    }
+  ],
+  "text": "PM2.5、PM10、CO、NO2、SO2、O3的单位为浓度单位。\n各变量的具体单位如下表所示。\n变量 | 单位\nPM2.5 | g/m3\nPM10 | g/m3\nCO | mg/m3\nNO2 | g/m3\nSO2 | g/m3\nO3 | g/m3\n风速 | m/s\n压强 | Pa\n降水量 | mm/m2\n温度 |\n湿度 | rh%\n时间 | YY/MM/DD H:M",
+  "title_candidates": [
+    "PM2.5、PM10、CO、NO2、SO2、O3的单位为浓度单位。",
+    "各变量的具体单位如下表所示。",
+    "变量 | 单位",
+    "PM2.5 | g/m3",
+    "PM10 | g/m3"
+  ],
+  "warnings": []
+}

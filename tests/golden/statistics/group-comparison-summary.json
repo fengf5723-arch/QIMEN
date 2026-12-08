@@ -1,0 +1,28 @@
+{
+  "source_release": "v0.5.1",
+  "status": "succeeded",
+  "task_type": "group_comparison",
+  "primary_method": "welch_anova",
+  "sample_size": 180,
+  "metrics": {
+    "statistic": 104.50043298012795,
+    "p_value": 4.604484162555855e-25
+  },
+  "effect_sizes": {
+    "eta_squared": 0.48481258928978493,
+    "epsilon_squared": 0.5628860380185406
+  },
+  "posthoc_terms": [
+    "B-A",
+    "C-A",
+    "C-B"
+  ],
+  "multiple_testing_method": "holm",
+  "warning_codes": [
+    "GROUP_COMPARISON_1",
+    "GROUP_COMPARISON_2",
+    "GROUP_COMPARISON_3",
+    "POTENTIAL_OUTLIERS"
+  ],
+  "state": "VALIDATED"
+}

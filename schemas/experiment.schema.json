@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cumcm/experiment.schema.json",
+  "title": "CUMCM experiment record",
+  "type": "object",
+  "required": [
+    "experiment_id", "question_id", "timestamp", "model_name", "baseline_or_candidate",
+    "code_entry", "code_version", "data_version", "parameters", "random_seed",
+    "runtime_environment", "solver", "status", "metrics", "output_files",
+    "selected_for_paper", "decision_reason", "notes"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "experiment_id": {"type": "string", "pattern": "^EXP-[A-Z0-9_-]+-[0-9]{3,}$"},
+    "question_id": {"type": "string", "minLength": 1},
+    "timestamp": {"type": "string"},
+    "model_name": {"type": "string", "minLength": 1},
+    "baseline_or_candidate": {"enum": ["baseline", "candidate"]},
+    "code_entry": {"type": "string"},
+    "code_version": {"type": "string"},
+    "data_version": {"type": "string"},
+    "parameters": {"type": "object"},
+    "random_seed": {"type": ["integer", "null"]},
+    "runtime_environment": {"type": "object"},
+    "workflow_context": {
+      "type": "object",
+      "required": [
+        "schema_version", "project_path", "question_id", "experiment_id",
+        "task_type", "config_path", "config_hash", "data_hashes",
+        "package_version", "git_commit", "git_dirty", "started_at"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "project_path": {"type": "string"},
+        "question_id": {"type": "string", "minLength": 1},
+        "experiment_id": {"type": "string", "pattern": "^EXP-[A-Z0-9_-]+-[0-9]{3,}$"},
+        "task_type": {"type": "string", "minLength": 1},
+        "config_path": {"type": "string", "minLength": 1},
+        "config_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "data_hashes": {
+          "type": "object",
+          "additionalProperties": {"type": "string"}
+        },
+        "package_version": {"type": "string", "minLength": 1},
+        "git_commit": {"type": ["string", "null"]},
+        "git_dirty": {"type": ["boolean", "null"]},
+        "started_at": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "solver": {"type": ["string", "null"]},
+    "status": {"enum": ["pending", "running", "succeeded", "failed", "rejected", "selected"]},
+    "metrics": {"type": "object"},
+    "output_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "kind"],
+        "properties": {
+          "path": {"type": "string"},
+          "kind": {"enum": ["figure", "table", "model", "log", "data", "other"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "selected_for_paper": {"type": "boolean"},
+    "decision_reason": {"type": "string"},
+    "notes": {"type": "string"},
+    "config_file": {"type": "string"},
+    "data_hash": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "run_directory": {"type": "string"},
+    "error_type": {"type": ["string", "null"]},
+    "error_message": {"type": ["string", "null"]},
+    "error_log": {"type": "string"},
+    "model_results": {"type": "array", "items": {"type": "object"}},
+    "selection": {"type": "object"},
+    "workflow": {"enum": ["prediction", "optimization", "evaluation", "statistics", "paper_strategy"]},
+    "task_type": {"type": "string"},
+    "analysis_objective": {"type": ["string", "null"]},
+    "model_type": {"type": "string"},
+    "formulation_version": {"type": "string"},
+    "configuration_hash": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "baseline_method": {"type": ["string", "null"]},
+    "solver_requested": {"type": ["string", "null"]},
+    "solver_used": {"type": ["string", "null"]},
+    "solver_version": {"type": ["string", "null"]},
+    "solver_status_raw": {"type": ["string", "null"]},
+    "solver_status_normalized": {
+      "enum": [
+        "not_started", "running", "optimal", "feasible", "infeasible",
+        "unbounded", "time_limit", "iteration_limit", "numerical_issue",
+        "solver_unavailable", "failed", "unknown", null
+      ]
+    },
+    "objective_sense": {"enum": ["minimize", "maximize", null]},
+    "objective_value": {"type": ["number", "null"]},
+    "best_bound": {"type": ["number", "null"]},
+    "absolute_gap": {"type": ["number", "null"], "minimum": 0},
+    "relative_gap": {"type": ["number", "null"], "minimum": 0},
+    "runtime_seconds": {"type": ["number", "null"], "minimum": 0},
+    "variable_count": {"type": ["integer", "null"], "minimum": 0},
+    "integer_variable_count": {"type": ["integer", "null"], "minimum": 0},
+    "binary_variable_count": {"type": ["integer", "null"], "minimum": 0},
+    "constraint_count": {"type": ["integer", "null"], "minimum": 0},
+    "nonzero_count": {"type": ["integer", "null"], "minimum": 0},
+    "feasibility_check": {"type": ["boolean", "null"]},
+    "maximum_bound_violation": {"type": ["number", "null"], "minimum": 0},
+    "maximum_constraint_violation": {"type": ["number", "null"], "minimum": 0},
+    "maximum_integrality_violation": {"type": ["number", "null"], "minimum": 0},
+    "objective_recalculation_error": {"type": ["number", "null"], "minimum": 0},
+    "sensitivity_completed": {"type": ["boolean", "null"]},
+    "scenario_count": {"type": ["integer", "null"], "minimum": 0},
+    "proven_optimal": {"type": ["boolean", "null"]},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "solver_capabilities": {"type": "array", "items": {"type": "object"}},
+    "baseline_result": {"type": ["object", "null"]},
+    "feasibility_report": {"type": ["object", "null"]},
+    "diagnostic": {"type": ["object", "null"]},
+    "object_count": {"type": ["integer", "null"], "minimum": 0},
+    "indicator_count": {"type": ["integer", "null"], "minimum": 0},
+    "weight_method": {"type": ["string", "null"]},
+    "evaluation_method": {"type": ["string", "null"]},
+    "normalization_method": {"type": ["string", "null"]},
+    "weights": {
+      "type": ["object", "null"],
+      "additionalProperties": {"type": "number", "minimum": 0}
+    },
+    "weight_sum": {"type": ["number", "null"]},
+    "ahp_consistency_ratio": {"type": ["number", "null"], "minimum": 0},
+    "rank_correlation_with_baseline": {"type": ["number", "null"], "minimum": -1, "maximum": 1},
+    "top_k_consistency": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "bootstrap_iterations": {"type": ["integer", "null"], "minimum": 0},
+    "first_place_retention": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "unresolved_warning_count": {"type": ["integer", "null"], "minimum": 0},
+    "warning_records": {"type": "array", "items": {"type": "object"}},
+    "warning_snapshot_file": {"type": "string", "minLength": 1},
+    "sample_size": {"type": ["integer", "null"], "minimum": 1},
+    "outcome": {"type": ["string", "null"]},
+    "predictors": {
+      "type": ["array", "null"],
+      "items": {"type": "string", "minLength": 1}
+    },
+    "controls": {
+      "type": ["array", "null"],
+      "items": {"type": "string", "minLength": 1}
+    },
+    "baseline_type": {"type": ["string", "null"]},
+    "estimation_method": {"type": ["string", "null"]},
+    "standard_error_type": {"type": ["string", "null"]},
+    "alpha": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "multiple_testing_method": {"type": ["string", "null"]},
+    "coefficient_count": {"type": ["integer", "null"], "minimum": 0},
+    "r_squared": {"type": ["number", "null"]},
+    "adjusted_r_squared": {"type": ["number", "null"]},
+    "rmse": {"type": ["number", "null"], "minimum": 0},
+    "mae": {"type": ["number", "null"], "minimum": 0},
+    "aic": {"type": ["number", "null"]},
+    "bic": {"type": ["number", "null"]},
+    "roc_auc": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "brier_score": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "maximum_vif": {"type": ["number", "null"], "minimum": 0},
+    "diagnostic_status": {"type": ["string", "null"]},
+    "project_state": {
+      "enum": [
+        "INTAKE", "PROBLEM_PARSED", "DATA_AUDITED", "BASELINE_READY",
+        "MODEL_SELECTED", "IMPLEMENTED", "VALIDATED", "PAPER_DRAFTED",
+        "REVIEWED", "SUBMISSION_READY"
+      ]
+    },
+    "paper_mode": {"enum": ["learning", "competition", "emergency"]},
+    "source_experiment": {"type": "string", "minLength": 1},
+    "technical_draft": {"type": "string", "minLength": 1},
+    "author_draft": {"type": ["string", "null"]},
+    "refined_draft": {"type": ["string", "null"]},
+    "human_gate_status": {"type": "object"},
+    "claim_count": {"type": "integer", "minimum": 0},
+    "unsupported_claim_count": {"type": "integer", "minimum": 0},
+    "untraced_number_count": {"type": "integer", "minimum": 0},
+    "nature_audit_status": {"type": ["string", "null"]},
+    "quality_score": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "blocking_issue_count": {"type": ["integer", "null"], "minimum": 0},
+    "author_understanding_gap_count": {"type": ["integer", "null"], "minimum": 0}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"workflow": {"const": "optimization"}},
+        "required": ["workflow"]
+      },
+      "then": {
+        "required": [
+          "task_type",
+          "model_type",
+          "formulation_version",
+          "configuration_hash",
+          "baseline_method",
+          "solver_requested",
+          "solver_used",
+          "solver_version",
+          "solver_status_raw",
+          "solver_status_normalized",
+          "objective_sense",
+          "objective_value",
+          "best_bound",
+          "absolute_gap",
+          "relative_gap",
+          "runtime_seconds",
+          "variable_count",
+          "integer_variable_count",
+          "binary_variable_count",
+          "constraint_count",
+          "nonzero_count",
+          "feasibility_check",
+          "maximum_bound_violation",
+          "maximum_constraint_violation",
+          "maximum_integrality_violation",
+          "objective_recalculation_error",
+          "sensitivity_completed",
+          "scenario_count",
+          "proven_optimal",
+          "warnings"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {"workflow": {"const": "evaluation"}},
+        "required": ["workflow"]
+      },
+      "then": {
+        "required": [
+          "task_type",
+          "configuration_hash",
+          "object_count",
+          "indicator_count",
+          "weight_method",
+          "evaluation_method",
+          "normalization_method",
+          "weights",
+          "weight_sum",
+          "ahp_consistency_ratio",
+          "baseline_method",
+          "rank_correlation_with_baseline",
+          "top_k_consistency",
+          "bootstrap_iterations",
+          "first_place_retention",
+          "unresolved_warning_count",
+          "warning_records"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {"workflow": {"const": "statistics"}},
+        "required": ["workflow"]
+      },
+      "then": {
+        "required": [
+          "task_type",
+          "analysis_objective",
+          "configuration_hash",
+          "sample_size",
+          "outcome",
+          "predictors",
+          "controls",
+          "model_type",
+          "baseline_type",
+          "estimation_method",
+          "standard_error_type",
+          "alpha",
+          "multiple_testing_method",
+          "coefficient_count",
+          "r_squared",
+          "adjusted_r_squared",
+          "rmse",
+          "mae",
+          "aic",
+          "bic",
+          "roc_auc",
+          "brier_score",
+          "maximum_vif",
+          "diagnostic_status",
+          "bootstrap_iterations",
+          "unresolved_warning_count",
+          "warning_records",
+          "warning_snapshot_file"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {"workflow": {"const": "paper_strategy"}},
+        "required": ["workflow"]
+      },
+      "then": {
+        "required": [
+          "task_type", "configuration_hash", "paper_mode", "source_experiment",
+          "technical_draft", "author_draft", "refined_draft", "human_gate_status",
+          "claim_count", "unsupported_claim_count", "untraced_number_count",
+          "nature_audit_status", "quality_score", "blocking_issue_count",
+          "author_understanding_gap_count"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": false
+}

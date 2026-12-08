@@ -1,0 +1,841 @@
+{
+  "attachment_structure": [
+    {
+      "extension": ".txt",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "document_attachment",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件1/运动者1和运动者2的跳远成绩.txt",
+      "sha256": "6feb1855f12702b3304d1d29a89e066efda54201308517b13ed31f180281bad8"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件1/运动者1的跳远位置信息.xlsx",
+      "sha256": "7f4a518491eeb502bab44f2ecc84b5056edb8cdb2ffb78dd92ced5f62180795a"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件1/运动者1的跳远视频.mp4",
+      "sha256": "1774973b2936907030051230a9a0a76fb3b1c1fd411cf20edad26bd51668f9f0"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 303,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件1/运动者2的跳远位置信息.xlsx",
+      "sha256": "2a7876e783cc338248870b59d444ada2b7a67b98422fef276e72be0fc23d94fa"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件1/运动者2的跳远视频.mp4",
+      "sha256": "4e0839274aec0ba509420d4d0e59535ee91ddeefee1cf301e306edc0b6ffd38a"
+    },
+    {
+      "extension": ".jpg",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "image",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件2.jpg",
+      "sha256": "3ea6ce2400e6625ede6011fa5668d623126cbeaab7fc7010267ceac58b461630"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者10第1次的跳远位置信息.xlsx",
+      "sha256": "62376643191d145f0fb4ef588374816d8361e7e0526475bbcf10f67cb8444edb"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者10第1次的跳远视频.mp4",
+      "sha256": "e411007fbbdb1a11efc53232af03324a9948a32a16164a7ef2fd298748e7e13c"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者10第2次的跳远位置信息.xlsx",
+      "sha256": "704e6cc64479c92b9dae608b57cb3db429fb686dee2fda7a6255a566b8bb03fb"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者10第2次的跳远视频.mp4",
+      "sha256": "63253359a2b6c6d5e0f25161b04645016c7685a6e903d0ac5ef4b8b1f183ed44"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 301,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者3第1次的跳远位置信息.xlsx",
+      "sha256": "2a6ad172c69aac227099b3613ee4a47d80ec26479e91c36c100f7455d3be1017"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者3第1次的跳远视频.mp4",
+      "sha256": "722e3a1bf53b90b7c0f0479301368a9ce87a5ade56e7efac96540e2b04ac9a9f"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者3第2次的跳远位置信息.xlsx",
+      "sha256": "75b44ede8af5a32e8ff9fe22d03500922a56788253cd98eea1d43b44f0a829ea"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者3第2次的跳远视频.mp4",
+      "sha256": "93b75ddbb94b606da873626487109589d3d72a5938dd76eaec40dafaa9120bf3"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者3第3次的跳远位置信息.xlsx",
+      "sha256": "50ae64ae032772f4768af48a88612dbff1e64a48022241b4e78222d62cb43379"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者3第3次的跳远视频.mp4",
+      "sha256": "44ae046130de993792ee4c8812ab48192980fd95a65dc9cfb78826fa1363cea5"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 301,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者3第4次的跳远位置信息.xlsx",
+      "sha256": "017dba868d6d232d16330a7dfa513b42ebe0d6f4b4a52e1d56b50a6d6ac1c273"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者3第4次的跳远视频.mp4",
+      "sha256": "8c2cd6d0592aff435a2e4c646b846fc13b85053e370c577bfcaa7f2f2859d71d"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者3第5次的跳远位置信息.xlsx",
+      "sha256": "8900f0698ff32386ff3f335bb61ced7e3ffe82056e9b242671576a7456d1444f"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者3第5次的跳远视频.mp4",
+      "sha256": "b9d7577b8a1e7c4435f821d51975cc63457600cba26b94083940ad314702cf26"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 242,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者4第1次的跳远位置信息.xlsx",
+      "sha256": "fc83af4899d3c37fd7686c994bb25978389a4920ab51adfb65050957f5e7b084"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者4第1次的跳远视频.mp4",
+      "sha256": "350e518df1a9ad715949474a9da54d4fb987b4cb63c4fe41a3d8d5f496342228"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 303,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者5第1次的跳远位置信息.xlsx",
+      "sha256": "46e4fa6cb0121e3e09327c9799c343ab583dde8c89145c877df1b5c2bbe18809"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者5第1次的跳远视频.mp4",
+      "sha256": "489bff55e84309fc9b9a5bb4672c9ca7a08fd409b3a549121b5ae43633c6cb01"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者5第2次的跳远位置信息.xlsx",
+      "sha256": "d978f5ace5e9e527bcebceec2e4c2643f1f0bf352ee91cd8aeee65f98fd4527c"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者5第2次的跳远视频.mp4",
+      "sha256": "9d98973a0acf812fd4593a7b1730d4109f97d99725f38e69dc1093eb12cb8518"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者6第1次的跳远位置信息.xlsx",
+      "sha256": "1dcbb53b4660356ee59ba7e4408384ed13903997084463252d680e93afa61a11"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者6第1次的跳远视频.mp4",
+      "sha256": "6b0c39ba6ad2f449b0016198c0f51862070e6bcc36d2c942d5f4008bcbed6369"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者6第2次的跳远位置信息.xlsx",
+      "sha256": "46c26d8bf1af52915e3b036c40ed0940871f0217399eefc37eed9775b6588df8"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者6第2次的跳远视频.mp4",
+      "sha256": "b0adabd3e9169b0e3f45cb3cbec24cf4cd5adae54e518bfd3a837ebdc714c4c3"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者7第1次的跳远位置信息.xlsx",
+      "sha256": "6e1bc63dc24955d0aa8b9e0d30ffd0c70eb55094c47cc7255b4764687a14ede7"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者7第1次的跳远视频.mp4",
+      "sha256": "72901333b4b9212615a42942a7b6b01b9756588d8ca531234f7010bd4a7b571b"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者7第2次的跳远位置信息.xlsx",
+      "sha256": "1047cbf29fd128ad73d18deeae8a7685a6c3b4740d7fbd65051552432243bf1c"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者7第2次的跳远视频.mp4",
+      "sha256": "855be348ed21db11aea53e466bd1cf7cfeff5a0552378cbe0287dd8070e61787"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者8第1次的跳远位置信息.xlsx",
+      "sha256": "9679b439ce29ec31ecf74dafe2366212d61afba0b7fc6b3bc3d7a18fca567e70"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者8第1次的跳远视频.mp4",
+      "sha256": "fa942fe444ea1b2e59caafed6df69fdc0ef60b05f03f8184dfc17b3719948fc3"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者8第2次的跳远位置信息.xlsx",
+      "sha256": "687ce7bf58691f461bf7bf7195a026405701adbd9c532e810f204fa5a6e1171d"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者8第2次的跳远视频.mp4",
+      "sha256": "8795f3d65e686c47eceb1783597872bf65ad37502b7358fae3a7e764bc6b49f4"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者9第1次的跳远位置信息.xlsx",
+      "sha256": "dff1d2f75c0a1ad39e1c5a01f056d639c41a5735b99227b853f4aee8c35e8098"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者9第1次的跳远视频.mp4",
+      "sha256": "c16f6127ca1b50a72c1a3cab1b4f4d2be37f819a0d2b7d33ac361e04552e5f6a"
+    },
+    {
+      "extension": ".txt",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "document_attachment",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整前/运动者姿势调整前的跳远成绩.txt",
+      "sha256": "2560a048cd07e524834de59c906e0776df3b59345f84227cf161b34dccaaf403"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者10调整后第1次的跳远位置信息.xlsx",
+      "sha256": "ffcbe79f3986eeb5d5d19b6dae50f74beef978e64d46338a16ddce6bf6e8ffdd"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者10调整后第1次的跳远视频.mp4",
+      "sha256": "3a0423d53f54a471a88b63572dd7ad2b8a2dca2ea6e88f735b8446b9573dbd93"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者10调整后第2次的跳远位置信息.xlsx",
+      "sha256": "d776fff09ee997ac1f6f348f1e66238c362feb27ea9234e916a91322d79b62d2"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者10调整后第2次的跳远视频.mp4",
+      "sha256": "c70a3ce27c09b2689596c5c1d0b66232768ce6ec91058c4f2abf32aec875c355"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者3调整后第1次的跳远位置信息.xlsx",
+      "sha256": "47f9a8d037eaeb3c23ed83e962ff9b0b1d485b87dbfc36e0116c7da75bf4a191"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者3调整后第1次的跳远视频.mp4",
+      "sha256": "1774973b2936907030051230a9a0a76fb3b1c1fd411cf20edad26bd51668f9f0"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者3调整后第2次的跳远位置信息.xlsx",
+      "sha256": "8ca2e1bbaf6a714d951feb3b82b4666f1b7b780ae5e0221b996b94337950bfa3"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者3调整后第2次的跳远视频.mp4",
+      "sha256": "f4b4192f739e6fb3d04f397c1e0beb4914148fa4e5081580eb66d2d21cc52fd9"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者4调整后第1次的跳远位置信息.xlsx",
+      "sha256": "61edb109a13409cac51c7a1cbf8d819471f84c5dacca5cb5adccadd7606a0eda"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者4调整后第1次的跳远视频.mp4",
+      "sha256": "614b0921d55267ceb75ee1f409f656dad940ef45651afc5b7def742a27e061e7"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 301,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者4调整后第2次的跳远位置信息.xlsx",
+      "sha256": "a653ba22adab72a2792b81ded650eba11b8bc13a34a2d545bab80d0705cc4648"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者4调整后第2次的跳远视频.mp4",
+      "sha256": "a5182ea14eb423b6995206cd54c9edd79d8b5eb4539eac695024824c061f185c"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 295,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者5调整后第1次的跳远位置信息.xlsx",
+      "sha256": "2f1e0294a0c673afcce3e6394d79d4d804920e2aff4b5cba9f7774293395dc91"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者5调整后第1次的跳远视频.mp4",
+      "sha256": "5037ec80faa30cdf40da107f854d1a751d345a0ba074df674ba6e94d2d8a5223"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 300,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者5调整后第2次的跳远位置信息.xlsx",
+      "sha256": "7a62102f0c880b103d0dc9c8aa536550d114ea8abd2cd93f2a54df200955ae92"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者5调整后第2次的跳远视频.mp4",
+      "sha256": "1b23ba5b0f37447e3fe24d5a6f4ad602ac4d780b019937914907b71ffc85880b"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者6调整后第1次的跳远位置信息.xlsx",
+      "sha256": "4c0a89b620a6528a193827bf04cd679558f802f6f6387eec28dda00c8cc10975"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者6调整后第1次的跳远视频.mp4",
+      "sha256": "245d5257f609abe54e120fa67488e6d091a4f840aaa72254fc9ca1a08e224490"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者6调整后第2次的跳远位置信息.xlsx",
+      "sha256": "b079b3da78eb7166d33900a9c64188160658fea87f71539bb5f33c8652cd5413"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者6调整后第2次的跳远视频.mp4",
+      "sha256": "b98ba3c4336cf227836434bf1a68aa9ec5af7be2e930989fb6258f0a2048269c"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者7调整后第1次的跳远位置信息.xlsx",
+      "sha256": "8ff00f33f3ba1afb976637924e0e8d7f3206e7973479d00529af8cf1ee196252"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者7调整后第1次的跳远视频.mp4",
+      "sha256": "f6b94fc54c8592e5a4468be84ea1fad9576f101ae8535f1590fc654579a46da4"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者7调整后第2次的跳远位置信息.xlsx",
+      "sha256": "77283169474ddfc3f7818b044c64821598821a8db1ad5e2c3b5a680b2969de7a"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者7调整后第2次的跳远视频.mp4",
+      "sha256": "a75096448f5c25f540c6190b0c7d9920bab5d317c3a54085a9080e9ced3e6186"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者8调整后第1次的跳远位置信息.xlsx",
+      "sha256": "b49e6730196872c14dc96b49aa0efe4c3884ca7ad44f3b202aad4c7c44902809"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者8调整后第1次的跳远视频.mp4",
+      "sha256": "2671da92f9624baefc9f1c0e25c948d1e03dac4b9b8e0dc11c4f50e8ae7368e9"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 301,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者9调整后第1次的跳远位置信息.xlsx",
+      "sha256": "eb26b240503b22d378bad3e81e64dcd0fd850e289515bea71cb7a565998f4049"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者9调整后第1次的跳远视频.mp4",
+      "sha256": "d222cf70ffa12b3eb6774d872f71996888f20c06aedb1f0ce2591af812b76052"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者9调整后第2次的跳远位置信息.xlsx",
+      "sha256": "249c5de3a723dc490e818cc87d9135cf51f71552ae9adf78e8a266371e514e86"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者9调整后第2次的跳远视频.mp4",
+      "sha256": "7f3b9bd9dab3fbab3ec6fcd0082849269b23248ad4f61114ee09930334f04129"
+    },
+    {
+      "extension": ".txt",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "document_attachment",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件3/姿势调整后/运动者姿势调整后的跳远成绩.txt",
+      "sha256": "b8407b4e312f72fd54f0c15630069c3b94c17e43ad2643d2ee3a6144c8164b56"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 25,
+        "kind": "workbook",
+        "row_count": 10,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件4.xlsx",
+      "sha256": "24c3c5f53c7a1f8c8518a400ca7447c1d94b0131fa8db99935c6bfcc299def3e"
+    },
+    {
+      "extension": ".xlsx",
+      "profile_summary": {
+        "column_count": 67,
+        "kind": "workbook",
+        "row_count": 302,
+        "sheet_count": 1
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件5/运动者11的跳远位置信息.xlsx",
+      "sha256": "69247daa458b63d605ae2073e53ee99ff64cc53ac1fc0bd516f780f8f8dfe9f5"
+    },
+    {
+      "extension": ".mp4",
+      "profile_summary": {
+        "column_count": null,
+        "kind": "video",
+        "row_count": null,
+        "sheet_count": null
+      },
+      "relative_path": "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/附件/附件5/运动者11的跳远视频.mp4",
+      "sha256": "e74fe30c94afd2723f25e6e983d54a0bd9049fbbac60d37527ddf09b9389aa47"
+    }
+  ],
+  "isolation_rule": "only the source statement object and attachment structure are inputs",
+  "source_paths": [
+    "原始下载/2025/CUMCM2025Problems_中文版_授权镜像.zip!/E题/E题.pdf"
+  ],
+  "stable_id": "CUMCM-2025-E",
+  "statement_sha256": "76efc49fecefca7b1717ee0131e115605285ec408d37b3c78d62ed6fe6d6f5e8",
+  "strata": [
+    "recent_data",
+    "prediction",
+    "multi_question",
+    "unsupported"
+  ]
+}

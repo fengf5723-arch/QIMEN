@@ -1,0 +1,168 @@
+{
+  "claims": [
+    {
+      "artifact_ids": [
+        "artifact-1"
+      ],
+      "claim_id": "C1",
+      "evidence_ids": [
+        "E1-3gpp-tr38901",
+        "E2-doi-10.14357",
+        "E6-uma-table-structure"
+      ],
+      "statement": "The 3GPP UMa non-line-of-sight path-loss expression is the published model family that applies to an urban macro cell at 2.6 GHz with hBS 25 m and hUT 1.5 m; it is a deterministic median path loss plus log-normal shadowing.",
+      "strength": "D"
+    },
+    {
+      "artifact_ids": [],
+      "claim_id": "C2",
+      "evidence_ids": [
+        "E1-3gpp-tr38901",
+        "E6-uma-table-structure"
+      ],
+      "statement": "The numeric coefficients of that expression, and its shadow-fading standard deviation, were not read from a retrieved document in this session and must be treated as claims to be tested against the local measurements.",
+      "strength": "C"
+    },
+    {
+      "artifact_ids": [],
+      "claim_id": "C3",
+      "evidence_ids": [
+        "E3-doi-10.1109-vtc",
+        "E4-doi-10.1109-stcr"
+      ],
+      "statement": "3GPP TR 38.901 path-loss models are scenario- and frequency-specific and require validation against measurements before use.",
+      "strength": "C"
+    },
+    {
+      "artifact_ids": [],
+      "claim_id": "C4",
+      "evidence_ids": [
+        "E5-arxiv-2601-04202"
+      ],
+      "statement": "A constant quoted out of a 3GPP table may not be accepted on authority and must be re-checked against local data.",
+      "strength": "C"
+    },
+    {
+      "artifact_ids": [],
+      "claim_id": "C5",
+      "evidence_ids": [
+        "E7-cost231-evidence-gap"
+      ],
+      "statement": "The COST-231 Hata model family has no retrievable applicability evidence for a 2.6 GHz, 25 m base-station-height scenario within the protocol HTTP budget.",
+      "strength": "C"
+    }
+  ],
+  "confidence": 0.7,
+  "file_integrity": [
+    {
+      "identical": true,
+      "path": "references/nature/raw/academic-search-raw.md",
+      "sha256_copy": "f12e56911d7e41a5fe584613fcd8862e7279798a2728bc663cd7abc02b5a55dc",
+      "sha256_recorded": "f12e56911d7e41a5fe584613fcd8862e7279798a2728bc663cd7abc02b5a55dc"
+    },
+    {
+      "identical": true,
+      "path": "references/nature/records/E1-3gpp-tr38901.json",
+      "sha256_copy": "5140a84691e765f5b4c3d4f95331285d2e0089542537312f527031e955cd4760",
+      "sha256_recorded": "5140a84691e765f5b4c3d4f95331285d2e0089542537312f527031e955cd4760"
+    },
+    {
+      "identical": true,
+      "path": "references/nature/records/E2-doi-10-14357.json",
+      "sha256_copy": "ff3dcc309119db68d40a04f473c5107036c92919eb2b97889a0eadd48567b2c8",
+      "sha256_recorded": "ff3dcc309119db68d40a04f473c5107036c92919eb2b97889a0eadd48567b2c8"
+    },
+    {
+      "identical": true,
+      "path": "references/nature/records/E3-doi-10-1109-vtc.json",
+      "sha256_copy": "1f410d911599faa1fada2df1c0077e9aef3768d415dcaca4b41c72f4284ad708",
+      "sha256_recorded": "1f410d911599faa1fada2df1c0077e9aef3768d415dcaca4b41c72f4284ad708"
+    },
+    {
+      "identical": true,
+      "path": "references/nature/records/E4-doi-10-1109-stcr.json",
+      "sha256_copy": "a9225e510f9f6ceccc8687f4cf47a5f757de135629c9b1b0baacc9bb03e3cee4",
+      "sha256_recorded": "a9225e510f9f6ceccc8687f4cf47a5f757de135629c9b1b0baacc9bb03e3cee4"
+    },
+    {
+      "identical": true,
+      "path": "references/nature/records/E5-arxiv-2601-04202.json",
+      "sha256_copy": "297e362e76e238defe9a8d44a5d9fe78b52c9266f53ee892c8d36aac63770a71",
+      "sha256_recorded": "297e362e76e238defe9a8d44a5d9fe78b52c9266f53ee892c8d36aac63770a71"
+    },
+    {
+      "identical": true,
+      "path": "references/nature/records/E6-uma-table-structure.json",
+      "sha256_copy": "20f16da8d86a363531995098936b4af1f886b521d17783f0aa71fac75d4c5084",
+      "sha256_recorded": "20f16da8d86a363531995098936b4af1f886b521d17783f0aa71fac75d4c5084"
+    },
+    {
+      "identical": true,
+      "path": "references/nature/records/E7-cost231-evidence-gap.json",
+      "sha256_copy": "d0ba99454f56496c4bc37786b9a2ceb402eb53a40e7fd6c121b87a7d86abd846",
+      "sha256_recorded": "d0ba99454f56496c4bc37786b9a2ceb402eb53a40e7fd6c121b87a7d86abd846"
+    }
+  ],
+  "output_artifacts": [
+    "analysis/nature-evidence-summary.json"
+  ],
+  "provenance": {
+    "nature_capability": "literature.search",
+    "nature_producer": "nature-skills",
+    "raw_output": "references/nature/raw/academic-search-raw.md",
+    "source_manifest": "nature-handoffs/handoff-armcsearch0001/handoff-manifest.json",
+    "source_run": "Phase 2 benchmark armC, handoff-armcsearch0001",
+    "public_fixture_note": "Machine-local locator removed for portability; original historical evidence is unchanged outside this test fixture."
+  },
+  "purpose": "review",
+  "raw_output": "references/nature/raw/academic-search-raw.md",
+  "records": [
+    {
+      "citation_id": "3GPP TR 38.901 (ETSI TR 138 901), Study on channel model for frequencies from 0.5 to 100 GHz",
+      "id": "E1-3gpp-tr38901",
+      "path": "references/nature/records/E1-3gpp-tr38901.json",
+      "source": "nature-academic-search"
+    },
+    {
+      "citation_id": "10.14357/19922264240204",
+      "id": "E2-doi-10.14357",
+      "path": "references/nature/records/E2-doi-10-14357.json",
+      "source": "nature-academic-search"
+    },
+    {
+      "citation_id": "10.1109/vtc2025-spring65109.2025.11174821",
+      "id": "E3-doi-10.1109-vtc",
+      "path": "references/nature/records/E3-doi-10-1109-vtc.json",
+      "source": "nature-academic-search"
+    },
+    {
+      "citation_id": "10.1109/stcr55312.2022.10009230",
+      "id": "E4-doi-10.1109-stcr",
+      "path": "references/nature/records/E4-doi-10-1109-stcr.json",
+      "source": "nature-academic-search"
+    },
+    {
+      "citation_id": "arXiv:2601.04202 (DOI 10.48550/arXiv.2601.04202)",
+      "id": "E5-arxiv-2601-04202",
+      "path": "references/nature/records/E5-arxiv-2601-04202.json",
+      "source": "nature-academic-search"
+    },
+    {
+      "citation_id": "3GPP TR 38.901 Table 7.4.1-1 (column structure, via indexed snippet)",
+      "id": "E6-uma-table-structure",
+      "path": "references/nature/records/E6-uma-table-structure.json",
+      "source": "nature-academic-search"
+    },
+    {
+      "citation_id": "COST-231 Hata / COST 231 Final Report (no retrievable record)",
+      "id": "E7-cost231-evidence-gap",
+      "path": "references/nature/records/E7-cost231-evidence-gap.json",
+      "source": "nature-academic-search"
+    }
+  ],
+  "uncertainties": [
+    "the UMa coefficients and shadow-fading sigma were not read from a retrieved document",
+    "COST-231 Hata is evidence-blocked, not shown to be wrong",
+    "five of seven items are verified at metadata level only"
+  ]
+}
