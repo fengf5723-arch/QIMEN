@@ -118,8 +118,8 @@
     },
     {
       "path": ".agents/skills/qimen-delivery/SKILL.md",
-      "size": 2835,
-      "sha256": "037b9edc42f2abaec86530d3903e96b77afa1d29cd6d593daed73ba2850fbde0"
+      "size": 2939,
+      "sha256": "a7b2108e1adccbb0864c271ed7d30f06fc59ac7bced9251ee09217126c5ebbba"
     },
     {
       "path": ".agents/skills/qimen-delivery/agents/openai.yaml",
@@ -253,8 +253,8 @@
     },
     {
       "path": ".agents/skills/qimen-review/SKILL.md",
-      "size": 4547,
-      "sha256": "b36d5ca26481ab4b84b9adcfc9fb7c7a31702ea2f1c3cc6b4ef3f1dffdbc14d2"
+      "size": 4630,
+      "sha256": "10656234ce4bd9acd8200c6b473ef754cef5f40e6350ba1a5786f9c2ddd3e602"
     },
     {
       "path": ".agents/skills/qimen-review/agents/openai.yaml",
@@ -519,7 +519,7 @@
     {
       "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
       "size": 3458,
-      "sha256": "0ee8e50015faf32f4ad3d7b778adb09d9a094aba8dcde3f817c40599ca63e756"
+      "sha256": "32d064220c9aa6e698e07a3c84e5d9a3a190642a320c4a5f62cf2a9b3120f277"
     },
     {
       "path": ".github/ISSUE_TEMPLATE/config.yml",
@@ -538,8 +538,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "size": 4637,
-      "sha256": "c2badec833150493cae74a3eea9a54953abb5f186870ad0407d7b11f57abffb8"
+      "size": 4707,
+      "sha256": "a96b01c333ab3da50cc608695a31180833884f50baf5fdccbc7ff5c1ac38b09d"
     },
     {
       "path": ".github/workflows/release.yml",
@@ -583,8 +583,8 @@
     },
     {
       "path": "LICENSE",
-      "size": 11318,
-      "sha256": "96aedce411510ce476c523fb2ee42d5930de2572220c2627f60a8ef653ebba34"
+      "size": 11348,
+      "sha256": "3eaee95754d92af4cfef35039d471e18986903de0c29b4898d8c25ebc734a0e0"
     },
     {
       "path": "MANIFEST.in",
@@ -614,7 +614,7 @@
     {
       "path": "SECURITY.md",
       "size": 3916,
-      "sha256": "27d2c4a58036d25f3ba0513fe9d3f3253e418e94e710e19ea803fc763caa819a"
+      "sha256": "df8f5967f942e4d702497f0445cecbbedef6e65e864e643755d9371876fab84b"
     },
     {
       "path": "SOURCE_PROVENANCE.md",
@@ -629,7 +629,7 @@
     {
       "path": "THIRD_PARTY_NOTICE.md",
       "size": 5096,
-      "sha256": "4423cbea63528539e46a477988c8705eb44135ef56467e50fe1a34e13ce9b1e1"
+      "sha256": "bf03c793b43268fbf55d8da6339e7f15988b1dec914c6763adcd9dc88374b575"
     },
     {
       "path": "assets/figure-backends/matlab/cumcm_figure_style.m",
@@ -1462,14 +1462,9 @@
       "sha256": "1b54d00b614aa3be920b1f68f5871d3e0463611d51be205e45ea7c83fab315b6"
     },
     {
-      "path": "docs/LAUNCH_PLAYBOOK.md",
-      "size": 38974,
-      "sha256": "ab730e2619da684f183d9eda949fe78bf33b7319f3caca5baca38bbe0d6bb65c"
-    },
-    {
       "path": "docs/RELEASE_STATUS.md",
-      "size": 12726,
-      "sha256": "e4a04024bdd6f1378911253e56724f3987b40c4713d7666b706851096e34e6fa"
+      "size": 13252,
+      "sha256": "691de929486790eac2cf454ad6bc139b1b9e2d47943e68ae290e75235e57625a"
     },
     {
       "path": "docs/REPOSITORY_MAP.md",
@@ -1638,8 +1633,8 @@
     },
     {
       "path": "docs/developer/README.md",
-      "size": 1013,
-      "sha256": "636be9e6d497375ad85ace325de78ff4116563337f4bb0bf04c18361ff406d27"
+      "size": 949,
+      "sha256": "f4f43e3881b5779cf6d29f68b238726ddd5b0e474401670ea4ecd4e5fbc3ed1e"
     },
     {
       "path": "docs/developer/paper-review-contracts.md",
@@ -6143,8 +6138,8 @@
     },
     {
       "path": "pyproject.toml",
-      "size": 3298,
-      "sha256": "3a49ddb8580581ac2f8adfb0565667a96c5aa5831ce5e63f6650d1cd60c88b70"
+      "size": 3305,
+      "sha256": "ec40f50e37d3d57636f56b915ff4229fca5435b31aa49b5a56c4f5c55e710f1a"
     },
     {
       "path": "qimen-source.cmd",
@@ -6444,7 +6439,7 @@
     {
       "path": "release/templates/THIRD_PARTY_NOTICE.md",
       "size": 2074,
-      "sha256": "4cefd80f8f099627ae45120b8157be46639df2f884324ea95e61d3aa22d20251"
+      "sha256": "bc25f849a31372f6da21c9e7f4d8893441ceb72c3d6efcf8d225078a0c5bb78c"
     },
     {
       "path": "release/templates/team-profile.example.yaml",
@@ -6918,8 +6913,8 @@
     },
     {
       "path": "scripts/verify_wheel_isolation.py",
-      "size": 3223,
-      "sha256": "60ab10ea494d012e37c0ae2033efc240b33e3a98d93f9ec10cf2e34312ae779b"
+      "size": 3371,
+      "sha256": "1cb884657e62104e02327c05b91fa8adcf037dc3f6795503287870261d888378"
     },
     {
       "path": "setup.py",
@@ -7038,8 +7033,8 @@
     },
     {
       "path": "src/cumcm_lab/cli.py",
-      "size": 70081,
-      "sha256": "bdbc0beb550f1a75d118a0200f48274cdef75eb838fdddf4bbd9f91430a3e640"
+      "size": 73935,
+      "sha256": "f2e5906a5452deea534e31c4d9b1f2ee39994018037dfb84ae5e5f6216222371"
     },
     {
       "path": "src/cumcm_lab/conference/__init__.py",
@@ -7128,8 +7123,8 @@
     },
     {
       "path": "src/cumcm_lab/delivery_pack.py",
-      "size": 44705,
-      "sha256": "f085b269eb85573e7d17d218d6fc33e518bf79faec2d9730a46818148117ed49"
+      "size": 45562,
+      "sha256": "deffe30dfdbd95762d1c182b86bf20361a309bb92a809a49f2f1f8602965f79e"
     },
     {
       "path": "src/cumcm_lab/evaluation/__init__.py",
@@ -7493,8 +7488,8 @@
     },
     {
       "path": "src/cumcm_lab/html_report.py",
-      "size": 22218,
-      "sha256": "b5071196527b9bb4697e564cdf869100893072d93d923572ff5c0194faf2bc6f"
+      "size": 24228,
+      "sha256": "b61365ccb7a99e64d42183e3e0fddcc79591308066c22640ae45bed69fe8f616"
     },
     {
       "path": "src/cumcm_lab/innovation_reasoning.py",
@@ -8298,8 +8293,8 @@
     },
     {
       "path": "src/cumcm_lab/paper_visual_audit.py",
-      "size": 66944,
-      "sha256": "e489f4cbc87a1a35c04060ef46c574b5fe2ef4694ad1c8c5465c6a04e1b05233"
+      "size": 67300,
+      "sha256": "18a2ed2678fadbacb7801cc726c979474450fbd464087154d76aa773758bb4c0"
     },
     {
       "path": "src/cumcm_lab/prediction/__init__.py",
@@ -9838,8 +9833,8 @@
     },
     {
       "path": "tests/test_hardening_fixes.py",
-      "size": 36583,
-      "sha256": "40a560adc3bdd0133a7244541d7448aacb9f55b92f4bab52e083d35decfbe0eb"
+      "size": 41326,
+      "sha256": "577784c860b2a0e139810f8d40eb38bbceeffa5bd0a9991f51f2fc5a81c926de"
     },
     {
       "path": "tests/test_history_attachment_profiles.py",
@@ -9883,8 +9878,8 @@
     },
     {
       "path": "tests/test_html_report.py",
-      "size": 12303,
-      "sha256": "c9794f4e5af92ecb7734bcff88c8a9b8c8074d29ff3469e632ea7a04ef067eb8"
+      "size": 15274,
+      "sha256": "7f174778178ed494a8135ded115dc734c80146cd98a0925e14cc3e7cb6c8932c"
     },
     {
       "path": "tests/test_human_reasoning.py",

@@ -105,6 +105,9 @@ def build_audit_dashboard_data(
     strict: bool = False,
     dpi: int = 120,
     min_margin_mm: float = DEFAULT_MIN_MARGIN_MM,
+    visual_data_override: dict[str, Any] | None = None,
+    paper_check_override: dict[str, Any] | None = None,
+    language_lint_override: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Collect (or run) QIMEN audit evidence and assemble a unified dashboard payload."""
     project_root = Path(project).resolve()
@@ -119,7 +122,9 @@ def build_audit_dashboard_data(
             raise FileNotFoundError(f"PDF file not found: {resolved_pdf}")
 
     visual_data: dict[str, Any] | None = None
-    if visual_report_path is not None:
+    if visual_data_override is not None:
+        visual_data = dict(visual_data_override)
+    elif visual_report_path is not None:
         visual_data = _load_explicit_json(visual_report_path, "visual_report")
     elif run_checks or resolved_pdf is not None:
         target_pdf = resolved_pdf or _discover_pdf(project_root)
@@ -233,10 +238,15 @@ def build_audit_dashboard_data(
         else _load_json_if_file(project_root / "outputs" / "delivery" / "delivery-manifest.json")
     )
     paper_check_data = (
-        _load_explicit_json(paper_check_path, "paper_check")
-        if paper_check_path is not None
-        else _load_json_if_file(project_root / "outputs" / "paper-check.json")
+        dict(paper_check_override)
+        if paper_check_override is not None
+        else (
+            _load_explicit_json(paper_check_path, "paper_check")
+            if paper_check_path is not None
+            else _load_json_if_file(project_root / "outputs" / "paper-check.json")
+        )
     )
+    language_lint_data = dict(language_lint_override) if language_lint_override is not None else None
 
     evidence_sources: list[str] = []
     if visual_data is not None:
@@ -249,6 +259,8 @@ def build_audit_dashboard_data(
         evidence_sources.append("delivery")
     if paper_check_data is not None:
         evidence_sources.append("paper-check")
+    if language_lint_data is not None:
+        evidence_sources.append("language-lint")
 
     # Merge findings with clear source tags, preserving failed sub-report verdicts
     findings: list[dict[str, Any]] = []
@@ -362,6 +374,36 @@ def build_audit_dashboard_data(
                     "severity": "error",
                     "page": None,
                     "message": "Paper check report recorded status=FAIL (e.g., strict warning gate).",
+                })
+    if isinstance(language_lint_data, dict):
+        before = len(findings)
+        for item in language_lint_data.get("findings") or language_lint_data.get("issues") or ():
+            if isinstance(item, dict):
+                sev = str(item.get("severity") or "warning").lower()
+                findings.append({
+                    "source": "language-lint",
+                    "code": str(item.get("code") or item.get("rule_id") or "LANGUAGE_LINT"),
+                    "severity": "error" if sev in {"error", "fail", "high"} else "warning",
+                    "page": None,
+                    "message": str(item.get("message") or item.get("detail") or item),
+                })
+            elif item:
+                findings.append({
+                    "source": "language-lint",
+                    "code": "LANGUAGE_LINT",
+                    "severity": "warning",
+                    "page": None,
+                    "message": str(item),
+                })
+        if _is_failed_status(language_lint_data):
+            source_failed = True
+            if not any(f.get("severity") == "error" for f in findings[before:]):
+                findings.append({
+                    "source": "language-lint",
+                    "code": "LANGUAGE_LINT_FAILED",
+                    "severity": "error",
+                    "page": None,
+                    "message": "Language lint stage recorded status=FAIL.",
                 })
 
     if not evidence_sources:

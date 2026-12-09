@@ -314,6 +314,14 @@ def _parser() -> argparse.ArgumentParser:
     paper_visual.add_argument("--require-embedded-fonts", action="store_true", help="Flag unembedded PDF Standard-14 fonts (IEEE PDF eXpress readiness).")
     paper_visual.add_argument("--truncate-at-max-pages", action="store_true", help="Cap page rendering at --max-pages when PDF exceeds limit.")
     paper_visual.add_argument("--pages", help="Optional 1-based page list or ranges, e.g. '1-4,8'.")
+    paper_visual.add_argument("--workers", type=int, default=None, help="Optional worker count for parallel page rendering.")
+    paper_visual.add_argument(
+        "--html",
+        nargs="?",
+        const="__AUTO__",
+        default=None,
+        help="Also generate a single-file offline interactive HTML report (optional path, default: <out>/qimen-report.html).",
+    )
     paper_check = paper_actions.add_parser(
         "check",
         help="Run deterministic LaTeX/PDF format, anonymity, citation, and contest layout checks.",
@@ -363,6 +371,13 @@ def _parser() -> argparse.ArgumentParser:
     paper_qa.add_argument("--strict", action="store_true", help="Promote warnings to blocking FAIL (non-zero exit).")
     paper_qa.add_argument("--require-embedded-fonts", action="store_true", help="Flag unembedded PDF Standard-14 fonts (IEEE PDF eXpress readiness).")
     paper_qa.add_argument("--skip-visual", action="store_true", help="Skip the PDF visual-audit stage.")
+    paper_qa.add_argument(
+        "--html",
+        nargs="?",
+        const="__AUTO__",
+        default=None,
+        help="Also generate a single-file offline interactive HTML report (optional path, default: <out>/qimen-report.html).",
+    )
     paper_typst = paper_actions.add_parser(
         "export-typst",
         help="Export a competition Markdown manuscript to a modular clean-room Typst project (and compile PDF when typst is installed).",
@@ -786,22 +801,37 @@ def main() -> int:
                     else (pdf_path.parent / f"{pdf_path.stem}-visual-audit")
                 )
                 visual_audit_fn = getattr(_pva, "run_visual_audit", _pva.audit_pdf_visual)
+                va_kwargs: dict[str, Any] = {
+                    "dpi": args.dpi,
+                    "cols": cols,
+                    "rows": rows,
+                    "max_pages": args.max_pages,
+                    "max_body_pages": args.max_body_pages,
+                    "pages": pages,
+                    "min_margin_mm": args.min_margin_mm,
+                    "strict": bool(args.strict),
+                    "require_embedded_standard_14": bool(args.require_embedded_fonts),
+                    "truncate_at_max_pages": bool(args.truncate_at_max_pages),
+                }
+                if args.workers is not None:
+                    va_kwargs["workers"] = args.workers
+                va_result = dict(visual_audit_fn(pdf_path, out_dir, **va_kwargs))
+                if args.html is not None:
+                    from .report_renderer import build_dashboard_from_visual_report, write_html_report
+
+                    html_target = (
+                        (out_dir / "qimen-report.html")
+                        if args.html == "__AUTO__"
+                        else Path(args.html).resolve()
+                    )
+                    written_html = write_html_report(
+                        build_dashboard_from_visual_report(va_result),
+                        html_target,
+                    )
+                    va_result["html_report_path"] = str(written_html)
                 payload = {
                     "workflow": "paper_visual_audit",
-                    **visual_audit_fn(
-                        pdf_path,
-                        out_dir,
-                        dpi=args.dpi,
-                        cols=cols,
-                        rows=rows,
-                        max_pages=args.max_pages,
-                        max_body_pages=args.max_body_pages,
-                        pages=pages,
-                        min_margin_mm=args.min_margin_mm,
-                        strict=bool(args.strict),
-                        require_embedded_standard_14=bool(args.require_embedded_fonts),
-                        truncate_at_max_pages=bool(args.truncate_at_max_pages),
-                    ),
+                    **va_result,
                 }
             elif args.action == "check":
                 from .paper_check import run_paper_check
@@ -915,12 +945,13 @@ def main() -> int:
                     check_result = {"status": "skipped", "reason": "no_tex_provided"}
                     lint_result = {"status": "skipped", "reason": "no_tex_provided"}
 
+                qa_visual_out_dir: Path | None = None
                 if args.skip_visual:
                     visual_result: dict[str, Any] = {"status": "skipped", "reason": "skip_visual_flag"}
                 elif resolved_pdf is not None:
                     from . import paper_visual_audit as _pva
 
-                    out_dir = (
+                    qa_visual_out_dir = (
                         args.output_dir.resolve()
                         if args.output_dir is not None
                         else (resolved_pdf.parent / f"{resolved_pdf.stem}-visual-audit")
@@ -929,7 +960,7 @@ def main() -> int:
                     visual_result = dict(
                         visual_audit_fn(
                             resolved_pdf,
-                            out_dir,
+                            qa_visual_out_dir,
                             dpi=args.dpi,
                             max_pages=args.max_pages,
                             max_body_pages=args.max_body_pages,
@@ -973,6 +1004,55 @@ def main() -> int:
                         "visual_audit": visual_result,
                     },
                 }
+                if args.html is not None:
+                    from .html_report import build_audit_dashboard_data
+                    from .report_renderer import write_html_report
+
+                    project_dir = args.project.resolve()
+                    if not project_dir.is_dir():
+                        project_dir = (
+                            resolved_pdf.parent
+                            if resolved_pdf is not None
+                            else (tex_path.parent if tex_path is not None else Path.cwd())
+                        )
+                    if args.html == "__AUTO__":
+                        base_out = (
+                            qa_visual_out_dir
+                            if qa_visual_out_dir is not None
+                            else (
+                                args.output_dir.resolve()
+                                if args.output_dir is not None
+                                else (
+                                    tex_path.parent
+                                    if tex_path is not None
+                                    else (project_dir / "outputs")
+                                )
+                            )
+                        )
+                        html_target = base_out / "qimen-report.html"
+                    else:
+                        html_target = Path(args.html).resolve()
+                    dash = build_audit_dashboard_data(
+                        project_dir,
+                        strict=bool(args.strict),
+                        visual_data_override=(
+                            visual_result
+                            if str(visual_result.get("status") or "").lower() != "skipped"
+                            else None
+                        ),
+                        paper_check_override=(
+                            check_result
+                            if str(check_result.get("status") or "").lower() != "skipped"
+                            else None
+                        ),
+                        language_lint_override=(
+                            lint_result
+                            if str(lint_result.get("status") or "").lower() != "skipped"
+                            else None
+                        ),
+                    )
+                    written_html = write_html_report(dash, html_target)
+                    payload["html_report_path"] = str(written_html)
             elif args.action == "export-typst":
                 from .paper_agent._typeset_docx import export_markdown_bundle
 

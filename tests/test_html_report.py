@@ -256,6 +256,77 @@ class TestHtmlReport(unittest.TestCase):
             self.assertEqual(rep_payload["status"], "PASS")
             self.assertTrue(out_cli_html.is_file())
 
+            # 3. qimen paper visual-audit --html via main qimen_cli -> cli.py route
+            out_va_cli = project / "outputs" / "va_cli"
+            buf3 = io.StringIO()
+            with (
+                mock.patch.object(qimen_cli, "inspect_runtime_origin", return_value={"contaminated": False}),
+                mock.patch.object(
+                    qimen_cli.sys,
+                    "argv",
+                    [
+                        "qimen",
+                        "paper",
+                        "visual-audit",
+                        str(pdf_path),
+                        "--out",
+                        str(out_va_cli),
+                        "--dpi",
+                        "96",
+                        "--workers",
+                        "1",
+                        "--html",
+                    ],
+                ),
+                contextlib.redirect_stdout(buf3),
+            ):
+                rc3 = qimen_cli.main()
+            self.assertEqual(rc3, 0, buf3.getvalue())
+            va_cli_payload = json.loads(buf3.getvalue())
+            self.assertEqual(va_cli_payload["workflow"], "paper_visual_audit")
+            self.assertTrue(Path(va_cli_payload["html_report_path"]).is_file())
+
+            # 4. qimen paper qa --html via main qimen_cli -> cli.py route
+            tex_path = project / "paper" / "clean.tex"
+            tex_path.write_text(
+                "\\documentclass{article}\n\\begin{document}\nClean body.\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            out_qa_html = project / "outputs" / "qa-dashboard.html"
+            buf4 = io.StringIO()
+            with (
+                mock.patch.object(qimen_cli, "inspect_runtime_origin", return_value={"contaminated": False}),
+                mock.patch.object(
+                    qimen_cli.sys,
+                    "argv",
+                    [
+                        "qimen",
+                        "paper",
+                        "qa",
+                        "--project",
+                        str(project),
+                        "--tex",
+                        str(tex_path),
+                        "--pdf",
+                        str(pdf_path),
+                        "--out",
+                        str(project / "outputs" / "qa_va"),
+                        "--dpi",
+                        "96",
+                        "--html",
+                        str(out_qa_html),
+                    ],
+                ),
+                contextlib.redirect_stdout(buf4),
+            ):
+                rc4 = qimen_cli.main()
+            self.assertIn(rc4, (0, 1), buf4.getvalue())
+            qa_payload = json.loads(buf4.getvalue())
+            self.assertEqual(qa_payload["workflow"], "paper_qa")
+            self.assertEqual(Path(qa_payload["html_report_path"]).resolve(), out_qa_html.resolve())
+            self.assertTrue(out_qa_html.is_file())
+            self.assertIn("QIMEN", out_qa_html.read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

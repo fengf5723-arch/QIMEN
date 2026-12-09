@@ -70,7 +70,13 @@ def main() -> int:
         assert doctor["install_mode"] == "wheel", doctor
         assert not doctor["findings"], doctor["findings"]
 
-        for argv_list in (["qimen", "--version"], ["qimen", "manifest", "--help"], ["qimen", "paper", "deai", "--help"]):
+        for argv_list in (
+            ["qimen", "--version"],
+            ["qimen", "manifest", "--help"],
+            ["qimen", "paper", "deai", "--help"],
+            ["qimen", "paper", "visual-audit", "--help"],
+            ["qimen", "report", "--help"],
+        ):
             subprocess.check_call(
                 [
                     sys.executable,

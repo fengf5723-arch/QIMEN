@@ -1610,6 +1610,12 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--pages", type=str, default=None, help="Optional 1-based pages (e.g. 1-4,8).")
     parser.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="Optional worker count for parallel page rendering.",
+    )
+    parser.add_argument(
         "--html",
         nargs="?",
         const="__AUTO__",
@@ -1671,19 +1677,24 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.output_dir is not None
             else pdf_input.parent / f"{pdf_input.stem}-visual-audit"
         )
+        audit_kwargs: dict[str, Any] = {
+            "dpi": args.dpi,
+            "cols": cols,
+            "rows": rows,
+            "max_pages": args.max_pages,
+            "max_body_pages": args.max_body_pages,
+            "pages": selected_pages,
+            "min_margin_mm": args.min_margin_mm,
+            "strict": bool(args.strict),
+            "truncate_at_max_pages": bool(args.truncate_at_max_pages),
+            "require_embedded_standard_14": bool(args.require_embedded_standard_14),
+        }
+        if args.workers is not None:
+            audit_kwargs["workers"] = args.workers
         report = audit_pdf_visual(
             pdf_input,
             output_dir,
-            dpi=args.dpi,
-            cols=cols,
-            rows=rows,
-            max_pages=args.max_pages,
-            max_body_pages=args.max_body_pages,
-            pages=selected_pages,
-            min_margin_mm=args.min_margin_mm,
-            strict=bool(args.strict),
-            truncate_at_max_pages=bool(args.truncate_at_max_pages),
-            require_embedded_standard_14=bool(args.require_embedded_standard_14),
+            **audit_kwargs,
         )
         if args.html is not None:
             from .report_renderer import build_dashboard_from_visual_report, write_html_report

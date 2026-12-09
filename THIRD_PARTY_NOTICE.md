@@ -2,13 +2,13 @@
 
 QIMEN (`https://github.com/fengf5723-arch/QIMEN`) is distributed under the **Apache License, Version 2.0** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
 
-Prior to the public `v1.4.0` release, all legacy unlicensed third-party demonstration images, reference screenshots, and external plotting/check scripts were permanently removed from the repository, and the typesetting skill (`.agents/skills/qimen-typesetter/`) was rebuilt as a clean-room first-party implementation under Apache-2.0.
+Prior to the public `v1.0.0` release, all legacy unlicensed third-party demonstration images, reference screenshots, and external plotting/check scripts were permanently removed from the repository, and the typesetting skill (`.agents/skills/qimen-typesetter/`) was rebuilt as a clean-room first-party implementation under Apache-2.0.
 
 ## 1. Repository Asset Provenance
 
 | Asset | Origin | License | Redistribution Scope |
 | --- | --- | --- | --- |
-| `src/cumcm_lab/` core engine (`448` Python modules) | QIMEN Contributors | Apache-2.0 | Included in public source & release packages |
+| `src/cumcm_lab/` core engine (`424` Python modules) | QIMEN Contributors | Apache-2.0 | Included in public source & release packages |
 | `.agents/skills/qimen-*` (`13` Agent Skills, including clean-room `qimen-typesetter`) | QIMEN Contributors | Apache-2.0 | Included; legacy third-party reference images and demo scripts removed |
 | `docs/assets/showcase/` visual showcase PNGs | QIMEN Contributors (generated synthetically by QIMEN) | Apache-2.0 | Included; 100% original synthetic outputs |
 | `schemas/`, `templates/`, `config/`, `references/`, `scripts/`, `tests/` | QIMEN Contributors | Apache-2.0 | Included in public source & release packages |

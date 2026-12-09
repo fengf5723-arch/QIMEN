@@ -2,7 +2,7 @@
 
 QIMEN (`https://github.com/fengf5723-arch/QIMEN`) is distributed under the **Apache License, Version 2.0** (see `LICENSE` and `NOTICE`).
 
-All legacy unlicensed third-party demonstration images, reference screenshots, and external plotting/check scripts were permanently removed prior to the public `v1.4.0` release. The `.agents/skills/qimen-typesetter/` skill and its templates, runtime discovery helpers, and delivery gate are clean-room first-party code licensed under Apache-2.0.
+All legacy unlicensed third-party demonstration images, reference screenshots, and external plotting/check scripts were permanently removed prior to the public `v1.0.0` release. The `.agents/skills/qimen-typesetter/` skill and its templates, runtime discovery helpers, and delivery gate are clean-room first-party code licensed under Apache-2.0.
 
 ## Asset Scope
 

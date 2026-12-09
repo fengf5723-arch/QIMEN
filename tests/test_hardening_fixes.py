@@ -734,6 +734,104 @@ class TestPerformanceParityHardening(unittest.TestCase):
             self.assertEqual(rep["figure_count"], 6)
             self.assertEqual([f["path"] for f in rep["figures"]], [f"fig_{i}.png" for i in range(6)])
 
+    def test_delivery_pack_skips_external_symlinks_without_crashing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outside = root / "outside"
+            outside.mkdir()
+            ext_pdf = outside / "secret.pdf"
+            ext_pdf.write_bytes(b"%PDF-1.4\n%%EOF\n")
+            ext_data = outside / "big_dataset.csv"
+            ext_data.write_text("x\n1\n", encoding="utf-8")
+            ext_tex = outside / "shared.cls"
+            ext_tex.write_text("% external cls\n", encoding="utf-8")
+
+            proj = root / "proj"
+            (proj / "paper").mkdir(parents=True)
+            (proj / "data").mkdir(parents=True)
+            (proj / "src").mkdir(parents=True)
+            (proj / "src" / "main.py").write_text("print('ok')\n", encoding="utf-8")
+            local_pdf = proj / "paper" / "main.pdf"
+            local_pdf.write_bytes(b"%PDF-1.4\n/Type /Page\n%%EOF\n")
+
+            try:
+                os.symlink(ext_pdf, proj / "paper" / "ext.pdf")
+                os.symlink(ext_data, proj / "data" / "ext.csv")
+                os.symlink(ext_tex, proj / "ext.cls")
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlinks require elevated privilege on this host")
+
+            found_pdf = delivery_pack._discover_paper_pdf(proj.resolve(), None)
+            self.assertEqual(found_pdf, local_pdf.resolve())
+
+            entries, excluded = delivery_pack._collect_support_files(proj.resolve(), None, None)
+            arcnames = [arc for _, arc in entries]
+            self.assertIn("src/main.py", arcnames)
+            self.assertNotIn("ext.cls", arcnames)
+            self.assertTrue(any("ext.cls" in item for item in excluded))
+            self.assertTrue(any("ext.csv" in item for item in excluded))
+
+    def test_delivery_pack_rejects_out_of_project_resolved_paths_portable(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outside = (root / "outside").resolve()
+            outside.mkdir()
+            ext_pdf = outside / "secret.pdf"
+            ext_pdf.write_bytes(b"%PDF-1.4\n%%EOF\n")
+            ext_cls = outside / "shared.cls"
+            ext_cls.write_text("% external\n", encoding="utf-8")
+            ext_csv = outside / "raw.csv"
+            ext_csv.write_text("a\n1\n", encoding="utf-8")
+
+            proj = (root / "proj").resolve()
+            (proj / "paper").mkdir(parents=True)
+            (proj / "data").mkdir(parents=True)
+            (proj / "src").mkdir(parents=True)
+            (proj / "src" / "ok.py").write_text("x = 1\n", encoding="utf-8")
+            local_pdf = proj / "paper" / "main.pdf"
+            local_pdf.write_bytes(b"%PDF-1.4\n/Type /Page\n%%EOF\n")
+            fake_ext_pdf = proj / "paper" / "linked.pdf"
+            fake_ext_pdf.write_bytes(b"%PDF-1.4\n%%EOF\n")
+            fake_ext_data = proj / "data" / "linked.csv"
+            fake_ext_data.write_text("a\n1\n", encoding="utf-8")
+            fake_ext_cls = proj / "linked.cls"
+            fake_ext_cls.write_text("% linked\n", encoding="utf-8")
+
+            orig_resolve = Path.resolve
+            redirect = {
+                str(fake_ext_pdf): ext_pdf,
+                str(fake_ext_data): ext_csv,
+                str(fake_ext_cls): ext_cls,
+            }
+
+            def _fake_resolve(self_path: Path, strict: bool = False) -> Path:
+                key = str(self_path)
+                if key in redirect:
+                    return redirect[key]
+                return orig_resolve(self_path, strict=strict)
+
+            with mock.patch.object(Path, "resolve", _fake_resolve):
+                found = delivery_pack._discover_paper_pdf(proj, None)
+                self.assertEqual(found, local_pdf)
+                entries, excluded = delivery_pack._collect_support_files(proj, None, None)
+
+            arcnames = [arc for _, arc in entries]
+            self.assertIn("src/ok.py", arcnames)
+            self.assertNotIn("linked.cls", arcnames)
+            self.assertIn("linked.cls", excluded)
+            self.assertIn("data/linked.csv", excluded)
+
+    def test_license_matches_canonical_apache_2_clauses(self) -> None:
+        repo_root = Path(__file__).resolve().parents[1]
+        text = (repo_root / "LICENSE").read_text(encoding="utf-8")
+        self.assertNotIn("patent, patent trademark", text)
+        self.assertIn("all copyright, patent, trademark, and", text)
+        self.assertIn("determining the", text)
+        self.assertIn("appropriateness of using or redistributing the Work", text)
+        self.assertIn("arising as a", text)
+        self.assertIn("result of this License", text)
+        self.assertIn("defend, and hold each Contributor harmless", text)
+
 
 if __name__ == "__main__":
     unittest.main()

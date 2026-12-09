@@ -179,7 +179,12 @@ def _discover_paper_pdf(project: Path, nested_out_dir: Path | None) -> Path | No
         if not search_dir.is_dir():
             continue
         for path in search_dir.rglob("*.pdf"):
-            resolved = path.resolve()
+            try:
+                resolved = path.resolve()
+            except OSError:
+                continue
+            if not resolved.is_file() or not resolved.is_relative_to(project):
+                continue
             if nested_out_dir is not None and resolved.is_relative_to(nested_out_dir):
                 continue
             low_parts = [p.lower() for p in resolved.relative_to(project).parts[:-1]]
@@ -278,12 +283,30 @@ def _collect_support_files(
     raw_dir = project / "data"
     if raw_dir.is_dir():
         for path in sorted(raw_dir.rglob("*")):
-            if path.is_file():
-                excluded.add(path.resolve().relative_to(project).as_posix())
+            if not path.is_file():
+                continue
+            try:
+                resolved_raw = path.resolve()
+            except OSError:
+                continue
+            if resolved_raw.is_relative_to(project):
+                excluded.add(resolved_raw.relative_to(project).as_posix())
+            elif path.is_relative_to(project):
+                excluded.add(path.relative_to(project).as_posix())
+            else:
+                excluded.add(path.name)
 
     for top_file in sorted(project.iterdir()):
-        if top_file.is_file() and top_file.suffix.lower() in _PAPER_SOURCE_EXTENSIONS:
-            included[top_file.resolve().relative_to(project).as_posix()] = top_file.resolve()
+        if not (top_file.is_file() and top_file.suffix.lower() in _PAPER_SOURCE_EXTENSIONS):
+            continue
+        try:
+            resolved_top = top_file.resolve()
+        except OSError:
+            continue
+        if not resolved_top.is_relative_to(project):
+            excluded.add(top_file.relative_to(project).as_posix() if top_file.is_relative_to(project) else top_file.name)
+            continue
+        included[resolved_top.relative_to(project).as_posix()] = resolved_top
 
     if paper_tex is not None and paper_tex.is_file():
         resolved_tex = paper_tex.resolve()

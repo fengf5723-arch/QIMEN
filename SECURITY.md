@@ -6,8 +6,8 @@ Security fixes and integrity patches are applied to the latest active release li
 
 | Version | Supported |
 | --- | --- |
-| `1.4.x` | Yes |
-| `< 1.4.0` | No |
+| `1.0.x` | Yes |
+| `< 1.0.0` | No |
 
 ---
 
