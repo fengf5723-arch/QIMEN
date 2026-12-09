@@ -8,7 +8,6 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
-from typing import Any
 
 from .composition_style import FIGURE_TYPES, load_intent, read_json, write_json
 from .spec import sha256_file

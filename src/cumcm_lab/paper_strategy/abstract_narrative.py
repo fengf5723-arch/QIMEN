@@ -403,8 +403,16 @@ def export_abstract(run, renderer, python):
         raise failure("docx_validation", "DOCX_BODY_MISMATCH", error_type=ValidationGateError)
     command = [str(python), str(renderer), str(docx), "--output_dir", str(out / "render"), "--emit_pdf"]
     try:
-        result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", env=os.environ.copy())
-    except OSError as exc:
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=os.environ.copy(),
+            timeout=180,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
         log_path.write_text(f"{type(exc).__name__}: {exc}", encoding="utf-8")
         raise failure("render_start", str(exc)) from exc
     log_path.write_text(result.stdout + result.stderr, encoding="utf-8")

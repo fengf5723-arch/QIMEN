@@ -3,13 +3,20 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
 from typing import Any, Mapping, Sequence
+
+from .core.io import file_hash as _core_file_hash
+from .core.optional_deps import (
+    load_pillow as _core_load_pillow,
+    load_pymupdf as _core_load_pymupdf,
+)
 
 SCHEMA_VERSION = 1
 PT_PER_INCH = 72.0
@@ -126,56 +133,24 @@ _VISION_REVIEW_CHECKLIST: tuple[str, ...] = (
 
 def _load_pymupdf() -> Any:
     """Import PyMuPDF (falling back to fitz) while shielding stdlib statistics."""
-    here = Path(__file__).resolve().parent
-
-    def _same_dir(entry: str) -> bool:
-        try:
-            return Path(entry).resolve() == here
-        except OSError:
-            return False
-
-    saved_path = list(sys.path)
-    sys.path[:] = [entry for entry in sys.path if not _same_dir(entry)]
-    cached = sys.modules.get("statistics")
-    if "cumcm_lab/statistics" in str(getattr(cached, "__file__", "") or "").replace("\\", "/"):
-        del sys.modules["statistics"]
-    try:
-        try:
-            import pymupdf
-
-            return pymupdf
-        except ImportError:
-            try:
-                import fitz
-
-                return fitz
-            except ImportError as exc:
-                raise ImportError(
-                    "PyMuPDF is required for PDF visual audit. "
-                    "Install optional extra 'figure-workflow' (PyMuPDF>=1.24)."
-                ) from exc
-    finally:
-        sys.path[:] = saved_path
+    return _core_load_pymupdf(
+        required=True,
+        install_hint=(
+            "PyMuPDF is required for PDF visual audit. "
+            "Install optional extra 'figure-workflow' (PyMuPDF>=1.24)."
+        ),
+    )
 
 
 def _load_pillow() -> tuple[Any, Any, Any]:
     """Import Pillow imaging helpers with a clear error when absent."""
-    try:
-        from PIL import Image, ImageDraw, ImageFont
-    except ImportError as exc:
-        raise ImportError(
-            "Pillow is required for PDF visual audit. "
-            "Install optional extra 'modeling' (Pillow>=10)."
-        ) from exc
-    return Image, ImageDraw, ImageFont
+    loaded = _core_load_pillow(required=True)
+    assert loaded is not None
+    return loaded
 
 
 def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(65536), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    return _core_file_hash(path)
 
 
 def _dark_pixel_count(gray_image: Any, threshold: int = INK_GRAY_THRESHOLD) -> int:
@@ -193,35 +168,79 @@ def _measure_border_ink(
     bx = min(max(1, int(round(band_mm * width_px / width_mm))), max(1, width_px // 2))
     by = min(max(1, int(round(band_mm * height_px / height_mm))), max(1, height_px // 2))
 
-    side_boxes = {
-        "top": (0, 0, width_px, by),
-        "bottom": (0, max(0, height_px - by), width_px, height_px),
-        "left": (0, 0, bx, height_px),
-        "right": (max(0, width_px - bx), 0, width_px, height_px),
+    # Top and bottom full-width strips are reused for both side metrics and disjoint totals.
+    top_area = width_px * by
+    top_dark = _dark_pixel_count(gray_image.crop((0, 0, width_px, by))) if top_area > 0 else 0
+
+    bottom_side_y0 = max(0, height_px - by)
+    bottom_area = width_px * max(0, height_px - bottom_side_y0)
+    bottom_dark = (
+        _dark_pixel_count(gray_image.crop((0, bottom_side_y0, width_px, height_px)))
+        if bottom_area > 0
+        else 0
+    )
+
+    bottom_disjoint_y0 = max(by, height_px - by)
+    left_side_area = bx * height_px
+    right_side_x0 = max(0, width_px - bx)
+    right_side_area = max(0, width_px - right_side_x0) * height_px
+
+    if by < bottom_disjoint_y0:
+        # Compute disjoint middle strips + 4 small corner tiles instead of double-scanning left/right.
+        left_mid_dark = _dark_pixel_count(gray_image.crop((0, by, bx, bottom_disjoint_y0)))
+        tl_dark = _dark_pixel_count(gray_image.crop((0, 0, bx, by)))
+        bl_dark = _dark_pixel_count(gray_image.crop((0, bottom_disjoint_y0, bx, height_px)))
+        left_dark = tl_dark + left_mid_dark + bl_dark
+
+        right_disjoint_x0 = max(bx, width_px - bx)
+        right_mid_dark = (
+            _dark_pixel_count(gray_image.crop((right_disjoint_x0, by, width_px, bottom_disjoint_y0)))
+            if right_disjoint_x0 < width_px
+            else 0
+        )
+        if right_side_x0 == right_disjoint_x0:
+            tr_dark = _dark_pixel_count(gray_image.crop((right_side_x0, 0, width_px, by)))
+            br_dark = _dark_pixel_count(
+                gray_image.crop((right_side_x0, bottom_disjoint_y0, width_px, height_px))
+            )
+            right_dark = tr_dark + right_mid_dark + br_dark
+        else:
+            right_dark = (
+                _dark_pixel_count(gray_image.crop((right_side_x0, 0, width_px, height_px)))
+                if right_side_area > 0
+                else 0
+            )
+        total_area = (
+            top_area
+            + width_px * (height_px - bottom_disjoint_y0)
+            + bx * (bottom_disjoint_y0 - by)
+            + max(0, width_px - right_disjoint_x0) * (bottom_disjoint_y0 - by)
+        )
+        total_dark = top_dark + bottom_dark + left_mid_dark + right_mid_dark
+    else:
+        left_dark = (
+            _dark_pixel_count(gray_image.crop((0, 0, bx, height_px))) if left_side_area > 0 else 0
+        )
+        right_dark = (
+            _dark_pixel_count(gray_image.crop((right_side_x0, 0, width_px, height_px)))
+            if right_side_area > 0
+            else 0
+        )
+        total_area = top_area
+        total_dark = top_dark
+        if bottom_disjoint_y0 < height_px:
+            extra_area = width_px * (height_px - bottom_disjoint_y0)
+            total_area += extra_area
+            total_dark += _dark_pixel_count(
+                gray_image.crop((0, bottom_disjoint_y0, width_px, height_px))
+            )
+
+    side_metrics: dict[str, tuple[float, int]] = {
+        "top": ((top_dark / top_area) if top_area > 0 else 0.0, top_dark),
+        "bottom": ((bottom_dark / bottom_area) if bottom_area > 0 else 0.0, bottom_dark),
+        "left": ((left_dark / left_side_area) if left_side_area > 0 else 0.0, left_dark),
+        "right": ((right_dark / right_side_area) if right_side_area > 0 else 0.0, right_dark),
     }
-    side_metrics: dict[str, tuple[float, int]] = {}
-    for side, box in side_boxes.items():
-        area = max(0, box[2] - box[0]) * max(0, box[3] - box[1])
-        dark = _dark_pixel_count(gray_image.crop(box)) if area > 0 else 0
-        side_metrics[side] = ((dark / area) if area > 0 else 0.0, dark)
-
-    disjoint_boxes = [(0, 0, width_px, by)]
-    bottom_y0 = max(by, height_px - by)
-    if bottom_y0 < height_px:
-        disjoint_boxes.append((0, bottom_y0, width_px, height_px))
-    if by < bottom_y0:
-        disjoint_boxes.append((0, by, bx, bottom_y0))
-        right_x0 = max(bx, width_px - bx)
-        if right_x0 < width_px:
-            disjoint_boxes.append((right_x0, by, width_px, bottom_y0))
-
-    total_dark = 0
-    total_area = 0
-    for box in disjoint_boxes:
-        area = max(0, box[2] - box[0]) * max(0, box[3] - box[1])
-        if area > 0:
-            total_area += area
-            total_dark += _dark_pixel_count(gray_image.crop(box))
     return ((total_dark / total_area) if total_area > 0 else 0.0), total_dark, side_metrics
 
 
@@ -716,42 +735,33 @@ def _build_page_findings(
     return findings
 
 
-def render_pdf_pages(
-    pdf_path: Path,
-    output_dir: Path,
-    *,
-    dpi: int = 150,
-    pages: Sequence[int] | None = None,
-    min_margin_mm: float = DEFAULT_MIN_MARGIN_MM,
-    strict: bool = False,
-    require_embedded_standard_14: bool = False,
-) -> list[dict[str, Any]]:
-    """Render selected PDF pages to PNGs and compute deterministic per-page diagnostics."""
-    pdf_file = Path(pdf_path)
-    if not pdf_file.is_file():
-        raise FileNotFoundError(f"PDF file not found: {pdf_file}")
-    if dpi <= 0:
-        raise ValueError("dpi must be a positive integer.")
-    if min_margin_mm < 0.0:
-        raise ValueError("min_margin_mm must be >= 0.")
+def _save_and_close_png(img: Any, png_path: Path) -> None:
+    try:
+        img.save(png_path, format="PNG")
+    finally:
+        img.close()
 
+
+def _render_page_chunk(
+    pdf_path_str: str,
+    pages_dir_str: str,
+    page_numbers: list[int],
+    dpi: int,
+    min_margin_mm: float,
+    strict: bool,
+    require_embedded_standard_14: bool,
+) -> list[dict[str, Any]]:
+    """Worker entrypoint to render and audit a slice of PDF pages in parallel."""
     pymupdf = _load_pymupdf()
     Image, _, _ = _load_pillow()
-
-    pages_dir = Path(output_dir) / "pages"
-    pages_dir.mkdir(parents=True, exist_ok=True)
+    pages_dir = Path(pages_dir_str)
     matrix = pymupdf.Matrix(dpi / PT_PER_INCH, dpi / PT_PER_INCH)
-
     records: list[dict[str, Any]] = []
-    with pymupdf.open(pdf_file) as doc:
-        total_pages = len(doc)
-        if total_pages == 0:
-            if pages:
-                raise ValueError("Cannot select specific pages from a 0-page PDF.")
-            return []
-        selected_pages = _resolve_selected_pages(total_pages, pages)
+    save_futures = []
+    io_workers = min(4, max(1, len(page_numbers)))
 
-        for page_number in selected_pages:
+    with pymupdf.open(pdf_path_str) as doc, ThreadPoolExecutor(max_workers=io_workers) as io_pool:
+        for page_number in page_numbers:
             page = doc[page_number - 1]
             pix = page.get_pixmap(matrix=matrix, alpha=False)
             width_px, height_px = int(pix.width), int(pix.height)
@@ -759,9 +769,9 @@ def render_pdf_pages(
             height_mm = round(float(page.rect.height) * MM_PER_INCH / PT_PER_INCH, 2)
             png_path = (pages_dir / f"page_{page_number:03d}.png").resolve()
 
-            img = Image.frombytes("RGB", (width_px, height_px), pix.samples)
+            samples = pix.samples
+            img = Image.frombytes("RGB", (width_px, height_px), samples)
             try:
-                img.save(png_path, format="PNG")
                 gray = img.convert("L")
                 try:
                     ink_ratio = round(_dark_pixel_count(gray) / max(1, width_px * height_px), 6)
@@ -773,8 +783,10 @@ def render_pdf_pages(
                     )
                 finally:
                     gray.close()
-            finally:
+            except Exception:
                 img.close()
+                raise
+            save_futures.append(io_pool.submit(_save_and_close_png, img, png_path))
 
             raw_text = page.get_text("text") or ""
             text_length = len(re.sub(r"\s+", "", raw_text))
@@ -855,7 +867,93 @@ def render_pdf_pages(
                     "status": page_status,
                 }
             )
+        for fut in save_futures:
+            fut.result()
     return records
+
+
+def render_pdf_pages(
+    pdf_path: Path,
+    output_dir: Path,
+    *,
+    dpi: int = 150,
+    pages: Sequence[int] | None = None,
+    min_margin_mm: float = DEFAULT_MIN_MARGIN_MM,
+    strict: bool = False,
+    require_embedded_standard_14: bool = False,
+    workers: int | None = None,
+) -> list[dict[str, Any]]:
+    """Render selected PDF pages to PNGs and compute deterministic per-page diagnostics."""
+    pdf_file = Path(pdf_path)
+    if not pdf_file.is_file():
+        raise FileNotFoundError(f"PDF file not found: {pdf_file}")
+    if dpi <= 0:
+        raise ValueError("dpi must be a positive integer.")
+    if min_margin_mm < 0.0:
+        raise ValueError("min_margin_mm must be >= 0.")
+    if workers is not None and workers <= 0:
+        raise ValueError("workers must be a positive integer.")
+
+    pymupdf = _load_pymupdf()
+    _load_pillow()
+
+    pages_dir = Path(output_dir) / "pages"
+    pages_dir.mkdir(parents=True, exist_ok=True)
+
+    with pymupdf.open(pdf_file) as doc:
+        total_pages = len(doc)
+        if total_pages == 0:
+            if pages:
+                raise ValueError("Cannot select specific pages from a 0-page PDF.")
+            return []
+        selected_pages = _resolve_selected_pages(total_pages, pages)
+
+    cpu_count = os.cpu_count() or 1
+    auto_mp_threshold = 60 if os.name == "nt" else 20
+    if workers is not None:
+        pool_size = min(workers, len(selected_pages))
+    elif len(selected_pages) >= auto_mp_threshold and cpu_count > 1:
+        pool_size = min(cpu_count, max(2, len(selected_pages) // 8))
+    else:
+        pool_size = 1
+
+    if pool_size > 1:
+        chunks: list[list[int]] = [[] for _ in range(pool_size)]
+        for idx, page_num in enumerate(selected_pages):
+            chunks[idx % pool_size].append(page_num)
+        non_empty = [chunk for chunk in chunks if chunk]
+        try:
+            with ProcessPoolExecutor(max_workers=len(non_empty)) as executor:
+                futures = [
+                    executor.submit(
+                        _render_page_chunk,
+                        str(pdf_file),
+                        str(pages_dir),
+                        chunk,
+                        dpi,
+                        float(min_margin_mm),
+                        strict,
+                        require_embedded_standard_14,
+                    )
+                    for chunk in non_empty
+                ]
+                by_page: dict[int, dict[str, Any]] = {}
+                for fut in futures:
+                    for rec in fut.result():
+                        by_page[int(rec["page_number"])] = rec
+            return [by_page[page_num] for page_num in selected_pages]
+        except Exception:
+            pass
+
+    return _render_page_chunk(
+        str(pdf_file),
+        str(pages_dir),
+        list(selected_pages),
+        dpi,
+        float(min_margin_mm),
+        strict,
+        require_embedded_standard_14,
+    )
 
 
 def _summarize_font_audit(page_records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -1282,6 +1380,7 @@ def audit_pdf_visual(
     strict: bool = False,
     truncate_at_max_pages: bool = False,
     require_embedded_standard_14: bool = False,
+    workers: int | None = None,
 ) -> dict[str, Any]:
     """Run full PDF visual rendering, contact-sheet tiling, and report generation."""
     pdf_file = Path(pdf_path)
@@ -1323,6 +1422,7 @@ def audit_pdf_visual(
         min_margin_mm=float(min_margin_mm),
         strict=strict,
         require_embedded_standard_14=bool(require_embedded_standard_14),
+        workers=workers,
     )
     contact_sheets = build_contact_sheets(page_records, out_dir, cols=cols, rows=rows)
     font_audit = _summarize_font_audit(page_records)
@@ -1509,6 +1609,13 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument("--pages", type=str, default=None, help="Optional 1-based pages (e.g. 1-4,8).")
+    parser.add_argument(
+        "--html",
+        nargs="?",
+        const="__AUTO__",
+        default=None,
+        help="Also generate a single-file offline interactive HTML report (optional path, default: <out>/qimen-report.html).",
+    )
     parser.add_argument("--json", action="store_true", dest="emit_json", help="Emit JSON to stdout.")
     return parser
 
@@ -1578,6 +1685,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             truncate_at_max_pages=bool(args.truncate_at_max_pages),
             require_embedded_standard_14=bool(args.require_embedded_standard_14),
         )
+        if args.html is not None:
+            from .report_renderer import build_dashboard_from_visual_report, write_html_report
+
+            html_target = (
+                (output_dir / "qimen-report.html")
+                if args.html == "__AUTO__"
+                else Path(args.html)
+            )
+            written_html = write_html_report(
+                build_dashboard_from_visual_report(report),
+                html_target,
+            )
+            report["html_report_path"] = str(written_html)
     except (FileNotFoundError, ValueError, ImportError, OSError, RuntimeError) as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 2
@@ -1603,6 +1723,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"  - [{finding['severity'].upper()}] {finding['code']} ({page_tag}): {finding['message']}"
             )
         _safe_print_line(f"Report: {report['report_path']}")
+        if report.get("html_report_path"):
+            _safe_print_line(f"HTML:   {report['html_report_path']}")
         for sheet in report["contact_sheets"]:
             _safe_print_line(f"Sheet:  {sheet['path']} (pages {sheet['pages']})")
 

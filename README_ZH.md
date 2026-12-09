@@ -226,7 +226,8 @@ cat /tmp/qimen-demo/用户结果/02_实验结果/结果摘要.md
 | **环境与工具链自检** | `qimen doctor` *（严格/JSON 输出：`qimen doctor --strict --json`）* |
 | **零漂移学术去 AI 味诊断与硬锁校验** | `qimen paper deai paper/draft.tex --profile competition --emit-brief outputs/deai-brief.md` &nbsp;/&nbsp; `qimen paper deai paper/polished.tex --verify-against paper/draft.tex --strict` |
 | **三段式一键论文质检** *（格式/引用 + 语言审查 + PDF 视觉审计）* | `qimen paper qa --tex paper/main.tex --pdf paper/main.pdf --contest apmcm --max-body-pages 25 --strict` |
-| **PDF 2×2 带标视觉拼图与字体/边距审查** | `qimen paper visual-audit paper/main.pdf --out outputs/visual-audit --grid 2x2 --max-body-pages 25 --require-embedded-fonts` |
+| **PDF 2×2 带标视觉拼图与字体/边距审查** | `qimen paper visual-audit paper/main.pdf --out outputs/visual-audit --grid 2x2 --max-body-pages 25 --require-embedded-fonts --html` |
+| **离线单文件网页版「论文交卷体检驾驶舱」** | `qimen report --project ./my-project --run` *（生成零外链 `outputs/qimen-report.html`，含红框越界标注与 SHA-256 数据账本）* |
 | **模块化原创 Typst 导出** *（支持 6 大竞赛模板）* | `qimen paper export-typst paper/draft.md --out outputs/typst-paper --contest apmcm --problem-code B --team-number 260001` |
 | **自定义科研图分辨率、灰度与零中文质检** | `qimen figure audit outputs/figures --min-dpi 300 --english-only --strict` |
 | **自定义脚本伴生清单冻结与漂移核验** | `qimen manifest collect --project ./my-project` &nbsp;/&nbsp; `qimen manifest collect --project ./my-project --verify` |

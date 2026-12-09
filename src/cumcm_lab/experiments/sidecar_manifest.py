@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
-import hashlib
 import json
 import math
 import os
 import sys
-import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ..core.io import atomic_write_json as _core_atomic_write_json, file_hash as _core_file_hash
 from ..schemas.versioning import (
     DocumentKind,
     assert_supported_version,
@@ -46,31 +46,26 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _sha256_file(path: Path, chunk_size: int = 65536) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        while chunk := handle.read(chunk_size):
-            digest.update(chunk)
-    return digest.hexdigest()
+def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    return _core_file_hash(path, chunk_size=chunk_size)
 
 
 def _atomic_write_json(path: Path, payload: Any) -> None:
     """Write JSON atomically without requiring heavy third-party dependencies."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, temporary_name = tempfile.mkstemp(
-        prefix=f".{path.name}.",
-        suffix=".tmp",
-        dir=path.parent,
-    )
-    temporary = Path(temporary_name)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
-            json.dump(payload, handle, ensure_ascii=False, indent=2, allow_nan=False)
-            handle.write("\n")
-        temporary.replace(path)
-    except Exception:
-        temporary.unlink(missing_ok=True)
-        raise
+    _core_atomic_write_json(path, payload, sort_keys=False, allow_nan=False)
+
+
+def _hash_files_parallel(paths: list[Path]) -> dict[Path, str]:
+    """Compute SHA-256 digests in parallel (hashlib releases the GIL on large chunks)."""
+    unique_paths = list(dict.fromkeys(paths))
+    if not unique_paths:
+        return {}
+    if len(unique_paths) < 4:
+        return {path: _sha256_file(path) for path in unique_paths}
+    max_workers = min(8, max(2, os.cpu_count() or 4), len(unique_paths))
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        digests = list(pool.map(_sha256_file, unique_paths))
+    return dict(zip(unique_paths, digests))
 
 
 def _resolve_input_dir(project: Path, explicit: Path | None) -> list[Path] | None:
@@ -109,28 +104,52 @@ def _scan_files(
     *,
     exclude_paths: set[Path] | None = None,
     skip_manifest_names: bool = False,
+    allow_outside_project: bool = False,
 ) -> list[Path]:
+    project_root = project.resolve()
+    raw_data_root = (project_root / "data").resolve()
     excluded = exclude_paths or set()
     seen: set[Path] = set()
     found: list[Path] = []
     for root in roots:
         if not root.is_dir():
             continue
+        root_resolved = root.resolve()
+        enforce_project_boundary = not allow_outside_project
+        if enforce_project_boundary and (
+            not root_resolved.is_relative_to(project_root)
+            or root_resolved.is_relative_to(raw_data_root)
+        ):
+            continue
         for current, dirs, filenames in os.walk(root):
-            dirs[:] = sorted(
-                d
-                for d in dirs
-                if d.lower() not in _SKIP_DIR_NAMES
-                and not d.startswith(".")
-                and not d.lower().endswith("-visual-audit")
-            )
             current_path = Path(current)
+            kept_dirs: list[str] = []
+            for d in sorted(dirs):
+                if (
+                    d.lower() in _SKIP_DIR_NAMES
+                    or d.startswith(".")
+                    or d.lower().endswith("-visual-audit")
+                ):
+                    continue
+                dir_resolved = (current_path / d).resolve()
+                if enforce_project_boundary and (
+                    not dir_resolved.is_relative_to(project_root)
+                    or dir_resolved.is_relative_to(raw_data_root)
+                ):
+                    continue
+                kept_dirs.append(d)
+            dirs[:] = kept_dirs
             for filename in sorted(filenames):
                 if filename.startswith("."):
                     continue
                 if skip_manifest_names and filename.lower() in _AUDIT_JSON_NAMES:
                     continue
                 file_path = (current_path / filename).resolve()
+                if enforce_project_boundary and (
+                    not file_path.is_relative_to(project_root)
+                    or file_path.is_relative_to(raw_data_root)
+                ):
+                    continue
                 if file_path in excluded or file_path in seen:
                     continue
                 if file_path.suffix.lower() not in extensions:
@@ -139,7 +158,7 @@ def _scan_files(
                     continue
                 seen.add(file_path)
                 found.append(file_path)
-    found.sort(key=lambda item: _rel_posix(project, item))
+    found.sort(key=lambda item: _rel_posix(project_root, item))
     return found
 
 
@@ -167,12 +186,18 @@ def _summarize_delimited_table(path: Path, delimiter: str) -> dict[str, Any]:
 
                 stats: dict[str, list[Any]] = {}
                 row_count = 0
+                non_finite_count = 0
+                non_finite_cols: set[str] = set()
+                ragged_row_count = 0
+                expected_cols = len(col_keys)
                 for row in reader:
                     if not row or not any(cell.strip() for cell in row):
                         continue
                     row_count += 1
+                    if len(row) != expected_cols:
+                        ragged_row_count += 1
                     for idx, raw_cell in enumerate(row):
-                        if idx >= len(col_keys):
+                        if idx >= expected_cols:
                             break
                         text = raw_cell.strip()
                         if not text:
@@ -182,6 +207,8 @@ def _summarize_delimited_table(path: Path, delimiter: str) -> dict[str, Any]:
                         except ValueError:
                             continue
                         if not math.isfinite(val):
+                            non_finite_count += 1
+                            non_finite_cols.add(col_keys[idx])
                             continue
                         key = col_keys[idx]
                         entry = stats.get(key)
@@ -198,11 +225,37 @@ def _summarize_delimited_table(path: Path, delimiter: str) -> dict[str, Any]:
                     key: {"count": int(vals[0]), "min": vals[1], "max": vals[2]}
                     for key, vals in stats.items()
                 }
-                return {
+                encoding_fallback = encoding == "latin-1"
+                quality_warnings: list[str] = []
+                if non_finite_count > 0:
+                    sorted_nf_cols = sorted(non_finite_cols)
+                    quality_warnings.append(
+                        f"Table contains {non_finite_count} non-finite numeric cell(s) (NaN/Inf) "
+                        f"in column(s): {', '.join(sorted_nf_cols)}."
+                    )
+                if ragged_row_count > 0:
+                    quality_warnings.append(
+                        f"Table contains {ragged_row_count} ragged row(s) whose column count "
+                        f"differs from header ({expected_cols})."
+                    )
+                if encoding_fallback:
+                    quality_warnings.append(
+                        "Table decoded via lossy latin-1 fallback; non-ASCII text may be garbled."
+                    )
+                summary: dict[str, Any] = {
                     "row_count": row_count,
                     "columns": columns,
                     "numeric_summary": numeric_summary,
+                    "encoding": encoding,
+                    "encoding_fallback": encoding_fallback,
+                    "non_finite_count": non_finite_count,
+                    "ragged_row_count": ragged_row_count,
                 }
+                if non_finite_count > 0:
+                    summary["non_finite_columns"] = sorted(non_finite_cols)
+                if quality_warnings:
+                    summary["data_quality_warnings"] = quality_warnings
+                return summary
         except UnicodeDecodeError as exc:
             last_error = exc
             continue
@@ -248,13 +301,15 @@ def _summarize_json_table(path: Path) -> dict[str, Any]:
     }
 
 
-def _describe_table(project: Path, path: Path) -> dict[str, Any]:
+def _describe_table(
+    project: Path, path: Path, *, precomputed_sha256: str | None = None
+) -> dict[str, Any]:
     ext = path.suffix.lower()
     record: dict[str, Any] = {
         "path": _rel_posix(project, path),
         "format": ext.lstrip("."),
         "size_bytes": int(path.stat().st_size),
-        "sha256": _sha256_file(path),
+        "sha256": precomputed_sha256 if precomputed_sha256 is not None else _sha256_file(path),
     }
     if ext == ".csv":
         record.update(_summarize_delimited_table(path, ","))
@@ -265,12 +320,14 @@ def _describe_table(project: Path, path: Path) -> dict[str, Any]:
     return record
 
 
-def _describe_artifact(project: Path, path: Path) -> dict[str, Any]:
+def _describe_artifact(
+    project: Path, path: Path, *, precomputed_sha256: str | None = None
+) -> dict[str, Any]:
     return {
         "path": _rel_posix(project, path),
         "format": path.suffix.lower().lstrip("."),
         "size_bytes": int(path.stat().st_size),
-        "sha256": _sha256_file(path),
+        "sha256": precomputed_sha256 if precomputed_sha256 is not None else _sha256_file(path),
     }
 
 
@@ -345,11 +402,18 @@ def _verify_against_manifest(
     missing: list[str] = []
     drift_details: list[dict[str, str]] = []
 
+    project_root = project.resolve()
     for rel_path, expected_hash in sorted(recorded.items()):
         actual_hash = current_freeze.get(rel_path)
         if actual_hash is None:
             candidate = Path(rel_path)
-            disk_path = candidate if candidate.is_absolute() else (project / candidate)
+            if candidate.is_absolute():
+                missing.append(rel_path)
+                continue
+            disk_path = (project_root / candidate).resolve()
+            if not disk_path.is_relative_to(project_root):
+                missing.append(rel_path)
+                continue
             if disk_path.is_file():
                 actual_hash = _sha256_file(disk_path)
             else:
@@ -416,21 +480,48 @@ def collect_sidecar_manifest(
         TABLE_EXTENSIONS,
         exclude_paths={manifest_path},
         skip_manifest_names=True,
+        allow_outside_project=tables_dir is not None,
     )
-    figure_paths = _scan_files(project_root, figure_roots, FIGURE_EXTENSIONS)
-    script_paths = _scan_files(project_root, script_roots, SCRIPT_EXTENSIONS)
+    figure_paths = _scan_files(
+        project_root,
+        figure_roots,
+        FIGURE_EXTENSIONS,
+        allow_outside_project=figures_dir is not None,
+    )
+    script_paths = _scan_files(
+        project_root,
+        script_roots,
+        SCRIPT_EXTENSIONS,
+        allow_outside_project=scripts_dir is not None,
+    )
 
-    tables = [_describe_table(project_root, path) for path in table_paths]
-    figures = [_describe_artifact(project_root, path) for path in figure_paths]
-    scripts = [_describe_artifact(project_root, path) for path in script_paths]
+    all_paths = [*table_paths, *figure_paths, *script_paths]
+    precomputed_hashes = _hash_files_parallel(all_paths)
 
-    freeze_map: dict[str, str] = {}
+    if verify:
+        freeze_map = {
+            _rel_posix(project_root, path): precomputed_hashes[path]
+            for path in all_paths
+        }
+        return _verify_against_manifest(project_root, manifest_path, dict(sorted(freeze_map.items())))
+
+    tables = [
+        _describe_table(project_root, path, precomputed_sha256=precomputed_hashes[path])
+        for path in table_paths
+    ]
+    figures = [
+        _describe_artifact(project_root, path, precomputed_sha256=precomputed_hashes[path])
+        for path in figure_paths
+    ]
+    scripts = [
+        _describe_artifact(project_root, path, precomputed_sha256=precomputed_hashes[path])
+        for path in script_paths
+    ]
+
+    freeze_map = {}
     for entry in (*tables, *figures, *scripts):
         freeze_map[entry["path"]] = entry["sha256"]
     freeze_sha256 = dict(sorted(freeze_map.items()))
-
-    if verify:
-        return _verify_against_manifest(project_root, manifest_path, freeze_sha256)
 
     now_iso = _utc_now_iso()
     if manifest_path.is_file():
@@ -478,6 +569,15 @@ def collect_sidecar_manifest(
     }
     _atomic_write_json(manifest_path, manifest)
 
+    data_quality_warnings: list[dict[str, str]] = []
+    for table in tables:
+        for msg in table.get("data_quality_warnings", ()):
+            data_quality_warnings.append({"path": table["path"], "message": msg})
+        if table.get("parse_error"):
+            data_quality_warnings.append(
+                {"path": table["path"], "message": f"Parse error: {table['parse_error']}"}
+            )
+
     return {
         "status": "COLLECTED",
         "manifest_path": str(manifest_path),
@@ -485,6 +585,7 @@ def collect_sidecar_manifest(
         "figure_count": len(figures),
         "script_count": len(scripts),
         "freeze_sha256": freeze_sha256,
+        "data_quality_warnings": data_quality_warnings,
     }
 
 
@@ -582,6 +683,8 @@ def main(argv: list[str] | None = None) -> int:
             f"[{result['status']}] manifest={result['manifest_path']} "
             f"tables={result['table_count']} figures={result['figure_count']} scripts={result['script_count']}"
         )
+        for warning in result.get("data_quality_warnings", ()):
+            _print_utf8(f"[WARN] {warning['path']}: {warning['message']}")
 
     if args.verify:
         return 0 if result["verified"] else 1

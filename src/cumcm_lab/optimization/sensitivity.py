@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import math
 from typing import Any, Mapping, Sequence
 
@@ -56,6 +57,7 @@ def rhs_sensitivity(
     values: Sequence[float],
     *,
     base_objective: float | None = None,
+    max_workers: int = 1,
 ) -> list[dict[str, Any]]:
     """Re-solve explicit values of one constraint right-hand side."""
     original = next(
@@ -68,30 +70,35 @@ def rhs_sensitivity(
     )
     if original is None:
         raise KeyError(f"Unknown constraint for RHS sensitivity: {constraint_name}")
-    rows: list[dict[str, Any]] = []
+    parameters: list[float] = []
     for value in values:
         parameter = float(value)
         if not math.isfinite(parameter):
             raise ValueError("Sensitivity values must be finite.")
+        parameters.append(parameter)
+
+    def _eval(parameter: float) -> dict[str, Any]:
         changed = problem.with_constraint_rhs(constraint_name, parameter)
         solve_row, objective = _solve_row(changed, solver_config)
-        rows.append(
-            {
-                "analysis_type": "constraint_rhs",
-                "subject": constraint_name,
-                "baseline_parameter_value": float(original),
-                "parameter_value": parameter,
-                "absolute_change": parameter - float(original),
-                "relative_parameter_change": (
-                    None
-                    if abs(float(original)) <= 1e-12
-                    else (parameter - float(original)) / abs(float(original))
-                ),
-                "objective_change_rate": _objective_change(base_objective, objective),
-                **solve_row,
-            }
-        )
-    return rows
+        return {
+            "analysis_type": "constraint_rhs",
+            "subject": constraint_name,
+            "baseline_parameter_value": float(original),
+            "parameter_value": parameter,
+            "absolute_change": parameter - float(original),
+            "relative_parameter_change": (
+                None
+                if abs(float(original)) <= 1e-12
+                else (parameter - float(original)) / abs(float(original))
+            ),
+            "objective_change_rate": _objective_change(base_objective, objective),
+            **solve_row,
+        }
+
+    if max_workers > 1 and len(parameters) > 1:
+        with ThreadPoolExecutor(max_workers=min(max_workers, len(parameters))) as pool:
+            return list(pool.map(_eval, parameters))
+    return [_eval(parameter) for parameter in parameters]
 
 
 def objective_coefficient_sensitivity(
@@ -102,6 +109,7 @@ def objective_coefficient_sensitivity(
     values: Sequence[float],
     *,
     base_objective: float | None = None,
+    max_workers: int = 1,
 ) -> list[dict[str, Any]]:
     """Re-solve explicit coefficients for one objective-variable pair."""
     objective = next(
@@ -111,39 +119,44 @@ def objective_coefficient_sensitivity(
     if objective is None:
         raise KeyError(f"Unknown objective: {objective_name}")
     original = float(objective.expression.coefficients.get(variable_name, 0.0))
-    rows: list[dict[str, Any]] = []
+    parameters: list[float] = []
     for value in values:
         parameter = float(value)
         if not math.isfinite(parameter):
             raise ValueError("Sensitivity values must be finite.")
+        parameters.append(parameter)
+
+    def _eval(parameter: float) -> dict[str, Any]:
         changed = problem.with_objective_coefficient(
             objective_name,
             variable_name,
             parameter,
         )
         solve_row, solved_objective = _solve_row(changed, solver_config)
-        rows.append(
-            {
-                "analysis_type": "objective_coefficient",
-                "subject": f"{objective_name}::{variable_name}",
-                "objective_name": objective_name,
-                "variable_name": variable_name,
-                "baseline_parameter_value": original,
-                "parameter_value": parameter,
-                "absolute_change": parameter - original,
-                "relative_parameter_change": (
-                    None
-                    if abs(original) <= 1e-12
-                    else (parameter - original) / abs(original)
-                ),
-                "objective_change_rate": _objective_change(
-                    base_objective,
-                    solved_objective,
-                ),
-                **solve_row,
-            }
-        )
-    return rows
+        return {
+            "analysis_type": "objective_coefficient",
+            "subject": f"{objective_name}::{variable_name}",
+            "objective_name": objective_name,
+            "variable_name": variable_name,
+            "baseline_parameter_value": original,
+            "parameter_value": parameter,
+            "absolute_change": parameter - original,
+            "relative_parameter_change": (
+                None
+                if abs(original) <= 1e-12
+                else (parameter - original) / abs(original)
+            ),
+            "objective_change_rate": _objective_change(
+                base_objective,
+                solved_objective,
+            ),
+            **solve_row,
+        }
+
+    if max_workers > 1 and len(parameters) > 1:
+        with ThreadPoolExecutor(max_workers=min(max_workers, len(parameters))) as pool:
+            return list(pool.map(_eval, parameters))
+    return [_eval(parameter) for parameter in parameters]
 
 
 def _rhs_requests(
@@ -189,6 +202,7 @@ def run_sensitivity(
     *,
     rhs_perturbations: Mapping[str, Sequence[float]] | None = None,
     objective_perturbations: Mapping[str, Sequence[float]] | None = None,
+    max_workers: int = 1,
 ) -> list[dict[str, Any]]:
     """Run deterministic one-at-a-time perturbations and return JSON-safe rows."""
     _, base_objective = _solve_row(problem, solver_config)
@@ -201,6 +215,7 @@ def run_sensitivity(
                 constraint_name,
                 values,
                 base_objective=base_objective,
+                max_workers=max_workers,
             )
         )
     for objective_name, variable_name, values in _objective_requests(
@@ -215,6 +230,7 @@ def run_sensitivity(
                 variable_name,
                 values,
                 base_objective=base_objective,
+                max_workers=max_workers,
             )
         )
     return rows

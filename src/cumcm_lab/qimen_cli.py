@@ -113,7 +113,7 @@ def main() -> int:
         return 0
     if not args or args == ["--help"] or args == ["-h"]:
         parser = argparse.ArgumentParser(prog="qimen", description="Human-guided mathematical modeling")
-        parser.add_argument("command", nargs="?", choices=["project", "doctor", "smoke", "modeling", "prediction", "optimization", "evaluation", "statistics", "figure", "paper", "conference", "manifest", "delivery", "competition", "solve", "timeline", "trace"])
+        parser.add_argument("command", nargs="?", choices=["project", "doctor", "smoke", "modeling", "prediction", "optimization", "evaluation", "statistics", "figure", "paper", "conference", "manifest", "delivery", "report", "competition", "solve", "timeline", "trace"])
         parser.add_argument("--version", action="store_true")
         parser.print_help()
         print("Use qimen <command> --help for options. Existing scientific subcommands remain available.")
@@ -141,6 +141,9 @@ def main() -> int:
     if args[0] == "delivery":
         from .delivery_pack import main as delivery_main
         return delivery_main(args[1:])
+    if args[0] == "report":
+        from .html_report import main as report_main
+        return report_main(args[1:])
     if args[0] in {"timeline", "trace"}:
         from .qimen_timeline import main as timeline_main
         return timeline_main(args)

@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
-import json
+from concurrent.futures import ThreadPoolExecutor
 import math
 import os
 import re
 import struct
-import sys
-import tempfile
 import zlib
 from pathlib import Path
 from typing import Any
+
+from ..core.io import atomic_write_json as _core_atomic_write_json
+from ..core.optional_deps import (
+    load_numpy as _core_load_numpy,
+    load_pillow as _core_load_pillow,
+    load_pymupdf as _core_load_pymupdf,
+)
 
 FIGURE_EXTENSIONS: frozenset[str] = frozenset({".png", ".jpg", ".jpeg", ".webp", ".pdf", ".svg"})
 RASTER_EXTENSIONS: frozenset[str] = frozenset({".png", ".jpg", ".jpeg", ".webp"})
@@ -32,128 +37,94 @@ _GRAYSCALE_BG_CONTRAST_THRESHOLD = 40.0
 
 
 def _atomic_write_json(path: Path, payload: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, temporary_name = tempfile.mkstemp(
-        prefix=f".{path.name}.",
-        suffix=".tmp",
-        dir=path.parent,
-    )
-    temporary = Path(temporary_name)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as handle:
-            json.dump(payload, handle, ensure_ascii=False, indent=2, allow_nan=False)
-            handle.write("\n")
-        temporary.replace(path)
-    except Exception:
-        temporary.unlink(missing_ok=True)
-        raise
+    _core_atomic_write_json(path, payload, sort_keys=False, allow_nan=False)
 
 
 def _try_load_pillow() -> Any | None:
-    try:
-        from PIL import Image
-
-        return Image
-    except ImportError:
-        return None
+    loaded = _core_load_pillow(required=False)
+    return loaded[0] if loaded is not None else None
 
 
 def _try_load_numpy() -> Any | None:
-    try:
-        import numpy as np
-
-        return np
-    except ImportError:
-        return None
+    return _core_load_numpy()
 
 
 def _try_load_pymupdf() -> Any | None:
     """Import PyMuPDF safely without letting cumcm_lab/statistics shadow stdlib statistics."""
-    cumcm_dir = Path(__file__).resolve().parents[1]
+    return _core_load_pymupdf(required=False)
 
-    def _same_dir(entry: str) -> bool:
-        try:
-            return Path(entry).resolve() == cumcm_dir
-        except OSError:
-            return False
 
-    saved_path = list(sys.path)
-    sys.path[:] = [entry for entry in sys.path if not _same_dir(entry)]
-    cached = sys.modules.get("statistics")
-    if "cumcm_lab/statistics" in str(getattr(cached, "__file__", "") or "").replace("\\", "/"):
-        del sys.modules["statistics"]
-    try:
-        try:
-            import pymupdf
-
-            return pymupdf
-        except ImportError:
-            try:
-                import fitz
-
-                return fitz
-            except ImportError:
-                return None
-    finally:
-        sys.path[:] = saved_path
+_PNG_TEXT_AND_HEADER_CHUNKS = frozenset({b"IHDR", b"pHYs", b"tEXt", b"iTXt", b"zTXt"})
+_MAX_PNG_META_CHUNK_BYTES = 4 * 1024 * 1024
 
 
 def _parse_png_metadata(path: Path) -> dict[str, Any]:
-    """Pure-Python PNG parser extracting IHDR dimensions, pHYs DPI, and text chunks."""
-    raw = path.read_bytes()
-    if len(raw) < 33 or raw[:8] != _PNG_SIGNATURE:
-        return {"valid": False, "width": None, "height": None, "dpi": None, "texts": []}
-
+    """Stream-parse PNG IHDR dimensions, pHYs DPI, and text chunks without loading IDAT pixels."""
     width: int | None = None
     height: int | None = None
     dpi: tuple[float, float] | None = None
     texts: list[str] = []
-    pos = 8
-    total = len(raw)
-    while pos + 12 <= total:
-        length = struct.unpack(">I", raw[pos : pos + 4])[0]
-        ctype = raw[pos + 4 : pos + 8]
-        data_start = pos + 8
-        data_end = data_start + length
-        if data_end + 4 > total:
-            break
-        data = raw[data_start:data_end]
-        if ctype == b"IHDR" and len(data) >= 8:
-            width, height = struct.unpack(">II", data[:8])
-        elif ctype == b"pHYs" and len(data) >= 9:
-            ppu_x, ppu_y, unit = struct.unpack(">IIB", data[:9])
-            if unit == 1 and ppu_x > 0 and ppu_y > 0:
-                dpi = (ppu_x * 0.0254, ppu_y * 0.0254)
-        elif ctype == b"tEXt":
-            try:
-                texts.append(data.decode("utf-8"))
-            except UnicodeDecodeError:
-                texts.append(data.decode("latin-1", errors="replace"))
-        elif ctype == b"iTXt":
-            nul = data.find(b"\x00")
-            if nul != -1 and nul + 3 <= len(data) and data[nul + 1] == 1:
-                rest = data[nul + 3 :]
-                parts = rest.split(b"\x00", 2)
-                if len(parts) == 3:
+    try:
+        file_size = int(path.stat().st_size)
+        if file_size < 33:
+            return {"valid": False, "width": None, "height": None, "dpi": None, "texts": []}
+        with path.open("rb") as handle:
+            if handle.read(8) != _PNG_SIGNATURE:
+                return {"valid": False, "width": None, "height": None, "dpi": None, "texts": []}
+            pos = 8
+            while pos + 12 <= file_size:
+                header = handle.read(8)
+                if len(header) < 8:
+                    break
+                length = struct.unpack(">I", header[:4])[0]
+                ctype = header[4:8]
+                data_end = pos + 8 + length
+                if data_end + 4 > file_size:
+                    break
+                if ctype == b"IEND":
+                    break
+                if ctype not in _PNG_TEXT_AND_HEADER_CHUNKS or length > _MAX_PNG_META_CHUNK_BYTES:
+                    handle.seek(length + 4, os.SEEK_CUR)
+                    pos = data_end + 4
+                    continue
+                data = handle.read(length)
+                handle.seek(4, os.SEEK_CUR)
+                if ctype == b"IHDR" and len(data) >= 8:
+                    width, height = struct.unpack(">II", data[:8])
+                elif ctype == b"pHYs" and len(data) >= 9:
+                    ppu_x, ppu_y, unit = struct.unpack(">IIB", data[:9])
+                    if unit == 1 and ppu_x > 0 and ppu_y > 0:
+                        dpi = (ppu_x * 0.0254, ppu_y * 0.0254)
+                elif ctype == b"tEXt":
                     try:
-                        texts.append(zlib.decompress(parts[2]).decode("utf-8", errors="replace"))
-                    except zlib.error:
+                        texts.append(data.decode("utf-8"))
+                    except UnicodeDecodeError:
+                        texts.append(data.decode("latin-1", errors="replace"))
+                elif ctype == b"iTXt":
+                    nul = data.find(b"\x00")
+                    if nul != -1 and nul + 3 <= len(data) and data[nul + 1] == 1:
+                        rest = data[nul + 3 :]
+                        parts = rest.split(b"\x00", 2)
+                        if len(parts) == 3:
+                            try:
+                                texts.append(zlib.decompress(parts[2]).decode("utf-8", errors="replace"))
+                            except zlib.error:
+                                texts.append(data.decode("utf-8", errors="replace"))
+                        else:
+                            texts.append(data.decode("utf-8", errors="replace"))
+                    else:
                         texts.append(data.decode("utf-8", errors="replace"))
-                else:
-                    texts.append(data.decode("utf-8", errors="replace"))
-            else:
-                texts.append(data.decode("utf-8", errors="replace"))
-        elif ctype == b"zTXt":
-            nul = data.find(b"\x00")
-            if nul != -1 and nul + 2 <= len(data):
-                try:
-                    decompressed = zlib.decompress(data[nul + 2 :])
-                    texts.append(decompressed.decode("utf-8", errors="replace"))
-                except zlib.error:
-                    pass
-        elif ctype == b"IEND":
-            break
-        pos = data_end + 4
+                elif ctype == b"zTXt":
+                    nul = data.find(b"\x00")
+                    if nul != -1 and nul + 2 <= len(data):
+                        try:
+                            decompressed = zlib.decompress(data[nul + 2 :])
+                            texts.append(decompressed.decode("utf-8", errors="replace"))
+                        except zlib.error:
+                            pass
+                pos = data_end + 4
+    except OSError:
+        return {"valid": False, "width": None, "height": None, "dpi": None, "texts": []}
 
     return {
         "valid": width is not None and height is not None,
@@ -536,7 +507,7 @@ def audit_figures_dir(
             f"No supported figure files found in {resolved_target}.",
         )
 
-    for fig_path in figure_paths:
+    def _audit_one(fig_path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         rel_path = fig_path.relative_to(base_dir).as_posix()
         if fig_path.suffix.lower() in RASTER_EXTENSIONS:
             record, fig_findings = _audit_raster_figure(
@@ -554,11 +525,22 @@ def audit_figures_dir(
                 rel_path,
                 english_only=english_only,
             )
-
         fig_errors = sum(1 for item in fig_findings if item["severity"] == "error")
         fig_warnings = sum(1 for item in fig_findings if item["severity"] == "warning")
         record["status"] = "FAIL" if fig_errors else ("WARN" if fig_warnings else "PASS")
         record["findings"] = fig_findings
+        return record, fig_findings
+
+    # Raster decode & NumPy stats release the GIL; vector PDF audit touches PyMuPDF sequentially.
+    has_pdf_vectors = any(p.suffix.lower() == ".pdf" for p in figure_paths)
+    if len(figure_paths) >= 4 and not has_pdf_vectors:
+        max_workers = min(8, max(2, os.cpu_count() or 4), len(figure_paths))
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            audited = list(pool.map(_audit_one, figure_paths))
+    else:
+        audited = [_audit_one(fig_path) for fig_path in figure_paths]
+
+    for record, fig_findings in audited:
         figure_reports.append(record)
         all_findings.extend(fig_findings)
 

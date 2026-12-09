@@ -755,7 +755,11 @@ def read_session_lines(session: Path) -> list[str]:
             if not exe:
                 raise RuntimeError("找不到 zstd，无法解压会话")
             out = Path(td) / "s.jsonl"
-            subprocess.run([exe, "-d", "-q", "-f", str(copy), "-o", str(out)], check=True)
+            subprocess.run(
+                [exe, "-d", "-q", "-f", str(copy), "-o", str(out)],
+                check=True,
+                timeout=120,
+            )
             data = out.read_bytes()
     return data.decode("utf-8", errors="replace").splitlines()
 

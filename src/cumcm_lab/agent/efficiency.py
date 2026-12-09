@@ -1,7 +1,6 @@
 """Opt-in content-addressed reuse and selective context, not a second runtime."""
 from __future__ import annotations
 
-import hashlib
 import json
 import platform
 import os

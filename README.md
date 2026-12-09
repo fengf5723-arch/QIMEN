@@ -225,7 +225,8 @@ QIMEN ships native agent instructions at repository root (**[AGENTS.md](AGENTS.m
 | **Environment & toolchain check** | `qimen doctor` *(or `qimen doctor --strict --json`)* |
 | **Zero-drift anti-AI-ese style audit & lock check** | `qimen paper deai paper/draft.tex --profile competition --emit-brief outputs/deai-brief.md` &nbsp;/&nbsp; `qimen paper deai paper/polished.tex --verify-against paper/draft.tex --strict` |
 | **One-shot 3-stage paper QA** *(LaTeX/template + language lint + PDF visual audit)* | `qimen paper qa --tex paper/main.tex --pdf paper/main.pdf --contest apmcm --max-body-pages 25 --strict` |
-| **PDF 2×2 contact sheet & layout/font audit** | `qimen paper visual-audit paper/main.pdf --out outputs/visual-audit --grid 2x2 --max-body-pages 25 --require-embedded-fonts` |
+| **PDF 2×2 contact sheet & layout/font audit** | `qimen paper visual-audit paper/main.pdf --out outputs/visual-audit --grid 2x2 --max-body-pages 25 --require-embedded-fonts --html` |
+| **Offline interactive HTML audit dashboard** | `qimen report --project ./my-project --run` *(single-file `outputs/qimen-report.html` with live SVG margin/bleed overlays & SHA-256 ledger)* |
 | **Clean-room modular Typst export** *(6 contest templates)* | `qimen paper export-typst paper/draft.md --out outputs/typst-paper --contest apmcm --problem-code B --team-number 260001` |
 | **Figure DPI, grayscale & zero-CJK audit** | `qimen figure audit outputs/figures --min-dpi 300 --english-only --strict` |
 | **Custom-script sidecar manifest & drift check** | `qimen manifest collect --project ./my-project` &nbsp;/&nbsp; `qimen manifest collect --project ./my-project --verify` |

@@ -11,25 +11,292 @@ from pathlib import Path
 from typing import Any
 
 
+_CLEAN_TEX_TOKEN_RE = re.compile(
+    r"\\begin\{(?:verbatim|lstlisting|minted)\*?\}|\\verb\*?(?![A-Za-z])|\\(?:url|href)(?=\s*\{)|\\+%|%"
+)
+_TEX_INCLUDE_RE = re.compile(r"\\(?:input|include)\s*\{([^}]+)\}")
+_GRAPHICS_PATH_RE = re.compile(r"\\graphicspath\s*\{((?:\s*\{[^{}]+\}\s*)+)\}")
+_GRAPHICS_INCLUDE_RE = re.compile(r"\\includegraphics\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
+_BIB_RESOURCE_RE = re.compile(r"\\(?:bibliography|addbibresource)\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
+_DOC_CLASS_RE = re.compile(r"\\documentclass\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
+_USE_PACKAGE_RE = re.compile(r"\\usepackage\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
+_FLS_IGNORE_SUFFIXES = frozenset({
+    ".aux", ".toc", ".out", ".bbl", ".blg", ".log", ".fls", ".fdb_latexmk",
+    ".lof", ".lot", ".nav", ".snm", ".vrb", ".idx", ".ilg", ".ind", ".bcf", ".run.xml",
+})
+_GRAPHIC_EXTENSIONS: tuple[str, ...] = ("", ".pdf", ".png", ".jpg", ".jpeg", ".eps", ".svg")
+
+
+def _preceding_backslashes(text: str, index: int) -> int:
+    count = 0
+    pos = index - 1
+    while pos >= 0 and text[pos] == "\\":
+        count += 1
+        pos -= 1
+    return count
+
+
+def _scan_balanced_braces(text: str, open_brace_idx: int) -> int:
+    depth = 0
+    idx = open_brace_idx
+    length = len(text)
+    while idx < length:
+        ch = text[idx]
+        if ch == "\\":
+            idx += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return idx
+        idx += 1
+    return length - 1
+
+
 def clean_tex(text: str) -> str:
-    return re.sub(r"(?<!\\)%[^\n]*", "", text)
+    """Strip TeX comments while preserving escaped %, \\\\ %, \\verb, verbatim, and \\url/\\href."""
+    if "%" not in text:
+        return text
+    out: list[str] = []
+    pos = 0
+    length = len(text)
+    while pos < length:
+        match = _CLEAN_TEX_TOKEN_RE.search(text, pos)
+        if match is None:
+            out.append(text[pos:])
+            break
+        start, end = match.span()
+        token = match.group(0)
+        if token.startswith(r"\begin{"):
+            if _preceding_backslashes(text, start) % 2 == 1:
+                out.append(text[pos:end])
+                pos = end
+                continue
+            env_name = token[len(r"\begin{"):-1]
+            close_marker = f"\\end{{{env_name}}}"
+            close_idx = text.find(close_marker, end)
+            if close_idx == -1:
+                out.append(text[pos:])
+                break
+            next_pos = close_idx + len(close_marker)
+            out.append(text[pos:next_pos])
+            pos = next_pos
+            continue
+        if token.startswith(r"\verb"):
+            if _preceding_backslashes(text, start) % 2 == 1 or end >= length or text[end] == "\n":
+                out.append(text[pos:end])
+                pos = end
+                continue
+            delim = text[end]
+            line_end = text.find("\n", end + 1)
+            close_idx = text.find(delim, end + 1, length if line_end == -1 else line_end)
+            if close_idx == -1:
+                out.append(text[pos:end + 1])
+                pos = end + 1
+                continue
+            out.append(text[pos:close_idx + 1])
+            pos = close_idx + 1
+            continue
+        if token in (r"\url", r"\href"):
+            if _preceding_backslashes(text, start) % 2 == 1:
+                out.append(text[pos:end])
+                pos = end
+                continue
+            brace_idx = text.find("{", end)
+            if brace_idx == -1:
+                out.append(text[pos:end])
+                pos = end
+                continue
+            close_idx = _scan_balanced_braces(text, brace_idx)
+            out.append(text[pos:close_idx + 1])
+            pos = close_idx + 1
+            continue
+        if token.endswith("%"):
+            slashes = len(token) - 1
+            if slashes % 2 == 1:
+                out.append(text[pos:end])
+                pos = end
+                continue
+            # Even number of backslashes before % (e.g. % or \\%): keep backslashes, strip comment.
+            out.append(text[pos:end - 1])
+            nl = text.find("\n", end)
+            if nl == -1:
+                break
+            pos = nl
+            continue
+        out.append(text[pos:end])
+        pos = end
+    return "".join(out)
 
 
-def read_tex(path: Path, seen: set[Path] | None = None) -> str:
+def _resolve_tex_child(current_file: Path, raw_target: str, root_dir: Path) -> Path:
+    target = raw_target.strip()
+    candidate = Path(target)
+    if not candidate.suffix:
+        candidate = candidate.with_suffix(".tex")
+    if candidate.is_absolute():
+        return candidate
+    root_candidate = root_dir / candidate
+    if root_candidate.is_file():
+        return root_candidate
+    local_candidate = current_file.parent / candidate
+    if local_candidate.is_file():
+        return local_candidate
+    return root_candidate
+
+
+def read_tex(path: Path, seen: set[Path] | None = None, *, _root_dir: Path | None = None) -> str:
     seen = set() if seen is None else seen
     path = path.resolve()
+    root_dir = path.parent if _root_dir is None else _root_dir
     if path in seen:
         raise ValueError(f"循环引用：{path}")
     seen.add(path)
     text = clean_tex(path.read_text(encoding="utf-8-sig"))
     def include(match):
-        child = path.parent / match[1]
-        if not child.suffix:
-            child = child.with_suffix(".tex")
-        return read_tex(child, seen)
-    text = re.sub(r"\\(?:input|include)\{([^}]+)\}", include, text)
+        child = _resolve_tex_child(path, match[1], root_dir)
+        return read_tex(child, seen, _root_dir=root_dir)
+    text = _TEX_INCLUDE_RE.sub(include, text)
     seen.remove(path)
     return text
+
+
+def collect_tex_dependencies(
+    tex: Path,
+    *,
+    exclude: set[Path] | None = None,
+    include_dir_siblings: bool = False,
+) -> set[Path]:
+    """Collect real TeX dependencies via ``.fls`` recorder (if present) and recursive TeX references."""
+    root_tex = Path(tex).resolve()
+    root_dir = root_tex.parent
+    excluded = {p.resolve() for p in (exclude or set())}
+    deps: set[Path] = set()
+    if root_tex.is_file() and root_tex not in excluded:
+        deps.add(root_tex)
+    if include_dir_siblings and root_dir.is_dir():
+        for entry in root_dir.iterdir():
+            if entry.is_file() and entry.suffix.lower() in (".tex", ".bib", ".sty", ".cls"):
+                resolved = entry.resolve()
+                if resolved not in excluded:
+                    deps.add(resolved)
+
+    # Prefer LaTeX recorder (.fls) inputs that live inside the document tree when present.
+    fls_path = root_tex.with_suffix(".fls")
+    if fls_path.is_file():
+        project_scope = root_dir.parent if root_dir.name.lower() == "paper" else root_dir
+        try:
+            for raw_line in fls_path.read_text(encoding="utf-8", errors="replace").splitlines():
+                if not raw_line.startswith("INPUT "):
+                    continue
+                token = raw_line[6:].strip()
+                if not token:
+                    continue
+                cand = Path(token)
+                resolved_fls = cand.resolve() if cand.is_absolute() else (root_dir / cand).resolve()
+                if (
+                    resolved_fls.is_file()
+                    and resolved_fls.is_relative_to(project_scope)
+                    and resolved_fls.suffix.lower() not in _FLS_IGNORE_SUFFIXES
+                    and resolved_fls not in excluded
+                ):
+                    deps.add(resolved_fls)
+        except OSError:
+            pass
+
+    visited: set[Path] = set()
+    graphics_dirs: list[Path] = []
+    graphic_refs: list[tuple[Path, str]] = []
+    bib_refs: list[tuple[Path, str]] = []
+    local_style_refs: list[tuple[Path, str, str]] = []
+
+    def _walk(current: Path) -> None:
+        resolved = current.resolve()
+        if resolved in visited or not resolved.is_file():
+            return
+        visited.add(resolved)
+        if resolved not in excluded:
+            deps.add(resolved)
+        try:
+            cleaned = clean_tex(resolved.read_text(encoding="utf-8-sig", errors="replace"))
+        except OSError:
+            return
+        for gp_match in _GRAPHICS_PATH_RE.finditer(cleaned):
+            for sub in re.findall(r"\{([^{}]+)\}", gp_match.group(1)):
+                sub_path = Path(sub.strip())
+                resolved_dir = sub_path if sub_path.is_absolute() else (root_dir / sub_path)
+                if resolved_dir.is_dir() and resolved_dir not in graphics_dirs:
+                    graphics_dirs.append(resolved_dir)
+        for img_match in _GRAPHICS_INCLUDE_RE.finditer(cleaned):
+            graphic_refs.append((resolved, img_match.group(1).strip()))
+        for bib_match in _BIB_RESOURCE_RE.finditer(cleaned):
+            for item in bib_match.group(1).split(","):
+                token = item.strip()
+                if token:
+                    bib_refs.append((resolved, token))
+        for cls_match in _DOC_CLASS_RE.finditer(cleaned):
+            token = cls_match.group(1).strip()
+            if token:
+                local_style_refs.append((resolved, token, ".cls"))
+        for pkg_match in _USE_PACKAGE_RE.finditer(cleaned):
+            for item in pkg_match.group(1).split(","):
+                token = item.strip()
+                if token:
+                    local_style_refs.append((resolved, token, ".sty"))
+        for inc_match in _TEX_INCLUDE_RE.finditer(cleaned):
+            child = _resolve_tex_child(resolved, inc_match.group(1), root_dir)
+            if child.is_file():
+                _walk(child)
+
+    _walk(root_tex)
+
+    for source_file, raw_style, ext in local_style_refs:
+        style_cand = Path(raw_style)
+        if not style_cand.suffix:
+            style_cand = style_cand.with_suffix(ext)
+        bases = [style_cand] if style_cand.is_absolute() else [root_dir / style_cand, source_file.parent / style_cand]
+        for cand in bases:
+            if cand.is_file():
+                resolved_style = cand.resolve()
+                if resolved_style not in excluded:
+                    deps.add(resolved_style)
+                break
+
+    for source_file, raw_bib in bib_refs:
+        bib_cand = Path(raw_bib)
+        if not bib_cand.suffix:
+            bib_cand = bib_cand.with_suffix(".bib")
+        bases = [bib_cand] if bib_cand.is_absolute() else [root_dir / bib_cand, source_file.parent / bib_cand]
+        for cand in bases:
+            if cand.is_file():
+                resolved_bib = cand.resolve()
+                if resolved_bib not in excluded:
+                    deps.add(resolved_bib)
+                break
+
+    for source_file, raw_img in graphic_refs:
+        cleaned_img = raw_img.strip().strip("{}")
+        if not cleaned_img:
+            continue
+        img_path = Path(cleaned_img)
+        search_dirs = [root_dir, source_file.parent, *graphics_dirs]
+        found = False
+        for ext in _GRAPHIC_EXTENSIONS:
+            cand_rel = img_path if (ext == "" or img_path.suffix) else Path(f"{cleaned_img}{ext}")
+            candidates = [cand_rel] if cand_rel.is_absolute() else [d / cand_rel for d in search_dirs]
+            for cand in candidates:
+                if cand.is_file():
+                    resolved_img = cand.resolve()
+                    if resolved_img not in excluded:
+                        deps.add(resolved_img)
+                    found = True
+                    break
+            if found:
+                break
+
+    return deps
 
 
 def body_tex(text: str) -> str:
@@ -77,26 +344,21 @@ def check_log(log: str) -> list[str]:
 
 
 def _load_pymupdf():
-    """Import PyMuPDF even if this file is executed as a script.
+    """Import PyMuPDF even if this file is executed as a script."""
+    if __package__:
+        from .core.optional_deps import load_pymupdf
 
-    ``python .../cumcm_lab/paper_check.py`` puts that directory on ``sys.path``.
-    PyMuPDF then executes ``from statistics import NormalDist`` and hits
-    ``cumcm_lab/statistics`` instead of the standard library.
-    """
-    import sys
+        return load_pymupdf(required=True)
+    # Standalone script execution fallback (no package context).
     here = Path(__file__).resolve().parent
-
-    def same(entry: str) -> bool:
-        try:
-            return Path(entry).resolve() == here
-        except OSError:
-            return False
-
     saved = list(sys.path)
-    sys.path[:] = [entry for entry in sys.path if not same(entry)]
+    sys.path[:] = [
+        entry
+        for entry in sys.path
+        if not (Path(entry).resolve() == here if entry else False)
+    ]
     cached = sys.modules.get("statistics")
-    cached_file = str(getattr(cached, "__file__", "") or "").replace("\\", "/")
-    if "cumcm_lab/statistics" in cached_file:
+    if "cumcm_lab/statistics" in str(getattr(cached, "__file__", "") or "").replace("\\", "/"):
         del sys.modules["statistics"]
     try:
         try:
@@ -1605,7 +1867,8 @@ def check_paper(
         add("chktex", [str(exc)])
     try:
         add("编译日志", check_log(target_log.read_text(encoding="utf-8", errors="replace")))
-        newest_source = max(p.stat().st_mtime for p in tex.parent.iterdir() if p.suffix in (".tex", ".bib", ".sty", ".cls"))
+        source_deps = collect_tex_dependencies(tex, exclude={target_pdf.resolve(), target_log.resolve()})
+        newest_source = max(p.stat().st_mtime for p in source_deps) if source_deps else tex.stat().st_mtime
         add("编译时效", [] if min(target_pdf.stat().st_mtime, target_log.stat().st_mtime) >= newest_source else ["源文件比 PDF/日志新，须重新编译"])
     except OSError as exc:
         add("编译产物", [str(exc)])
@@ -1831,11 +2094,11 @@ def run_paper_check(
         errors.extend(check_log(target_log.read_text(encoding="utf-8", errors="replace")))
         if resolved_pdf is not None:
             try:
-                newest_source = max(
-                    p.stat().st_mtime
-                    for p in tex_path.parent.iterdir()
-                    if p.suffix in (".tex", ".bib", ".sty", ".cls")
+                source_deps = collect_tex_dependencies(
+                    tex_path,
+                    exclude={resolved_pdf.resolve(), target_log.resolve()},
                 )
+                newest_source = max(p.stat().st_mtime for p in source_deps) if source_deps else tex_path.stat().st_mtime
                 if min(resolved_pdf.stat().st_mtime, target_log.stat().st_mtime) < newest_source:
                     errors.append("源文件比 PDF/日志新，须重新编译")
             except OSError:

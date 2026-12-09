@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from ..core.io import file_hash as _file_sha256
+
 
 def fingerprint(value: Any) -> str:
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
@@ -36,7 +38,7 @@ def claim_context(pack: dict, claim_id: str) -> dict:
         for item in pack.get(key, []):
             filename = item.get("path") if isinstance(item, dict) else item
             path = Path(str(filename))
-            versions[str(filename)] = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else "MISSING"
+            versions[str(filename)] = _file_sha256(path) if path.is_file() else "MISSING"
     from .project_pack import requirement_context
     facts = relevant_problem_facts(pack, traces)
     context = requirement_context(pack, facts)
@@ -86,7 +88,7 @@ def abstract_host_receipt(run: Path | str, *, pack: dict | None = None) -> dict:
     packet = request.get("packet") or {}
     for source_path, expected_hash in (packet.get("source_hashes") or {}).items():
         p = Path(source_path)
-        if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != expected_hash:
+        if not p.is_file() or _file_sha256(p) != expected_hash:
             raise ValueError("ABSTRACT_INPUT_STALE")
     if fingerprint(packet) != request.get("input_digest"):
         raise ValueError("ABSTRACT_REQUEST_SOURCE_CHANGED")
@@ -94,7 +96,7 @@ def abstract_host_receipt(run: Path | str, *, pack: dict | None = None) -> dict:
     candidate = json.loads((run / "candidate.json").read_text(encoding="utf-8"))
     response_path = run / "review-response.json"
     if (not response_path.is_file()
-            or hashlib.sha256(response_path.read_bytes()).hexdigest() != receipt.get("review_response_hash")
+            or _file_sha256(response_path) != receipt.get("review_response_hash")
             or json.loads(response_path.read_text(encoding="utf-8")) != receipt.get("review")):
         raise ValueError("ABSTRACT_REVIEW_RESPONSE_CHANGED")
     body = dict(candidate)
@@ -143,10 +145,10 @@ def review_subject(root: Path, *, markdown: str | None = None, sections: dict | 
         if folder.is_dir():
             for p in sorted(folder.rglob("*")):
                 if p.is_file():
-                    files[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+                    files[p.relative_to(root).as_posix()] = _file_sha256(p)
     for rel in ("paper/equation-registry.json", "paper/section-plan.json"):
         if (root / rel).is_file():
-            files[rel] = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+            files[rel] = _file_sha256(root / rel)
     subject = {"markdown": fingerprint(markdown), "sections": fingerprint(sections), "evidence_files": files}
     if (sections or {}).get("_abstract_host_run"):
         try:
@@ -226,7 +228,7 @@ def check_status(row: dict[str, Any]) -> str:
             return "NOT_EVALUATED"
     for label in ("production", "verification"):
         path = Path(str(row.get(label + "_file") or ""))
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != row.get(label + "_file_sha256"):
+        if not path.is_file() or _file_sha256(path) != row.get(label + "_file_sha256"):
             return "NOT_EVALUATED"
     return row.get("status") if row.get("status") in {"VERIFIED", "PARTIAL"} else "NOT_EVALUATED"
 

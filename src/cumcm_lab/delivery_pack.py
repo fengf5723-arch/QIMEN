@@ -15,6 +15,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .core.io import atomic_write_json as _core_atomic_write_json, file_hash as _core_file_hash
+from .core.optional_deps import load_pymupdf as _core_load_pymupdf
+
 SUPPORTED_CONTESTS: tuple[str, ...] = ("apmcm", "cumcm", "mcm-icm", "mathorcup")
 
 EXCLUDED_DIR_NAMES: frozenset[str] = frozenset({
@@ -43,12 +46,8 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _sha256_file(path: Path, chunk_size: int = 65536) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        while chunk := handle.read(chunk_size):
-            digest.update(chunk)
-    return digest.hexdigest()
+def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
+    return _core_file_hash(path, chunk_size=chunk_size)
 
 
 def _atomic_write_text(path: Path, content: str) -> None:
@@ -65,25 +64,41 @@ def _atomic_write_text(path: Path, content: str) -> None:
 
 
 def _atomic_write_json(path: Path, payload: Any) -> None:
-    _atomic_write_text(path, json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+    _core_atomic_write_json(path, payload, sort_keys=False, allow_nan=False)
+
+
+def _zip_and_hash_entries(
+    dest_zip: Path,
+    support_entries: list[tuple[Path, str]],
+    *,
+    chunk_size: int = 1024 * 1024,
+) -> dict[str, str]:
+    """Stream each support file into ``dest_zip`` once while computing its exact SHA-256."""
+    dest_zip.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{dest_zip.name}.", suffix=".tmp", dir=dest_zip.parent)
+    os.close(fd)
+    tmp_zip = Path(tmp_name)
+    zipped_hashes: dict[str, str] = {}
+    try:
+        with zipfile.ZipFile(tmp_zip, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for src_path, arcname in support_entries:
+                zinfo = zipfile.ZipInfo.from_file(src_path, arcname=arcname)
+                zinfo.compress_type = zipfile.ZIP_DEFLATED
+                hasher = hashlib.sha256()
+                with src_path.open("rb") as src_handle, zf.open(zinfo, "w") as dst_handle:
+                    while chunk := src_handle.read(chunk_size):
+                        hasher.update(chunk)
+                        dst_handle.write(chunk)
+                zipped_hashes[arcname] = hasher.hexdigest()
+        os.replace(tmp_zip, dest_zip)
+    except Exception:
+        tmp_zip.unlink(missing_ok=True)
+        raise
+    return zipped_hashes
 
 
 def _try_load_pymupdf() -> Any | None:
-    cumcm_dir = Path(__file__).resolve().parent
-    saved_path = list(sys.path)
-    sys.path[:] = [e for e in sys.path if _safe_resolve(e) != cumcm_dir]
-    cached = sys.modules.get("statistics")
-    if "cumcm_lab/statistics" in str(getattr(cached, "__file__", "") or "").replace("\\", "/"):
-        del sys.modules["statistics"]
-    try:
-        for mod_name in ("pymupdf", "fitz"):
-            try:
-                return __import__(mod_name)
-            except ImportError:
-                continue
-        return None
-    finally:
-        sys.path[:] = saved_path
+    return _core_load_pymupdf(required=False)
 
 
 def _safe_resolve(entry: str) -> Path | None:
@@ -223,8 +238,14 @@ def _collect_support_files(
                 dirs[:] = []
                 continue
             kept_dirs: list[str] = []
+            raw_data_root = (project / "data").resolve()
             for d in sorted(dirs):
-                dir_path = (current_path / d).resolve()
+                raw_dir = current_path / d
+                dir_path = raw_dir.resolve()
+                if not dir_path.is_relative_to(project) or dir_path.is_relative_to(raw_data_root):
+                    rel_raw = raw_dir.relative_to(project).as_posix() if raw_dir.is_relative_to(project) else d
+                    excluded.add(rel_raw + "/")
+                    continue
                 rel_dir = dir_path.relative_to(project).as_posix()
                 if _in_nested_out(dir_path) or d.lower() in EXCLUDED_DIR_NAMES or d.startswith("."):
                     excluded.add(rel_dir + "/")
@@ -233,7 +254,12 @@ def _collect_support_files(
             dirs[:] = kept_dirs
 
             for filename in sorted(filenames):
-                file_path = (current_path / filename).resolve()
+                raw_file = current_path / filename
+                file_path = raw_file.resolve()
+                if not file_path.is_relative_to(project) or file_path.is_relative_to(raw_data_root):
+                    rel_raw = raw_file.relative_to(project).as_posix() if raw_file.is_relative_to(project) else filename
+                    excluded.add(rel_raw)
+                    continue
                 if _in_nested_out(file_path):
                     continue
                 rel = file_path.relative_to(project)
@@ -484,7 +510,30 @@ def _verify_strict_sidecar(project_root: Path) -> tuple[dict[str, Any] | None, l
     if not isinstance(verification, dict):
         return None, [{"code": "SIDECAR_VERIFICATION_ERROR", "severity": "error", "message": "Sidecar verification returned an invalid response."}]
     if verification.get("verified") is True:
-        return verification, []
+        quality_warnings: list[dict[str, str]] = []
+        sidecar_obj = manifest_obj.get("sidecar_artifacts")
+        if isinstance(sidecar_obj, dict):
+            for table in sidecar_obj.get("tables") or ():
+                if not isinstance(table, dict):
+                    continue
+                t_path = str(table.get("path") or "<table?>")
+                for msg in table.get("data_quality_warnings") or ():
+                    quality_warnings.append({
+                        "code": "SIDECAR_TABLE_QUALITY_WARNING",
+                        "severity": "warning",
+                        "message": f"{t_path}: {msg}",
+                    })
+                if table.get("parse_error"):
+                    quality_warnings.append({
+                        "code": "SIDECAR_TABLE_QUALITY_WARNING",
+                        "severity": "warning",
+                        "message": f"{t_path}: Parse error: {table['parse_error']}",
+                    })
+            freeze_ref = sidecar_obj.get("freeze_sha256")
+            if isinstance(freeze_ref, dict):
+                verification = dict(verification)
+                verification["_verified_freeze_sha256"] = dict(freeze_ref)
+        return verification, quality_warnings
 
     sidecar_findings: list[dict[str, str]] = []
     if verification.get("error"):
@@ -554,21 +603,41 @@ def build_delivery_pack(
     resolved_tex = _discover_paper_tex(project_root, resolved_pdf, paper_tex)
     findings: list[dict[str, str]] = []
     if resolved_tex is not None and resolved_tex.is_file():
-        delta_s = resolved_tex.stat().st_mtime - resolved_pdf.stat().st_mtime
+        from .paper_check import collect_tex_dependencies
+
+        tex_deps = collect_tex_dependencies(resolved_tex, exclude={resolved_pdf.resolve()})
+        if not tex_deps:
+            tex_deps = {resolved_tex}
+        pdf_mtime = resolved_pdf.stat().st_mtime
+        newest_dep = max(tex_deps, key=lambda item: item.stat().st_mtime)
+        delta_s = newest_dep.stat().st_mtime - pdf_mtime
         if delta_s > 1.0:
+            dep_label = (
+                newest_dep.relative_to(project_root).as_posix()
+                if newest_dep.is_relative_to(project_root)
+                else newest_dep.name
+            )
+            source_desc = (
+                f"TeX source ({resolved_tex.name})"
+                if newest_dep.resolve() == resolved_tex.resolve()
+                else f"TeX dependency ({dep_label}, included by {resolved_tex.name})"
+            )
             findings.append({
                 "code": "STALE_PDF_OLDER_THAN_TEX",
                 "severity": "error" if strict else "warning",
                 "message": (
-                    f"Paper PDF ({resolved_pdf.name}) is older than TeX source ({resolved_tex.name}) "
+                    f"Paper PDF ({resolved_pdf.name}) is older than {source_desc} "
                     f"by {delta_s:.1f}s; recompile PDF before delivery."
                 ),
             })
 
     page_count = _count_pdf_pages(resolved_pdf)
     sidecar_verification: dict[str, Any] | None = None
+    verified_sidecar_hashes: dict[str, str] | None = None
     if strict:
         sidecar_verification, sidecar_findings = _verify_strict_sidecar(project_root)
+        if isinstance(sidecar_verification, dict) and "_verified_freeze_sha256" in sidecar_verification:
+            verified_sidecar_hashes = dict(sidecar_verification.pop("_verified_freeze_sha256"))
         findings.extend(sidecar_findings)
 
     error_count = sum(1 for item in findings if item["severity"] == "error")
@@ -581,6 +650,7 @@ def build_delivery_pack(
             sidecar_verification=sidecar_verification,
         )
 
+    out_dir_existed = out_dir.exists()
     out_dir.mkdir(parents=True, exist_ok=True)
 
     def _deliverable_entry(
@@ -596,15 +666,104 @@ def build_delivery_pack(
             item["entry_count"] = entries
         return item
 
-    dest_pdf = out_dir / names["paper_pdf"]
-    _copy_if_needed(resolved_pdf, dest_pdf)
-
     support_entries, excluded_files = _collect_support_files(project_root, nested_out_dir, resolved_tex)
     dest_zip = out_dir / names["support_zip"]
-    with zipfile.ZipFile(dest_zip, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for src_path, arcname in support_entries:
-            zf.write(src_path, arcname=arcname)
-    zip_contents = [arcname for _, arcname in support_entries]
+    stage_fd, stage_name = tempfile.mkstemp(
+        prefix=f".{dest_zip.name}.stage.",
+        suffix=".tmp",
+        dir=out_dir,
+    )
+    os.close(stage_fd)
+    staged_zip = Path(stage_name)
+    try:
+        zipped_hashes = _zip_and_hash_entries(staged_zip, support_entries)
+        zip_contents = [arcname for _, arcname in support_entries]
+
+        if strict and verified_sidecar_hashes is not None:
+            from .experiments.sidecar_manifest import (
+                FIGURE_EXTENSIONS,
+                SCRIPT_EXTENSIONS,
+                TABLE_EXTENSIONS,
+                _AUDIT_JSON_NAMES,
+                _SKIP_DIR_NAMES,
+            )
+
+            def _is_sidecar_bucket_entry(arc: str) -> bool:
+                parts = Path(arc).parts
+                if not parts:
+                    return False
+                for parent_part in parts[:-1]:
+                    low_p = parent_part.lower()
+                    if low_p in _SKIP_DIR_NAMES or low_p.startswith(".") or low_p.endswith("-visual-audit"):
+                        return False
+                low_name = parts[-1].lower()
+                if low_name.startswith("."):
+                    return False
+                ext = Path(low_name).suffix
+                if arc.startswith(("src/", "code/", "scripts/")):
+                    return ext in SCRIPT_EXTENSIONS
+                if arc.startswith("outputs/tables/"):
+                    return ext in TABLE_EXTENSIONS and low_name not in _AUDIT_JSON_NAMES
+                if arc.startswith(("figures/", "outputs/figures/", "paper/figures/")):
+                    return ext in FIGURE_EXTENSIONS
+                return False
+
+            toctou_errors: list[dict[str, str]] = []
+            for arcname, actual_hash in sorted(zipped_hashes.items()):
+                expected_hash = verified_sidecar_hashes.get(arcname)
+                if expected_hash is not None and actual_hash != expected_hash:
+                    toctou_errors.append({
+                        "code": "SIDECAR_TOCTOU_DRIFT",
+                        "severity": "error",
+                        "message": (
+                            f"Artifact mutated during delivery packaging (TOCTOU drift): {arcname} "
+                            f"(verified {expected_hash[:12]}..., zipped {actual_hash[:12]}...)"
+                        ),
+                    })
+                elif expected_hash is None and _is_sidecar_bucket_entry(arcname):
+                    toctou_errors.append({
+                        "code": "SIDECAR_TOCTOU_ADDED",
+                        "severity": "error",
+                        "message": (
+                            f"Untracked sidecar artifact appeared during delivery packaging (TOCTOU): {arcname}"
+                        ),
+                    })
+            for expected_arc in sorted(verified_sidecar_hashes):
+                if (
+                    _is_sidecar_bucket_entry(expected_arc)
+                    and expected_arc not in zipped_hashes
+                    and Path(expected_arc).suffix.lower() not in EXCLUDED_SUFFIXES
+                ):
+                    toctou_errors.append({
+                        "code": "SIDECAR_TOCTOU_MISSING",
+                        "severity": "error",
+                        "message": (
+                            f"Frozen sidecar artifact disappeared before ZIP packaging (TOCTOU): {expected_arc}"
+                        ),
+                    })
+            if toctou_errors:
+                staged_zip.unlink(missing_ok=True)
+                if not out_dir_existed:
+                    try:
+                        out_dir.rmdir()
+                    except OSError:
+                        pass
+                findings.extend(toctou_errors)
+                return _build_payload(
+                    status="FAIL", project_root=project_root, out_dir=out_dir, contest_norm=contest_norm,
+                    problem=problem, team=team, page_count=page_count, resolved_pdf=resolved_pdf,
+                    resolved_tex=resolved_tex, deliverables=[], freeze_sha256={}, excluded_files=excluded_files,
+                    zip_contents=[], findings=findings, manifest_json_path=None, manifest_md_path=None,
+                    sidecar_verification=sidecar_verification,
+                )
+
+        os.replace(staged_zip, dest_zip)
+    except Exception:
+        staged_zip.unlink(missing_ok=True)
+        raise
+
+    dest_pdf = out_dir / names["paper_pdf"]
+    _copy_if_needed(resolved_pdf, dest_pdf)
 
     deliverables: list[dict[str, Any]] = [
         _deliverable_entry("paper_pdf", dest_pdf, pages=page_count),
@@ -625,8 +784,8 @@ def build_delivery_pack(
         deliverables.append(_deliverable_entry("control_sheet", dest_ctrl, pages=ctrl_pages))
 
     freeze_sha256 = {
-        arc: _sha256_file(src_path)
-        for src_path, arc in support_entries
+        arc: zipped_hashes[arc]
+        for _, arc in support_entries
         if arc.startswith(("src/", "code/", "scripts/", "outputs/tables/"))
     }
     warning_count = sum(1 for item in findings if item["severity"] == "warning")

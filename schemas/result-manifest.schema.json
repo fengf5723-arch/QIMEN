@@ -91,7 +91,19 @@
         },
         "key_count": {"type": "integer", "minimum": 0},
         "item_count": {"type": "integer", "minimum": 0},
-        "parse_error": {"type": "string"}
+        "parse_error": {"type": "string"},
+        "encoding": {"type": "string", "minLength": 1},
+        "encoding_fallback": {"type": "boolean"},
+        "non_finite_count": {"type": "integer", "minimum": 0},
+        "non_finite_columns": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "ragged_row_count": {"type": "integer", "minimum": 0},
+        "data_quality_warnings": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
       },
       "additionalProperties": false
     },

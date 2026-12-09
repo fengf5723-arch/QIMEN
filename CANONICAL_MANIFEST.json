@@ -598,13 +598,13 @@
     },
     {
       "path": "README.md",
-      "size": 27508,
-      "sha256": "360ed8ef1762736d51abf3d468b92918a4d05ef5ac98d61240b294527a736670"
+      "size": 27707,
+      "sha256": "390ad0007e423e6ff56f158cc31e11b76be4ded3c4f41d77891047ad30e8a917"
     },
     {
       "path": "README_ZH.md",
-      "size": 27809,
-      "sha256": "eecc663d4fe22ea756734b25014ab0ad3a66f269ddabb8fad8220453f51ba956"
+      "size": 28028,
+      "sha256": "9fb4f970bc9ca6dd0d49f99979818f05bc3e4cac209795bf41c46dc49d689776"
     },
     {
       "path": "RELEASE_NOTES_1.1.0.md",
@@ -1513,8 +1513,8 @@
     },
     {
       "path": "docs/assets/showcase/qimen-banner.png",
-      "size": 1210647,
-      "sha256": "9dc601e44dd1fdae389136ab26a1dac802434194a19fbd8f076ac3c1fa16a8f5"
+      "size": 1314212,
+      "sha256": "b7db4eebe59b4d5a72916af1ea17a94bb26ced5040dc4a4c1de8bfe1ede0062a"
     },
     {
       "path": "docs/assets/showcase/qimen-demo-flow.gif",
@@ -1553,8 +1553,8 @@
     },
     {
       "path": "docs/assets/showcase/social-preview.png",
-      "size": 1062584,
-      "sha256": "abd4f4a5cac40b5d60f9861579af595d51094b5e87e726e977cbf92a1688f423"
+      "size": 1105714,
+      "sha256": "6c4a01a177631da5f69c7cffec9bc3642012117fd26d1186625165a72b50242e"
     },
     {
       "path": "docs/beginner/00_START_HERE.md",
@@ -6568,8 +6568,8 @@
     },
     {
       "path": "schemas/result-manifest.schema.json",
-      "size": 22719,
-      "sha256": "e960b45698b11f435a479623db138c1c4f005e0d0624e99583c1a4c20d49ae2a"
+      "size": 23182,
+      "sha256": "1ed5f0441aca744d019f44a99de07b59225b712754e5137c1460e2228c449099"
     },
     {
       "path": "schemas/sample-bank-registry.schema.json",
@@ -6933,8 +6933,8 @@
     },
     {
       "path": "src/cumcm_lab/_timeline_ext.py",
-      "size": 48636,
-      "sha256": "3cb598fc6cf80011496390e34cc5202fc0ad37080d1144f9b6811ff9d08fd146"
+      "size": 48712,
+      "sha256": "3b1686ac49e25f3a782fd049c16244d15ed1f21ecffba19bf372d8c36321b0e7"
     },
     {
       "path": "src/cumcm_lab/agent/__init__.py",
@@ -6958,8 +6958,8 @@
     },
     {
       "path": "src/cumcm_lab/agent/efficiency.py",
-      "size": 6394,
-      "sha256": "509abd6fe8b40098bcbf4ae0be7c5476ba1b3c088148b74725a30c2c50057659"
+      "size": 6379,
+      "sha256": "71ce9f6031449414f8463cc2584bbec503dc7797f73bb61bab55b22484217388"
     },
     {
       "path": "src/cumcm_lab/agent/invocation.py",
@@ -7113,8 +7113,8 @@
     },
     {
       "path": "src/cumcm_lab/core/io.py",
-      "size": 3802,
-      "sha256": "756989417f4883bad172b90ec0c6e577e30f10705eaccb8a46d396cab57e7442"
+      "size": 5242,
+      "sha256": "e6c1dbae1b3758de58c69f04969233bebcd2d8d34f04c318b0dded1bd87c7f61"
     },
     {
       "path": "src/cumcm_lab/core/lazy.py",
@@ -7122,9 +7122,14 @@
       "sha256": "c2e88516bffc50cbbeffeb05a5481fe32529379f1df4d8cbde747fddadf9f4f2"
     },
     {
+      "path": "src/cumcm_lab/core/optional_deps.py",
+      "size": 2041,
+      "sha256": "13ee97d0ee533f872b340a036eb019fb4ed42109937e088fd767fefbddaf1c12"
+    },
+    {
       "path": "src/cumcm_lab/delivery_pack.py",
-      "size": 36854,
-      "sha256": "0fd4257a9d83956ffc82758ddecc4a3d6e5710167a85d85d8fbae4a360250517"
+      "size": 44705,
+      "sha256": "f085b269eb85573e7d17d218d6fc33e518bf79faec2d9730a46818148117ed49"
     },
     {
       "path": "src/cumcm_lab/evaluation/__init__.py",
@@ -7273,8 +7278,8 @@
     },
     {
       "path": "src/cumcm_lab/experiments/sidecar_manifest.py",
-      "size": 20824,
-      "sha256": "b079eda87ea44d3cb8e02934928032a5643cc0a5e04ac2e81030860f92851267"
+      "size": 25523,
+      "sha256": "f448b8112c656769f2743592feb1bf52d690cdc9023e50e35bda4dc390008d7c"
     },
     {
       "path": "src/cumcm_lab/experiments/state.py",
@@ -7298,8 +7303,8 @@
     },
     {
       "path": "src/cumcm_lab/figures/audit.py",
-      "size": 21249,
-      "sha256": "b6a7fb1776466bdc71c0abae33c26b9c2b62256678a17037cea26bb036910d2d"
+      "size": 21945,
+      "sha256": "852aafa52e1e5cee2be1a1f02e795761afebdd0930f4ae94c13609a39e2bf3c8"
     },
     {
       "path": "src/cumcm_lab/figures/backend.py",
@@ -7348,8 +7353,8 @@
     },
     {
       "path": "src/cumcm_lab/figures/figure_workflow.py",
-      "size": 7745,
-      "sha256": "b2ff4d56e4c8e1095d2bebf099e29c4efce898bedd93701f9147968079c30243"
+      "size": 7722,
+      "sha256": "b206ae585eb17d6c529825dbf52363f4fe03707e4aba74f6461267f7c6289b4c"
     },
     {
       "path": "src/cumcm_lab/figures/origin.py",
@@ -7485,6 +7490,11 @@
       "path": "src/cumcm_lab/history/topic_assets.py",
       "size": 25473,
       "sha256": "9eae700be72f022f8ecaf65a1bd8ff2f0cc04cfc9e2b2a2c65618ce5c0e97ea4"
+    },
+    {
+      "path": "src/cumcm_lab/html_report.py",
+      "size": 22218,
+      "sha256": "b5071196527b9bb4697e564cdf869100893072d93d923572ff5c0194faf2bc6f"
     },
     {
       "path": "src/cumcm_lab/innovation_reasoning.py",
@@ -7788,8 +7798,8 @@
     },
     {
       "path": "src/cumcm_lab/optimization/sensitivity.py",
-      "size": 8071,
-      "sha256": "3ff06ce27d2c53cb051351ae03d2965786e690f8c089c2d4564c27a8cc9c4381"
+      "size": 8753,
+      "sha256": "2ecbd03953293b3b1d56c9f6f8c84456f188b5d382b72a63e7f616970a51dcd8"
     },
     {
       "path": "src/cumcm_lab/optimization/solver_evidence.py",
@@ -7948,8 +7958,8 @@
     },
     {
       "path": "src/cumcm_lab/paper_agent/evidence_freshness.py",
-      "size": 54034,
-      "sha256": "4dd436058527a2c0ec09ce993b7582a18a4d3eac6c89d8c0ced6bc061f2c9524"
+      "size": 53919,
+      "sha256": "6478a7271bcc80999c21bef759988132526b8430c8fdd72449d85fcdb7f22b7e"
     },
     {
       "path": "src/cumcm_lab/paper_agent/experiment_live.py",
@@ -8078,8 +8088,8 @@
     },
     {
       "path": "src/cumcm_lab/paper_check.py",
-      "size": 81572,
-      "sha256": "a71efca4b779d789b0d5094f058bb9431bb01ae53d833c1a3badd27c244b7067"
+      "size": 92142,
+      "sha256": "e698756035f9c804e2447719587ebfc05b02d3d84a0427e0006932c49a2f7807"
     },
     {
       "path": "src/cumcm_lab/paper_strategy/__init__.py",
@@ -8108,8 +8118,8 @@
     },
     {
       "path": "src/cumcm_lab/paper_strategy/abstract_narrative.py",
-      "size": 27125,
-      "sha256": "48158cd7130ed451b5a8981c5d7ee19ae15c6895cdf781a4fe267e3944516e13"
+      "size": 27270,
+      "sha256": "fd81e9ec88c99c5aacd0ddb2851f5dff22a7e2a15aabc5287e3e00c3f3d65ed5"
     },
     {
       "path": "src/cumcm_lab/paper_strategy/ai_use_compliance.py",
@@ -8288,8 +8298,8 @@
     },
     {
       "path": "src/cumcm_lab/paper_visual_audit.py",
-      "size": 62080,
-      "sha256": "042b7b6c888956f5a72b1f9ca476f009d9f035ef820c5f14bfa6b514c5a53a8d"
+      "size": 66944,
+      "sha256": "e489f4cbc87a1a35c04060ef46c574b5fe2ef4694ad1c8c5465c6a04e1b05233"
     },
     {
       "path": "src/cumcm_lab/prediction/__init__.py",
@@ -8353,8 +8363,8 @@
     },
     {
       "path": "src/cumcm_lab/qimen_cli.py",
-      "size": 7009,
-      "sha256": "2489280ab1e47784b38e8171200e3197dad6705d3f167c7ce5e392dec4b919ef"
+      "size": 7140,
+      "sha256": "8b20843e287edb4c807d0713e21201dda1f2c94fa5410c20a5a106e13c2da45c"
     },
     {
       "path": "src/cumcm_lab/qimen_doctor.py",
@@ -8373,8 +8383,8 @@
     },
     {
       "path": "src/cumcm_lab/qimen_timeline.py",
-      "size": 43519,
-      "sha256": "21db303388bcace28f9bf46b22d7b2201672d03d537985b9b1a4eda0a76aa27b"
+      "size": 43471,
+      "sha256": "aae764120ceb13aabe14879283d8649a2c974bb36b6978085dd0ed20db4f7f20"
     },
     {
       "path": "src/cumcm_lab/reasoning/__init__.py",
@@ -8413,8 +8423,8 @@
     },
     {
       "path": "src/cumcm_lab/reasoning/gate.py",
-      "size": 21833,
-      "sha256": "af1e4c41be979b187318d2c009c4f8fd90718d405b7097c2ce39005987782636"
+      "size": 21794,
+      "sha256": "fe40602708f3da92676711eeef07157947a66e8a288922e49c2a60c43e76d35e"
     },
     {
       "path": "src/cumcm_lab/reasoning/identifiability.py",
@@ -8440,6 +8450,11 @@
       "path": "src/cumcm_lab/reasoning/symbolic_verifier.py",
       "size": 31119,
       "sha256": "db89d7fee4b3ec1caec7780f3b74b7b5145c4130c03f10182e62f447e3db2c1c"
+    },
+    {
+      "path": "src/cumcm_lab/report_renderer.py",
+      "size": 50908,
+      "sha256": "8c289189a26f6dfb32ca1baaaa7f9dfda980e2a75b57af97f78b4ad1dbfbef4e"
     },
     {
       "path": "src/cumcm_lab/reporting/__init__.py",
@@ -9822,6 +9837,11 @@
       "sha256": "24536a69c27e70a31aa7dd8509822d8d64ec284a0b58d3c97363278d76bbb285"
     },
     {
+      "path": "tests/test_hardening_fixes.py",
+      "size": 36583,
+      "sha256": "40a560adc3bdd0133a7244541d7448aacb9f55b92f4bab52e083d35decfbe0eb"
+    },
+    {
       "path": "tests/test_history_attachment_profiles.py",
       "size": 2915,
       "sha256": "d0e5e8da26fcb336a521480cbbae4d2d5f5b4a9e90e115510dacbe36cd62732c"
@@ -9860,6 +9880,11 @@
       "path": "tests/test_history_source_audit.py",
       "size": 1180,
       "sha256": "f73ceaa50472a7eb2ed9acacd7bc3a3d90edde82d7ed0404d6e6d34e3b8870c0"
+    },
+    {
+      "path": "tests/test_html_report.py",
+      "size": 12303,
+      "sha256": "c9794f4e5af92ecb7734bcff88c8a9b8c8074d29ff3469e632ea7a04ef067eb8"
     },
     {
       "path": "tests/test_human_reasoning.py",

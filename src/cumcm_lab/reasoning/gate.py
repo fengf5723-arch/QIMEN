@@ -9,9 +9,7 @@ missing reasoning contract is a BLOCK, not a silent downgrade.
 
 from __future__ import annotations
 
-import json
-import re
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 
