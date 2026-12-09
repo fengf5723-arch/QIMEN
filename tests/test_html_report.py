@@ -6,6 +6,8 @@ import contextlib
 import io
 import json
 import re
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,7 +15,7 @@ from unittest import mock
 
 from cumcm_lab import delivery_pack, html_report, paper_visual_audit as pva, qimen_cli
 from cumcm_lab.experiments import sidecar_manifest
-from cumcm_lab.report_renderer import render_html_report
+from cumcm_lab.report_renderer import _safe_json_for_script, render_html_report
 
 
 def _build_diagnostic_pdf(path: Path) -> Path:
@@ -326,6 +328,494 @@ class TestHtmlReport(unittest.TestCase):
             self.assertEqual(Path(qa_payload["html_report_path"]).resolve(), out_qa_html.resolve())
             self.assertTrue(out_qa_html.is_file())
             self.assertIn("QIMEN", out_qa_html.read_text(encoding="utf-8"))
+
+    def test_paper_qa_skip_visual_ignores_stale_artifacts_and_all_skipped_status(self) -> None:
+        try:
+            import pymupdf  # noqa: F401
+        except ImportError:
+            self.skipTest("PyMuPDF not installed")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "stale_proj"
+            (project / "paper").mkdir(parents=True)
+            (project / "outputs" / "va").mkdir(parents=True)
+            (project / "outputs" / "delivery").mkdir(parents=True)
+
+            tex_path = project / "paper" / "clean.tex"
+            tex_path.write_text(
+                "\\documentclass{article}\n\\begin{document}\nHeat H1 shows RMSE 0.42.\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            pdf_path = project / "paper" / "clean.pdf"
+            with pymupdf.open() as doc:
+                p = doc.new_page(width=595, height=842)
+                p.insert_text((72, 100), "Clean paper PDF", fontsize=12)
+                doc.save(pdf_path)
+
+            # Seed stale FAIL artifacts on disk that must be ignored when --skip-visual / paper qa runs
+            (project / "outputs" / "paper-check.json").write_text(
+                json.dumps({"status": "FAIL", "errors": ["stale paper check error"], "checks": []}),
+                encoding="utf-8",
+            )
+            (project / "outputs" / "va" / "visual-audit-report.json").write_text(
+                json.dumps({"status": "FAIL", "page_count": 1, "pages": [{"page_number": 1, "status": "FAIL"}], "findings": [{"code": "STALE_VA", "severity": "error", "page": 1, "message": "stale"}]}),
+                encoding="utf-8",
+            )
+            (project / "outputs" / "figure-audit.json").write_text(
+                json.dumps({"status": "FAIL", "findings": [{"code": "STALE_FIG", "severity": "error", "message": "stale"}]}),
+                encoding="utf-8",
+            )
+            (project / "outputs" / "delivery" / "delivery-manifest.json").write_text(
+                json.dumps({"status": "FAIL", "findings": [{"code": "STALE_DELIV", "severity": "error", "message": "stale"}]}),
+                encoding="utf-8",
+            )
+            (project / "outputs" / "results-manifest.json").write_text(
+                json.dumps({"sidecar_artifacts": {"tables": [], "figures": [], "scripts": []}}),
+                encoding="utf-8",
+            )
+
+            pass_check = {
+                "status": "PASS",
+                "errors": [],
+                "warnings": [],
+                "info": [],
+                "tex": str(tex_path.resolve()),
+                "pdf": str(pdf_path.resolve()),
+                "contest": "apmcm",
+            }
+            out_html = project / "outputs" / "qa-skip-visual.html"
+            buf = io.StringIO()
+            with (
+                mock.patch("cumcm_lab.paper_check.run_paper_check", return_value=pass_check),
+                mock.patch.object(qimen_cli, "inspect_runtime_origin", return_value={"contaminated": False}),
+                mock.patch.object(
+                    qimen_cli.sys,
+                    "argv",
+                    [
+                        "qimen",
+                        "paper",
+                        "qa",
+                        "--project",
+                        str(project),
+                        "--tex",
+                        str(tex_path),
+                        "--pdf",
+                        str(pdf_path),
+                        "--skip-visual",
+                        "--html",
+                        str(out_html),
+                    ],
+                ),
+                contextlib.redirect_stdout(buf),
+            ):
+                rc = qimen_cli.main()
+            self.assertEqual(rc, 0, buf.getvalue())
+            qa_payload = json.loads(buf.getvalue())
+            self.assertEqual(qa_payload["status"], "PASS")
+            self.assertEqual(qa_payload["stages"]["visual_audit"]["status"], "skipped")
+            embedded_match = re.search(
+                r'<script id="qimen-report-data" type="application/json">(.*?)</script>',
+                out_html.read_text(encoding="utf-8"),
+                re.S,
+            )
+            self.assertIsNotNone(embedded_match)
+            assert embedded_match is not None
+            embedded = json.loads(embedded_match.group(1))
+            self.assertEqual(embedded["status"], "PASS")
+            self.assertIsNone(embedded["visual_audit"])
+            self.assertIsNone(embedded["figure_audit"])
+            self.assertIsNone(embedded["delivery"])
+            self.assertFalse(embedded["sidecar"]["present"])
+
+            # All-skipped (--pdf only + --skip-visual) must return WARN (or FAIL under --strict) and match HTML
+            out_warn_html = project / "outputs" / "qa-all-skipped-warn.html"
+            buf_warn = io.StringIO()
+            with (
+                mock.patch.object(qimen_cli, "inspect_runtime_origin", return_value={"contaminated": False}),
+                mock.patch.object(
+                    qimen_cli.sys,
+                    "argv",
+                    [
+                        "qimen",
+                        "paper",
+                        "qa",
+                        "--project",
+                        str(project),
+                        "--pdf",
+                        str(pdf_path),
+                        "--skip-visual",
+                        "--html",
+                        str(out_warn_html),
+                    ],
+                ),
+                contextlib.redirect_stdout(buf_warn),
+            ):
+                rc_warn = qimen_cli.main()
+            self.assertEqual(rc_warn, 0, buf_warn.getvalue())
+            warn_payload = json.loads(buf_warn.getvalue())
+            self.assertEqual(warn_payload["status"], "WARN")
+            self.assertEqual(warn_payload["warning"], "No QA stages executed; all stages were skipped.")
+            warn_match = re.search(
+                r'<script id="qimen-report-data" type="application/json">(.*?)</script>',
+                out_warn_html.read_text(encoding="utf-8"),
+                re.S,
+            )
+            self.assertIsNotNone(warn_match)
+            assert warn_match is not None
+            warn_embedded = json.loads(warn_match.group(1))
+            self.assertEqual(warn_embedded["status"], "WARN")
+            self.assertIsNone(warn_embedded["visual_audit"])
+            self.assertIn("NO_AUDIT_EVIDENCE", [f["code"] for f in warn_embedded["findings"]])
+
+            out_fail_html = project / "outputs" / "qa-all-skipped-fail.html"
+            buf_fail = io.StringIO()
+            with (
+                mock.patch.object(qimen_cli, "inspect_runtime_origin", return_value={"contaminated": False}),
+                mock.patch.object(
+                    qimen_cli.sys,
+                    "argv",
+                    [
+                        "qimen",
+                        "paper",
+                        "qa",
+                        "--project",
+                        str(project),
+                        "--pdf",
+                        str(pdf_path),
+                        "--skip-visual",
+                        "--strict",
+                        "--html",
+                        str(out_fail_html),
+                    ],
+                ),
+                contextlib.redirect_stdout(buf_fail),
+            ):
+                rc_fail = qimen_cli.main()
+            self.assertEqual(rc_fail, 1, buf_fail.getvalue())
+            fail_payload = json.loads(buf_fail.getvalue())
+            self.assertEqual(fail_payload["status"], "FAIL")
+            self.assertEqual(fail_payload["warning"], "No QA stages executed; all stages were skipped.")
+            fail_match = re.search(
+                r'<script id="qimen-report-data" type="application/json">(.*?)</script>',
+                out_fail_html.read_text(encoding="utf-8"),
+                re.S,
+            )
+            self.assertIsNotNone(fail_match)
+            assert fail_match is not None
+            self.assertEqual(json.loads(fail_match.group(1))["status"], "FAIL")
+
+    def test_safe_json_for_script_sanitizes_non_finite_floats(self) -> None:
+        raw = _safe_json_for_script(
+            {
+                "ok": True,
+                "nope": False,
+                "nan": float("nan"),
+                "pos_inf": float("inf"),
+                "nested": [1.5, float("-inf"), (float("nan"), 2)],
+            }
+        )
+
+        def _reject_constant(token: str) -> None:
+            raise ValueError(f"Non-standard JSON constant: {token}")
+
+        parsed = json.loads(raw, parse_constant=_reject_constant)
+        self.assertIs(parsed["ok"], True)
+        self.assertIs(parsed["nope"], False)
+        self.assertIsNone(parsed["nan"])
+        self.assertIsNone(parsed["pos_inf"])
+        self.assertEqual(parsed["nested"], [1.5, None, [None, 2]])
+
+        html_out = render_html_report(
+            {
+                "status": "PASS",
+                "project_name": "nan_proj",
+                "pdf_name": "a.pdf",
+                "generated_at": "2026-12-09T00:00:00Z",
+                "summary": {"page_count": 1, "ok_pages": 1, "warn_pages": 0, "fail_pages": 0, "error_count": 0, "warning_count": 0},
+                "findings": [],
+                "visual_audit": {
+                    "page_count": 1,
+                    "pages": [{"page_number": 1, "status": "OK", "width_mm": float("nan"), "height_mm": float("inf"), "ink_ratio": float("nan")}],
+                },
+                "sidecar": {"present": False, "tables": [], "figures": [], "scripts": []},
+            },
+            embed_images=False,
+        )
+        m = re.search(r'<script id="qimen-report-data" type="application/json">(.*?)</script>', html_out, re.S)
+        self.assertIsNotNone(m)
+        assert m is not None
+        strict_parsed = json.loads(m.group(1), parse_constant=_reject_constant)
+        page0 = strict_parsed["visual_audit"]["pages"][0]
+        self.assertAlmostEqual(page0["width_pt"], round(210.0 * 72.0 / 25.4, 2))
+        self.assertAlmostEqual(page0["height_pt"], round(297.0 * 72.0 / 25.4, 2))
+        self.assertIsNone(page0["ink_ratio"])
+
+    def test_untrusted_report_path_outside_project_root_blocked(self) -> None:
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj = root / "proj"
+            proj.mkdir()
+            outside = root / "outside"
+            outside.mkdir()
+            outside_png = outside / "secret_page.png"
+            with Image.new("RGB", (16, 16), (255, 0, 0)) as img:
+                img.save(outside_png, format="PNG")
+
+            payload = {
+                "status": "PASS",
+                "project_name": "proj",
+                "project_root": str(proj),
+                "pdf_name": "a.pdf",
+                "generated_at": "2026-12-09T00:00:00Z",
+                "summary": {"page_count": 1, "ok_pages": 1, "warn_pages": 0, "fail_pages": 0, "error_count": 0, "warning_count": 0},
+                "findings": [],
+                "visual_audit": {
+                    "report_path": str(outside / "visual-audit-report.json"),
+                    "pages": [{"page_number": 1, "status": "OK", "png_path": str(outside_png)}],
+                },
+                "sidecar": {"present": False, "tables": [], "figures": [], "scripts": []},
+            }
+            embedded_html = render_html_report(payload, embed_images=True)
+            self.assertNotIn("data:image/", embedded_html)
+            linked_html = render_html_report(payload, embed_images=False)
+            m = re.search(r'<script id="qimen-report-data" type="application/json">(.*?)</script>', linked_html, re.S)
+            self.assertIsNotNone(m)
+            assert m is not None
+            self.assertNotIn("preview_uri", json.loads(m.group(1))["visual_audit"]["pages"][0])
+
+    def test_no_embed_images_emits_percent_encoded_file_uri(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            proj = root / "proj"
+            pages_dir = proj / "outputs" / "va" / "pages"
+            pages_dir.mkdir(parents=True)
+            png_path = pages_dir / "page #1 copy.png"
+            png_path.write_bytes(b"\x89PNG\r\n\x1a\n")
+
+            html_out = render_html_report(
+                {
+                    "status": "PASS",
+                    "project_name": "proj",
+                    "project_root": str(proj),
+                    "pdf_name": "a.pdf",
+                    "generated_at": "2026-12-09T00:00:00Z",
+                    "summary": {"page_count": 1, "ok_pages": 1, "warn_pages": 0, "fail_pages": 0, "error_count": 0, "warning_count": 0},
+                    "findings": [],
+                    "visual_audit": {
+                        "report_path": str(proj / "outputs" / "va" / "visual-audit-report.json"),
+                        "pages": [{"page_number": 1, "status": "OK", "png_path": str(png_path)}],
+                    },
+                    "sidecar": {"present": False, "tables": [], "figures": [], "scripts": []},
+                },
+                embed_images=False,
+                allowed_preview_roots=(proj,),
+            )
+            m = re.search(r'<script id="qimen-report-data" type="application/json">(.*?)</script>', html_out, re.S)
+            self.assertIsNotNone(m)
+            assert m is not None
+            uri = json.loads(m.group(1))["visual_audit"]["pages"][0]["preview_uri"]
+            self.assertTrue(uri.startswith("file://"))
+            self.assertIn("page%20%231%20copy.png", uri)
+            self.assertEqual(uri, png_path.resolve().as_uri())
+
+    def test_js_inspector_partial_audit_and_empty_filter_via_node_vm(self) -> None:
+        html_out = render_html_report(
+            {
+                "status": "PASS",
+                "project_name": "partial_proj",
+                "pdf_name": "a.pdf",
+                "generated_at": "2026-12-09T00:00:00Z",
+                "summary": {"page_count": 10, "ok_pages": 1, "warn_pages": 0, "fail_pages": 0, "error_count": 0, "warning_count": 0},
+                "findings": [],
+                "visual_audit": {
+                    "page_count": 10,
+                    "pages": [
+                        {
+                            "page_number": 7,
+                            "status": "OK",
+                            "width_mm": 210,
+                            "height_mm": 297,
+                            "text_length": 100,
+                            "ink_ratio": 0.05,
+                            "fonts": ["Helvetica"],
+                        }
+                    ],
+                    "findings": [],
+                },
+                "sidecar": {
+                    "present": True,
+                    "verified": True,
+                    "tables": [{"path": "outputs/tables/bad.json", "parse_error": "Expecting value: line 1 column 1"}],
+                    "figures": [],
+                    "scripts": [],
+                },
+            },
+            embed_images=False,
+        )
+        self.assertIn("全部 (1)</button>", html_out)
+        self.assertIn("当前筛选条件下无匹配页面。", html_out)
+        self.assertIn("Math.max(visual.page_count, pages.length)", html_out)
+
+        if shutil.which("node") is None:
+            return
+
+        data_match = re.search(r'<script id="qimen-report-data" type="application/json">(.*?)</script>', html_out, re.S)
+        js_match = re.search(r'<script id="qimen-report-data" type="application/json">.*?</script>\s*<script>(.*?)</script>', html_out, re.S)
+        self.assertIsNotNone(data_match)
+        self.assertIsNotNone(js_match)
+        assert data_match is not None and js_match is not None
+
+        node_harness = r"""
+const vm = require("vm");
+const fs = require("fs");
+const [dataFile, jsFile] = process.argv.slice(2);
+const dataText = fs.readFileSync(dataFile, "utf8");
+const jsCode = fs.readFileSync(jsFile, "utf8");
+
+function makeNode(tag, attrs = {}) {
+  const listeners = {};
+  const node = {
+    tagName: String(tag).toUpperCase(),
+    attributes: { ...attrs },
+    children: [],
+    parentNode: null,
+    className: "",
+    textContent: "",
+    value: "",
+    classList: {
+      toggle(cls, force) {
+        const set = new Set((node.className || "").split(/\s+/).filter(Boolean));
+        if (force === undefined ? !set.has(cls) : force) set.add(cls);
+        else set.delete(cls);
+        node.className = Array.from(set).join(" ");
+      },
+      remove(cls) {
+        node.classList.toggle(cls, false);
+      },
+    },
+    setAttribute(k, v) { node.attributes[k] = String(v); },
+    getAttribute(k) { return node.attributes[k] ?? null; },
+    appendChild(child) {
+      child.parentNode = node;
+      node.children.push(child);
+      return child;
+    },
+    removeChild(child) {
+      node.children = node.children.filter((c) => c !== child);
+    },
+    get firstChild() { return node.children[0] || null; },
+    addEventListener(ev, fn) { (listeners[ev] = listeners[ev] || []).push(fn); },
+    click() { (listeners.click || []).forEach((fn) => fn({})); },
+  };
+  return node;
+}
+function collectText(node) {
+  let out = node.textContent || "";
+  for (const ch of node.children || []) out += collectText(ch);
+  return out;
+}
+
+const dataEl = makeNode("script", { id: "qimen-report-data" });
+dataEl.textContent = dataText;
+const stage = makeNode("div", { id: "page-stage" });
+const strip = makeNode("div", { id: "filmstrip" });
+const tabBody = makeNode("div", { id: "tab-body" });
+const btnAll = makeNode("button", { "data-page-filter": "ALL" });
+const btnIssues = makeNode("button", { "data-page-filter": "ISSUES" });
+const tabLedger = makeNode("button", { "data-tab": "ledger" });
+const byId = {
+  "qimen-report-data": dataEl,
+  "page-stage": stage,
+  "filmstrip": strip,
+  "tab-body": tabBody,
+};
+const ctx = {
+  document: {
+    documentElement: makeNode("html"),
+    getElementById(id) { return byId[id] || null; },
+    createElement(tag) { return makeNode(tag); },
+    createElementNS(_ns, tag) { return makeNode(tag); },
+    createTextNode(t) { return { textContent: String(t), children: [] }; },
+    querySelectorAll(sel) {
+      if (sel === "[data-page-filter]") return [btnAll, btnIssues];
+      if (sel === ".tab-btn") return [tabLedger];
+      return [];
+    },
+    querySelector() { return null; },
+    addEventListener() {},
+  },
+  window: { print() {} },
+  navigator: {},
+  setTimeout() {},
+  JSON,
+  Math,
+  Array,
+  Object,
+  String,
+  Number,
+};
+vm.runInNewContext(jsCode, ctx);
+const initialStageText = collectText(stage);
+if (!initialStageText.includes("第 7 / 10 页")) {
+  throw new Error("Expected partial audit counter '第 7 / 10 页', got: " + initialStageText);
+}
+btnIssues.click();
+const emptyStageText = collectText(stage);
+if (!emptyStageText.includes("当前筛选条件下无匹配页面。")) {
+  throw new Error("Expected empty filter notice, got: " + emptyStageText);
+}
+if (stage.children.some((c) => (c.className || "").includes("page-canvas-box"))) {
+  throw new Error("Stale page-canvas-box remained in #page-stage after empty filter");
+}
+tabLedger.click();
+const ledgerText = collectText(tabBody);
+if (!ledgerText.includes("解析失败: Expecting value")) {
+  throw new Error("Expected parse_error banner in ledger tab, got: " + ledgerText);
+}
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            data_f = tmp_dir / "data.json"
+            js_f = tmp_dir / "app.js"
+            harness_f = tmp_dir / "harness.js"
+            data_f.write_text(data_match.group(1), encoding="utf-8")
+            js_f.write_text(js_match.group(1), encoding="utf-8")
+            harness_f.write_text(node_harness, encoding="utf-8")
+            proc = subprocess.run(
+                ["node", str(harness_f), str(data_f), str(js_f)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+
+    def test_sidecar_corrupt_json_table_yields_warning_and_strict_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "sidecar_bad_json"
+            (project / "outputs" / "tables").mkdir(parents=True)
+            (project / "outputs" / "tables" / "broken.json").write_text("{invalid json", encoding="utf-8")
+            sidecar_manifest.collect_sidecar_manifest(project)
+
+            dash_warn = html_report.build_audit_dashboard_data(project, strict=False)
+            self.assertEqual(dash_warn["status"], "WARN")
+            parse_findings = [
+                f for f in dash_warn["findings"]
+                if f["code"] == "SIDECAR_TABLE_QUALITY_WARNING" and "解析失败:" in f["message"]
+            ]
+            self.assertEqual(len(parse_findings), 1)
+            self.assertEqual(parse_findings[0]["severity"], "warning")
+
+            dash_strict = html_report.build_audit_dashboard_data(project, strict=True)
+            self.assertEqual(dash_strict["status"], "FAIL")
+
+            html_out = render_html_report(dash_warn, embed_images=False)
+            self.assertIn("解析失败:", html_out)
 
 
 if __name__ == "__main__":

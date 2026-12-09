@@ -18,6 +18,8 @@ _REPO_ROOT = Path(__file__).resolve().parent
 _RUNTIME_ASSET_DIRS: tuple[Path, ...] = (
     Path("schemas"),
     Path("references") / "figures",
+    Path("templates") / "qimen",
+    Path("templates") / "conference",
     Path(".agents") / "skills" / "qimen-typesetter" / "assets" / "templates",
 )
 _RUNTIME_ASSET_FILES: tuple[Path, ...] = (

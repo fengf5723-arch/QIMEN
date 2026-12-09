@@ -6,10 +6,11 @@ import base64
 import html
 import io
 import json
+import math
 import os
 import tempfile
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 from .core.optional_deps import load_pillow
 
@@ -69,9 +70,29 @@ def encode_page_preview_data_uri(
     return f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}"
 
 
+def _sanitize_json_value(obj: Any) -> Any:
+    """Recursively replace non-finite floats with ``None`` for strict RFC-8259 JSON."""
+    if isinstance(obj, bool):
+        return obj
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, Mapping):
+        return {k: _sanitize_json_value(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize_json_value(v) for v in obj]
+    if isinstance(obj, tuple):
+        return tuple(_sanitize_json_value(v) for v in obj)
+    return obj
+
+
 def _safe_json_for_script(payload: Any) -> str:
     """Serialize RFC-8259-valid JSON safely for embedding inside a ``<script>`` tag."""
-    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    text = json.dumps(
+        _sanitize_json_value(payload),
+        ensure_ascii=False,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
     return (
         text.replace("<", "\\u003c")
         .replace(">", "\\u003e")
@@ -81,18 +102,42 @@ def _safe_json_for_script(payload: Any) -> str:
     )
 
 
-def _derive_preview_roots(data: Mapping[str, Any], visual: Mapping[str, Any]) -> tuple[Path, ...] | None:
-    roots: list[Path] = []
+def _derive_preview_roots(
+    data: Mapping[str, Any],
+    visual: Mapping[str, Any],
+    *,
+    explicit_roots: Sequence[Path] | None = None,
+) -> tuple[Path, ...] | None:
+    if explicit_roots is not None:
+        return tuple(Path(r).resolve() for r in explicit_roots)
+    report_scope: Path | None = None
     report_raw = visual.get("report_path")
     if isinstance(report_raw, str) and report_raw.strip():
-        report_dir = Path(report_raw).resolve().parent
-        pages_dir = report_dir / "pages"
-        roots.append(pages_dir if pages_dir.is_dir() else report_dir)
-    if not roots:
-        proj_raw = data.get("project_root")
-        if isinstance(proj_raw, str) and proj_raw.strip():
-            roots.append(Path(proj_raw).resolve())
-    return tuple(roots) if roots else None
+        try:
+            report_dir = Path(report_raw).resolve().parent
+            pages_dir = report_dir / "pages"
+            report_scope = pages_dir if pages_dir.is_dir() else report_dir
+        except OSError:
+            report_scope = None
+    proj_raw = data.get("project_root")
+    if isinstance(proj_raw, str) and proj_raw.strip():
+        proj = Path(proj_raw).resolve()
+        if report_scope is not None and report_scope.is_relative_to(proj):
+            return (report_scope,)
+        return (proj,)
+    return (report_scope,) if report_scope is not None else None
+
+
+def _safe_mm_dimension(value: Any, default: float) -> float:
+    if value is None or value == "":
+        return default
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return default
+    if not math.isfinite(parsed) or parsed <= 0:
+        return default
+    return parsed
 
 
 def _prepare_client_payload(
@@ -100,13 +145,18 @@ def _prepare_client_payload(
     *,
     embed_images: bool,
     max_page_width: int,
+    allowed_preview_roots: Sequence[Path] | None = None,
 ) -> dict[str, Any]:
     """Build a self-contained JSON payload for the browser UI."""
     payload = dict(data)
     visual = data.get("visual_audit")
     prepared_pages: list[dict[str, Any]] = []
     if isinstance(visual, Mapping):
-        allowed_roots = _derive_preview_roots(data, visual)
+        allowed_roots = _derive_preview_roots(
+            data,
+            visual,
+            explicit_roots=allowed_preview_roots,
+        )
         for raw_page in visual.get("pages") or ():
             if not isinstance(raw_page, Mapping):
                 continue
@@ -124,11 +174,11 @@ def _prepare_client_payload(
                 try:
                     resolved_png = Path(png_raw).resolve()
                     if allowed_roots is None or any(resolved_png.is_relative_to(r) for r in allowed_roots):
-                        page["preview_uri"] = resolved_png.as_posix()
-                except OSError:
+                        page["preview_uri"] = resolved_png.as_uri()
+                except (OSError, ValueError):
                     pass
-            width_mm = float(page.get("width_mm") or 210.0)
-            height_mm = float(page.get("height_mm") or 297.0)
+            width_mm = _safe_mm_dimension(page.get("width_mm"), 210.0)
+            height_mm = _safe_mm_dimension(page.get("height_mm"), 297.0)
             page["width_pt"] = round(width_mm * _PT_PER_MM, 2)
             page["height_pt"] = round(height_mm * _PT_PER_MM, 2)
             prepared_pages.append(page)
@@ -577,9 +627,14 @@ _JS = r"""
       stage.appendChild(el("div", { className: "empty-box" }, "本次报告未包含 PDF 逐页视觉扫描结果（使用 qimen report --run --pdf <paper.pdf> 可一键生成）。"));
       return;
     }
-    let page = pages.find((p) => p.page_number === currentPageNum);
+    const visible = filteredPages();
+    if (!visible.length) {
+      stage.appendChild(el("div", { className: "empty-box" }, "当前筛选条件下无匹配页面。"));
+      return;
+    }
+    let page = visible.find((p) => p.page_number === currentPageNum);
     if (!page) {
-      page = pages[0];
+      page = visible[0];
       currentPageNum = page.page_number;
     }
 
@@ -650,7 +705,10 @@ _JS = r"""
     const ribbon = el("div", { className: "page-meta-ribbon" });
     const leftMeta = el("div");
     leftMeta.appendChild(el("span", { className: "badge badge-" + (page.status || "OK") }, page.status || "OK"));
-    leftMeta.appendChild(document.createTextNode("  第 " + page.page_number + " / " + pages.length + " 页"));
+    const totalDocPages = (visual && typeof visual.page_count === "number" && visual.page_count > 0)
+      ? Math.max(visual.page_count, pages.length)
+      : pages.length;
+    leftMeta.appendChild(document.createTextNode("  第 " + page.page_number + " / " + totalDocPages + " 页"));
     ribbon.appendChild(leftMeta);
     const statsText = (page.width_mm || "?") + "×" + (page.height_mm || "?") + "mm · 字符 " + (page.text_length || 0)
       + " · 墨水率 " + ((page.ink_ratio || 0) * 100).toFixed(2) + "% · 字体 " + ((page.fonts || []).length);
@@ -838,6 +896,9 @@ _JS = r"""
       if (item.ragged_row_count > 0) metaParts.push("⚠ 错列行=" + item.ragged_row_count);
       if (metaParts.length) box.appendChild(el("div", { className: "kpi-sub", style: "margin-top:4px;font-size:12px;" }, metaParts.join(" · ")));
 
+      if (item.parse_error) {
+        box.appendChild(el("div", { className: "badge badge-WARN", style: "margin-top:6px;display:block;border-radius:8px;padding:5px 8px;" }, "⚠ 解析失败: " + item.parse_error));
+      }
       const warns = Array.isArray(item.data_quality_warnings) ? item.data_quality_warnings : [];
       warns.forEach((w) => {
         box.appendChild(el("div", { className: "badge badge-WARN", style: "margin-top:6px;display:block;border-radius:8px;padding:5px 8px;" }, "⚠ " + w));
@@ -1074,12 +1135,14 @@ def render_html_report(
     *,
     embed_images: bool = True,
     max_page_width: int = 920,
+    allowed_preview_roots: Sequence[Path] | None = None,
 ) -> str:
     """Render a self-contained, zero-CDN interactive QIMEN HTML audit dashboard."""
     payload = _prepare_client_payload(
         data,
         embed_images=embed_images,
         max_page_width=max_page_width,
+        allowed_preview_roots=allowed_preview_roots,
     )
     status = str(payload.get("status") or "PASS").upper()
     if status not in {"PASS", "WARN", "FAIL"}:
@@ -1102,6 +1165,8 @@ def render_html_report(
     err_cnt = int(summary.get("error_count") or 0)
     warn_cnt = int(summary.get("warning_count") or 0)
     total_pages = int(summary.get("page_count") or 0)
+    audited_pages = len((payload.get("visual_audit") or {}).get("pages") or ())
+    all_filter_count = audited_pages or total_pages
     ok_pages = int(summary.get("ok_pages") or 0)
     warn_pages = int(summary.get("warn_pages") or 0)
     fail_pages = int(summary.get("fail_pages") or 0)
@@ -1203,7 +1268,7 @@ def render_html_report(
       <div class="panel-head">
         <h2 class="panel-title">论文逐页可视化巡检（支持键盘 ← / → 翻页）</h2>
         <div class="toolbar">
-          <button type="button" class="btn active" data-page-filter="ALL">全部 ({total_pages})</button>
+          <button type="button" class="btn active" data-page-filter="ALL">全部 ({all_filter_count})</button>
           <button type="button" class="btn" data-page-filter="ISSUES">异常 ({issue_pages})</button>
           <button type="button" class="btn" data-page-filter="OK">通过 ({ok_pages})</button>
           <button type="button" id="btn-toggle-overlay" class="btn active">标注框：开</button>
@@ -1295,6 +1360,7 @@ def write_html_report(
     *,
     embed_images: bool = True,
     max_page_width: int = 920,
+    allowed_preview_roots: Sequence[Path] | None = None,
 ) -> Path:
     """Atomically render and write the single-file HTML dashboard."""
     target = Path(output_path).resolve()
@@ -1303,6 +1369,7 @@ def write_html_report(
         data,
         embed_images=embed_images,
         max_page_width=max_page_width,
+        allowed_preview_roots=allowed_preview_roots,
     )
     fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
     tmp_path = Path(tmp_name)

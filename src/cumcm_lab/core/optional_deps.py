@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import sys
+import threading
 from pathlib import Path
 from typing import Any
+
+_PYMUPDF_LOAD_LOCK = threading.Lock()
 
 
 def _same_dir(entry: str, target: Path) -> bool:
@@ -21,26 +24,27 @@ def load_pymupdf(
 ) -> Any | None:
     """Import PyMuPDF safely without letting ``cumcm_lab/statistics`` shadow stdlib ``statistics``."""
     cumcm_dir = Path(__file__).resolve().parents[1]
-    saved_path = list(sys.path)
-    sys.path[:] = [entry for entry in sys.path if not _same_dir(entry, cumcm_dir)]
-    cached = sys.modules.get("statistics")
-    cached_file = str(getattr(cached, "__file__", "") or "").replace("\\", "/")
-    if "cumcm_lab/statistics" in cached_file:
-        del sys.modules["statistics"]
-    try:
-        for mod_name in ("pymupdf", "fitz"):
-            try:
-                return __import__(mod_name)
-            except ImportError:
-                continue
-        if required:
-            raise ImportError(
-                install_hint
-                or "PyMuPDF is required. Install optional extra 'figure-workflow' (PyMuPDF>=1.24)."
-            )
-        return None
-    finally:
-        sys.path[:] = saved_path
+    with _PYMUPDF_LOAD_LOCK:
+        saved_path = list(sys.path)
+        sys.path[:] = [entry for entry in sys.path if not _same_dir(entry, cumcm_dir)]
+        cached = sys.modules.get("statistics")
+        cached_file = str(getattr(cached, "__file__", "") or "").replace("\\", "/")
+        if "cumcm_lab/statistics" in cached_file:
+            del sys.modules["statistics"]
+        try:
+            for mod_name in ("pymupdf", "fitz"):
+                try:
+                    return __import__(mod_name)
+                except ImportError:
+                    continue
+            if required:
+                raise ImportError(
+                    install_hint
+                    or "PyMuPDF is required. Install optional extra 'figure-workflow' (PyMuPDF>=1.24)."
+                )
+            return None
+        finally:
+            sys.path[:] = saved_path
 
 
 def load_pillow(*, required: bool = False) -> tuple[Any, Any, Any] | None:

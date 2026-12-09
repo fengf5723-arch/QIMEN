@@ -827,6 +827,7 @@ def main() -> int:
                     written_html = write_html_report(
                         build_dashboard_from_visual_report(va_result),
                         html_target,
+                        allowed_preview_roots=(out_dir.resolve(),),
                     )
                     va_result["html_report_path"] = str(written_html)
                 payload = {
@@ -977,7 +978,9 @@ def main() -> int:
                     for stage in (check_result, lint_result, visual_result)
                     if str(stage.get("status") or "").lower() != "skipped"
                 ]
-                if any(s == "FAIL" for s in stage_statuses) or (
+                if not stage_statuses:
+                    overall_status = "FAIL" if args.strict else "WARN"
+                elif any(s == "FAIL" for s in stage_statuses) or (
                     args.strict and any(s == "WARN" for s in stage_statuses)
                 ):
                     overall_status = "FAIL"
@@ -1004,6 +1007,8 @@ def main() -> int:
                         "visual_audit": visual_result,
                     },
                 }
+                if not stage_statuses:
+                    payload["warning"] = "No QA stages executed; all stages were skipped."
                 if args.html is not None:
                     from .html_report import build_audit_dashboard_data
                     from .report_renderer import write_html_report
@@ -1034,7 +1039,9 @@ def main() -> int:
                         html_target = Path(args.html).resolve()
                     dash = build_audit_dashboard_data(
                         project_dir,
+                        pdf=(resolved_pdf if (resolved_pdf is not None and resolved_pdf.is_file()) else None),
                         strict=bool(args.strict),
+                        allow_disk_fallback=False,
                         visual_data_override=(
                             visual_result
                             if str(visual_result.get("status") or "").lower() != "skipped"
@@ -1051,7 +1058,16 @@ def main() -> int:
                             else None
                         ),
                     )
-                    written_html = write_html_report(dash, html_target)
+                    preview_roots = (
+                        (qa_visual_out_dir.resolve(), project_dir.resolve())
+                        if qa_visual_out_dir is not None
+                        else (project_dir.resolve(),)
+                    )
+                    written_html = write_html_report(
+                        dash,
+                        html_target,
+                        allowed_preview_roots=preview_roots,
+                    )
                     payload["html_report_path"] = str(written_html)
             elif args.action == "export-typst":
                 from .paper_agent._typeset_docx import export_markdown_bundle

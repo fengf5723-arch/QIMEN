@@ -18,7 +18,7 @@ from ..paper_agent._typeset_latex import (
     _strip_heading_number,
 )
 from ..paper_agent.io import sha256_file, utc_now, write_json, write_text
-from ..runtime.resources import locate_bundle_root
+from ..runtime.resources import bundle_resource, locate_bundle_root
 
 SCHEMA_VERSION = 1
 DEFAULT_AUTHOR_BLOCK = (
@@ -2320,7 +2320,7 @@ def convert_to_ieee_conference(
             + "\n\\end{thebibliography}"
         )
 
-    template_text = (locate_bundle_root() / "templates/conference/ieee_conference.tex").read_text(encoding="utf-8")
+    template_text = bundle_resource("templates", "conference", "ieee_conference.tex").read_text(encoding="utf-8")
     tex_doc = (
         template_text.replace("{{TITLE}}", _escape_text(resolved_title)).replace("{{AUTHORS}}", DEFAULT_AUTHOR_BLOCK)
         .replace("{{ABSTRACT}}", abstract_tex).replace("{{KEYWORDS}}", _escape_text(keywords))

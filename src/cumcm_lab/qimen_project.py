@@ -3,7 +3,12 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-from .runtime.resources import locate_bundle_root
+from .runtime.resources import (
+    ResourceLocationError,
+    bundle_resource,
+    locate_bundle_root,
+    package_root,
+)
 from .paper_agent.project_pack import load_project_pack
 from .paper_agent.io import write_json
 from .workflows.failures import ConfigurationError
@@ -33,13 +38,24 @@ def main(argv=None) -> int:
     if args.resume and not args.run_id:
         parser.error("--resume 必须指定 --run-id")
     project = args.project.resolve()
-    root = locate_bundle_root().resolve()
-    if project == root or root in project.parents or (project / "thesis-project.json").exists():
+    try:
+        root: Path | None = locate_bundle_root().resolve()
+    except ResourceLocationError:
+        root = None
+    pkg_root = package_root().resolve()
+    if (
+        (root is not None and (project == root or root in project.parents))
+        or project == pkg_root
+        or pkg_root in project.parents
+        or (project / "thesis-project.json").exists()
+    ):
         parser.error("项目必须位于源码外，且不能是 thesis 项目")
     try:
         if args.action == "init":
             project.mkdir(parents=True, exist_ok=False)
-            pack = json.loads((root / "templates/qimen/project.json").read_text(encoding="utf-8"))
+            pack = json.loads(
+                bundle_resource("templates", "qimen", "project.json").read_text(encoding="utf-8")
+            )
             pack["mode"] = args.mode
             write_json(project / "materials.json", pack)
             result = {"schema_version": 1, "system": "qimen", "mode": args.mode, "pack": "materials.json"}

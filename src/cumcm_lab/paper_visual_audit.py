@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import json
 import math
@@ -36,6 +37,7 @@ HEADER_FOOTER_MAX_HEIGHT_MM = 12.0
 HEADER_FOOTER_MAX_PAGE_FRACTION = 0.08
 MIN_RASTER_DIM_PX = 32
 LOW_IMAGE_DPI_THRESHOLD = 150.0
+_MAX_WINDOWS_PROCESS_WORKERS = 61
 
 _BROKEN_GLYPH_CHARS = ("\ufffd", "\x00", "\ufffe", "\uffff")
 _NOTDEF_RE = re.compile(r"(?<![A-Za-z0-9_])\.notdef(?![A-Za-z0-9_])")
@@ -428,6 +430,26 @@ def _is_header_or_footer_box(y0_mm: float, y1_mm: float, *, height_mm: float) ->
     return False
 
 
+def _to_display_bbox(
+    page: Any,
+    x0: float,
+    y0: float,
+    x1: float,
+    y1: float,
+) -> tuple[float, float, float, float]:
+    """Map unrotated PyMuPDF text/image bbox coordinates into rotated display space."""
+    if int(getattr(page, "rotation", 0) or 0) % 360 != 0 and hasattr(page, "rotation_matrix"):
+        pymupdf = _load_pymupdf()
+        rect = pymupdf.Rect(x0, y0, x1, y1) * page.rotation_matrix
+        return (
+            min(float(rect.x0), float(rect.x1)),
+            min(float(rect.y0), float(rect.y1)),
+            max(float(rect.x0), float(rect.x1)),
+            max(float(rect.y0), float(rect.y1)),
+        )
+    return (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+
+
 def _inspect_margin_intrusions(
     page: Any,
     *,
@@ -436,7 +458,12 @@ def _inspect_margin_intrusions(
     min_margin_mm: float,
 ) -> list[dict[str, Any]]:
     """Detect body text blocks or images intruding into left/right min_margin_mm safety bands."""
-    if min_margin_mm <= 0.0 or width_mm <= 0.0 or height_mm <= 0.0:
+    if (
+        not math.isfinite(min_margin_mm)
+        or min_margin_mm <= 0.0
+        or width_mm <= 0.0
+        or height_mm <= 0.0
+    ):
         return []
 
     page_w_pt = float(page.rect.width)
@@ -450,7 +477,13 @@ def _inspect_margin_intrusions(
     for block in page.get_text("blocks") or []:
         if not isinstance(block, (list, tuple)) or len(block) < 7:
             continue
-        x0, y0, x1, y1 = (float(block[i]) for i in range(4))
+        x0, y0, x1, y1 = _to_display_bbox(
+            page,
+            float(block[0]),
+            float(block[1]),
+            float(block[2]),
+            float(block[3]),
+        )
         block_type = int(block[6])
         if block_type != 0:
             continue
@@ -489,7 +522,8 @@ def _inspect_margin_intrusions(
         bbox = info.get("bbox")
         if not bbox or len(bbox) != 4:
             continue
-        x0, y0, x1, y1 = (float(coord) for coord in bbox)
+        bx0, by0, bx1, by1 = (float(coord) for coord in bbox)
+        x0, y0, x1, y1 = _to_display_bbox(page, bx0, by0, bx1, by1)
         bbox_w = abs(x1 - x0)
         bbox_h = abs(y1 - y0)
         if bbox_w < 4.0 or bbox_h < 4.0:
@@ -757,118 +791,130 @@ def _render_page_chunk(
     pages_dir = Path(pages_dir_str)
     matrix = pymupdf.Matrix(dpi / PT_PER_INCH, dpi / PT_PER_INCH)
     records: list[dict[str, Any]] = []
-    save_futures = []
+    save_futures: deque[Any] = deque()
     io_workers = min(4, max(1, len(page_numbers)))
+    max_pending_saves = max(2, io_workers * 2)
 
     with pymupdf.open(pdf_path_str) as doc, ThreadPoolExecutor(max_workers=io_workers) as io_pool:
-        for page_number in page_numbers:
-            page = doc[page_number - 1]
-            pix = page.get_pixmap(matrix=matrix, alpha=False)
-            width_px, height_px = int(pix.width), int(pix.height)
-            width_mm = round(float(page.rect.width) * MM_PER_INCH / PT_PER_INCH, 2)
-            height_mm = round(float(page.rect.height) * MM_PER_INCH / PT_PER_INCH, 2)
-            png_path = (pages_dir / f"page_{page_number:03d}.png").resolve()
+        try:
+            for page_number in page_numbers:
+                page = doc[page_number - 1]
+                pix = page.get_pixmap(matrix=matrix, alpha=False)
+                width_px, height_px = int(pix.width), int(pix.height)
+                width_mm = round(float(page.rect.width) * MM_PER_INCH / PT_PER_INCH, 2)
+                height_mm = round(float(page.rect.height) * MM_PER_INCH / PT_PER_INCH, 2)
+                png_path = (pages_dir / f"page_{page_number:03d}.png").resolve()
 
-            samples = pix.samples
-            img = Image.frombytes("RGB", (width_px, height_px), samples)
-            try:
-                gray = img.convert("L")
+                samples = pix.samples
+                img = Image.frombytes("RGB", (width_px, height_px), samples)
                 try:
-                    ink_ratio = round(_dark_pixel_count(gray) / max(1, width_px * height_px), 6)
-                    edge_ratio_4mm, _, _ = _measure_border_ink(
-                        gray, width_mm=width_mm, height_mm=height_mm, band_mm=EDGE_BAND_MM
-                    )
-                    extreme_ratio_2mm, extreme_dark, extreme_sides = _measure_border_ink(
-                        gray, width_mm=width_mm, height_mm=height_mm, band_mm=EXTREME_EDGE_BAND_MM
-                    )
-                finally:
-                    gray.close()
-            except Exception:
-                img.close()
-                raise
-            save_futures.append(io_pool.submit(_save_and_close_png, img, png_path))
+                    gray = img.convert("L")
+                    try:
+                        ink_ratio = round(_dark_pixel_count(gray) / max(1, width_px * height_px), 6)
+                        edge_ratio_4mm, _, _ = _measure_border_ink(
+                            gray, width_mm=width_mm, height_mm=height_mm, band_mm=EDGE_BAND_MM
+                        )
+                        extreme_ratio_2mm, extreme_dark, extreme_sides = _measure_border_ink(
+                            gray, width_mm=width_mm, height_mm=height_mm, band_mm=EXTREME_EDGE_BAND_MM
+                        )
+                    finally:
+                        gray.close()
+                except Exception:
+                    img.close()
+                    raise
+                save_futures.append(io_pool.submit(_save_and_close_png, img, png_path))
+                while len(save_futures) >= max_pending_saves:
+                    save_futures.popleft().result()
 
-            raw_text = page.get_text("text") or ""
-            text_length = len(re.sub(r"\s+", "", raw_text))
-            tofu_count, broken_glyph_details = _inspect_broken_glyphs(page, raw_text)
-            unrendered_markup_hits = _inspect_unrendered_markup_or_refs(raw_text)
-            page_fonts = _inspect_page_fonts(doc, page)
-            non_embedded_fonts = [
-                f["name"] for f in page_fonts if not f["embedded"] and not f["standard_14"]
-            ]
-            unembedded_standard_14_fonts = [
-                f["name"] for f in page_fonts if not f["embedded"] and f["standard_14"]
-            ]
-            margin_intrusions = _inspect_margin_intrusions(
-                page,
-                width_mm=width_mm,
-                height_mm=height_mm,
-                min_margin_mm=float(min_margin_mm),
-            )
-            low_dpi_images = _inspect_low_dpi_images(page)
+                raw_text = page.get_text("text") or ""
+                text_length = len(re.sub(r"\s+", "", raw_text))
+                tofu_count, broken_glyph_details = _inspect_broken_glyphs(page, raw_text)
+                unrendered_markup_hits = _inspect_unrendered_markup_or_refs(raw_text)
+                page_fonts = _inspect_page_fonts(doc, page)
+                non_embedded_fonts = [
+                    f["name"] for f in page_fonts if not f["embedded"] and not f["standard_14"]
+                ]
+                unembedded_standard_14_fonts = [
+                    f["name"] for f in page_fonts if not f["embedded"] and f["standard_14"]
+                ]
+                margin_intrusions = _inspect_margin_intrusions(
+                    page,
+                    width_mm=width_mm,
+                    height_mm=height_mm,
+                    min_margin_mm=float(min_margin_mm),
+                )
+                low_dpi_images = _inspect_low_dpi_images(page)
 
-            clipped_edges = [
-                side
-                for side in ("top", "bottom", "left", "right")
-                if side in extreme_sides
-                and extreme_sides[side][1] >= EXTREME_EDGE_MIN_PIXELS
-                and extreme_sides[side][0] > EXTREME_EDGE_SIDE_THRESHOLD
-            ]
-            has_margin_clip = extreme_dark >= EXTREME_EDGE_MIN_PIXELS and (
-                extreme_ratio_2mm > EXTREME_EDGE_OVERALL_THRESHOLD or bool(clipped_edges)
-            )
-            findings = _build_page_findings(
-                page_number=page_number,
-                ink_ratio=ink_ratio,
-                text_length=text_length,
-                tofu_count=tofu_count,
-                has_margin_clip=has_margin_clip,
-                clipped_edges=clipped_edges,
-                extreme_ratio_2mm=extreme_ratio_2mm,
-                low_dpi_images=low_dpi_images,
-                unrendered_markup_hits=unrendered_markup_hits,
-                non_embedded_fonts=non_embedded_fonts,
-                unembedded_standard_14_fonts=(
-                    unembedded_standard_14_fonts if require_embedded_standard_14 else ()
-                ),
-                margin_intrusions=margin_intrusions,
-                min_margin_mm=float(min_margin_mm),
-                strict=strict,
-            )
-            if any(item["severity"] == "error" for item in findings):
-                page_status = "FAIL"
-            elif any(item["severity"] == "warning" for item in findings):
-                page_status = "WARN"
-            else:
-                page_status = "OK"
+                clipped_edges = [
+                    side
+                    for side in ("top", "bottom", "left", "right")
+                    if side in extreme_sides
+                    and extreme_sides[side][1] >= EXTREME_EDGE_MIN_PIXELS
+                    and extreme_sides[side][0] > EXTREME_EDGE_SIDE_THRESHOLD
+                ]
+                has_margin_clip = extreme_dark >= EXTREME_EDGE_MIN_PIXELS and (
+                    extreme_ratio_2mm > EXTREME_EDGE_OVERALL_THRESHOLD or bool(clipped_edges)
+                )
+                findings = _build_page_findings(
+                    page_number=page_number,
+                    ink_ratio=ink_ratio,
+                    text_length=text_length,
+                    tofu_count=tofu_count,
+                    has_margin_clip=has_margin_clip,
+                    clipped_edges=clipped_edges,
+                    extreme_ratio_2mm=extreme_ratio_2mm,
+                    low_dpi_images=low_dpi_images,
+                    unrendered_markup_hits=unrendered_markup_hits,
+                    non_embedded_fonts=non_embedded_fonts,
+                    unembedded_standard_14_fonts=(
+                        unembedded_standard_14_fonts if require_embedded_standard_14 else ()
+                    ),
+                    margin_intrusions=margin_intrusions,
+                    min_margin_mm=float(min_margin_mm),
+                    strict=strict,
+                )
+                if any(item["severity"] == "error" for item in findings):
+                    page_status = "FAIL"
+                elif any(item["severity"] == "warning" for item in findings):
+                    page_status = "WARN"
+                else:
+                    page_status = "OK"
 
-            records.append(
-                {
-                    "page_number": page_number,
-                    "png_path": str(png_path),
-                    "width_mm": width_mm,
-                    "height_mm": height_mm,
-                    "width_px": width_px,
-                    "height_px": height_px,
-                    "text_length": text_length,
-                    "ink_ratio": ink_ratio,
-                    "edge_ink_ratio": round(edge_ratio_4mm, 6),
-                    "extreme_edge_ink_ratio": round(extreme_ratio_2mm, 6),
-                    "clipped_edges": clipped_edges,
-                    "margin_intrusions": margin_intrusions,
-                    "tofu_count": tofu_count,
-                    "broken_glyph_details": broken_glyph_details,
-                    "unrendered_markup_hits": unrendered_markup_hits,
-                    "fonts": page_fonts,
-                    "non_embedded_fonts": non_embedded_fonts,
-                    "unembedded_standard_14_fonts": unembedded_standard_14_fonts,
-                    "low_dpi_images": low_dpi_images,
-                    "findings": findings,
-                    "status": page_status,
-                }
-            )
-        for fut in save_futures:
-            fut.result()
+                records.append(
+                    {
+                        "page_number": page_number,
+                        "png_path": str(png_path),
+                        "width_mm": width_mm,
+                        "height_mm": height_mm,
+                        "width_px": width_px,
+                        "height_px": height_px,
+                        "text_length": text_length,
+                        "ink_ratio": ink_ratio,
+                        "edge_ink_ratio": round(edge_ratio_4mm, 6),
+                        "extreme_edge_ink_ratio": round(extreme_ratio_2mm, 6),
+                        "clipped_edges": clipped_edges,
+                        "margin_intrusions": margin_intrusions,
+                        "tofu_count": tofu_count,
+                        "broken_glyph_details": broken_glyph_details,
+                        "unrendered_markup_hits": unrendered_markup_hits,
+                        "fonts": page_fonts,
+                        "non_embedded_fonts": non_embedded_fonts,
+                        "unembedded_standard_14_fonts": unembedded_standard_14_fonts,
+                        "low_dpi_images": low_dpi_images,
+                        "findings": findings,
+                        "status": page_status,
+                    }
+                )
+            while save_futures:
+                save_futures.popleft().result()
+        except Exception:
+            while save_futures:
+                fut = save_futures.popleft()
+                try:
+                    fut.result()
+                except Exception:
+                    pass
+            raise
     return records
 
 
@@ -889,8 +935,8 @@ def render_pdf_pages(
         raise FileNotFoundError(f"PDF file not found: {pdf_file}")
     if dpi <= 0:
         raise ValueError("dpi must be a positive integer.")
-    if min_margin_mm < 0.0:
-        raise ValueError("min_margin_mm must be >= 0.")
+    if not math.isfinite(min_margin_mm) or min_margin_mm < 0.0:
+        raise ValueError("min_margin_mm must be a finite number >= 0.")
     if workers is not None and workers <= 0:
         raise ValueError("workers must be a positive integer.")
 
@@ -916,6 +962,8 @@ def render_pdf_pages(
         pool_size = min(cpu_count, max(2, len(selected_pages) // 8))
     else:
         pool_size = 1
+    if os.name == "nt":
+        pool_size = min(pool_size, _MAX_WINDOWS_PROCESS_WORKERS)
 
     if pool_size > 1:
         chunks: list[list[int]] = [[] for _ in range(pool_size)]
@@ -1390,8 +1438,8 @@ def audit_pdf_visual(
         raise ValueError("max_pages must be a positive integer.")
     if max_body_pages is not None and max_body_pages <= 0:
         raise ValueError("max_body_pages must be a positive integer.")
-    if min_margin_mm < 0.0:
-        raise ValueError("min_margin_mm must be >= 0.")
+    if not math.isfinite(min_margin_mm) or min_margin_mm < 0.0:
+        raise ValueError("min_margin_mm must be a finite number >= 0.")
 
     pymupdf = _load_pymupdf()
     out_dir = Path(output_dir)
@@ -1707,6 +1755,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             written_html = write_html_report(
                 build_dashboard_from_visual_report(report),
                 html_target,
+                allowed_preview_roots=(output_dir.resolve(),),
             )
             report["html_report_path"] = str(written_html)
     except (FileNotFoundError, ValueError, ImportError, OSError, RuntimeError) as exc:

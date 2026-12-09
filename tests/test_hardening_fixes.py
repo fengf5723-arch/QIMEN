@@ -153,6 +153,124 @@ class TestPaperCheckHardening(unittest.TestCase):
                 stale_fig_report = pc.check_paper(tex)
                 self.assertEqual(stale_fig_report["status"], "failed")
 
+    def test_read_tex_and_collect_deps_ignore_verb_and_verbatim_environments(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "sections").mkdir()
+            (root / "sections" / "real.tex").write_text("Real section body", encoding="utf-8")
+            main_tex = root / "main.tex"
+            main_tex.write_text(
+                "\\begin{document}\n"
+                "Inline \\verb|\\input{missing_verb}| and \\verb*+\\include{missing_star}+.\n"
+                "\\begin{verbatim}\n"
+                "\\input{missing_verbatim}\n"
+                "\\includegraphics{missing_fig}\n"
+                "\\end{verbatim}\n"
+                "\\begin{lstlisting}\n"
+                "\\input{missing_lst}\n"
+                "\\end{lstlisting}\n"
+                "\\begin{minted}{tex}\n"
+                "\\input{missing_minted}\n"
+                "\\end{minted}\n"
+                "\\input{sections/real}\n"
+                "\\end{document}\n",
+                encoding="utf-8",
+            )
+            expanded = pc.read_tex(main_tex)
+            self.assertIn(r"\verb|\input{missing_verb}|", expanded)
+            self.assertIn(r"\verb*+\include{missing_star}+", expanded)
+            self.assertIn(r"\input{missing_verbatim}", expanded)
+            self.assertIn(r"\input{missing_lst}", expanded)
+            self.assertIn(r"\input{missing_minted}", expanded)
+            self.assertIn("Real section body", expanded)
+
+            deps = pc.collect_tex_dependencies(main_tex)
+            self.assertIn(main_tex.resolve(), deps)
+            self.assertIn((root / "sections" / "real.tex").resolve(), deps)
+
+    def test_unbraced_input_resolved_by_read_tex_and_collect_dependencies(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "model.tex").write_text("Unbraced model content", encoding="utf-8")
+            main_tex = root / "main.tex"
+            main_tex.write_text(
+                "\\begin{document}\n\\input model\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            expanded = pc.read_tex(main_tex)
+            self.assertIn("Unbraced model content", expanded)
+            deps = pc.collect_tex_dependencies(main_tex)
+            self.assertIn((root / "model.tex").resolve(), deps)
+
+    def test_collect_tex_deps_fls_pwd_relative_and_local_cls_require_package_recursion(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paper_dir = root / "paper"
+            aux_dir = root / "build_aux"
+            (paper_dir).mkdir(parents=True)
+            (aux_dir / "generated").mkdir(parents=True)
+
+            fls_frag = aux_dir / "generated" / "table_frag.tex"
+            fls_frag.write_text("x & y \\\\\n", encoding="utf-8")
+
+            (paper_dir / "subhelpers.sty").write_text("\\ProvidesPackage{subhelpers}\n", encoding="utf-8")
+            (paper_dir / "localmodel.sty").write_text(
+                "\\ProvidesPackage{localmodel}\n\\RequirePackage{subhelpers}\n",
+                encoding="utf-8",
+            )
+            (paper_dir / "basecls.cls").write_text("\\ProvidesClass{basecls}\n", encoding="utf-8")
+            (paper_dir / "contest.cls").write_text(
+                "\\ProvidesClass{contest}\n\\LoadClass{basecls}\n\\RequirePackage[utf8]{localmodel}\n",
+                encoding="utf-8",
+            )
+            main_tex = paper_dir / "main.tex"
+            main_tex.write_text(
+                "\\documentclass{contest}\n\\begin{document}\nHi\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            (paper_dir / "main.fls").write_text(
+                f"PWD {aux_dir.resolve()}\nINPUT generated/table_frag.tex\n",
+                encoding="utf-8",
+            )
+
+            deps = pc.collect_tex_dependencies(main_tex)
+            self.assertIn(fls_frag.resolve(), deps)
+            self.assertIn((paper_dir / "contest.cls").resolve(), deps)
+            self.assertIn((paper_dir / "basecls.cls").resolve(), deps)
+            self.assertIn((paper_dir / "localmodel.sty").resolve(), deps)
+            self.assertIn((paper_dir / "subhelpers.sty").resolve(), deps)
+
+    def test_run_paper_check_flags_stale_pdf_when_log_is_absent(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tex = root / "main.tex"
+            tex.write_text(
+                "\\newcommand{\\teamnumber}{MC1234}\n"
+                "\\begin{document}\n"
+                "Body\\cite{a}\n"
+                "\\begin{thebibliography}{9}\\bibitem{a}Ref\\end{thebibliography}\n"
+                "\\end{document}\n",
+                encoding="utf-8",
+            )
+            pdf_path = tex.with_suffix(".pdf")
+            _write_fake_pdf(pdf_path, pages=1)
+            base = pdf_path.stat().st_mtime
+            os.utime(pdf_path, (base - 60, base - 60))
+            os.utime(tex, (base, base))
+            self.assertFalse(tex.with_suffix(".log").exists())
+
+            with (
+                mock.patch.object(
+                    pc.subprocess,
+                    "run",
+                    return_value=SimpleNamespace(returncode=0, stdout="", stderr=""),
+                ),
+                mock.patch.object(pc, "check_pdf", return_value=([], 1)),
+            ):
+                report = pc.run_paper_check(tex)
+            self.assertEqual(report["status"], "FAIL")
+            self.assertTrue(any("重新编译" in err for err in report["errors"]), report)
+
 
 class TestSidecarManifestHardening(unittest.TestCase):
     def test_verify_fast_path_skips_table_parsing_and_hashes_parallel(self) -> None:
@@ -304,6 +422,64 @@ class TestSidecarManifestHardening(unittest.TestCase):
             res = sidecar_manifest.collect_sidecar_manifest(project)
             self.assertEqual(res["script_count"], 0)
             self.assertEqual(res["freeze_sha256"], {})
+
+    def test_summarize_json_table_detects_non_finite_literals(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "proj"
+            (project / "outputs" / "tables").mkdir(parents=True)
+            json_path = project / "outputs" / "tables" / "metrics.json"
+            json_path.write_text('{"loss": [1.0, NaN, Infinity, -Infinity]}', encoding="utf-8")
+
+            summary = sidecar_manifest._summarize_json_table(json_path)
+            self.assertEqual(summary["json_type"], "dict")
+            self.assertEqual(summary["non_finite_count"], 3)
+            self.assertTrue(
+                any("non-finite" in w.lower() for w in summary.get("data_quality_warnings", []))
+            )
+
+            collected = sidecar_manifest.collect_sidecar_manifest(project)
+            self.assertTrue(
+                any(
+                    "metrics.json" in w.get("path", "")
+                    and "non-finite" in w.get("message", "").lower()
+                    for w in collected["data_quality_warnings"]
+                )
+            )
+
+    def test_describe_table_computes_hash_size_and_summary_from_single_read(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "proj"
+            (project / "outputs" / "tables").mkdir(parents=True)
+            csv_path = project / "outputs" / "tables" / "snap.csv"
+            csv_bytes = b"a,b\n1,2\n3,4\n"
+            csv_path.write_bytes(csv_bytes)
+            json_path = project / "outputs" / "tables" / "snap.json"
+            json_bytes = b'{"x": [1, 2]}'
+            json_path.write_bytes(json_bytes)
+
+            orig_open = Path.open
+            open_counts = {csv_path: 0, json_path: 0}
+
+            def _counting_open(self_p: Path, mode: str = "r", *args, **kwargs):
+                if self_p in open_counts:
+                    open_counts[self_p] += 1
+                    if open_counts[self_p] > 1:
+                        raise AssertionError(f"Expected single read snapshot for {self_p}")
+                return orig_open(self_p, mode, *args, **kwargs)
+
+            with mock.patch.object(Path, "open", _counting_open):
+                csv_rec = sidecar_manifest._describe_table(project, csv_path)
+                json_rec = sidecar_manifest._describe_table(project, json_path)
+
+            self.assertEqual(open_counts[csv_path], 1)
+            self.assertEqual(csv_rec["size_bytes"], len(csv_bytes))
+            self.assertEqual(csv_rec["sha256"], hashlib.sha256(csv_bytes).hexdigest())
+            self.assertEqual(csv_rec["row_count"], 2)
+
+            self.assertEqual(open_counts[json_path], 1)
+            self.assertEqual(json_rec["size_bytes"], len(json_bytes))
+            self.assertEqual(json_rec["sha256"], hashlib.sha256(json_bytes).hexdigest())
+            self.assertEqual(json_rec["json_type"], "dict")
 
 
 class TestDeliveryPackAndStreamingIOHardening(unittest.TestCase):
@@ -583,6 +759,162 @@ class TestDeliveryPackAndStreamingIOHardening(unittest.TestCase):
             self.assertFalse(missing_dst.exists())
             self.assertEqual([p.name for p in missing_dst.parent.glob("*.tmp")], [])
 
+    def test_delivery_strict_catches_outputs_figures_csv_toctou_and_allows_summary_json(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project, _, _, main_tex, _, pdf_path = self._build_project(root)
+            (project / "outputs" / "summary.json").write_text('{"ok": true}\n', encoding="utf-8")
+            (project / "outputs" / "figures").mkdir(parents=True, exist_ok=True)
+            points_csv = project / "outputs" / "figures" / "points.csv"
+            points_csv.write_text("x,y\n1,2\n", encoding="utf-8")
+
+            sidecar_manifest.collect_sidecar_manifest(project)
+
+            # Clean pack: non-ZIP outputs/summary.json present on disk must NOT trigger false TOCTOU missing.
+            res_ok = delivery_pack.build_delivery_pack(
+                project, contest="apmcm", problem_code="B", team_number="260000",
+                paper_pdf=pdf_path, paper_tex=main_tex, output_dir=root / "out_clean", strict=True,
+            )
+            self.assertEqual(res_ok["status"], "PASS", res_ok["findings"])
+            self.assertIn("outputs/figures/points.csv", res_ok["zip_contents"])
+            self.assertNotIn("outputs/summary.json", res_ok["zip_contents"])
+
+            # Delete outputs/figures/points.csv after freeze -> strict verification fails.
+            points_csv.unlink()
+            res_missing = delivery_pack.build_delivery_pack(
+                project, contest="apmcm", problem_code="B", team_number="260000",
+                paper_pdf=pdf_path, paper_tex=main_tex, output_dir=root / "out_missing", strict=True,
+            )
+            self.assertEqual(res_missing["status"], "FAIL")
+            self.assertIn("SIDECAR_ARTIFACT_MISSING", [f["code"] for f in res_missing["findings"]])
+
+            # Re-freeze without points.csv, then add outputs/figures/points.csv after freeze -> fails.
+            sidecar_manifest.collect_sidecar_manifest(project)
+            points_csv.write_text("x,y\n3,4\n", encoding="utf-8")
+            res_added = delivery_pack.build_delivery_pack(
+                project, contest="apmcm", problem_code="B", team_number="260000",
+                paper_pdf=pdf_path, paper_tex=main_tex, output_dir=root / "out_added", strict=True,
+            )
+            self.assertEqual(res_added["status"], "FAIL")
+            self.assertIn("SIDECAR_ARTIFACT_ADDED", [f["code"] for f in res_added["findings"]])
+
+    def test_delivery_strict_legacy_manifest_without_freeze_sha256_enforces_toctou(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project, csv_path, _, main_tex, _, pdf_path = self._build_project(root)
+            sidecar_manifest.collect_sidecar_manifest(project)
+
+            manifest_path = project / "outputs" / "results-manifest.json"
+            manifest_obj = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest_obj["sidecar_artifacts"].pop("freeze_sha256", None)
+            manifest_path.write_text(json.dumps(manifest_obj, indent=2), encoding="utf-8")
+
+            ver, v_findings = delivery_pack._verify_strict_sidecar(project.resolve())
+            self.assertEqual(v_findings, [])
+            self.assertIsNotNone(ver)
+            self.assertIn("outputs/tables/metrics.csv", ver["_verified_freeze_sha256"])
+            self.assertIn("figures/fig1.png", ver["_verified_freeze_sha256"])
+            self.assertIn("src/solve.py", ver["_verified_freeze_sha256"])
+
+            # Mid-pack drift
+            orig_zip_fn = delivery_pack._zip_and_hash_entries
+
+            def _mutating_zip(dest_zip: Path, entries: list[tuple[Path, str]]) -> dict[str, str]:
+                csv_path.write_text("model,rmse\nbase,5.0\nours,0.01\n", encoding="utf-8")
+                return orig_zip_fn(dest_zip, entries)
+
+            with mock.patch.object(delivery_pack, "_zip_and_hash_entries", side_effect=_mutating_zip):
+                res_drift = delivery_pack.build_delivery_pack(
+                    project, contest="apmcm", problem_code="B", team_number="260000",
+                    paper_pdf=pdf_path, paper_tex=main_tex, output_dir=root / "out_leg_drift", strict=True,
+                )
+            self.assertEqual(res_drift["status"], "FAIL")
+            self.assertIn("SIDECAR_TOCTOU_DRIFT", [f["code"] for f in res_drift["findings"]])
+
+            # Restore CSV and test mid-pack deletion and addition
+            csv_path.write_text("model,rmse\nbase,5.0\nours,2.1\n", encoding="utf-8")
+            orig_collect = delivery_pack._collect_support_files
+
+            def _drop_csv(proj: Path, nested: Path | None, ptex: Path | None):
+                entries, excl = orig_collect(proj, nested, ptex)
+                return [(p, arc) for p, arc in entries if arc != "outputs/tables/metrics.csv"], excl
+
+            with mock.patch.object(delivery_pack, "_collect_support_files", side_effect=_drop_csv):
+                res_del = delivery_pack.build_delivery_pack(
+                    project, contest="apmcm", problem_code="B", team_number="260000",
+                    paper_pdf=pdf_path, paper_tex=main_tex, output_dir=root / "out_leg_del", strict=True,
+                )
+            self.assertEqual(res_del["status"], "FAIL")
+            self.assertIn("SIDECAR_TOCTOU_MISSING", [f["code"] for f in res_del["findings"]])
+
+            extra_script = project / "src" / "extra_added.py"
+
+            def _add_script(proj: Path, nested: Path | None, ptex: Path | None):
+                extra_script.write_text("y = 2\n", encoding="utf-8")
+                return orig_collect(proj, nested, ptex)
+
+            with mock.patch.object(delivery_pack, "_collect_support_files", side_effect=_add_script):
+                res_add = delivery_pack.build_delivery_pack(
+                    project, contest="apmcm", problem_code="B", team_number="260000",
+                    paper_pdf=pdf_path, paper_tex=main_tex, output_dir=root / "out_leg_add", strict=True,
+                )
+            self.assertEqual(res_add["status"], "FAIL")
+            self.assertIn("SIDECAR_TOCTOU_ADDED", [f["code"] for f in res_add["findings"]])
+
+    def test_delivery_overwrite_interrupted_copy_rolls_back_cleanly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project, _, _, main_tex, _, pdf_path = self._build_project(root)
+            ai_pdf = project / "paper" / "ai_decl.pdf"
+            _write_fake_pdf(ai_pdf, pages=1)
+            ctrl_pdf = project / "paper" / "ctrl.pdf"
+            _write_fake_pdf(ctrl_pdf, pages=1)
+            now = pdf_path.stat().st_mtime
+            os.utime(main_tex, (now - 30, now - 30))
+
+            out_dir = root / "out_atomic"
+            res_init = delivery_pack.build_delivery_pack(
+                project, contest="apmcm", problem_code="B", team_number="260000",
+                paper_pdf=pdf_path, paper_tex=main_tex, ai_pdf=ai_pdf, control_sheet=ctrl_pdf,
+                output_dir=out_dir, strict=False,
+            )
+            self.assertEqual(res_init["status"], "PASS")
+            before_snapshot = {
+                p.name: p.read_bytes() for p in sorted(out_dir.iterdir()) if p.is_file()
+            }
+            self.assertIn("Bapmcm260000fj.zip", before_snapshot)
+
+            # Mutate input scripts/PDFs so new build would alter deliverables if not rolled back.
+            (project / "src" / "solve.py").write_text("print('updated')\n", encoding="utf-8")
+            _write_fake_pdf(pdf_path, pages=4)
+            os.utime(main_tex, (pdf_path.stat().st_mtime - 30, pdf_path.stat().st_mtime - 30))
+
+            orig_copy = delivery_pack._copy_if_needed
+            call_count = 0
+
+            def _failing_second_copy(source: Path, destination: Path) -> None:
+                nonlocal call_count
+                call_count += 1
+                if call_count >= 2:
+                    raise OSError("Simulated interrupted copy")
+                orig_copy(source, destination)
+
+            with (
+                mock.patch.object(delivery_pack, "_copy_if_needed", side_effect=_failing_second_copy),
+                self.assertRaises(OSError),
+            ):
+                delivery_pack.build_delivery_pack(
+                    project, contest="apmcm", problem_code="B", team_number="260000",
+                    paper_pdf=pdf_path, paper_tex=main_tex, ai_pdf=ai_pdf, control_sheet=ctrl_pdf,
+                    output_dir=out_dir, strict=False, overwrite=True,
+                )
+
+            after_snapshot = {
+                p.name: p.read_bytes() for p in sorted(out_dir.iterdir()) if p.is_file()
+            }
+            self.assertEqual(after_snapshot, before_snapshot)
+            self.assertEqual([p.name for p in out_dir.glob("*.tmp")], [])
+
 
 class TestPerformanceParityHardening(unittest.TestCase):
     def test_visual_audit_border_ink_exactness_and_multi_worker_parity(self) -> None:
@@ -831,6 +1163,294 @@ class TestPerformanceParityHardening(unittest.TestCase):
         self.assertIn("arising as a", text)
         self.assertIn("result of this License", text)
         self.assertIn("defend, and hold each Contributor harmless", text)
+
+
+class TestVisualAuditAndWheelHardening(unittest.TestCase):
+    def test_visual_audit_rejects_non_finite_min_margin_mm(self) -> None:
+        try:
+            import pymupdf
+        except ImportError:
+            self.skipTest("PyMuPDF not installed")
+        from cumcm_lab import paper_visual_audit as pva
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf_path = root / "sample.pdf"
+            with pymupdf.open() as doc:
+                page = doc.new_page(width=595, height=842)
+                page.insert_text((72, 100), "Finite margin validation.", fontsize=12)
+                doc.save(pdf_path)
+
+            for bad_margin in (float("nan"), float("inf"), float("-inf"), -0.5):
+                with self.assertRaises(ValueError):
+                    pva.render_pdf_pages(pdf_path, root / "r_out", min_margin_mm=bad_margin)
+                with self.assertRaises(ValueError):
+                    pva.audit_pdf_visual(pdf_path, root / "a_out", min_margin_mm=bad_margin)
+
+            with pymupdf.open(pdf_path) as doc:
+                self.assertEqual(
+                    pva._inspect_margin_intrusions(
+                        doc[0], width_mm=209.9, height_mm=297.0, min_margin_mm=float("nan")
+                    ),
+                    [],
+                )
+
+    def test_figures_audit_reports_invalid_pdf_on_truncated_or_zero_page_pdf(self) -> None:
+        try:
+            import pymupdf
+        except ImportError:
+            self.skipTest("PyMuPDF not installed")
+        from cumcm_lab.figures import audit as fig_audit
+
+        with tempfile.TemporaryDirectory() as tmp:
+            fig_dir = Path(tmp) / "figs"
+            fig_dir.mkdir()
+            (fig_dir / "truncated.pdf").write_bytes(b"%PDF-1.7\n")
+
+            rep = fig_audit.audit_figures_dir(fig_dir)
+            self.assertEqual(rep["status"], "FAIL")
+            self.assertIn("INVALID_PDF", [f["code"] for f in rep["findings"]])
+            self.assertTrue(any(f["severity"] == "error" for f in rep["findings"]))
+
+            # Also verify explicit 0-page PDF handling branch.
+            zero_dir = Path(tmp) / "zero_figs"
+            zero_dir.mkdir()
+            zero_pdf = zero_dir / "empty_pages.pdf"
+            zero_pdf.write_bytes(
+                b"%PDF-1.4\n"
+                b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n"
+                b"2 0 obj << /Type /Pages /Count 0 /Kids [] >> endobj\n"
+                b"%%EOF\n"
+            )
+            fake_doc = SimpleNamespace(page_count=0, close=lambda: None)
+            with mock.patch.object(pymupdf, "open", return_value=fake_doc):
+                rep_zero = fig_audit.audit_figures_dir(zero_dir)
+            self.assertEqual(rep_zero["status"], "FAIL")
+            self.assertIn("INVALID_PDF", [f["code"] for f in rep_zero["findings"]])
+            self.assertTrue(any("0 pages" in f["message"] for f in rep_zero["findings"]))
+
+    def test_rotated_90_page_margin_intrusion_and_low_dpi_unrotated_check(self) -> None:
+        try:
+            import io
+            import pymupdf
+            from PIL import Image
+        except ImportError:
+            self.skipTest("PyMuPDF/Pillow not installed")
+        from cumcm_lab import paper_visual_audit as pva
+
+        def _png(w: int, h: int) -> bytes:
+            buf = io.BytesIO()
+            Image.new("RGB", (w, h), (30, 60, 120)).save(buf, format="PNG")
+            return buf.getvalue()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf_path = Path(tmp) / "rot90.pdf"
+            with pymupdf.open() as doc:
+                p = doc.new_page(width=595, height=842)
+                # Unrotated top (y~7..23) -> rotates 90 deg clockwise to right display margin (x1~835/842).
+                p.insert_text((100, 20), "Rotated text hitting right margin", fontsize=12)
+                # Unrotated bottom (y=815..835) -> rotates 90 deg clockwise to left display margin (x0~7/842).
+                p.insert_image(pymupdf.Rect(100, 815, 300, 835), stream=_png(600, 60))
+                # Safe middle high-DPI non-square image: 600x300 px in 200x100 pt box = 216x216 DPI (>= 150).
+                p.insert_image(pymupdf.Rect(100, 100, 300, 200), stream=_png(600, 300))
+                # Safe middle low-DPI non-square image: 200x100 px in 200x100 pt box = 72x72 DPI (< 150).
+                p.insert_image(pymupdf.Rect(100, 320, 300, 420), stream=_png(200, 100))
+                p.set_rotation(90)
+                doc.save(pdf_path)
+
+            with pymupdf.open(pdf_path) as doc:
+                page = doc[0]
+                width_mm = round(float(page.rect.width) * pva.MM_PER_INCH / pva.PT_PER_INCH, 2)
+                height_mm = round(float(page.rect.height) * pva.MM_PER_INCH / pva.PT_PER_INCH, 2)
+                intrusions = pva._inspect_margin_intrusions(
+                    page, width_mm=width_mm, height_mm=height_mm, min_margin_mm=12.0
+                )
+                text_hits = [item for item in intrusions if item["kind"] == "text"]
+                img_hits = [item for item in intrusions if item["kind"] == "image"]
+                self.assertEqual(len(text_hits), 1)
+                self.assertIn("right", text_hits[0]["sides"])
+                self.assertGreater(text_hits[0]["bbox_pt"][2], 800.0)
+                self.assertEqual(len(img_hits), 1)
+                self.assertIn("left", img_hits[0]["sides"])
+                self.assertLess(img_hits[0]["bbox_pt"][0], 20.0)
+
+                low_dpi = pva._inspect_low_dpi_images(page)
+                self.assertEqual(len(low_dpi), 1, low_dpi)
+                self.assertEqual((low_dpi[0]["width_px"], low_dpi[0]["height_px"]), (200, 100))
+                self.assertAlmostEqual(low_dpi[0]["dpi_x"], 72.0, delta=0.5)
+                self.assertAlmostEqual(low_dpi[0]["dpi_y"], 72.0, delta=0.5)
+                self.assertAlmostEqual(low_dpi[0]["effective_dpi"], 72.0, delta=0.5)
+
+    def test_load_pymupdf_thread_safe_preserves_caller_sys_path(self) -> None:
+        import sys
+        from concurrent.futures import ThreadPoolExecutor
+        from cumcm_lab.core import optional_deps
+
+        sentinel = "__QIMEN_CONCURRENT_SENTINEL_PATH__"
+        cumcm_dir = str(Path(optional_deps.__file__).resolve().parents[1])
+        sys.path.insert(0, sentinel)
+        sys.path.insert(1, cumcm_dir)
+        try:
+            before_snapshot = list(sys.path)
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results = list(pool.map(lambda _: optional_deps.load_pymupdf(required=False), range(16)))
+            self.assertEqual(len(results), 16)
+            self.assertEqual(sys.path, before_snapshot)
+            self.assertIn(sentinel, sys.path)
+        finally:
+            while sentinel in sys.path:
+                sys.path.remove(sentinel)
+            while cumcm_dir in sys.path:
+                sys.path.remove(cumcm_dir)
+
+    def test_render_pdf_pages_windows_worker_clamp_and_bounded_save_futures(self) -> None:
+        try:
+            import threading
+            import time
+            import pymupdf
+        except ImportError:
+            self.skipTest("PyMuPDF not installed")
+        from cumcm_lab import paper_visual_audit as pva
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # 10a: workers=62 clamped at 61 on Windows without ValueError fallback.
+            pdf62 = root / "p62.pdf"
+            with pymupdf.open() as doc:
+                for idx in range(1, 63):
+                    page = doc.new_page(width=200, height=200)
+                    page.insert_text((20, 40), f"P{idx}", fontsize=10)
+                doc.save(pdf62)
+
+            recorded_max_workers: list[int] = []
+
+            class _RecordingPool:
+                def __init__(self, max_workers: int):
+                    recorded_max_workers.append(max_workers)
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, exc_type, exc, tb):
+                    return False
+
+                def submit(self, fn, *args, **kwargs):
+                    res = fn(*args, **kwargs)
+                    return SimpleNamespace(result=lambda r=res: r)
+
+            with (
+                mock.patch.object(pva.os, "name", "nt"),
+                mock.patch.object(pva, "ProcessPoolExecutor", _RecordingPool),
+            ):
+                recs62 = pva.render_pdf_pages(pdf62, root / "out62", dpi=36, workers=62)
+            self.assertEqual(len(recs62), 62)
+            self.assertEqual(recorded_max_workers, [61])
+
+            # Live workers=62 call on small PDF runs without silent fallback.
+            pdf4 = root / "p4.pdf"
+            with pymupdf.open() as doc:
+                for idx in range(1, 5):
+                    page = doc.new_page(width=200, height=200)
+                    page.insert_text((20, 40), f"L{idx}", fontsize=10)
+                doc.save(pdf4)
+            recs4 = pva.render_pdf_pages(pdf4, root / "out4", dpi=72, workers=62)
+            self.assertEqual([r["page_number"] for r in recs4], [1, 2, 3, 4])
+
+            # 10b: _render_page_chunk bounds in-flight save_futures at <= io_workers * 2.
+            pdf16 = root / "p16.pdf"
+            with pymupdf.open() as doc:
+                for idx in range(1, 17):
+                    page = doc.new_page(width=200, height=200)
+                    page.insert_text((20, 40), f"S{idx}", fontsize=10)
+                doc.save(pdf16)
+
+            lock = threading.Lock()
+            in_flight = 0
+            peak_in_flight = 0
+            orig_save = pva._save_and_close_png
+
+            def _slow_save(img, png_path: Path) -> None:
+                nonlocal in_flight, peak_in_flight
+                with lock:
+                    in_flight += 1
+                    peak_in_flight = max(peak_in_flight, in_flight)
+                try:
+                    time.sleep(0.02)
+                    orig_save(img, png_path)
+                finally:
+                    with lock:
+                        in_flight -= 1
+
+            pages_dir16 = root / "out16_pages"
+            pages_dir16.mkdir()
+            with mock.patch.object(pva, "_save_and_close_png", side_effect=_slow_save):
+                recs16 = pva._render_page_chunk(
+                    str(pdf16),
+                    str(pages_dir16),
+                    list(range(1, 17)),
+                    72,
+                    12.0,
+                    False,
+                    False,
+                )
+            self.assertEqual(len(recs16), 16)
+            self.assertLessEqual(peak_in_flight, 8)
+            self.assertEqual(in_flight, 0)
+            self.assertTrue(all((pages_dir16 / f"page_{i:03d}.png").is_file() for i in range(1, 17)))
+
+    def test_qimen_project_init_and_conference_converter_work_without_bundle_root(self) -> None:
+        import io
+        import shutil
+        from contextlib import redirect_stdout
+        from cumcm_lab import qimen_project
+        from cumcm_lab.conference import converter
+        from cumcm_lab.runtime import resources
+
+        repo_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bundled = root / "_bundled_data"
+            (bundled / "templates" / "qimen").mkdir(parents=True)
+            (bundled / "templates" / "conference").mkdir(parents=True)
+            shutil.copy2(
+                repo_root / "templates" / "qimen" / "project.json",
+                bundled / "templates" / "qimen" / "project.json",
+            )
+            shutil.copy2(
+                repo_root / "templates" / "conference" / "ieee_conference.tex",
+                bundled / "templates" / "conference" / "ieee_conference.tex",
+            )
+
+            proj_dir = root / "wheel_proj"
+            md_path = root / "paper.md"
+            md_path.write_text(
+                "# Wheel Template Test\n\n"
+                "**Keywords:** optimization; wheel\n\n"
+                "## Abstract\nShort abstract.\n\n"
+                "## 1. Introduction\nWe test wheel template loading.\n",
+                encoding="utf-8",
+            )
+            conf_out = root / "conf_out"
+
+            def _fail_bundle_root(*args, **kwargs):
+                raise resources.ResourceLocationError("BUNDLE_ROOT_NOT_FOUND")
+
+            buf = io.StringIO()
+            with (
+                mock.patch.object(resources, "locate_bundle_root", side_effect=_fail_bundle_root),
+                mock.patch.object(resources, "packaged_data_root", return_value=bundled),
+                mock.patch.object(qimen_project, "locate_bundle_root", side_effect=_fail_bundle_root),
+                mock.patch.object(converter, "locate_bundle_root", side_effect=_fail_bundle_root),
+                redirect_stdout(buf),
+            ):
+                rc = qimen_project.main(["init", "--project", str(proj_dir)])
+                conf_res = converter.convert_to_ieee_conference(md_path, conf_out)
+
+            self.assertEqual(rc, 0)
+            self.assertTrue((proj_dir / "qimen-project.json").is_file())
+            self.assertTrue((proj_dir / "materials.json").is_file())
+            self.assertEqual(conf_res["status"], "CONVERTED")
+            self.assertTrue((conf_out / "main.tex").is_file())
 
 
 if __name__ == "__main__":

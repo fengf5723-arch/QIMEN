@@ -17,8 +17,12 @@ from typing import Any
 
 from .core.io import atomic_write_json as _core_atomic_write_json, file_hash as _core_file_hash
 from .core.optional_deps import load_pymupdf as _core_load_pymupdf
+from .experiments.sidecar_manifest import _extract_recorded_hashes, is_default_sidecar_entry
 
 SUPPORTED_CONTESTS: tuple[str, ...] = ("apmcm", "cumcm", "mcm-icm", "mathorcup")
+_ZIP_COLLECTED_PREFIXES: tuple[str, ...] = (
+    "src/", "code/", "scripts/", "outputs/tables/", "figures/", "outputs/figures/", "paper/figures/",
+)
 
 EXCLUDED_DIR_NAMES: frozenset[str] = frozenset({
     "__pycache__", ".venv", "venv", ".git", ".hg", ".svn",
@@ -552,10 +556,8 @@ def _verify_strict_sidecar(project_root: Path) -> tuple[dict[str, Any] | None, l
                         "severity": "warning",
                         "message": f"{t_path}: Parse error: {table['parse_error']}",
                     })
-            freeze_ref = sidecar_obj.get("freeze_sha256")
-            if isinstance(freeze_ref, dict):
-                verification = dict(verification)
-                verification["_verified_freeze_sha256"] = dict(freeze_ref)
+        verification = dict(verification)
+        verification["_verified_freeze_sha256"] = _extract_recorded_hashes(manifest_obj)
         return verification, quality_warnings
 
     sidecar_findings: list[dict[str, str]] = []
@@ -677,11 +679,20 @@ def build_delivery_pack(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     def _deliverable_entry(
-        role: str, path: Path, *, pages: int | None = None, entries: int | None = None,
+        role: str,
+        staged_path: Path,
+        *,
+        final_path: Path | None = None,
+        pages: int | None = None,
+        entries: int | None = None,
     ) -> dict[str, Any]:
+        target_path = final_path if final_path is not None else staged_path
         item: dict[str, Any] = {
-            "role": role, "filename": path.name, "path": str(path),
-            "size_bytes": int(path.stat().st_size), "sha256": _sha256_file(path),
+            "role": role,
+            "filename": target_path.name,
+            "path": str(target_path),
+            "size_bytes": int(staged_path.stat().st_size),
+            "sha256": _sha256_file(staged_path),
         }
         if pages is not None or role in {"paper_pdf", "ai_pdf", "control_sheet"}:
             item["page_count"] = pages
@@ -689,48 +700,46 @@ def build_delivery_pack(
             item["entry_count"] = entries
         return item
 
+    staged_temp_files: list[Path] = []
+    pending_commits: list[tuple[Path, Path]] = []
+
+    def _new_stage_path(final_dest: Path) -> Path:
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=f".{final_dest.name}.stage.",
+            suffix=".tmp",
+            dir=out_dir,
+        )
+        os.close(fd)
+        staged = Path(tmp_name)
+        staged_temp_files.append(staged)
+        return staged
+
+    def _stage_copy(source: Path, final_dest: Path) -> Path:
+        if source.resolve() == final_dest.resolve():
+            return source
+        staged = _new_stage_path(final_dest)
+        _copy_if_needed(source, staged)
+        pending_commits.append((staged, final_dest))
+        return staged
+
+    def _cleanup_staged() -> None:
+        for staged_path in staged_temp_files:
+            staged_path.unlink(missing_ok=True)
+        if not out_dir_existed:
+            try:
+                out_dir.rmdir()
+            except OSError:
+                pass
+
     support_entries, excluded_files = _collect_support_files(project_root, nested_out_dir, resolved_tex)
     dest_zip = out_dir / names["support_zip"]
-    stage_fd, stage_name = tempfile.mkstemp(
-        prefix=f".{dest_zip.name}.stage.",
-        suffix=".tmp",
-        dir=out_dir,
-    )
-    os.close(stage_fd)
-    staged_zip = Path(stage_name)
+    staged_zip = _new_stage_path(dest_zip)
+    pending_commits.append((staged_zip, dest_zip))
     try:
         zipped_hashes = _zip_and_hash_entries(staged_zip, support_entries)
         zip_contents = [arcname for _, arcname in support_entries]
 
         if strict and verified_sidecar_hashes is not None:
-            from .experiments.sidecar_manifest import (
-                FIGURE_EXTENSIONS,
-                SCRIPT_EXTENSIONS,
-                TABLE_EXTENSIONS,
-                _AUDIT_JSON_NAMES,
-                _SKIP_DIR_NAMES,
-            )
-
-            def _is_sidecar_bucket_entry(arc: str) -> bool:
-                parts = Path(arc).parts
-                if not parts:
-                    return False
-                for parent_part in parts[:-1]:
-                    low_p = parent_part.lower()
-                    if low_p in _SKIP_DIR_NAMES or low_p.startswith(".") or low_p.endswith("-visual-audit"):
-                        return False
-                low_name = parts[-1].lower()
-                if low_name.startswith("."):
-                    return False
-                ext = Path(low_name).suffix
-                if arc.startswith(("src/", "code/", "scripts/")):
-                    return ext in SCRIPT_EXTENSIONS
-                if arc.startswith("outputs/tables/"):
-                    return ext in TABLE_EXTENSIONS and low_name not in _AUDIT_JSON_NAMES
-                if arc.startswith(("figures/", "outputs/figures/", "paper/figures/")):
-                    return ext in FIGURE_EXTENSIONS
-                return False
-
             toctou_errors: list[dict[str, str]] = []
             for arcname, actual_hash in sorted(zipped_hashes.items()):
                 expected_hash = verified_sidecar_hashes.get(arcname)
@@ -743,7 +752,7 @@ def build_delivery_pack(
                             f"(verified {expected_hash[:12]}..., zipped {actual_hash[:12]}...)"
                         ),
                     })
-                elif expected_hash is None and _is_sidecar_bucket_entry(arcname):
+                elif expected_hash is None and is_default_sidecar_entry(arcname):
                     toctou_errors.append({
                         "code": "SIDECAR_TOCTOU_ADDED",
                         "severity": "error",
@@ -752,9 +761,11 @@ def build_delivery_pack(
                         ),
                     })
             for expected_arc in sorted(verified_sidecar_hashes):
+                if expected_arc in zipped_hashes:
+                    continue
                 if (
-                    _is_sidecar_bucket_entry(expected_arc)
-                    and expected_arc not in zipped_hashes
+                    expected_arc.startswith(_ZIP_COLLECTED_PREFIXES)
+                    and is_default_sidecar_entry(expected_arc)
                     and Path(expected_arc).suffix.lower() not in EXCLUDED_SUFFIXES
                 ):
                     toctou_errors.append({
@@ -764,13 +775,18 @@ def build_delivery_pack(
                             f"Frozen sidecar artifact disappeared before ZIP packaging (TOCTOU): {expected_arc}"
                         ),
                     })
+                elif is_default_sidecar_entry(expected_arc):
+                    cand = (project_root / expected_arc).resolve()
+                    if not cand.is_relative_to(project_root) or not cand.is_file():
+                        toctou_errors.append({
+                            "code": "SIDECAR_TOCTOU_MISSING",
+                            "severity": "error",
+                            "message": (
+                                f"Frozen sidecar artifact disappeared before delivery packaging (TOCTOU): {expected_arc}"
+                            ),
+                        })
             if toctou_errors:
-                staged_zip.unlink(missing_ok=True)
-                if not out_dir_existed:
-                    try:
-                        out_dir.rmdir()
-                    except OSError:
-                        pass
+                _cleanup_staged()
                 findings.extend(toctou_errors)
                 return _build_payload(
                     status="FAIL", project_root=project_root, out_dir=out_dir, contest_norm=contest_norm,
@@ -780,53 +796,59 @@ def build_delivery_pack(
                     sidecar_verification=sidecar_verification,
                 )
 
-        os.replace(staged_zip, dest_zip)
+        dest_pdf = out_dir / names["paper_pdf"]
+        staged_pdf = _stage_copy(resolved_pdf, dest_pdf)
+
+        deliverables: list[dict[str, Any]] = [
+            _deliverable_entry("paper_pdf", staged_pdf, final_path=dest_pdf, pages=page_count),
+            _deliverable_entry("support_zip", staged_zip, final_path=dest_zip, entries=len(zip_contents)),
+        ]
+
+        if resolved_ai is not None:
+            dest_ai = out_dir / names["ai_pdf"]
+            staged_ai = _stage_copy(resolved_ai, dest_ai)
+            deliverables.append(
+                _deliverable_entry("ai_pdf", staged_ai, final_path=dest_ai, pages=_count_pdf_pages(staged_ai))
+            )
+
+        if resolved_ctrl is not None:
+            used_names = {item["filename"] for item in deliverables}
+            ctrl_name = resolved_ctrl.name if resolved_ctrl.name not in used_names else f"control_{resolved_ctrl.name}"
+            dest_ctrl = out_dir / ctrl_name
+            staged_ctrl = _stage_copy(resolved_ctrl, dest_ctrl)
+            ctrl_pages = _count_pdf_pages(staged_ctrl) if dest_ctrl.suffix.lower() == ".pdf" else None
+            deliverables.append(
+                _deliverable_entry("control_sheet", staged_ctrl, final_path=dest_ctrl, pages=ctrl_pages)
+            )
+
+        freeze_sha256 = {
+            arc: zipped_hashes[arc]
+            for _, arc in support_entries
+            if arc.startswith(("src/", "code/", "scripts/", "outputs/tables/"))
+        }
+        warning_count = sum(1 for item in findings if item["severity"] == "warning")
+        status = "WARN" if warning_count > 0 else "PASS"
+
+        manifest_json_path = out_dir / "delivery-manifest.json"
+        manifest_md_path = out_dir / "DELIVERY_MANIFEST.md"
+        payload = _build_payload(
+            status=status, project_root=project_root, out_dir=out_dir, contest_norm=contest_norm,
+            problem=problem, team=team, page_count=page_count, resolved_pdf=resolved_pdf,
+            resolved_tex=resolved_tex, deliverables=deliverables, freeze_sha256=freeze_sha256,
+            excluded_files=excluded_files, zip_contents=zip_contents, findings=findings,
+            manifest_json_path=manifest_json_path, manifest_md_path=manifest_md_path,
+            sidecar_verification=sidecar_verification,
+        )
+        manifest_md_text = _render_delivery_manifest_md(payload)
+
+        for staged_path, final_dest in pending_commits:
+            os.replace(staged_path, final_dest)
+        _atomic_write_json(manifest_json_path, payload)
+        _atomic_write_text(manifest_md_path, manifest_md_text)
+        return payload
     except Exception:
-        staged_zip.unlink(missing_ok=True)
+        _cleanup_staged()
         raise
-
-    dest_pdf = out_dir / names["paper_pdf"]
-    _copy_if_needed(resolved_pdf, dest_pdf)
-
-    deliverables: list[dict[str, Any]] = [
-        _deliverable_entry("paper_pdf", dest_pdf, pages=page_count),
-        _deliverable_entry("support_zip", dest_zip, entries=len(zip_contents)),
-    ]
-
-    if resolved_ai is not None:
-        dest_ai = out_dir / names["ai_pdf"]
-        _copy_if_needed(resolved_ai, dest_ai)
-        deliverables.append(_deliverable_entry("ai_pdf", dest_ai, pages=_count_pdf_pages(dest_ai)))
-
-    if resolved_ctrl is not None:
-        used_names = {item["filename"] for item in deliverables}
-        ctrl_name = resolved_ctrl.name if resolved_ctrl.name not in used_names else f"control_{resolved_ctrl.name}"
-        dest_ctrl = out_dir / ctrl_name
-        _copy_if_needed(resolved_ctrl, dest_ctrl)
-        ctrl_pages = _count_pdf_pages(dest_ctrl) if dest_ctrl.suffix.lower() == ".pdf" else None
-        deliverables.append(_deliverable_entry("control_sheet", dest_ctrl, pages=ctrl_pages))
-
-    freeze_sha256 = {
-        arc: zipped_hashes[arc]
-        for _, arc in support_entries
-        if arc.startswith(("src/", "code/", "scripts/", "outputs/tables/"))
-    }
-    warning_count = sum(1 for item in findings if item["severity"] == "warning")
-    status = "WARN" if warning_count > 0 else "PASS"
-
-    manifest_json_path = out_dir / "delivery-manifest.json"
-    manifest_md_path = out_dir / "DELIVERY_MANIFEST.md"
-    payload = _build_payload(
-        status=status, project_root=project_root, out_dir=out_dir, contest_norm=contest_norm,
-        problem=problem, team=team, page_count=page_count, resolved_pdf=resolved_pdf,
-        resolved_tex=resolved_tex, deliverables=deliverables, freeze_sha256=freeze_sha256,
-        excluded_files=excluded_files, zip_contents=zip_contents, findings=findings,
-        manifest_json_path=manifest_json_path, manifest_md_path=manifest_md_path,
-        sidecar_verification=sidecar_verification,
-    )
-    _atomic_write_json(manifest_json_path, payload)
-    _atomic_write_text(manifest_md_path, _render_delivery_manifest_md(payload))
-    return payload
 
 
 def _build_parser() -> argparse.ArgumentParser:

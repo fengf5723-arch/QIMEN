@@ -428,13 +428,29 @@ def _audit_vector_figure(
                 doc = pymupdf.open(path)
                 try:
                     record["page_count"] = int(doc.page_count)
+                    if record["page_count"] <= 0:
+                        _add_finding(
+                            findings,
+                            rel_path,
+                            "INVALID_PDF",
+                            "error",
+                            "PDF figure contains 0 pages.",
+                        )
+                        return record, findings
                     if english_only:
                         for page in doc:
                             extracted_texts.append(page.get_text("text") or "")
                 finally:
                     doc.close()
-            except Exception:
-                pass
+            except Exception as exc:
+                _add_finding(
+                    findings,
+                    rel_path,
+                    "INVALID_PDF",
+                    "error",
+                    f"PDF figure could not be parsed by PyMuPDF: {exc}",
+                )
+                return record, findings
         elif english_only:
             raw_text = path.read_bytes().decode("utf-8", errors="ignore")
             extracted_texts.append(raw_text)

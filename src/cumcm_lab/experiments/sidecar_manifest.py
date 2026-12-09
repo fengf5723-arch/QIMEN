@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
+import hashlib
+import io
 import json
 import math
 import os
@@ -162,103 +164,140 @@ def _scan_files(
     return found
 
 
-def _summarize_delimited_table(path: Path, delimiter: str) -> dict[str, Any]:
+def is_default_sidecar_entry(rel_posix: str) -> bool:
+    """Return True when a project-relative POSIX path matches default sidecar collection rules."""
+    if not rel_posix or rel_posix.startswith("/"):
+        return False
+    norm = rel_posix.replace("\\", "/")
+    parts = norm.split("/")
+    if not parts or any(not part or part in {".", ".."} for part in parts):
+        return False
+    low_parts = [part.lower() for part in parts]
+    if low_parts[0] == "data":
+        return False
+    for part in low_parts[:-1]:
+        if part in _SKIP_DIR_NAMES or part.startswith(".") or part.endswith("-visual-audit"):
+            return False
+    low_name = low_parts[-1]
+    if low_name.startswith("."):
+        return False
+    ext = Path(low_name).suffix
+    if norm.startswith(("src/", "code/", "scripts/")):
+        return ext in SCRIPT_EXTENSIONS
+    if norm.startswith(("outputs/", "results/")) and ext in TABLE_EXTENSIONS and low_name not in _AUDIT_JSON_NAMES:
+        return True
+    if norm.startswith(("figures/", "outputs/figures/", "paper/figures/")) and ext in FIGURE_EXTENSIONS:
+        return True
+    return False
+
+
+def _read_bytes_snapshot(path: Path) -> bytes:
+    with path.open("rb") as fh:
+        raw = fh.read()
+    if isinstance(raw, str):
+        return raw.encode("utf-8")
+    return bytes(raw)
+
+
+def _summarize_delimited_bytes(raw: bytes, delimiter: str) -> dict[str, Any]:
     last_error: Exception | None = None
     for encoding in _CSV_ENCODINGS:
         try:
-            with path.open("r", encoding=encoding, newline="") as handle:
-                reader = csv.reader(handle, delimiter=delimiter)
-                header = next(reader, None)
-                if header is None:
-                    return {
-                        "row_count": 0,
-                        "columns": [],
-                        "numeric_summary": {},
-                    }
-                columns = [cell.strip() for cell in header]
-                col_keys: list[str] = []
-                seen_cols: dict[str, int] = {}
-                for idx, col in enumerate(columns):
-                    base = col or f"col_{idx}"
-                    count = seen_cols.get(base, 0)
-                    seen_cols[base] = count + 1
-                    col_keys.append(base if count == 0 else f"{base}_{count}")
-
-                stats: dict[str, list[Any]] = {}
-                row_count = 0
-                non_finite_count = 0
-                non_finite_cols: set[str] = set()
-                ragged_row_count = 0
-                expected_cols = len(col_keys)
-                for row in reader:
-                    if not row or not any(cell.strip() for cell in row):
-                        continue
-                    row_count += 1
-                    if len(row) != expected_cols:
-                        ragged_row_count += 1
-                    for idx, raw_cell in enumerate(row):
-                        if idx >= expected_cols:
-                            break
-                        text = raw_cell.strip()
-                        if not text:
-                            continue
-                        try:
-                            val = float(text)
-                        except ValueError:
-                            continue
-                        if not math.isfinite(val):
-                            non_finite_count += 1
-                            non_finite_cols.add(col_keys[idx])
-                            continue
-                        key = col_keys[idx]
-                        entry = stats.get(key)
-                        if entry is None:
-                            stats[key] = [1, val, val]
-                        else:
-                            entry[0] += 1
-                            if val < entry[1]:
-                                entry[1] = val
-                            if val > entry[2]:
-                                entry[2] = val
-
-                numeric_summary = {
-                    key: {"count": int(vals[0]), "min": vals[1], "max": vals[2]}
-                    for key, vals in stats.items()
-                }
-                encoding_fallback = encoding == "latin-1"
-                quality_warnings: list[str] = []
-                if non_finite_count > 0:
-                    sorted_nf_cols = sorted(non_finite_cols)
-                    quality_warnings.append(
-                        f"Table contains {non_finite_count} non-finite numeric cell(s) (NaN/Inf) "
-                        f"in column(s): {', '.join(sorted_nf_cols)}."
-                    )
-                if ragged_row_count > 0:
-                    quality_warnings.append(
-                        f"Table contains {ragged_row_count} ragged row(s) whose column count "
-                        f"differs from header ({expected_cols})."
-                    )
-                if encoding_fallback:
-                    quality_warnings.append(
-                        "Table decoded via lossy latin-1 fallback; non-ASCII text may be garbled."
-                    )
-                summary: dict[str, Any] = {
-                    "row_count": row_count,
-                    "columns": columns,
-                    "numeric_summary": numeric_summary,
-                    "encoding": encoding,
-                    "encoding_fallback": encoding_fallback,
-                    "non_finite_count": non_finite_count,
-                    "ragged_row_count": ragged_row_count,
-                }
-                if non_finite_count > 0:
-                    summary["non_finite_columns"] = sorted(non_finite_cols)
-                if quality_warnings:
-                    summary["data_quality_warnings"] = quality_warnings
-                return summary
+            text = raw.decode(encoding)
         except UnicodeDecodeError as exc:
             last_error = exc
             continue
+        try:
+            handle = io.StringIO(text, newline="")
+            reader = csv.reader(handle, delimiter=delimiter)
+            header = next(reader, None)
+            if header is None:
+                return {
+                    "row_count": 0,
+                    "columns": [],
+                    "numeric_summary": {},
+                }
+            columns = [cell.strip() for cell in header]
+            col_keys: list[str] = []
+            seen_cols: dict[str, int] = {}
+            for idx, col in enumerate(columns):
+                base = col or f"col_{idx}"
+                count = seen_cols.get(base, 0)
+                seen_cols[base] = count + 1
+                col_keys.append(base if count == 0 else f"{base}_{count}")
+
+            stats: dict[str, list[Any]] = {}
+            row_count = 0
+            non_finite_count = 0
+            non_finite_cols: set[str] = set()
+            ragged_row_count = 0
+            expected_cols = len(col_keys)
+            for row in reader:
+                if not row or not any(cell.strip() for cell in row):
+                    continue
+                row_count += 1
+                if len(row) != expected_cols:
+                    ragged_row_count += 1
+                for idx, raw_cell in enumerate(row):
+                    if idx >= expected_cols:
+                        break
+                    cell_text = raw_cell.strip()
+                    if not cell_text:
+                        continue
+                    try:
+                        val = float(cell_text)
+                    except ValueError:
+                        continue
+                    if not math.isfinite(val):
+                        non_finite_count += 1
+                        non_finite_cols.add(col_keys[idx])
+                        continue
+                    key = col_keys[idx]
+                    entry = stats.get(key)
+                    if entry is None:
+                        stats[key] = [1, val, val]
+                    else:
+                        entry[0] += 1
+                        if val < entry[1]:
+                            entry[1] = val
+                        if val > entry[2]:
+                            entry[2] = val
+
+            numeric_summary = {
+                key: {"count": int(vals[0]), "min": vals[1], "max": vals[2]}
+                for key, vals in stats.items()
+            }
+            encoding_fallback = encoding == "latin-1"
+            quality_warnings: list[str] = []
+            if non_finite_count > 0:
+                sorted_nf_cols = sorted(non_finite_cols)
+                quality_warnings.append(
+                    f"Table contains {non_finite_count} non-finite numeric cell(s) (NaN/Inf) "
+                    f"in column(s): {', '.join(sorted_nf_cols)}."
+                )
+            if ragged_row_count > 0:
+                quality_warnings.append(
+                    f"Table contains {ragged_row_count} ragged row(s) whose column count "
+                    f"differs from header ({expected_cols})."
+                )
+            if encoding_fallback:
+                quality_warnings.append(
+                    "Table decoded via lossy latin-1 fallback; non-ASCII text may be garbled."
+                )
+            summary: dict[str, Any] = {
+                "row_count": row_count,
+                "columns": columns,
+                "numeric_summary": numeric_summary,
+                "encoding": encoding,
+                "encoding_fallback": encoding_fallback,
+                "non_finite_count": non_finite_count,
+                "ragged_row_count": ragged_row_count,
+            }
+            if non_finite_count > 0:
+                summary["non_finite_columns"] = sorted(non_finite_cols)
+            if quality_warnings:
+                summary["data_quality_warnings"] = quality_warnings
+            return summary
         except csv.Error as exc:
             return {
                 "row_count": 0,
@@ -274,49 +313,92 @@ def _summarize_delimited_table(path: Path, delimiter: str) -> dict[str, Any]:
     }
 
 
-def _summarize_json_table(path: Path) -> dict[str, Any]:
+def _summarize_delimited_table(path: Path, delimiter: str) -> dict[str, Any]:
+    return _summarize_delimited_bytes(_read_bytes_snapshot(path), delimiter)
+
+
+def _summarize_json_table_text(text: str) -> dict[str, Any]:
+    non_finite_count = 0
+
+    def _on_non_finite(token: str) -> float:
+        nonlocal non_finite_count
+        non_finite_count += 1
+        return float(token)
+
     try:
-        obj = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        obj = json.loads(text, parse_constant=_on_non_finite)
+    except json.JSONDecodeError as exc:
         return {
             "json_type": "invalid",
             "top_level_keys": [],
             "parse_error": str(exc),
         }
     if isinstance(obj, dict):
-        return {
+        summary: dict[str, Any] = {
             "json_type": "dict",
             "top_level_keys": sorted(str(key) for key in obj.keys()),
             "key_count": len(obj),
         }
-    if isinstance(obj, list):
-        return {
+    elif isinstance(obj, list):
+        summary = {
             "json_type": "list",
             "top_level_keys": [],
             "item_count": len(obj),
         }
-    return {
-        "json_type": type(obj).__name__,
-        "top_level_keys": [],
-    }
+    else:
+        summary = {
+            "json_type": type(obj).__name__,
+            "top_level_keys": [],
+        }
+    if non_finite_count > 0:
+        summary["non_finite_count"] = non_finite_count
+        summary["data_quality_warnings"] = [
+            f"JSON table contains {non_finite_count} non-finite numeric literal(s) (NaN/Infinity)."
+        ]
+    return summary
+
+
+def _summarize_json_bytes(raw: bytes) -> dict[str, Any]:
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        return {
+            "json_type": "invalid",
+            "top_level_keys": [],
+            "parse_error": str(exc),
+        }
+    return _summarize_json_table_text(text)
+
+
+def _summarize_json_table(path: Path) -> dict[str, Any]:
+    try:
+        raw = _read_bytes_snapshot(path)
+    except OSError as exc:
+        return {
+            "json_type": "invalid",
+            "top_level_keys": [],
+            "parse_error": str(exc),
+        }
+    return _summarize_json_bytes(raw)
 
 
 def _describe_table(
     project: Path, path: Path, *, precomputed_sha256: str | None = None
 ) -> dict[str, Any]:
     ext = path.suffix.lower()
+    raw = _read_bytes_snapshot(path)
     record: dict[str, Any] = {
         "path": _rel_posix(project, path),
         "format": ext.lstrip("."),
-        "size_bytes": int(path.stat().st_size),
-        "sha256": precomputed_sha256 if precomputed_sha256 is not None else _sha256_file(path),
+        "size_bytes": len(raw),
+        "sha256": precomputed_sha256 if precomputed_sha256 is not None else hashlib.sha256(raw).hexdigest(),
     }
     if ext == ".csv":
-        record.update(_summarize_delimited_table(path, ","))
+        record.update(_summarize_delimited_bytes(raw, ","))
     elif ext == ".tsv":
-        record.update(_summarize_delimited_table(path, "\t"))
+        record.update(_summarize_delimited_bytes(raw, "\t"))
     elif ext == ".json":
-        record.update(_summarize_json_table(path))
+        record.update(_summarize_json_bytes(raw))
     return record
 
 
@@ -495,20 +577,17 @@ def collect_sidecar_manifest(
         allow_outside_project=scripts_dir is not None,
     )
 
-    all_paths = [*table_paths, *figure_paths, *script_paths]
-    precomputed_hashes = _hash_files_parallel(all_paths)
-
     if verify:
+        all_paths = [*table_paths, *figure_paths, *script_paths]
+        precomputed_hashes = _hash_files_parallel(all_paths)
         freeze_map = {
             _rel_posix(project_root, path): precomputed_hashes[path]
             for path in all_paths
         }
         return _verify_against_manifest(project_root, manifest_path, dict(sorted(freeze_map.items())))
 
-    tables = [
-        _describe_table(project_root, path, precomputed_sha256=precomputed_hashes[path])
-        for path in table_paths
-    ]
+    precomputed_hashes = _hash_files_parallel([*figure_paths, *script_paths])
+    tables = [_describe_table(project_root, path) for path in table_paths]
     figures = [
         _describe_artifact(project_root, path, precomputed_sha256=precomputed_hashes[path])
         for path in figure_paths

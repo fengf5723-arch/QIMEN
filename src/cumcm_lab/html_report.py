@@ -108,6 +108,7 @@ def build_audit_dashboard_data(
     visual_data_override: dict[str, Any] | None = None,
     paper_check_override: dict[str, Any] | None = None,
     language_lint_override: dict[str, Any] | None = None,
+    allow_disk_fallback: bool = True,
 ) -> dict[str, Any]:
     """Collect (or run) QIMEN audit evidence and assemble a unified dashboard payload."""
     project_root = Path(project).resolve()
@@ -126,7 +127,7 @@ def build_audit_dashboard_data(
         visual_data = dict(visual_data_override)
     elif visual_report_path is not None:
         visual_data = _load_explicit_json(visual_report_path, "visual_report")
-    elif run_checks or resolved_pdf is not None:
+    elif run_checks or (resolved_pdf is not None and allow_disk_fallback):
         target_pdf = resolved_pdf or _discover_pdf(project_root)
         if target_pdf is not None:
             resolved_pdf = target_pdf
@@ -137,7 +138,7 @@ def build_audit_dashboard_data(
                 min_margin_mm=min_margin_mm,
                 strict=strict,
             )
-    else:
+    elif allow_disk_fallback:
         found_visual = _discover_latest_visual_report(project_root)
         visual_data = _load_json_if_file(found_visual)
 
@@ -145,12 +146,15 @@ def build_audit_dashboard_data(
         resolved_pdf = Path(str(visual_data["pdf_path"]))
 
     # Sidecar results manifest + live SHA-256 verification when present
+    m_path: Path | None = None
     if manifest_path is not None:
         m_path = Path(manifest_path).resolve()
         manifest_obj = _load_explicit_json(m_path, "manifest")
-    else:
+    elif allow_disk_fallback:
         m_path = project_root / "outputs" / "results-manifest.json"
         manifest_obj = _load_json_if_file(m_path)
+    else:
+        manifest_obj = None
     sidecar_summary: dict[str, Any] = {
         "present": False,
         "verified": None,
@@ -211,6 +215,14 @@ def build_audit_dashboard_data(
             if not isinstance(table, dict):
                 continue
             t_path = str(table.get("path") or "<table?>")
+            if table.get("parse_error"):
+                sidecar_findings.append({
+                    "source": "sidecar",
+                    "code": "SIDECAR_TABLE_QUALITY_WARNING",
+                    "severity": "warning",
+                    "page": None,
+                    "message": f"{t_path}: 解析失败: {table['parse_error']}",
+                })
             for msg in table.get("data_quality_warnings") or ():
                 sidecar_findings.append({
                     "source": "sidecar",
@@ -228,14 +240,18 @@ def build_audit_dashboard_data(
         fig_dir = _discover_figures_dir(project_root)
         if fig_dir is not None:
             fig_audit_data = audit_figures_dir(fig_dir)
-    else:
+    elif allow_disk_fallback:
         fig_audit_data = _load_json_if_file(project_root / "outputs" / "figure-audit.json")
 
     # Delivery manifest & optional paper_check report
     delivery_data = (
         _load_explicit_json(delivery_manifest_path, "delivery_manifest")
         if delivery_manifest_path is not None
-        else _load_json_if_file(project_root / "outputs" / "delivery" / "delivery-manifest.json")
+        else (
+            _load_json_if_file(project_root / "outputs" / "delivery" / "delivery-manifest.json")
+            if allow_disk_fallback
+            else None
+        )
     )
     paper_check_data = (
         dict(paper_check_override)
@@ -243,7 +259,11 @@ def build_audit_dashboard_data(
         else (
             _load_explicit_json(paper_check_path, "paper_check")
             if paper_check_path is not None
-            else _load_json_if_file(project_root / "outputs" / "paper-check.json")
+            else (
+                _load_json_if_file(project_root / "outputs" / "paper-check.json")
+                if allow_disk_fallback
+                else None
+            )
         )
     )
     language_lint_data = dict(language_lint_override) if language_lint_override is not None else None
@@ -495,6 +515,7 @@ def generate_html_report(
         target,
         embed_images=embed_images,
         max_page_width=max_page_width,
+        allowed_preview_roots=(project_root,),
     )
     return {
         "status": data["status"],

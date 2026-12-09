@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 import inspect
 import json
 import re
@@ -14,12 +15,17 @@ from typing import Any
 _CLEAN_TEX_TOKEN_RE = re.compile(
     r"\\begin\{(?:verbatim|lstlisting|minted)\*?\}|\\verb\*?(?![A-Za-z])|\\(?:url|href)(?=\s*\{)|\\+%|%"
 )
-_TEX_INCLUDE_RE = re.compile(r"\\(?:input|include)\s*\{([^}]+)\}")
+_VERBATIM_SPAN_RE = re.compile(
+    r"\\begin\{(?:verbatim|lstlisting|minted)\*?\}|\\verb\*?(?![A-Za-z])"
+)
+_TEX_INCLUDE_RE = re.compile(r"\\(?:(?:input|include)\s*\{([^}]+)\}|input[ \t]+([^\s\\%{}]+))")
 _GRAPHICS_PATH_RE = re.compile(r"\\graphicspath\s*\{((?:\s*\{[^{}]+\}\s*)+)\}")
 _GRAPHICS_INCLUDE_RE = re.compile(r"\\includegraphics\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
 _BIB_RESOURCE_RE = re.compile(r"\\(?:bibliography|addbibresource)\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
 _DOC_CLASS_RE = re.compile(r"\\documentclass\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
 _USE_PACKAGE_RE = re.compile(r"\\usepackage\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
+_REQUIRE_PACKAGE_RE = re.compile(r"\\RequirePackage(?:WithOptions)?\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
+_LOAD_CLASS_RE = re.compile(r"\\LoadClass(?:WithOptions)?\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
 _FLS_IGNORE_SUFFIXES = frozenset({
     ".aux", ".toc", ".out", ".bbl", ".blg", ".log", ".fls", ".fdb_latexmk",
     ".lof", ".lot", ".nav", ".snm", ".vrb", ".idx", ".ilg", ".ind", ".bcf", ".run.xml",
@@ -147,6 +153,82 @@ def _resolve_tex_child(current_file: Path, raw_target: str, root_dir: Path) -> P
     return root_candidate
 
 
+def _iter_verbatim_spans(text: str):
+    """Yield (start, end) spans of \\verb and verbatim-like environments."""
+    pos = 0
+    length = len(text)
+    while pos < length:
+        match = _VERBATIM_SPAN_RE.search(text, pos)
+        if match is None:
+            break
+        start, end = match.span()
+        token = match.group(0)
+        if token.startswith(r"\begin{"):
+            if _preceding_backslashes(text, start) % 2 == 1:
+                pos = end
+                continue
+            env_name = token[len(r"\begin{"):-1]
+            close_marker = f"\\end{{{env_name}}}"
+            close_idx = text.find(close_marker, end)
+            if close_idx == -1:
+                yield start, length
+                break
+            next_pos = close_idx + len(close_marker)
+            yield start, next_pos
+            pos = next_pos
+            continue
+        if _preceding_backslashes(text, start) % 2 == 1 or end >= length or text[end] == "\n":
+            pos = end
+            continue
+        delim = text[end]
+        line_end = text.find("\n", end + 1)
+        close_idx = text.find(delim, end + 1, length if line_end == -1 else line_end)
+        if close_idx == -1:
+            pos = end + 1
+            continue
+        next_pos = close_idx + 1
+        yield start, next_pos
+        pos = next_pos
+
+
+def _sub_outside_verbatim(
+    pattern: re.Pattern[str],
+    repl: Callable[[re.Match[str]], str] | str,
+    text: str,
+) -> str:
+    """Apply regex substitution only outside verbatim and \\verb spans."""
+    spans = list(_iter_verbatim_spans(text))
+    if not spans:
+        return pattern.sub(repl, text)
+    out: list[str] = []
+    pos = 0
+    for start, end in spans:
+        if pos < start:
+            out.append(pattern.sub(repl, text[pos:start]))
+        out.append(text[start:end])
+        pos = end
+    if pos < len(text):
+        out.append(pattern.sub(repl, text[pos:]))
+    return "".join(out)
+
+
+def _mask_verbatim_regions(text: str) -> str:
+    """Replace verbatim and \\verb spans with spaces to avoid false regex matches."""
+    spans = list(_iter_verbatim_spans(text))
+    if not spans:
+        return text
+    out: list[str] = []
+    pos = 0
+    for start, end in spans:
+        if pos < start:
+            out.append(text[pos:start])
+        out.append(" " * (end - start))
+        pos = end
+    if pos < len(text):
+        out.append(text[pos:])
+    return "".join(out)
+
+
 def read_tex(path: Path, seen: set[Path] | None = None, *, _root_dir: Path | None = None) -> str:
     seen = set() if seen is None else seen
     path = path.resolve()
@@ -156,11 +238,23 @@ def read_tex(path: Path, seen: set[Path] | None = None, *, _root_dir: Path | Non
     seen.add(path)
     text = clean_tex(path.read_text(encoding="utf-8-sig"))
     def include(match):
-        child = _resolve_tex_child(path, match[1], root_dir)
+        target = match.group(1) or match.group(2)
+        child = _resolve_tex_child(path, target, root_dir)
         return read_tex(child, seen, _root_dir=root_dir)
-    text = _TEX_INCLUDE_RE.sub(include, text)
+    text = _sub_outside_verbatim(_TEX_INCLUDE_RE, include, text)
     seen.remove(path)
     return text
+
+
+def _resolve_local_style(source_file: Path, raw_style: str, ext: str, root_dir: Path) -> Path | None:
+    style_cand = Path(raw_style)
+    if not style_cand.suffix:
+        style_cand = style_cand.with_suffix(ext)
+    bases = [style_cand] if style_cand.is_absolute() else [root_dir / style_cand, source_file.parent / style_cand]
+    for cand in bases:
+        if cand.is_file():
+            return cand.resolve()
+    return None
 
 
 def collect_tex_dependencies(
@@ -187,18 +281,31 @@ def collect_tex_dependencies(
     fls_path = root_tex.with_suffix(".fls")
     if fls_path.is_file():
         project_scope = root_dir.parent if root_dir.name.lower() == "paper" else root_dir
+        fls_pwd = root_dir
         try:
             for raw_line in fls_path.read_text(encoding="utf-8", errors="replace").splitlines():
+                if raw_line.startswith("PWD "):
+                    pwd_token = raw_line[4:].strip()
+                    if pwd_token:
+                        fls_pwd = Path(pwd_token).resolve()
+                    continue
                 if not raw_line.startswith("INPUT "):
                     continue
                 token = raw_line[6:].strip()
                 if not token:
                     continue
                 cand = Path(token)
-                resolved_fls = cand.resolve() if cand.is_absolute() else (root_dir / cand).resolve()
+                if cand.is_absolute():
+                    resolved_fls = cand.resolve()
+                else:
+                    pwd_cand = (fls_pwd / cand).resolve()
+                    resolved_fls = pwd_cand if pwd_cand.is_file() else (root_dir / cand).resolve()
+                in_scope = resolved_fls.is_relative_to(project_scope) or (
+                    root_tex.is_relative_to(fls_pwd) and resolved_fls.is_relative_to(fls_pwd)
+                )
                 if (
                     resolved_fls.is_file()
-                    and resolved_fls.is_relative_to(project_scope)
+                    and in_scope
                     and resolved_fls.suffix.lower() not in _FLS_IGNORE_SUFFIXES
                     and resolved_fls not in excluded
                 ):
@@ -210,7 +317,6 @@ def collect_tex_dependencies(
     graphics_dirs: list[Path] = []
     graphic_refs: list[tuple[Path, str]] = []
     bib_refs: list[tuple[Path, str]] = []
-    local_style_refs: list[tuple[Path, str, str]] = []
 
     def _walk(current: Path) -> None:
         resolved = current.resolve()
@@ -220,7 +326,9 @@ def collect_tex_dependencies(
         if resolved not in excluded:
             deps.add(resolved)
         try:
-            cleaned = clean_tex(resolved.read_text(encoding="utf-8-sig", errors="replace"))
+            cleaned = _mask_verbatim_regions(
+                clean_tex(resolved.read_text(encoding="utf-8-sig", errors="replace"))
+            )
         except OSError:
             return
         for gp_match in _GRAPHICS_PATH_RE.finditer(cleaned):
@@ -236,33 +344,36 @@ def collect_tex_dependencies(
                 token = item.strip()
                 if token:
                     bib_refs.append((resolved, token))
+        style_candidates: list[tuple[str, str]] = []
         for cls_match in _DOC_CLASS_RE.finditer(cleaned):
             token = cls_match.group(1).strip()
             if token:
-                local_style_refs.append((resolved, token, ".cls"))
+                style_candidates.append((token, ".cls"))
+        for cls_match in _LOAD_CLASS_RE.finditer(cleaned):
+            token = cls_match.group(1).strip()
+            if token:
+                style_candidates.append((token, ".cls"))
         for pkg_match in _USE_PACKAGE_RE.finditer(cleaned):
             for item in pkg_match.group(1).split(","):
                 token = item.strip()
                 if token:
-                    local_style_refs.append((resolved, token, ".sty"))
+                    style_candidates.append((token, ".sty"))
+        for pkg_match in _REQUIRE_PACKAGE_RE.finditer(cleaned):
+            for item in pkg_match.group(1).split(","):
+                token = item.strip()
+                if token:
+                    style_candidates.append((token, ".sty"))
+        for raw_style, ext in style_candidates:
+            resolved_style = _resolve_local_style(resolved, raw_style, ext, root_dir)
+            if resolved_style is not None:
+                _walk(resolved_style)
         for inc_match in _TEX_INCLUDE_RE.finditer(cleaned):
-            child = _resolve_tex_child(resolved, inc_match.group(1), root_dir)
+            target = inc_match.group(1) or inc_match.group(2)
+            child = _resolve_tex_child(resolved, target, root_dir)
             if child.is_file():
                 _walk(child)
 
     _walk(root_tex)
-
-    for source_file, raw_style, ext in local_style_refs:
-        style_cand = Path(raw_style)
-        if not style_cand.suffix:
-            style_cand = style_cand.with_suffix(ext)
-        bases = [style_cand] if style_cand.is_absolute() else [root_dir / style_cand, source_file.parent / style_cand]
-        for cand in bases:
-            if cand.is_file():
-                resolved_style = cand.resolve()
-                if resolved_style not in excluded:
-                    deps.add(resolved_style)
-                break
 
     for source_file, raw_bib in bib_refs:
         bib_cand = Path(raw_bib)
@@ -2090,19 +2201,28 @@ def run_paper_check(
         if resolved_pdf is not None and resolved_pdf.with_suffix(".log").is_file()
         else tex_path.with_suffix(".log")
     )
-    if target_log.is_file():
+    has_log = target_log.is_file()
+    if has_log:
         errors.extend(check_log(target_log.read_text(encoding="utf-8", errors="replace")))
-        if resolved_pdf is not None:
-            try:
-                source_deps = collect_tex_dependencies(
-                    tex_path,
-                    exclude={resolved_pdf.resolve(), target_log.resolve()},
-                )
-                newest_source = max(p.stat().st_mtime for p in source_deps) if source_deps else tex_path.stat().st_mtime
-                if min(resolved_pdf.stat().st_mtime, target_log.stat().st_mtime) < newest_source:
-                    errors.append("源文件比 PDF/日志新，须重新编译")
-            except OSError:
-                pass
+    if resolved_pdf is not None:
+        try:
+            excluded_deps = {resolved_pdf.resolve()}
+            if has_log:
+                excluded_deps.add(target_log.resolve())
+            source_deps = collect_tex_dependencies(
+                tex_path,
+                exclude=excluded_deps,
+            )
+            newest_source = max(p.stat().st_mtime for p in source_deps) if source_deps else tex_path.stat().st_mtime
+            artifact_mtime = (
+                min(resolved_pdf.stat().st_mtime, target_log.stat().st_mtime)
+                if has_log
+                else resolved_pdf.stat().st_mtime
+            )
+            if artifact_mtime < newest_source:
+                errors.append("源文件比 PDF/日志新，须重新编译")
+        except OSError:
+            pass
 
     if resolved_pdf is not None:
         try:
