@@ -8293,8 +8293,8 @@
     },
     {
       "path": "src/cumcm_lab/paper_visual_audit.py",
-      "size": 69459,
-      "sha256": "802e6cca3b97a66cc7ace6a880934d56bdb3cb8da2e3dc11b2239d7cf5265a30"
+      "size": 69538,
+      "sha256": "7e2b5a67818b7140fe25e135158adb5d3626ffe4685cc4b30410a37989d37943"
     },
     {
       "path": "src/cumcm_lab/prediction/__init__.py",
@@ -9833,8 +9833,8 @@
     },
     {
       "path": "tests/test_hardening_fixes.py",
-      "size": 71744,
-      "sha256": "92f3df68b210fea4e4f2d646bc31e9df5e96120e0d8430d0fa5876b84eb3b2a9"
+      "size": 71770,
+      "sha256": "cba610888a0dbd5d2421dc2f239c14c1c5e964da947868e18c16231ce3234999"
     },
     {
       "path": "tests/test_history_attachment_profiles.py",

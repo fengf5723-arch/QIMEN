@@ -1339,7 +1339,7 @@ class TestVisualAuditAndWheelHardening(unittest.TestCase):
                     return SimpleNamespace(result=lambda r=res: r)
 
             with (
-                mock.patch.object(pva.os, "name", "nt"),
+                mock.patch.object(pva, "_is_windows_platform", return_value=True),
                 mock.patch.object(pva, "ProcessPoolExecutor", _RecordingPool),
             ):
                 recs62 = pva.render_pdf_pages(pdf62, root / "out62", dpi=36, workers=62)

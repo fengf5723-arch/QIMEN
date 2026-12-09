@@ -918,6 +918,10 @@ def _render_page_chunk(
     return records
 
 
+def _is_windows_platform() -> bool:
+    return os.name == "nt"
+
+
 def render_pdf_pages(
     pdf_path: Path,
     output_dir: Path,
@@ -955,14 +959,14 @@ def render_pdf_pages(
         selected_pages = _resolve_selected_pages(total_pages, pages)
 
     cpu_count = os.cpu_count() or 1
-    auto_mp_threshold = 60 if os.name == "nt" else 20
+    auto_mp_threshold = 60 if _is_windows_platform() else 20
     if workers is not None:
         pool_size = min(workers, len(selected_pages))
     elif len(selected_pages) >= auto_mp_threshold and cpu_count > 1:
         pool_size = min(cpu_count, max(2, len(selected_pages) // 8))
     else:
         pool_size = 1
-    if os.name == "nt":
+    if _is_windows_platform():
         pool_size = min(pool_size, _MAX_WINDOWS_PROCESS_WORKERS)
 
     if pool_size > 1:
