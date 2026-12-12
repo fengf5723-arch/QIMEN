@@ -6,6 +6,8 @@ equations, literature, robustness.  No contest-specific constants live here.
 
 from __future__ import annotations
 
+from ..paper_strategy.result_status import INVALID_RESULTS
+
 import re
 from typing import Any
 
@@ -459,7 +461,7 @@ def build_generic_longform(
                 if r.get("experiment_id") == trace.get("experiment_id")
                 and r.get("result") is not None
                 and str(r.get("status") or r.get("verification_status") or "").strip().upper()
-                not in {"NOT_RUN", "PLANNED", "DESIGNED_NOT_RUN"}
+                not in INVALID_RESULTS
                 and r.get("result") == trace.get("result")
             ),
             None,
@@ -556,7 +558,7 @@ def build_generic_longform(
             label = {"symbols": "符号", "equations": "公式", "symbol": "符号"}.get(gap["item"], gap["item"])
             sections["model"] = sections.get("model", "") + "草稿缺项：" + label + "，" + gap["detail"] + "。\n\n"
     # Raw result payloads are data, not Claim-authorized scientific assertions.
-    not_run_statuses = {"NOT_RUN", "PLANNED", "DESIGNED_NOT_RUN"}
+    not_run_statuses = INVALID_RESULTS
     if str(numbers.get("status") or numbers.get("verification_status") or "").strip().upper() not in not_run_statuses:
         for key, value in numbers.items():
             if key in {"title", "contest", "domain", "headline", "missing", "q2_scenarios", "status", "verification_status"}:

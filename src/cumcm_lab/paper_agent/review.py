@@ -140,8 +140,8 @@ def review_paper(
     abstract_lint = lint_abstract_numbers(abstract, ledger)
     for scope, report in (("body", number_lint), ("abstract", abstract_lint)):
         for item in report["findings"]:
-            if item["status"] == "UNTRACED_NUMBER":
-                add("R2", "UNTRACED_NUMBER", "high", scope + ":" + item["token"])
+            if item["status"] in {"UNTRACED_NUMBER", "ENTITY_VALUE_MISMATCH"}:
+                add("R2", item["status"], "high", scope + ":" + item["token"])
     abs_check = {"findings": []} if generic else abstract_consistency_check(sections, numbers, ledger)
     for item in abs_check["findings"]:
         if item.startswith("UNTRACED_NUMBER:"):

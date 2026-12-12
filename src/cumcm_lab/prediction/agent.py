@@ -18,6 +18,7 @@ from ..agent.domain import (
     DomainPlanner, DomainRuntime, DomainSpec, _digest, _read, _snapshot,
     run_domain_agent,
 )
+from ..audit.time_series import parse_timestamps
 from ..io.tabular import atomic_write_json, read_csv_robust
 from ..workflows.artifacts import verify_artifact_index
 from .config import config_sha256, load_prediction_config, resolve_project_file
@@ -70,7 +71,7 @@ def verify_prediction_computation(project: Path, experiment_id: str) -> dict:
         raise ValueError("INDEPENDENT_VALIDATION_DATA_CHANGED")
     frame = read_csv_robust(raw).frame
     time_column, target = config["data"]["time_column"], config["data"]["target_column"]
-    frame[time_column] = pd.to_datetime(frame[time_column], errors="raise")
+    frame[time_column] = parse_timestamps(frame[time_column])
     frame = frame.sort_values(time_column, kind="stable").reset_index(drop=True)
     times = frame[time_column]
     values = pd.to_numeric(frame[target], errors="raise").to_numpy(dtype=float)
@@ -143,6 +144,10 @@ def verify_prediction_computation(project: Path, experiment_id: str) -> dict:
         raise ValueError("INDEPENDENT_VALIDATION_FORECAST_TIMES_MISMATCH")
     if selected == "last_value" and not np.allclose(future["prediction"], values[-1], rtol=1e-10, atol=1e-10):
         raise ValueError("INDEPENDENT_VALIDATION_BASELINE_FUTURE_MISMATCH")
+    if selected == "historical_mean":
+        start = -config["split"]["window_size"] if config["split"]["method"] == "sliding_window" else 0
+        if not np.allclose(future["prediction"], np.mean(values[start:]), rtol=1e-10, atol=1e-10):
+            raise ValueError("INDEPENDENT_VALIDATION_MEAN_FUTURE_MISMATCH")
     for output in (table, future):
         if not (output["experiment_id"] == experiment_id).all() or not (output["question_id"] == config["task"]["question_id"]).all():
             raise ValueError("INDEPENDENT_VALIDATION_TABLE_IDENTITY")

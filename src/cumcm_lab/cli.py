@@ -917,6 +917,19 @@ def main() -> int:
                     if sibling_pdf.is_file():
                         resolved_pdf = sibling_pdf
 
+                from .core.io import atomic_write_json as write_qa, file_hash as qa_hash
+                from .delivery_check import source_hashes
+
+                qa_root = project
+                if args.project == Path(".") and (resolved_pdf or tex_path):
+                    parent = (resolved_pdf or tex_path).parent
+                    if not parent.is_relative_to(project) or parent.name == "paper":
+                        qa_root = parent.parent if parent.name == "paper" else parent
+                qa_path = qa_root / "outputs" / "paper-qa.json"
+                write_qa(qa_path, {"workflow": "paper_qa", "status": "INCOMPLETE"})
+                qa_sources = source_hashes(tex_path, resolved_pdf)
+                qa_pdf_hash = qa_hash(resolved_pdf) if resolved_pdf else None
+
                 if tex_path is not None:
                     check_kwargs: dict[str, Any] = {
                         "pdf": resolved_pdf,
@@ -1009,6 +1022,14 @@ def main() -> int:
                 }
                 if not stage_statuses:
                     payload["warning"] = "No QA stages executed; all stages were skipped."
+                payload["pdf_sha256"] = qa_pdf_hash
+                payload["tex_sha256"] = qa_sources
+                payload["settings"] = {
+                    "max_pages": args.max_pages, "max_body_pages": args.max_body_pages,
+                    "min_margin_mm": args.min_margin_mm, "dpi": args.dpi,
+                    "require_embedded_fonts": args.require_embedded_fonts,
+                }
+                write_qa(qa_path, payload)
                 if args.html is not None:
                     from .html_report import build_audit_dashboard_data
                     from .report_renderer import write_html_report

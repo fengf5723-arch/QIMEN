@@ -261,6 +261,7 @@
           "uniqueItems": true
         },
         "forecast_horizon": {"type": "integer", "minimum": 1},
+        "feature_columns": {"type": "array", "items": {"type": "string"}},
         "metrics": {"type": "object"},
         "key_results": {"type": "object"},
         "baseline_comparison": {"type": "object"},

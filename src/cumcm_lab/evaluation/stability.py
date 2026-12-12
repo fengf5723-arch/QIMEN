@@ -12,7 +12,7 @@ from .comparison import (
     kendall_rank_correlation,
     spearman_rank_correlation,
     top_k_consistency,
-    top_k_indices,
+    _first_place_set,
 )
 from .types import as_float_matrix
 from .weighted_score import rank_descending, weighted_score
@@ -158,14 +158,12 @@ def bootstrap_rank_stability(
             _call_evaluator(evaluation, array, checked, object_indices=np.arange(rows, dtype=int))
         )
         reference_ranks, _ = rank_descending(reference_scores)
-        reference_first_set = {
-            int(item) for item in top_k_indices(reference_ranks, 1)
-        }
+        reference_first_set = _first_place_set(reference_ranks)
         valid_rows: list[np.ndarray] = []
         spearman_draws: list[float] = []
         kendall_draws: list[float] = []
         top_k_draws: list[float] = []
-        first_retention_draws: list[bool] = []
+        first_retention_draws: list[float] = []
         first_place_wins = np.zeros(rows, dtype=int)
         first_place_opportunities = np.zeros(rows, dtype=int)
         skipped_draws = 0
@@ -218,14 +216,15 @@ def bootstrap_rank_stability(
             sampled_set = {int(item) for item in unique_indices}
             subset_winners = {
                 int(unique_indices[int(pos)])
-                for pos in top_k_indices(subset_ranks, 1)
+                for pos in _first_place_set(subset_ranks)
             }
-            if reference_first_set & sampled_set:
-                first_retention_draws.append(bool(subset_winners & reference_first_set))
-                for object_index in sampled_set:
-                    first_place_opportunities[object_index] += 1
-                    if object_index in subset_winners:
-                        first_place_wins[object_index] += 1
+            eligible = reference_first_set & sampled_set
+            if eligible:
+                first_retention_draws.append(len(subset_winners & eligible) / len(eligible))
+            for object_index in sampled_set:
+                first_place_opportunities[object_index] += 1
+                if object_index in subset_winners:
+                    first_place_wins[object_index] += 1
         if not valid_rows:
             raise ValueError(
                 "All object-bootstrap draws were degenerate; increase iterations or object count."
@@ -330,7 +329,7 @@ def normalization_rank_stability(
         raise ValueError("reference_method is absent from rankings.")
     reference = np.asarray(rankings[reference_method], dtype=float)
     output: dict[str, dict[str, float | bool]] = {}
-    reference_first = int(top_k_indices(reference, 1)[0])
+    reference_first = _first_place_set(reference)
     for method, rank_values in rankings.items():
         if method == reference_method:
             continue
@@ -339,7 +338,7 @@ def normalization_rank_stability(
             "spearman": spearman_rank_correlation(reference, current),
             "kendall": kendall_rank_correlation(reference, current),
             "top_k_consistency": top_k_consistency(reference, current, top_k),
-            "first_place_same": int(top_k_indices(current, 1)[0]) == reference_first,
+            "first_place_same": _first_place_set(current) == reference_first,
         }
     if not output:
         raise ValueError("At least two normalization rankings are required.")
@@ -356,15 +355,12 @@ def _summarize(
     stable_rank_std_threshold: float,
     metadata: dict[str, Any],
 ) -> RankStabilityResult:
-    reference_first = int(top_k_indices(reference_ranks, 1)[0])
-    first_retention = float(
-        np.mean(
-            [
-                reference_first in set(int(item) for item in top_k_indices(row, 1))
-                for row in simulated_ranks
-            ]
-        )
-    )
+    # Average the retention of all original co-winners, independent of input order.
+    reference_first = _first_place_set(reference_ranks)
+    first_retention = float(np.mean([
+        len(reference_first & _first_place_set(row)) / len(reference_first)
+        for row in simulated_ranks
+    ]))
     spearman = np.asarray(
         [spearman_rank_correlation(reference_ranks, row) for row in simulated_ranks],
         dtype=float,

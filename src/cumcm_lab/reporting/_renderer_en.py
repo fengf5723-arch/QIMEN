@@ -226,7 +226,7 @@ def build_prediction_en(
         f"{question_id}-method.md": (
             f"# {question_id} Forecasting Methodology\n\n{source_note}"
             f"Candidate forecasting specifications were evaluated under a chronological "
-            f"rolling-origin backtest without future information leakage, selecting the "
+            f"backtest, selecting the "
             f"{selected_label} specification (run `{experiment}`) for a {horizon}-step "
             f"forecast horizon. Model selection prioritized out-of-sample {primary_metric} "
             f"relative to the {baseline_label}, alongside fold-to-fold error stability, "
@@ -246,9 +246,10 @@ def build_prediction_en(
         ),
         f"{question_id}-validation.md": (
             f"# {question_id} Temporal Validation Protocol\n\n{source_note}"
-            "All preprocessing, parameter estimation, and hyperparameter selection were "
-            "restricted to observations strictly preceding each forecast origin. "
-            "Supporting validation artifacts:\n\n"
+            "Each fit uses past observations. Backtest errors inform model selection. "
+            + ("Forecasts use dated external inputs (" + ", ".join(question["feature_columns"])
+               + "). Verify their availability at each forecast origin." if question.get("feature_columns") else "")
+            + "\n\n"
             + "\n".join(f"- `{item}`" for item in question["validation"]) + "\n"
         ),
         f"{question_id}-limitations.md": (

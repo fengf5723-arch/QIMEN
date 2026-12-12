@@ -1,6 +1,8 @@
 """Dependency freshness and review receipts; these never execute experiments."""
 from __future__ import annotations
 
+from ..paper_strategy.result_status import INVALID_RESULTS
+
 import hashlib
 import json
 import math
@@ -247,7 +249,7 @@ def claim_verification_status(pack: dict, claim_id: str) -> str:
         return "NOT_EVALUATED"
     if context["counterevidence"] or any(r.get("supports_claim") is False for r in context["experiments"]):
         return "NOT_EVALUATED"
-    not_run_set = {"NOT_RUN", "PLANNED", "DESIGNED_NOT_RUN"}
+    not_run_set = INVALID_RESULTS
     if any(
         str(r.get("status") or r.get("verification_status") or "").strip().upper() in not_run_set
         for r in context["experiments"]
@@ -502,6 +504,18 @@ def render_ablation_table(
             val = tr.get(key)
         return _norm(val)
 
+    def metric_name(record):
+        for key in ("primary_metric", "metric_name", "metric"):
+            name = _resolve(record, key)
+            if isinstance(name, str) and name:
+                return name.casefold()
+        return None
+
+    def outcome(record):
+        statuses = [str(record.get(key) or "").strip().upper()
+                    for key in ("status", "verification_status", "evidence_status")]
+        return next((v for v in statuses if v in INVALID_RESULTS), statuses[0])
+
     protocol_warnings: list[str] = []
     explicit_baselines = [
         r for r in records if r.get("role") == "baseline" or r.get("is_baseline") is True
@@ -559,10 +573,7 @@ def render_ablation_table(
                     elif len(cand_raw) == 1:
                         cand_raw = next(iter(cand_raw.values()))
                     else:
-                        for v in cand_raw.values():
-                            if isinstance(v, (int, float)) and not isinstance(v, bool):
-                                cand_raw = v
-                                break
+                        continue
                 try:
                     val = float(cand_raw)
                     if not isinstance(cand_raw, bool) and math.isfinite(val):
@@ -573,8 +584,8 @@ def render_ablation_table(
 
         not_run_set = {"NOT_RUN", "PLANNED", "DESIGNED_NOT_RUN"}
         if baseline_rec is not None:
-            base_status = str(baseline_rec.get("status") or baseline_rec.get("verification_status") or "").strip().upper()
-            base_val = None if base_status in not_run_set else _extract_scalar(baseline_rec)
+            base_status = outcome(baseline_rec)
+            base_val = None if base_status in INVALID_RESULTS else _extract_scalar(baseline_rec)
 
         if rec is baseline_rec or rec.get("role") == "baseline" or rec.get("is_baseline") is True:
             role = "baseline"
@@ -611,9 +622,10 @@ def render_ablation_table(
             has_missing_protocol = True
 
         if baseline_rec is not None and rec is not baseline_rec:
-            for key_name in ("unit", "question_id", "split_protocol", "sample_size", "data_version"):
-                expected = _resolve(baseline_rec, key_name)
-                actual = _resolve(rec, key_name)
+            for key_name in ("unit", "question_id", "split_protocol", "sample_size", "data_version",
+                             "dataset_id", "split_id", "direction", "metric_direction", "primary_metric"):
+                expected = metric_name(baseline_rec) if key_name == "primary_metric" else _resolve(baseline_rec, key_name)
+                actual = metric_name(rec) if key_name == "primary_metric" else _resolve(rec, key_name)
                 if expected is None and actual is None:
                     continue
                 if expected is None or actual is None:
@@ -624,8 +636,9 @@ def render_ablation_table(
                     same_protocol = False
                     protocol_warnings.append(f"PROTOCOL_MISMATCH:{eid}:{key_name} ({actual} != {expected})")
 
-        raw_status = str(rec.get("status") or rec.get("verification_status") or "").strip().upper()
-        rec_status = "NOT_RUN" if raw_status in not_run_set else raw_status
+        raw_status = outcome(rec)
+        failed = raw_status in INVALID_RESULTS and raw_status not in not_run_set
+        rec_status = "NOT_RUN" if raw_status in INVALID_RESULTS else raw_status
         raw_res = None if rec_status == "NOT_RUN" else rec.get("result")
         num_val: float | None = None if rec_status == "NOT_RUN" else _extract_scalar(rec)
 
@@ -673,6 +686,14 @@ def render_ablation_table(
         else:
             v_status = "FAILED" if rec_status == "FAILED" else "NOT_EVALUATED"
 
+        if failed:
+            v_status = raw_status
+            same_protocol = False
+            delta_str, delta_val = "实验无有效结果", None
+        elif baseline_rec is not None and base_status in INVALID_RESULTS - not_run_set:
+            same_protocol = False
+            delta_str, delta_val = "基线无有效结果", None
+
         if num_val is not None:
             val_str = f"{num_val:.{digits}g}"
             if unit:
@@ -680,7 +701,7 @@ def render_ablation_table(
         elif raw_res is not None:
             val_str = f"{raw_res} {unit}".strip() if unit else str(raw_res)
         else:
-            val_str = "待运行" if rec_status == "NOT_RUN" else "—"
+            val_str = raw_status if failed else "待运行" if rec_status == "NOT_RUN" else "—"
 
         rows.append({
             "experiment_id": eid,

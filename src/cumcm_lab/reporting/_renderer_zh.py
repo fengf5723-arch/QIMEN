@@ -44,7 +44,10 @@ def build_prediction_zh(
         f"{question_id}-validation.md": (
             f"# {question_id} 验证\n\n"
             f"{source_note}"
-            "验证仅使用各预测起点之前的数据。证据文件如下：\n\n"
+            "每轮使用预测起点之前的历史观测拟合模型。回测误差用于选模。"
+            + ("预测还使用对应日期的外部变量" + "、".join(question["feature_columns"])
+               + "。需核实这些值在各预测起点是否已知。" if question.get("feature_columns") else "")
+            + "\n\n"
             + "\n".join(f"- `{item}`" for item in question["validation"])
             + "\n"
         ),

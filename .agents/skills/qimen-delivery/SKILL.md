@@ -15,7 +15,8 @@ description: "整理论文、图表、代码与复现说明，核对材料完整
    `qimen delivery pack --project <项目目录> --contest <apmcm|cumcm|mcm-icm|mathorcup> --problem-code <题号> --team-number <队号> [--paper-pdf <论文.pdf>] [--paper-tex <论文.tex>] [--ai-pdf <ai.pdf>] [--control-sheet <控制表>] [--output-dir <交付目录>] [--overwrite] [--strict]`
    - 默认拒绝覆盖非空输出目录（需显式 `--overwrite`）；`--strict` 同时校验证书时效与 sidecar SHA-256 冻结哈希，发现漂移即阻断退出且不写入交付目录。
    - 自动按赛事规范命名交付物并生成干净支撑 ZIP（排除原始数据、`.pyc`、`__pycache__`、`.venv`、`.git` 与编译中间文件），同步刷新 `DELIVERY_MANIFEST.md` 与 `delivery-manifest.json`；需独立 AI 声明时先用 `--emit-ai-tex <路径>` 生成并编译再传入 `--ai-pdf`。
-2. **改稿重跑铁律**：只要改动过 `.tex`（含纯文字微调），必须重编译并重跑 `qimen paper qa --tex <论文.tex> --pdf <论文.pdf> --contest <赛事> [--max-body-pages <正文页数上限>] --strict` 与 `qimen delivery pack`。
+   - 核实本次综合质检记录 `outputs/paper-qa.json`。质检失败先改稿。更新结果、重新收集清单或更换附件后要重新核对并打包，最后执行 `qimen report --project <项目目录> --run --strict`。
+2. **改稿重跑铁律**：只要改动过 `.tex`（含纯文字微调），必须重编译并重跑 `qimen paper qa --project <项目目录> --tex <论文.tex> --pdf <论文.pdf> --contest <赛事> [--max-body-pages <正文页数上限>] --strict` 与 `qimen delivery pack`。
 3. **成品核对**：
    - PDF 可用 `qimen paper visual-audit <论文.pdf> --out <目录> --grid 2x2 [--max-pages <页数>] [--max-body-pages <正文页数>] [--html] --strict` 筛查空白页、边距侵入、缺字、断引、低 DPI 与页数超限，并可用 `qimen report --project <项目目录> --run` 汇总成单文件离线网页报告；MathorCup 可跑 `<BUNDLE_ROOT>/scripts/check_pdf_format.py --pdf <论文.pdf>`。
    - 仅当用户要求 Word 交付时检查 `.docx`（国赛样式参考 [默认论文版式](../qimen-typesetter/references/latex-bootstrap.md#默认论文版式)），核对可编辑公式/表格、交叉引用与实际渲染，不以未授权转码代替成品阅读。

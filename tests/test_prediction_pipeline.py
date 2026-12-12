@@ -91,6 +91,51 @@ class PredictionPipelineTests(unittest.TestCase):
         config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
         return project, config_path
 
+    def test_sliding_final_fit_and_evidence_per_question(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project, path = self._create_project(Path(tmp))
+            dates = pd.date_range("2024-01-01", periods=60)
+            pd.DataFrame({"date": dates, "value": [100]*36 + [9, 11]*12}).to_csv(
+                project / "data/raw/series.csv", index=False)
+            config, _ = load_prediction_config(path)
+            config["data"]["frequency"] = "D"
+            config["split"].update(method="sliding_window", window_size=12)
+            for qid, model in (("Q1", "historical_mean"), ("Q2", "last_value")):
+                config["task"]["question_id"] = qid
+                config["models"]["enabled"] = [model]
+                path.write_text(json.dumps(config), encoding="utf-8")
+                result = run_prediction_pipeline(project=project, config=config, config_path=path)
+            manifest = load_json_object(result.manifest_path)
+            q1, q2 = manifest["questions"].values()
+            self.assertEqual(q1["key_results"]["first_future_prediction"], 10)
+            self.assertNotEqual(q1["validation"][2], q2["validation"][2])
+            experiments = load_experiments(project / "experiments/experiment-registry.csv")
+            self.assertFalse(validate_manifest(manifest, experiments, project)[0])
+            q1["validation"][2] = q2["validation"][2]
+            self.assertTrue(validate_manifest(manifest, experiments, project)[0])
+
+    def test_date_alignment_and_target_leakage(self):
+        from src.cumcm_lab.prediction.pipeline import _future_exog
+        from src.cumcm_lab.audit.time_series import parse_timestamps
+        with tempfile.TemporaryDirectory() as tmp:
+            project, path = self._create_project(Path(tmp))
+            config, _ = load_prediction_config(path)
+            config["data"].update(feature_columns=["value"])
+            path.write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "leakage"):
+                load_prediction_config(path)
+            config["data"].update(feature_columns=["price"], future_feature_file="future.csv")
+            dates = pd.DatetimeIndex(parse_timestamps(pd.Series([2025, 2026])))
+            self.assertEqual(dates[0].year, 2025)
+            for years in ([2026, 2025], [2025, 2025], [2023, 2024]):
+                pd.DataFrame({"date": years, "price": [30, 20]}).to_csv(project / "future.csv", index=False)
+                if years[0] == 2026:
+                    array, _ = _future_exog(project, config, dates)
+                    self.assertEqual(array[:, 0].tolist(), [20, 30])
+                else:
+                    with self.assertRaisesRegex(ValueError, "timestamp"):
+                        _future_exog(project, config, dates)
+
     def test_pipeline_generates_traceable_files_and_valid_state(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             project, config_path = self._create_project(Path(temporary))

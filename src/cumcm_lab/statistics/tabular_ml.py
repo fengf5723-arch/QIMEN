@@ -157,7 +157,9 @@ def _compute_classification_metrics(
 
     roc_auc: float | None = None
     try:
-        if n_classes == 2:
+        if np.unique(y_true).size != n_classes:
+            roc_auc = None
+        elif n_classes == 2:
             roc_auc = float(roc_auc_score(y_true, y_proba[:, 1]))
         else:
             roc_auc = float(
@@ -203,12 +205,11 @@ def _score_metric(
     if metric == "accuracy":
         return float(accuracy_score(y_true, y_pred))
     if metric == "roc_auc":
-        try:
-            if n_classes == 2:
-                return float(roc_auc_score(y_true, y_proba[:, 1]))
-            return float(roc_auc_score(y_true, y_proba, multi_class="ovr", average="macro"))
-        except ValueError:
-            return float(f1_score(y_true, y_pred, average="macro", zero_division=0))
+        if np.unique(y_true).size != n_classes:
+            raise ValueError("ROC AUC is undefined when validation classes are missing.")
+        if n_classes == 2:
+            return float(roc_auc_score(y_true, y_proba[:, 1]))
+        return float(roc_auc_score(y_true, y_proba, multi_class="ovr", average="macro"))
     return float(f1_score(y_true, y_pred, average="macro", zero_division=0))
 
 
@@ -340,6 +341,9 @@ def evaluate_tabular_classifiers(
         raise ValueError("min_margin_over_baseline must be non-negative.")
 
     x_arr, feat_names, cat_cols = _extract_tabular_matrix(X, feature_names)
+    raw_labels = np.asarray(y, dtype=object).reshape(-1)
+    if any(_is_missing_cell(v) or (isinstance(v, str) and not v.strip()) for v in raw_labels):
+        raise ValueError("Missing class labels in y. Resolve unlabeled rows before splitting.")
     y_raw = np.asarray(y).reshape(-1)
     if x_arr.shape[0] != y_raw.size:
         raise ValueError(f"X row count ({x_arr.shape[0]}) must match y length ({y_raw.size}).")
@@ -358,6 +362,10 @@ def evaluate_tabular_classifiers(
     )
 
     n_samples, n_features = int(x_arr.shape[0]), int(x_arr.shape[1])
+    if selection_metric == "roc_auc" and any(
+        np.unique(y_enc[val]).size != n_classes for _, val in splits
+    ):
+        raise ValueError("ROC AUC is undefined in a validation fold. Choose a valid split or macro_f1.")
     model_names = ("majority_class", "logistic_l2", "random_forest", "gradient_boosting", "extra_trees")
     oof_preds = {m: np.zeros(n_samples, dtype=int) for m in model_names}
     oof_probas = {m: np.zeros((n_samples, n_classes), dtype=float) for m in model_names}
@@ -425,7 +433,7 @@ def evaluate_tabular_classifiers(
     def _primary_val(name: str) -> float:
         val = models_summary[name].get(selection_metric)
         if val is None or not math.isfinite(float(val)):
-            return float(models_summary[name]["macro_f1"])
+            raise ValueError(f"{selection_metric} is undefined for {name}.")
         return float(val)
 
     logistic_score = _primary_val("logistic_l2")

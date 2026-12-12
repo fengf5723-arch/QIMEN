@@ -102,7 +102,7 @@ def _registered_result_ids(question_id: str, question: dict[str, Any]) -> set[st
 
 _UNVERIFIED_QUESTION_STATUSES = frozenset({
     "not_run", "pending", "planned", "designed_not_run", "skipped",
-    "failed", "unverified", "unsupported", "unvalidated",
+    "failed", "infeasible", "unbounded", "error", "rejected", "cancelled", "unverified", "unsupported", "unvalidated",
 })
 _VERIFIED_CONTRACT_STATUSES = frozenset({"EMPIRICAL", "VALIDATED", "CERTIFIED", "PROVEN", "VERIFIED"})
 

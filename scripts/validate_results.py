@@ -966,13 +966,20 @@ def validate_manifest(
                         f"{question_id}.validation entries must be non-empty strings"
                     )
                 elif workspace is not None and _is_path_like_validation_item(item):
-                    errors.extend(
-                        _check_workspace_file(
-                            workspace,
-                            item,
-                            f"{question_id}.validation evidence",
-                        )
-                    )
+                    problems = _check_workspace_file(workspace, item, f"{question_id}.validation evidence")
+                    errors.extend(problems)
+                    if not problems and result_type == "prediction" and Path(item).name == "prediction-validation.json":
+                        try:
+                            report = load_json_object(workspace / item)
+                            recorded = report.get("rolling_or_holdout_metrics")
+                            if (report.get("experiment_id", source) != source
+                                    or report.get("question_id", question_id) != question_id
+                                    or report.get("selected_model") != question.get("selected_model")
+                                    or not isinstance(recorded, dict)
+                                    or any(recorded.get(k) != v for k, v in question["metrics"].items())):
+                                errors.append(f"{question_id}: prediction validation mismatch for {source}")
+                        except (OSError, ValueError, AttributeError, KeyError) as exc:
+                            errors.append(f"{question_id}: invalid prediction validation: {exc}")
         if source not in change_sources:
             errors.append(
                 f"{question_id}: change_log has no entry for source experiment {source}"

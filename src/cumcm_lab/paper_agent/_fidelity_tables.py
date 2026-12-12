@@ -1,6 +1,8 @@
 """Claim tier summaries, pack receipt synchronization, and paper pack scaffolding."""
 from __future__ import annotations
 
+from ..paper_strategy.result_status import INVALID_RESULTS
+
 import json
 from pathlib import Path
 from typing import Any
@@ -40,7 +42,7 @@ def summarize_claim_tiers(pack: dict[str, Any]) -> dict[str, Any]:
             exp is not None
             and exp.get("result") is not None
             and str(exp.get("status") or exp.get("verification_status") or "").strip().upper()
-            not in {"NOT_RUN", "PLANNED", "DESIGNED_NOT_RUN"}
+            not in INVALID_RESULTS
             and exp.get("result") == spec.get("result")
         )
         proof_ok = proof_reviewed(pack, cid) if spec.get("derivation") or theoretical else True
@@ -265,7 +267,7 @@ def refresh_pack_receipts(
     core_seen = 0
     updated_confirmations = 0
     updated_refs = 0
-    not_run_statuses = {"NOT_RUN", "PLANNED", "DESIGNED_NOT_RUN"}
+    not_run_statuses = INVALID_RESULTS
 
     for trace in pack.get("idea_argument_trace") or []:
         cid = str(trace.get("claim_id") or trace.get("paper_sentence_or_claim_id") or "")

@@ -1,6 +1,8 @@
 """Pre-draft section obligations derived from existing claims, without new forms."""
 from __future__ import annotations
 
+from ..paper_strategy.result_status import INVALID_RESULTS
+
 import json
 import re
 from .evidence_freshness import evidence_snapshot, fingerprint, rewrite_reviewed
@@ -316,7 +318,7 @@ def build_question_spine(pack: dict) -> list[dict]:
                 exp is not None
                 and exp.get("result") is not None
                 and str(exp.get("status") or exp.get("verification_status") or "").strip().upper()
-                not in {"NOT_RUN", "PLANNED", "DESIGNED_NOT_RUN"}
+                not in INVALID_RESULTS
                 and exp.get("result") == t.get("result")
             )
             if adopted and status == "VERIFIED" and confirmed and exp_bound:

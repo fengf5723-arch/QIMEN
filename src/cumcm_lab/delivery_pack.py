@@ -17,6 +17,7 @@ from typing import Any
 
 from .core.io import atomic_write_json as _core_atomic_write_json, file_hash as _core_file_hash
 from .core.optional_deps import load_pymupdf as _core_load_pymupdf
+from .delivery_check import _normalize_contest, qa_problem
 from .experiments.sidecar_manifest import _extract_recorded_hashes, is_default_sidecar_entry
 
 SUPPORTED_CONTESTS: tuple[str, ...] = ("apmcm", "cumcm", "mcm-icm", "mathorcup")
@@ -128,13 +129,6 @@ def _count_pdf_pages(pdf_path: Path) -> int | None:
             return int(doc.page_count)
     except (OSError, RuntimeError, ValueError):
         return None
-
-
-def _normalize_contest(contest: str) -> str:
-    norm = contest.strip().lower().replace("_", "-")
-    if norm in {"mcm", "icm", "mcm-icm"}:
-        return "mcm-icm"
-    return norm or "apmcm"
 
 
 def _official_filenames(contest: str, problem_code: str, team_number: str) -> dict[str, str]:
@@ -662,6 +656,18 @@ def build_delivery_pack(
     page_count = None
     sidecar_verification: dict[str, Any] | None = None
     verified_sidecar_hashes: dict[str, str] | None = None
+    qa_path = project_root / "outputs/paper-qa.json"
+    qa_hash = _sha256_file(qa_path) if qa_path.is_file() else None
+    if qa_hash:
+        try:
+            qa = json.loads(qa_path.read_text(encoding="utf-8"))
+            issue = qa_problem(qa if isinstance(qa, dict) else {}, resolved_pdf, resolved_tex, contest_norm)
+        except (OSError, ValueError) as exc:
+            issue = f"论文质检记录无法核验 {exc}"
+        if issue:
+            findings.append({"code": "PAPER_QA_INVALID", "severity": "error" if strict else "warning", "message": issue})
+    results_path = project_root / "outputs/results-manifest.json"
+    results_hash = _sha256_file(results_path) if results_path.is_file() else None
     if strict:
         sidecar_verification, sidecar_findings = _verify_strict_sidecar(project_root)
         if isinstance(sidecar_verification, dict) and "_verified_freeze_sha256" in sidecar_verification:
@@ -846,11 +852,7 @@ def build_delivery_pack(
                 sidecar_verification=sidecar_verification,
             )
 
-        freeze_sha256 = {
-            arc: zipped_hashes[arc]
-            for _, arc in support_entries
-            if arc.startswith(("src/", "code/", "scripts/", "outputs/tables/"))
-        }
+        freeze_sha256 = dict(zipped_hashes)
         warning_count = sum(1 for item in findings if item["severity"] == "warning")
         status = "WARN" if warning_count > 0 else "PASS"
 
@@ -864,6 +866,8 @@ def build_delivery_pack(
             manifest_json_path=manifest_json_path, manifest_md_path=manifest_md_path,
             sidecar_verification=sidecar_verification,
         )
+        payload["qa_sha256"] = qa_hash
+        payload["results_sha256"] = results_hash
         manifest_md_text = _render_delivery_manifest_md(payload)
 
         for staged_path, final_dest in pending_commits:
@@ -874,6 +878,41 @@ def build_delivery_pack(
     except Exception:
         _cleanup_staged()
         raise
+
+
+def delivery_problems(root: Path, delivery: dict[str, Any], qa: dict | None) -> list[tuple[str, str]]:
+    errors = []
+    pdf = Path(str(delivery.get("paper_source_pdf") or ""))
+    tex = Path(delivery["paper_source_tex"]) if delivery.get("paper_source_tex") else None
+    if not qa:
+        errors.append(("PAPER_QA_MISSING", "缺少综合质检记录，请先执行 paper qa。"))
+    else:
+        problem = qa_problem(qa, pdf, tex, str(delivery.get("contest", "")))
+        if problem:
+            errors.append(("PAPER_QA_INVALID", problem))
+        elif not tex or not qa.get("contest"):
+            errors.append(("PAPER_QA_INCOMPLETE", "仅凭版面检查不能确认可交卷，请补做带赛事参数的正文及语言检查。"))
+        elif delivery.get("qa_sha256") != _sha256_file(root / "outputs/paper-qa.json"):
+            errors.append(("PAPER_QA_CHANGED", "打包时的质检记录与当前记录不一致，请重新打包。"))
+    roles = set()
+    for item in delivery.get("deliverables") or []:
+        if not isinstance(item, dict):
+            errors.append(("DELIVERY_INVALID", "交付清单格式不正确。"))
+            continue
+        roles.add(item.get("role"))
+        path = root / str(item.get("path") or "")
+        if not path.is_file() or not item.get("sha256") or _sha256_file(path) != item["sha256"]:
+            errors.append(("DELIVERY_FILE_MISMATCH", f"交付文件缺失或已变化，需重新打包 {path.name}。"))
+    if not {"paper_pdf", "support_zip"} <= roles:
+        errors.append(("DELIVERY_INCOMPLETE", "清单缺少论文或支撑材料压缩包。"))
+    out = Path(delivery["output_dir"]) if delivery.get("output_dir") else root / "outputs/delivery"
+    entries, _ = _collect_support_files(root, out, tex)
+    current = {arc: _sha256_file(path) for path, arc in entries}
+    manifest = root / "outputs/results-manifest.json"
+    if (current != delivery.get("freeze_sha256")
+            or (_sha256_file(manifest) if manifest.is_file() else None) != delivery.get("results_sha256")):
+        errors.append(("SUPPORT_OUTDATED", "支撑材料或结果清单与打包时不一致，请核对正文并重新打包。"))
+    return errors
 
 
 def _build_parser() -> argparse.ArgumentParser:

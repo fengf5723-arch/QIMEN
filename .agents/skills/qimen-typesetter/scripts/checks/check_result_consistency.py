@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # Copyright 2026 QIMEN Contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Verify key numeric results in results/final_results.json appear in project text."""
+"""Verify key numeric results in results/final_results.json appear in the manuscript."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def _is_metadata_key(key: str) -> bool:
 
 
 def _extract_corpus_numbers(project: Path, exclude: Path) -> list[float]:
-    suffixes = {".tex", ".md", ".csv", ".json"}
+    suffixes = {".tex", ".md"}
     numbers: list[float] = []
     for path in sorted(project.rglob("*")):
         if not path.is_file() or path.resolve() == exclude.resolve():
@@ -53,7 +53,10 @@ def _extract_corpus_numbers(project: Path, exclude: Path) -> list[float]:
         rel_parts = path.relative_to(project).parts
         if any(part in IGNORED_DIRS for part in rel_parts):
             continue
-        if len(rel_parts) >= 2 and rel_parts[0] == "delivery" and rel_parts[1] == "math-paper-checks":
+        if len(rel_parts) == 1:
+            if path.stem.casefold() not in {"paper", "main", "manuscript", "论文", "正文", "论文正文"}:
+                continue
+        elif rel_parts[0].casefold() not in {"paper", "manuscript", "论文", "正文"}:
             continue
         if path.suffix.lower() not in suffixes:
             continue

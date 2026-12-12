@@ -34,7 +34,7 @@
 4. **54–78 h（英文成文与 Summary Sheet）**：用自然学术英文完成全稿（豁免中文写作规范，零中文残留），按标准结构组织正文与附录，最后依据已冻结数字定稿第 1 页 Summary Sheet。
 5. **78–96 h（独立对抗审稿、一键质检与封卷）**：先安排一次独立只读对抗式科学审查（异构模型或全新会话）排查混杂偏置、时间泄漏、边界插值虚增、基线胜率与漏答项；确认定稿后跑通统一 QA 与封卷命令，**收尾轮次凡改动 `.tex`（含纯文字微调）必须重编译并重跑 `qimen paper qa` 与 `qimen delivery pack`**。
 
-## QIMEN v1.4.2 英文赛统一 CLI 入口
+## QIMEN v1.4.3 英文赛统一 CLI 入口
 
 - **排版模板**：
   - LaTeX：`.agents/skills/qimen-typesetter/assets/templates/apmcm.tex`（已内置第 1 页 Summary Sheet、第 2 页 `\tableofcontents` 目录与第 3 页起正文结构，XeLaTeX / `latexmk -xelatex` 编译）。

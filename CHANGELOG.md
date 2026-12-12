@@ -2,6 +2,14 @@
 
 All notable public changes to **QIMEN (奇门)** are documented in this file.
 
+## 1.4.3 - 2026-12-11
+
+- Align forecast dates and training windows, reject target leakage and keep separate validation files for each experiment.
+- Reject missing class labels and undefined selection AUC. Account for tied winners in ranking stability.
+- Preserve model and metric assignments in manuscript checks, exclude unsuccessful experiments and check for changes to units, claims, equations and citations.
+- Export 300 DPI prediction plots with localized labels and separate forecast leads.
+- Check current paper QA, supporting files and packed attachments before marking a submission ready.
+
 ## 1.4.2 - 2026-12-11
 
 - Require matching audited and packaged PDF files before reporting submission readiness.

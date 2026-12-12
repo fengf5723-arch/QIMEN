@@ -103,6 +103,7 @@ def update_prediction_manifest(
     figures: list[Path],
     validation_files: list[Path],
     future_values: list[float],
+    feature_columns: list[str] | None = None,
 ) -> tuple[dict[str, Any], Path | None]:
     """Update one question from actual artifacts and write an immutable backup."""
     manifest_path = project / "outputs" / "results-manifest.json"
@@ -177,6 +178,7 @@ def update_prediction_manifest(
         "source_experiment": experiment_id,
         "hard_constraint_ids": list(reasoning_report.get("hard_constraint_ids", [])),
         "forecast_horizon": forecast_horizon,
+        "feature_columns": feature_columns or [],
         "metrics": safe_metrics,
         "key_results": {
             "future_prediction_count": len(future_values),

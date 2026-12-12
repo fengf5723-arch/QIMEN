@@ -229,22 +229,41 @@ class TestHtmlReport(unittest.TestCase):
             sidecar_manifest.collect_sidecar_manifest(project)
             self.assertEqual(html_report.build_audit_dashboard_data(project)["status"], "WARN")
             pdf = project / "main.pdf"
+            tex = project / "main.tex"
+            tex.write_text(r"\documentclass{article}\begin{document}Results.\end{document}", encoding="utf-8")
             with pymupdf.open() as doc:
-                doc.new_page()
+                doc.new_page().insert_text((80, 120), "Results of the prediction experiment.")
                 doc.save(pdf)
+            visual = {"status": "PASS", "pdf_path": str(pdf), "pdf_sha256": file_hash(pdf), "page_count": 1}
+            qa = {"workflow": "paper_qa", "status": "PASS", "pdf_sha256": file_hash(pdf),
+                  "tex": str(tex.resolve()), "tex_sha256": {str(tex.resolve()): file_hash(tex)}, "contest": "apmcm",
+                  "stage_summary": {"visual_audit": "PASS", "paper_check": "PASS", "language_lint": "PASS"}}
+            qa_path = project / "outputs/paper-qa.json"
+            qa_path.write_text(json.dumps(qa), encoding="utf-8")
             pack = build_delivery_pack(project, paper_pdf=pdf, strict=True)
             self.assertEqual(pack["status"], "PASS", pack["findings"])
-            visual = {"status": "PASS", "pdf_path": str(pdf), "pdf_sha256": file_hash(pdf), "page_count": 1}
             ready = html_report.build_audit_dashboard_data(project, visual_data_override=visual)
             self.assertTrue(ready["submission_ready"], ready["findings"])
             self.assertIn("可交卷 · READY", render_html_report(ready))
-            for target in (pdf, Path(pack["deliverables"][0]["path"])):
+            for target in (pdf, *(Path(item["path"]) for item in pack["deliverables"])):
                 original = target.read_bytes()
                 target.write_bytes(original + b"changed")
                 bad = html_report.build_audit_dashboard_data(project, visual_data_override=visual)
                 self.assertEqual(bad["status"], "FAIL")
                 self.assertFalse(bad["submission_ready"])
                 target.write_bytes(original)
+            qa_path.write_text(json.dumps({**qa, "status": "FAIL"}), encoding="utf-8")
+            self.assertFalse(html_report.build_audit_dashboard_data(project, visual_data_override=visual)["submission_ready"])
+            qa_path.write_text(json.dumps({**qa, "stage_summary": {"visual_audit": "PASS"}}), encoding="utf-8")
+            self.assertFalse(html_report.build_audit_dashboard_data(project, visual_data_override=visual)["submission_ready"])
+            qa_path.unlink()
+            self.assertFalse(html_report.build_audit_dashboard_data(project, visual_data_override=visual)["submission_ready"])
+            qa_path.write_text(json.dumps(qa), encoding="utf-8")
+            (project / "src/demo.py").write_text("x = 9", encoding="utf-8")
+            sidecar_manifest.collect_sidecar_manifest(project)
+            stale = html_report.build_audit_dashboard_data(project, visual_data_override=visual)
+            self.assertIn("SUPPORT_OUTDATED", {item["code"] for item in stale["findings"]})
+            self.assertFalse(stale["submission_ready"])
 
     def test_visual_audit_cli_html_flag_and_qimen_report_cli_routing(self) -> None:
         try:

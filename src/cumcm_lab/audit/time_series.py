@@ -12,6 +12,19 @@ import pandas as pd
 from ..io.tabular import atomic_write_json
 
 
+def parse_timestamps(series: pd.Series) -> pd.Series:
+    """Read calendar years, YYYYMM and YYYYMMDD codes without interpreting them as epoch ns."""
+    if pd.api.types.is_numeric_dtype(series):
+        if series.isna().any() or not (series % 1 == 0).all():
+            raise ValueError("Numeric dates must be whole years, YYYYMM or YYYYMMDD.")
+        digits = series.astype("int64").astype(str)
+        for width, fmt in ((4, "%Y"), (6, "%Y%m"), (8, "%Y%m%d")):
+            if digits.str.len().eq(width).all():
+                return pd.to_datetime(digits, format=fmt, errors="coerce")
+        raise ValueError("Use full dates, four-digit years, YYYYMM or YYYYMMDD for the time column.")
+    return pd.to_datetime(series, errors="coerce")
+
+
 def _safe_float(value: float | np.floating[Any]) -> float | None:
     number = float(value)
     return number if math.isfinite(number) else None
@@ -179,7 +192,7 @@ def audit_time_series(
     if missing_columns:
         raise ValueError(f"Missing configured column(s): {', '.join(missing_columns)}")
     work = frame.copy(deep=True)
-    times = pd.to_datetime(work[time_column], errors="coerce")
+    times = parse_timestamps(work[time_column])
     target = pd.to_numeric(work[target_column], errors="coerce")
     values = target.to_numpy(dtype=float)
     finite = values[np.isfinite(values)]

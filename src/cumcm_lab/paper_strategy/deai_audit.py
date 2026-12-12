@@ -34,7 +34,7 @@ from ._deai_rules import (
     _ZH_NONSTAT_SIG_RE,
 )
 from .language_lint import lint_language
-from .number_lint import labeled_numbers
+from .number_lint import UNIT_SUFFIX, labeled_numbers
 
 VALID_PROFILES = ("competition", "thesis")
 
@@ -90,7 +90,8 @@ def _strip_preamble_and_comments(text: str) -> tuple[str, int]:
     start_idx = 0
     for idx, line in enumerate(lines):
         if r"\begin{document}" in line:
-            start_idx = idx + 1
+            lines[idx] = line.partition(r"\begin{document}")[2]
+            start_idx = idx if lines[idx].strip() else idx + 1
             break
     body_lines: list[str] = []
     for line in lines[start_idx:]:
@@ -179,10 +180,34 @@ def extract_protected_anchors(text: str) -> dict[str, Any]:
     num_surface = "\n".join(num_lines)
 
     numbers: list[str] = []
+    rhetorical_count_re = re.compile(
+        r"^\s*个(?:方面|维度|层面|视角|角度|部分|要点|特点|优势|环节|步骤|阶段|方向|原因|因素|问题|模块)"
+    )
     for m in _QUANT_NUMBER_RE.finditer(num_surface):
         norm = _normalize_number(m.group(1))
-        if _is_significant_number(norm):
-            numbers.append(norm)
+        tail = num_surface[m.end():]
+        unit = None if rhetorical_count_re.match(tail) else (
+            re.match(
+                r"\s*(毫秒|分钟|小时|秒|天|年|千克|公斤|克|吨|千米|公里|米|万元|元|组|次|个|例|人|份|"
+                r"seconds?\b|minutes?\b|hours?\b|groups?\b|samples?\b)", tail, re.I,
+            ) or UNIT_SUFFIX.match(tail)
+        )
+        if unit or _is_significant_number(norm):
+            numbers.append(norm + (unit[1].casefold() if unit else ""))
+    for trend in re.finditer(
+        r"(?:从|由|from\s+)\s*([+-]?\d+(?:\.\d+)?\s*\\?[%％]?)\s*"
+        r"(?:提高|降低|下降|增长|上升|减少|增加|升高|升|降)?(?:到|至|to)\s*"
+        r"([+-]?\d+(?:\.\d+)?\s*\\?[%％]?)", num_surface, re.I,
+    ):
+        numbers.append(_normalize_number(trend[1]) + "→" + _normalize_number(trend[2]))
+    for sign in re.finditer(
+        r"(?:未|不|没有|无)(?:达到|具有|呈现|存在|表现出?|见)?(?:统计学上?)?显著(?:性水平|水平|性差异|差异|性)?"
+        r"|(?:达到|具有|呈现|存在)(?:统计学上?)?显著(?:性水平|水平|性差异|差异|性)"
+        r"|(?:统计学上?)?显著(?:性水平|性差异|差异|高于|低于|优于|劣于|相关)"
+        r"|(?:差异|变化|效应|相关性?)(?:较?为?)?显著"
+        r"|(?:not\s+)?statistically\s+significant\b", num_surface, re.I,
+    ):
+        numbers.append("significance:" + ("negative" if re.match(r"未|不|没有|无|not", sign[0], re.I) else "positive"))
 
     return {
         "numbers": Counter(numbers),
@@ -463,7 +488,7 @@ def _diff_counter(before: Counter[str], after: Counter[str]) -> dict[str, Any]:
     missing = list((before - after).elements())
     added = list((after - before).elements())
     return {
-        "locked": not missing,
+        "locked": not missing and not added,
         "before_count": sum(before.values()),
         "after_count": sum(after.values()),
         "missing": missing[:25],
@@ -499,23 +524,49 @@ def verify_deai_rewrite(
     num_lock = _diff_counter(before_anchors["numbers"], after_anchors["numbers"])
     num_lock["locked"] = not (num_lock["missing"] or num_lock["added"])
 
-    def bindings(text: str) -> dict[tuple[str, str], Counter]:
+    def bindings(text: str, known_entities: Sequence[str] | None = None) -> dict[tuple[str, str], Counter]:
         body, _ = _strip_preamble_and_comments(text)
         result: dict[tuple[str, str], Counter] = {}
-        for entity, metric, value in labeled_numbers(_CODE_FENCE_RE.sub("", body)).values():
+        for entity, metric, value in labeled_numbers(_CODE_FENCE_RE.sub("", body), known_entities=known_entities).values():
             result.setdefault((entity, metric), Counter())[value] += 1
         return result
 
     original = bindings(original_anchor_text if original_anchor_text is not None else original_text)
-    revised = bindings(rewritten_anchor_text if rewritten_anchor_text is not None else rewritten_text)
+    original_entities = sorted({entity for entity, _ in original if entity})
+    revised = bindings(
+        rewritten_anchor_text if rewritten_anchor_text is not None else rewritten_text,
+        known_entities=original_entities or None,
+    )
     shared = sorted(original.keys() & revised.keys())
+    # A changed multi-model statement cannot silently downgrade to presence-only verification.
+    if len(original) >= 2:
+        shared = sorted(original.keys())
+    entity_metrics_orig: dict[str, set[str]] = {}
+    for ent, met in original:
+        entity_metrics_orig.setdefault(ent, set()).add(met)
+    revised_by_entity: dict[str, Counter] = {}
+    for (ent, _met), cnt in revised.items():
+        revised_by_entity.setdefault(ent, Counter()).update(cnt)
+
+    def _revised_for(key: tuple[str, str]) -> Counter:
+        if key in revised:
+            return revised[key]
+        ent, met = key
+        # Allow legitimate rewording that drops redundant metric nouns when the entity stays unambiguous.
+        if met and (ent, "") in revised and len(entity_metrics_orig.get(ent, set())) == 1:
+            return revised[(ent, "")]
+        if not met and ent in revised_by_entity and len(entity_metrics_orig.get(ent, set())) == 1:
+            return revised_by_entity[ent]
+        return Counter()
+
     changed = [
         {"entity": key[0], "metric": key[1],
          "before": sorted(map(str, original[key].elements())),
-         "after": sorted(map(str, revised[key].elements()))}
-        for key in shared if original[key] != revised[key]
+         "after": sorted(map(str, _revised_for(key).elements()))}
+        for key in shared if original[key] != _revised_for(key)
     ]
-    num_lock["binding_count"] = len(shared)
+    matched_keys = sum(1 for key in shared if original[key] == _revised_for(key))
+    num_lock["binding_count"] = matched_keys if shared else len(original.keys() & revised.keys())
     num_lock["verification_scope"] = "entity_value" if shared else "number_presence"
     num_lock["binding_changes"] = changed
     if changed:
@@ -536,9 +587,9 @@ def verify_deai_rewrite(
     warnings: list[dict[str, Any]] = []
     for lock_info, code, detail in (
         (num_lock, "LOCKED_NUMBER_DRIFT", f"Missing {num_lock['missing']}, added {num_lock['added']}, changed assignments {changed[:10]}."),
-        (formula_lock, "LOCKED_FORMULA_DRIFT", f"Rewrite altered or removed {len(formula_lock['missing'])} math formula block(s)."),
-        (cite_lock, "LOCKED_CITATION_DRIFT", f"Rewrite dropped citation(s): {cite_lock['missing']}"),
-        (xref_lock, "LOCKED_CROSSREF_DRIFT", f"Rewrite dropped cross-reference(s): {xref_lock['missing']}"),
+        (formula_lock, "LOCKED_FORMULA_DRIFT", f"Removed {formula_lock['missing']}, added {formula_lock['added']}."),
+        (cite_lock, "LOCKED_CITATION_DRIFT", f"Removed {cite_lock['missing']}, added {cite_lock['added']}."),
+        (xref_lock, "LOCKED_CROSSREF_DRIFT", f"Removed {xref_lock['missing']}, added {xref_lock['added']}."),
         (claim_lock, "NEW_OVERCLAIM_INTRODUCED", f"Rewrite introduced new overclaim / empty praise code(s): {new_overclaims}"),
     ):
         if not lock_info["locked"]:

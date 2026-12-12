@@ -36,7 +36,7 @@ _SKIP_DIR_NAMES: frozenset[str] = frozenset(
 _AUDIT_JSON_NAMES: frozenset[str] = frozenset(
     {
         "results-manifest.json", "visual-audit-report.json", "delivery-manifest.json",
-        "figure-audit.json", "paper-fidelity.json", "claim-evidence-ledger.json",
+        "figure-audit.json", "paper-qa.json", "paper-fidelity.json", "claim-evidence-ledger.json",
         "review.json", "artifact-index.json", "warnings.json",
         "qimen-project.json", "qimen-latest.json", "conversion-audit.json",
     }

@@ -395,7 +395,7 @@ def _stability_rows(
     object_ids: Sequence[str],
     object_names: Sequence[str],
 ) -> list[dict[str, Any]]:
-    reference_first = int(np.argmin(result.reference_ranks))
+    reference_first = np.min(result.reference_ranks)
     stored_rates = result.metadata.get("first_place_rates")
     use_stored_rates = (
         isinstance(stored_rates, list) and len(stored_rates) == len(object_ids)
@@ -423,7 +423,7 @@ def _stability_rows(
                     )
                 )
             ),
-            "reference_first": index == reference_first,
+            "reference_first": bool(abs(result.reference_ranks[index] - reference_first) <= 1e-12),
             "stable": index in result.stable_objects,
         }
         for index in range(len(object_ids))

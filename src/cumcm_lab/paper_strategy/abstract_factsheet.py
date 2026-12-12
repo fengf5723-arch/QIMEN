@@ -6,6 +6,8 @@ add experiments, or upgrade claim strength.
 
 from __future__ import annotations
 
+from .result_status import INVALID_RESULTS
+
 import re
 import copy
 import hashlib
@@ -73,6 +75,7 @@ def _format_metric(value: Any, digits: int = 3) -> str:
 
 
 NOT_RUN = {
+    *INVALID_RESULTS,
     "planned",
     "not_run",
     "NOT_RUN",
@@ -273,7 +276,7 @@ def select_trace_abstract(pack: Mapping[str, Any]) -> dict[str, Any]:
             r.get("experiment_id") == trace.get("experiment_id")
             and r.get("result") is not None
             and str(r.get("status") or r.get("verification_status") or "").strip().upper()
-            not in {"NOT_RUN", "PLANNED", "DESIGNED_NOT_RUN"}
+            not in INVALID_RESULTS
             and r.get("result") == trace.get("result")
             for r in pack.get("experiment_records", [])
         )
@@ -408,7 +411,7 @@ def _close(left: float, right: float, digits: int = 3) -> bool:
 def allowed_fact_numbers(fact_sheet: Mapping[str, Any], extra_text: str = "") -> list[float]:
     allowed: list[float] = []
     for payload in (fact_sheet.get("questions") or {}).values():
-        if payload.get("status") in NOT_RUN or str(payload.get("status") or "").strip().upper() in {"NOT_RUN", "PLANNED", "DESIGNED_NOT_RUN"}:
+        if payload.get("status") in NOT_RUN or str(payload.get("status") or "").strip().upper() in INVALID_RESULTS:
             continue
         result = payload.get("result")
         if isinstance(result, (int, float)) and not isinstance(result, bool):

@@ -1,6 +1,6 @@
-# QIMEN Release Status (`v1.4.2`)
+# QIMEN Release Status (`v1.4.3`)
 
-The local release checks the packaged PDF against the audited file. Empty result manifests and unreadable PDFs can no longer qualify a submission. Number checks report the scope of model and metric comparisons.
+The local release checks the full paper QA decision, source hashes, packaged files and current results before reporting readiness. Forecasts use date-aligned features and matching training windows. Manuscript checks preserve model and metric assignments.
 
 ## Historical public release and verification results
 

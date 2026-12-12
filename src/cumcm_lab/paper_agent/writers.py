@@ -199,7 +199,8 @@ def write_claim_ledger(run_dir: Path, numbers: dict[str, Any], insight: dict[str
                                      if row.get("verified") is True or row.get("status") == "VERIFIED"]
                 source.pop("unverified", None)
             numeric_sources[name] = source
-    numeric_claims = source_number_ledger(numeric_sources)["claims"]
+    numeric_ledger = source_number_ledger(numeric_sources)
+    numeric_claims = numeric_ledger["claims"]
     def with_numeric_sources(claims):
         by_id = {claim["claim_id"]: claim for claim in claims}
         for numeric in numeric_claims:
@@ -218,7 +219,7 @@ def write_claim_ledger(run_dir: Path, numbers: dict[str, Any], insight: dict[str
                    "adoption_status": t.get("adoption_status", "NOT_EVALUATED"),
                    "author_confirmed": adoption_confirmed(t, pack=pack), "scope": t.get("failure_or_limit"),
                    "source": "inputs/project-pack.json"} for t in (pack or {}).get("idea_argument_trace", [])]
-        payload = {"schema_version": 1, "claims": with_numeric_sources(claims)}
+        payload = {"schema_version": 1, **numeric_ledger, "claims": with_numeric_sources(claims)}
         write_json(Path(run_dir) / "claims" / "claim-ledger.json", payload)
         return payload
     claims = [
@@ -274,7 +275,7 @@ def write_claim_ledger(run_dir: Path, numbers: dict[str, Any], insight: dict[str
             "disclaimer": "must not be presented as contest performance",
         },
     ]
-    payload = {"schema_version": 1, "claims": with_numeric_sources(claims)}
+    payload = {"schema_version": 1, **numeric_ledger, "claims": with_numeric_sources(claims)}
     path = Path(run_dir) / "claims" / "claim-ledger.json"
     write_json(path, payload)
     return payload

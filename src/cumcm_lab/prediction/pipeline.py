@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import traceback
 from collections.abc import Callable, Mapping
@@ -13,10 +14,11 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+import yaml
 from numpy.typing import NDArray
 
 from .. import __version__
-from ..audit.time_series import audit_time_series, write_audit
+from ..audit.time_series import audit_time_series, parse_timestamps, write_audit
 from ..experiments.manifest import update_prediction_manifest
 from ..experiments.registry import ExperimentRegistry
 from ..experiments.state import advance_state
@@ -26,6 +28,8 @@ from ..io.tabular import (
     read_csv_robust,
     update_data_manifest,
 )
+from ..figures.style import publication_style
+from ..reporting._renderer_en import resolve_render_language
 from ..reporting.figures import generate_prediction_figures
 from ..reporting.paper_renderer import render_prediction_fragments
 from ..reasoning import (
@@ -229,7 +233,7 @@ def _prepare_data(
     target_column = data_config["target_column"]
     feature_columns = data_config["feature_columns"]
     work = frame.copy(deep=True)
-    work[time_column] = pd.to_datetime(work[time_column], errors="coerce")
+    work[time_column] = parse_timestamps(work[time_column])
     if work[time_column].isna().any():
         raise ValueError("Time column contains values that cannot be parsed.")
     if work[time_column].duplicated().any():
@@ -240,6 +244,11 @@ def _prepare_data(
     work[target_column] = pd.to_numeric(work[target_column], errors="coerce")
     for column in feature_columns:
         work[column] = pd.to_numeric(work[column], errors="coerce")
+        if column == target_column or np.array_equal(
+            work[column].to_numpy(dtype=float), work[target_column].to_numpy(dtype=float),
+            equal_nan=True,
+        ):
+            raise ValueError(f"Feature {column!r} duplicates the target (target leakage).")
     work = work.sort_values(time_column, kind="stable").reset_index(drop=True)
     changed = not audit["time"]["ordered"]
     strategy = config["preprocessing"]["missing_strategy"]
@@ -303,11 +312,10 @@ def _prepare_data(
 def _future_exog(
     project: Path,
     config: dict[str, Any],
-    horizon: int,
-) -> NDArray[np.float64] | None:
+    future_times: pd.DatetimeIndex,
+) -> tuple[NDArray[np.float64], dict[str, Any]]:
     feature_columns = config["data"]["feature_columns"]
-    if not feature_columns:
-        return None
+    time_column = config["data"]["time_column"]
     configured = config["data"].get("future_feature_file")
     if not configured:
         raise ValueError(
@@ -315,19 +323,20 @@ def _future_exog(
             "is not configured."
         )
     path = resolve_project_file(project, configured)
-    loaded = read_csv_robust(path).frame
-    missing = [column for column in feature_columns if column not in loaded.columns]
+    source = read_csv_robust(path)
+    loaded = source.frame
+    missing = [column for column in [time_column, *feature_columns] if column not in loaded]
     if missing:
         raise ValueError(f"Future feature file is missing: {', '.join(missing)}")
-    if len(loaded) < horizon:
-        raise ValueError("Future feature file has fewer rows than forecast_horizon.")
-    values = loaded.loc[: horizon - 1, feature_columns].apply(
-        pd.to_numeric,
-        errors="coerce",
-    )
-    if values.isna().any().any():
+    dates = pd.DatetimeIndex(parse_timestamps(loaded[time_column]))
+    if (dates.hasnans or not dates.is_unique or len(dates) != len(future_times)
+            or not future_times.isin(dates).all()):
+        raise ValueError("Future feature dates must match every forecast timestamp exactly once.")
+    aligned = loaded.set_index(dates).loc[future_times, feature_columns]
+    values = aligned.apply(pd.to_numeric, errors="coerce").to_numpy(dtype=float)
+    if not np.isfinite(values).all():
         raise ValueError("Future feature file contains nonnumeric or missing values.")
-    return values.to_numpy(dtype=float)
+    return values, file_metadata(path, loaded, source.encoding, project)
 
 
 def _future_times(
@@ -415,6 +424,9 @@ def _write_task_analysis(
 
 def _validation_report(
     *,
+    experiment_id: str | None = None,
+    question_id: str | None = None,
+    input_hashes: dict[str, str] | None = None,
     selected_result: dict[str, Any],
     selection: dict[str, Any],
     path_json: Path,
@@ -450,6 +462,9 @@ def _validation_report(
     elif len(residuals) > 2 and np.std(residuals[:-1]) > 1e-12 and np.std(residuals[1:]) > 1e-12:
         lag1 = float(np.corrcoef(residuals[:-1], residuals[1:])[0, 1])
     payload = {
+        "experiment_id": experiment_id,
+        "question_id": question_id,
+        "input_hashes": input_hashes,
         "selected_model": selected_result["model"],
         "fold_count": len(selected_result["folds"]),
         "rolling_or_holdout_metrics": selected_result["metrics"],
@@ -639,8 +654,9 @@ def run_prediction_pipeline(
             if item.get("model") == selected_name and item.get("status") == "succeeded"
         )
         final_model = _model_factory(selected_name, config=config)()
-        fit_y = y
-        fit_exog = exog
+        window = config["split"]["window_size"] if config["split"]["method"] == "sliding_window" else len(y)
+        fit_y = y[-window:]
+        fit_exog = exog[-window:] if exog is not None else None
         if missing_strategy == "forward_fill":
             if np.isnan(fit_y).any():
                 fit_y = pd.Series(fit_y, dtype=float).ffill().to_numpy(dtype=float)
@@ -653,20 +669,25 @@ def run_prediction_pipeline(
                         "Causal forward filling cannot fill leading missing values."
                     )
         final_model.fit(fit_y, fit_exog)
-        future_exog = (
-            _future_exog(project, config, horizon)
-            if final_model.supports_exogenous and exog is not None
-            else None
-        )
-        future_values = final_model.predict(horizon, future_exog)
-        if not np.all(np.isfinite(future_values)):
-            raise ValueError("Final model produced non-finite future predictions.")
         future_times = _future_times(
             times,
             frequency=config["data"]["frequency"],
             audit=audit,
             horizon=horizon,
         )
+
+        future_exog = None
+        input_hashes = {"history": data_hash}
+        if final_model.supports_exogenous and exog is not None:
+            future_exog, future_meta = _future_exog(project, config, future_times)
+            update_data_manifest(data_manifest_path, future_meta)
+            input_hashes["future_features"] = future_meta["sha256"]
+            data_hash = hashlib.sha256(
+                (data_hash + future_meta["sha256"]).encode("ascii")
+            ).hexdigest()
+        future_values = final_model.predict(horizon, future_exog)
+        if not np.all(np.isfinite(future_values)):
+            raise ValueError("Final model produced non-finite future predictions.")
 
         prefix = f"{experiment_id}-{question_id}"
         backtest_path = project / "outputs" / "tables" / f"{prefix}-backtest-predictions.csv"
@@ -690,23 +711,34 @@ def run_prediction_pipeline(
             model=selected_name,
         )
         selected_backtest = backtest_frame[backtest_frame["model"] == selected_name].copy()
-        figure_paths = generate_prediction_figures(
-            output_directory=project / "outputs" / "figures",
-            prefix=prefix,
-            time_values=times,
-            target_values=y,
-            split_time=times[folds[-1].test_start],
-            selected_backtest=selected_backtest,
-            comparison=comparison_frame,
-            future_times=future_times,
-            future_values=future_values,
-            selected_model=selected_name,
-            target_name=config["data"]["target_column"],
-            unit=config["task"].get("unit"),
+        settings = project / "project.yaml"
+        project_info = yaml.safe_load(settings.read_text(encoding="utf-8")) if settings.is_file() else {}
+        language = resolve_render_language(
+            contest=(project_info or {}).get("competition"), manifest=original_manifest,
         )
-        validation_json = project / "analysis" / "prediction-validation.json"
-        validation_md = project / "analysis" / "prediction-validation.md"
+        with publication_style("competition_double_column", language=language):
+            figure_paths = generate_prediction_figures(
+                output_directory=project / "outputs" / "figures",
+                prefix=prefix,
+                time_values=times,
+                target_values=y,
+                split_time=times[folds[-1].test_start],
+                selected_backtest=selected_backtest,
+                comparison=comparison_frame,
+                future_times=future_times,
+                future_values=future_values,
+                selected_model=selected_name,
+                target_name=config["data"]["target_column"],
+                unit=config["task"].get("unit"),
+                language=language,
+            )
+        validation_json = project / "analysis" / experiment_id / "prediction-validation.json"
+        validation_json.parent.mkdir(parents=True, exist_ok=True)
+        validation_md = validation_json.with_suffix(".md")
         _validation_report(
+            experiment_id=experiment_id,
+            question_id=question_id,
+            input_hashes=input_hashes,
             selected_result=selected_result,
             selection=selection,
             path_json=validation_json,
@@ -848,6 +880,7 @@ def run_prediction_pipeline(
             figures=figure_paths,
             validation_files=[backtest_path, comparison_path, validation_json, figure_paths[4]],
             future_values=[float(item) for item in future_values],
+            feature_columns=config["data"]["feature_columns"] if future_exog is not None else [],
         )
         manifest_touched = True
         paper_paths: list[Path] = []
@@ -857,6 +890,7 @@ def run_prediction_pipeline(
                 question_id=question_id,
                 output_directory=project / "paper" / "generated",
                 review_directory=project / "review",
+                language=language,
             )
             output_files.extend(
                 {"path": _relative(project, path), "kind": "other"}

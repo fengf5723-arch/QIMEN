@@ -274,6 +274,14 @@ def build_audit_dashboard_data(
     )
     language_lint_data = dict(language_lint_override) if language_lint_override is not None else None
 
+    qa_data = _load_json_if_file(project_root / "outputs/paper-qa.json") if allow_disk_fallback else None
+    if qa_data:
+        stages = qa_data.get("stages") or {}
+        if isinstance(stages, dict):
+            if not paper_check_data and isinstance(stages.get("paper_check"), dict):
+                paper_check_data = stages["paper_check"]
+            if not language_lint_data and isinstance(stages.get("language_lint"), dict):
+                language_lint_data = stages["language_lint"]
     evidence_sources: list[str] = []
     if visual_data is not None:
         evidence_sources.append("visual-audit")
@@ -291,6 +299,18 @@ def build_audit_dashboard_data(
     # Merge findings with clear source tags, preserving failed sub-report verdicts
     findings: list[dict[str, Any]] = []
     source_failed = False
+    if qa_data and qa_data.get("status") != "PASS":
+        findings.append({"source": "paper-qa", "code": "PAPER_QA_FAILED", "severity": "error",
+                         "page": None, "message": "最新一次论文综合质检未通过或未完成。"})
+    if allow_disk_fallback and delivery_data and delivery_data.get("status") == "PASS":
+        from .delivery_pack import delivery_problems
+        try:
+            problems = delivery_problems(project_root, delivery_data, qa_data)
+        except (OSError, TypeError, ValueError) as exc:
+            problems = [("DELIVERY_INVALID", f"无法核验交付文件 {exc}")]
+        for code, message in problems:
+            findings.append({"source": "delivery", "code": code, "severity": "error",
+                             "page": None, "message": message})
 
     def _is_failed_status(report_obj: dict[str, Any] | None) -> bool:
         if not isinstance(report_obj, dict):

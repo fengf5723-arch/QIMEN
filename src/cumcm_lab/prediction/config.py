@@ -129,6 +129,8 @@ def _manual_validate(config: dict[str, Any]) -> None:
             raise ValueError(f"data.{key} is required.")
     if not isinstance(data.get("feature_columns"), list):
         raise ValueError("data.feature_columns must be an array.")
+    if data["target_column"] in data["feature_columns"]:
+        raise ValueError("target_column must not appear in feature_columns (target leakage).")
     period = data.get("seasonal_period")
     if period is not None and (not isinstance(period, int) or period < 2):
         raise ValueError("data.seasonal_period must be null or an integer >= 2.")
