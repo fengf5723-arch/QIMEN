@@ -639,7 +639,7 @@ class TestDeliveryPackAndStreamingIOHardening(unittest.TestCase):
             self.assertTrue(zip_path.is_file())
             self.assertEqual(zip_path.read_bytes(), old_zip_bytes)
 
-            # Empty verified sidecar ({}) must still catch a mid-pack added src/new.py.
+            # Reject an empty sidecar before collecting any files for the ZIP.
             empty_proj = root / "empty_proj"
             (empty_proj / "paper").mkdir(parents=True)
             (empty_proj / "src").mkdir(parents=True)
@@ -649,7 +649,16 @@ class TestDeliveryPackAndStreamingIOHardening(unittest.TestCase):
             _write_fake_pdf(e_pdf, pages=1)
             os.utime(e_tex, (e_pdf.stat().st_mtime - 20, e_pdf.stat().st_mtime - 20))
             sidecar_manifest.collect_sidecar_manifest(empty_proj)
+            empty = delivery_pack.build_delivery_pack(empty_proj, paper_pdf=e_pdf, strict=True)
+            self.assertEqual(empty["status"], "FAIL")
+            self.assertIn("EMPTY_SIDECAR_MANIFEST", [f["code"] for f in empty["findings"]])
+            self.assertFalse((empty_proj / "outputs/delivery").exists())
 
+            # A valid table-only freeze must still catch the first script added mid-pack.
+            tables = empty_proj / "outputs/tables"
+            tables.mkdir()
+            (tables / "scores.csv").write_text("score\n1\n", encoding="utf-8")
+            sidecar_manifest.collect_sidecar_manifest(empty_proj)
             orig_collect = delivery_pack._collect_support_files
 
             def _inject_first_script(proj: Path, nested: Path | None, ptex: Path | None):

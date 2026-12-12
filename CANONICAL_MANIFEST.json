@@ -9833,8 +9833,8 @@
     },
     {
       "path": "tests/test_hardening_fixes.py",
-      "size": 71770,
-      "sha256": "cba610888a0dbd5d2421dc2f239c14c1c5e964da947868e18c16231ce3234999"
+      "size": 72389,
+      "sha256": "d3fdba17740a3553feb1f6c7151c5adef5408d2fa1291fa953b17516bcb5c60e"
     },
     {
       "path": "tests/test_history_attachment_profiles.py",
