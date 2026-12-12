@@ -512,9 +512,13 @@ def _verify_against_manifest(
             )
 
     added = sorted(rel_path for rel_path in current_freeze if rel_path not in recorded)
-    verified = not drifted and not missing and not added
+    empty = not recorded or not any(
+        manifest["sidecar_artifacts"].get(k) for k in ("tables", "figures", "scripts")
+    )
+    verified = not empty and not drifted and not missing and not added
     return {
         "status": "PASS" if verified else "DRIFT",
+        **({"error_code": "EMPTY_SIDECAR_MANIFEST"} if empty else {}),
         "verified": verified,
         "drifted": drifted,
         "missing": missing,

@@ -20,7 +20,7 @@
 </p>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.0.0-0EA5E9?style=flat-square" alt="Version v1.0.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.4.2-0EA5E9?style=flat-square" alt="Version v1.4.2" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-10B981?style=flat-square" alt="License Apache-2.0" /></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
   <a href="https://github.com/fengf5723-arch/QIMEN/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fengf5723-arch/QIMEN/ci.yml?branch=main&style=flat-square&label=CI" alt="CI Status" /></a>
@@ -61,7 +61,7 @@
 
 **QIMEN（奇门）**不是一套提示词套壳，而是一套**可执行的科学工程门禁框架**：直觉、洞察和最终判断永远归你，但每一个数据、求解器结果、图表、文风润色与成稿 PDF，都必须穿过确定性的检验卡口才能封卷。
 
-| 核心维度 | 常见 AI 提示词套壳 | QIMEN 奇门引擎（`v1.0.0`） |
+| 核心维度 | 常见 AI 提示词套壳 | QIMEN 奇门引擎（`v1.4.2`） |
 | --- | --- | --- |
 | **数字溯源与零漂移** | 从对话记忆抄数字，深夜改完脚本正文悄悄过期 | 用 `results-manifest.json` 与 SHA-256 冻结表图与指标（`qimen manifest collect --verify`），论文数字逐项核验来源 |
 | **基线纪律与负结果诚实** | 上来直接堆深度学习或复杂集成，不做同口径对照 | 强制先跑同口径简单基线（均值/等权/多数类/零特征进度模板），未达 `min_margin_over_baseline` 自动保留基线，并对负结果做残差归因 |
@@ -338,7 +338,7 @@ cat /tmp/qimen-demo/用户结果/02_实验结果/结果摘要.md
   title   = {QIMEN: Evidence-Driven Mathematical Modeling, Verification, and Publication Engine for AI Agents},
   author  = {QIMEN Contributors},
   year    = {2026},
-  version = {1.0.0},
+  version = {1.4.2},
   license = {Apache-2.0},
   url     = {https://github.com/fengf5723-arch/QIMEN}
 }

@@ -321,6 +321,21 @@ class TestFiguresAudit(unittest.TestCase):
 
 
 class TestDeliveryPack(unittest.TestCase):
+    def test_reject_unreadable_pdfs_before_commit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            good, bad = project / "main.pdf", project / "bad.pdf"
+            _write_fake_pdf(good)
+            for role in ("paper_pdf", "ai_pdf", "control_sheet"):
+                for content in (b"", b"%PDF-1.7\n/Type /Page\n", b"not a pdf"):
+                    with self.subTest(role=role, content=content):
+                        bad.write_bytes(content)
+                        args = {"paper_pdf": good, role: bad}
+                        result = delivery_pack.build_delivery_pack(project, strict=True, **args)
+                        self.assertEqual(result["status"], "FAIL")
+                        self.assertIn("INVALID_PDF", {f["code"] for f in result["findings"]})
+                        self.assertFalse((project / "outputs/delivery").exists())
+
     def test_apmcm_pack_exclusions_hashes_and_stale_pdf(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "apmcm_proj"

@@ -91,6 +91,21 @@ def _write_minimal_docx(path: Path, paragraphs: list[str], table_rows: list[list
 
 
 class PaperDeaiAuditTests(unittest.TestCase):
+    def test_numbers_stay_with_named_models(self) -> None:
+        first = "基线模型的准确率为 82%"
+        second = "改进模型的准确率为 96%"
+        original = first + "，" + second + "。"
+        reordered = second + "，" + first + "。"
+        self.assertEqual(verify_deai_rewrite(original, reordered)["status"], "PASS")
+        self.assertEqual(verify_deai_rewrite(original, original + "复测准确率为 99%。")["status"], "FAIL")
+        for text in (original, "|模型|准确率|\n|---|---|\n|甲|82%|\n|乙|96%|",
+                     "模型 & 准确率 \\\\\n甲 & 82\\% \\\\\n乙 & 96\\% \\\\"):
+            with self.subTest(text=text):
+                swapped = text.replace("82", "XX").replace("96", "82").replace("XX", "96")
+                report = verify_deai_rewrite(text, swapped)
+                self.assertEqual(report["status"], "FAIL")
+                self.assertEqual(len(report["locks"]["numbers"]["binding_changes"]), 2)
+
     def test_flags_high_risk_english_and_passes_clean_rewrite_with_locks(self) -> None:
         before = audit_deai_text(AI_HEAVY_EN)
         self.assertEqual(before["language"], "en")

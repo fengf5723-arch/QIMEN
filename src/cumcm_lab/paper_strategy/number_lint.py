@@ -131,9 +131,62 @@ def normalize_unit(unit: str) -> str:
     return "" if unit in {"%", "％"} else unit
 
 
+def _label(text: str) -> str:
+    return " ".join(text.strip(" *$").casefold().split())
+
+
+def labeled_numbers(text: str) -> dict[int, tuple[str, str, Decimal]]:
+    """Index unambiguous row/column cells and explicit statements by number offset."""
+    result: dict[int, tuple[str, str, Decimal]] = {}
+    headers: list[str] = []
+    # Keep the original offsets for TeX percent escapes.
+    text = text.replace(r"\%", " %").translate(NUMBER_TRANSLATION)
+    for line in re.finditer(r"[^\n]+", text):
+        raw = line.group()
+        if "|" in raw or "&" in raw:
+            split = "|" if "|" in raw else "&"
+            if split == "|" and re.fullmatch(r"[\s|:-]+", raw):
+                continue
+            cells = list(re.finditer(r"[^|]+" if split == "|" else r"[^&]+", raw))
+            cells = [c for c in cells if c.group().strip()]
+            if split * 2 in raw or re.search(r"[|&]\s+[|&]", raw):
+                continue
+            if len(cells) < 2:
+                continue
+            label = _label(re.sub(r"\\(?:midrule|hline|toprule)\s*", "", cells[0].group()))
+            values = [c.group().rstrip(" \\$*\r").lstrip(" $*") for c in cells[1:]]
+            if not any(NUMBER_PATTERN.fullmatch(v) for v in values):
+                headers = [_label(v) for v in values]
+                continue
+            for i, (cell, value) in enumerate(zip(cells[1:], values)):
+                if not label or not NUMBER_PATTERN.fullmatch(value):
+                    continue
+                metric = headers[i] if len(headers) == len(values) else f"#{i + 1}"
+                offset = line.start() + cell.start() + cell.group().index(value)
+                number = _normalized_number(value)
+                if number is not None:
+                    result[offset] = (label, metric, number)
+            continue
+        if not re.match(r"\s*\\(?:midrule|hline|toprule)", raw):
+            headers = []
+        for clause in re.finditer(r"[^,;；。！？]+", raw):
+            stmt = re.fullmatch(
+                r"\s*([^:=：]{1,60}?)(?:为|是|达到|[:=：]|\s+is|\s+was)\s*"
+                r"([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\s*%?)\s*\.?\s*", clause.group()
+            )
+            if stmt:
+                name, _, metric = _label(stmt[1]).partition("的")
+                offset = line.start() + clause.start() + stmt.start(2)
+                number = _normalized_number(stmt[2])
+                if number is not None:
+                    result[offset] = (name, metric, number)
+    return result
+
+
 def source_number_ledger(sources: dict[str, Any]) -> dict[str, Any]:
     """Register original input quantities, never generated or revised prose."""
     claims: list[dict[str, Any]] = []
+    bindings: list[dict[str, Any]] = []
 
     def register(text: str, path: str) -> None:
         items = []
@@ -184,6 +237,19 @@ def source_number_ledger(sources: dict[str, Any]) -> dict[str, Any]:
             ):
                 return
             exp_not_run = bool(value.get("experiment_id") and str(value.get("experiment_id")) in not_run_exp_ids)
+            if not exp_not_run and re.search(r"/experiment_records/\d+$", path):
+                name = value.get("model_name") or value.get("entity") or value.get("label")
+                metric = value.get("primary_metric") or value.get("metric_name") or value.get("metric")
+                scalar = value.get("metric_value", value.get("result", value.get("value")))
+                if isinstance(scalar, dict) and isinstance(metric, str):
+                    scalar = scalar.get(metric)
+                if name and isinstance(scalar, (int, float, str)):
+                    amount = str(scalar)
+                    if value.get("unit") in ("%", "％") and not amount.endswith(("%", "％")):
+                        amount += "%"
+                    number = _normalized_number(amount)
+                    if number is not None and number.is_finite():
+                        bindings.append({"name": str(name), "metric": str(metric or ""), "value": str(number)})
             explicit = None if exp_not_run else value.get("number_evidence")
             if isinstance(explicit, list):
                 claims.append({"claim_id": value.get("claim_id", path), "number_evidence": explicit})
@@ -260,7 +326,7 @@ def source_number_ledger(sources: dict[str, Any]) -> dict[str, Any]:
             register(str(value), path)
 
     walk(sources, "input")
-    return {"claims": claims}
+    return {"claims": claims, **({"bindings": bindings} if bindings else {})}
 
 
 def traced_numbers(ledger: dict[str, Any]) -> list[dict[str, Any]]:
@@ -360,7 +426,13 @@ def lint_text_numbers(text: str, ledger: dict[str, Any]) -> dict[str, Any]:
         for item in ledger.get("claims", [])
         if isinstance(item, dict) and item.get("source_experiment")
     }
-    masked = _mask_link_destinations(text)
+    masked = _mask_link_destinations(text).replace(r"\%", " %")
+    labels = labeled_numbers(masked) if ledger.get("bindings") else {}
+    expected: dict[tuple[str, str], set[Decimal]] = {}
+    for record in ledger.get("bindings", []):
+        key = (_label(record["name"]), _label(record["metric"]))
+        expected.setdefault(key, set()).add(Decimal(record["value"]))
+    checked = 0
     for experiment in EXPERIMENT_PATTERN.findall(text):
         if experiment in source_experiments:
             masked = masked.replace(experiment, "EXPERIMENT")
@@ -410,10 +482,23 @@ def lint_text_numbers(text: str, ledger: dict[str, Any]) -> dict[str, Any]:
             "status": "traced" if matched else "UNTRACED_NUMBER",
             "claim_id": matched.get("claim_id") if matched else None,
         }
+        if offset in labels:
+            name, metric, observed = labels[offset]
+            targets = expected.get((name, metric), set())
+            if not targets and metric in ("", "#1"):
+                targets = {v for (model, _), values in expected.items() if model == name for v in values}
+            if len(targets) == 1:
+                checked += 1
+                finding.update(entity=name, metric=metric)
+                if observed not in targets:
+                    finding.update(status="ENTITY_VALUE_MISMATCH", claim_id=None, expected=str(next(iter(targets))))
+                    matched = None
         findings.append(finding)
         if matched is None:
             untraced.append(finding)
     return {
+        "binding_count": checked,
+        "verification_scope": "entity_value" if checked else "number_presence",
         "number_count": len(findings),
         "traced_count": len(findings) - len(untraced),
         "untraced_count": len(untraced),

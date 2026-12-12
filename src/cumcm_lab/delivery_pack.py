@@ -35,7 +35,6 @@ EXCLUDED_SUFFIXES: frozenset[str] = frozenset({
 })
 EXCLUDED_COMPOUND_SUFFIXES: tuple[str, ...] = (".synctex.gz", ".run.xml")
 _PAPER_SOURCE_EXTENSIONS: frozenset[str] = frozenset({".tex", ".bib", ".cls", ".sty"})
-_PDF_PAGE_RE = re.compile(rb"/Type\s*/Page(?![A-Za-z0-9_])")
 
 
 class DeliveryPackError(Exception):
@@ -113,22 +112,22 @@ def _safe_resolve(entry: str) -> Path | None:
 
 
 def _count_pdf_pages(pdf_path: Path) -> int | None:
+    """Only count pages a PDF reader can open, not page markers in raw bytes."""
     pymupdf = _try_load_pymupdf()
-    if pymupdf is not None:
-        try:
-            doc = pymupdf.open(pdf_path)
-            try:
-                if int(doc.page_count) > 0:
-                    return int(doc.page_count)
-            finally:
-                doc.close()
-        except Exception:
-            pass
-    try:
-        matches = _PDF_PAGE_RE.findall(pdf_path.read_bytes())
-    except OSError:
+    if pymupdf is None:
         return None
-    return len(matches) if matches else None
+    try:
+        with pdf_path.open("rb") as stream:
+            if stream.read(5) != b"%PDF-":
+                return None
+        with pymupdf.open(pdf_path, filetype="pdf") as doc:
+            if not doc.is_pdf or doc.needs_pass or doc.page_count < 1:
+                return None
+            for page in doc:
+                _ = page.rect
+            return int(doc.page_count)
+    except (OSError, RuntimeError, ValueError):
+        return None
 
 
 def _normalize_contest(contest: str) -> str:
@@ -203,9 +202,10 @@ def _discover_paper_pdf(project: Path, nested_out_dir: Path | None) -> Path | No
         and "control" not in p.stem.lower()
         and not p.stem.lower().startswith("fig")
     ]
-    pool = primary or candidates
-    pool.sort(key=lambda item: (item.stat().st_mtime, item.as_posix()), reverse=True)
-    return pool[0]
+    if not primary:
+        return None
+    primary.sort(key=lambda item: (item.stat().st_mtime, item.as_posix()), reverse=True)
+    return primary[0]
 
 
 def _discover_paper_tex(project: Path, paper_pdf: Path, explicit_tex: Path | None) -> Path | None:
@@ -536,6 +536,9 @@ def _verify_strict_sidecar(project_root: Path) -> tuple[dict[str, Any] | None, l
 
     if not isinstance(verification, dict):
         return None, [{"code": "SIDECAR_VERIFICATION_ERROR", "severity": "error", "message": "Sidecar verification returned an invalid response."}]
+    if verification.get("error_code") == "EMPTY_SIDECAR_MANIFEST":
+        return verification, [{"code": "EMPTY_SIDECAR_MANIFEST", "severity": "error",
+                               "message": "The sidecar manifest contains no verifiable files."}]
     if verification.get("verified") is True:
         quality_warnings: list[dict[str, str]] = []
         sidecar_obj = manifest_obj.get("sidecar_artifacts")
@@ -656,7 +659,7 @@ def build_delivery_pack(
                 ),
             })
 
-    page_count = _count_pdf_pages(resolved_pdf)
+    page_count = None
     sidecar_verification: dict[str, Any] | None = None
     verified_sidecar_hashes: dict[str, str] | None = None
     if strict:
@@ -798,6 +801,7 @@ def build_delivery_pack(
 
         dest_pdf = out_dir / names["paper_pdf"]
         staged_pdf = _stage_copy(resolved_pdf, dest_pdf)
+        page_count = _count_pdf_pages(staged_pdf)
 
         deliverables: list[dict[str, Any]] = [
             _deliverable_entry("paper_pdf", staged_pdf, final_path=dest_pdf, pages=page_count),
@@ -819,6 +823,27 @@ def build_delivery_pack(
             ctrl_pages = _count_pdf_pages(staged_ctrl) if dest_ctrl.suffix.lower() == ".pdf" else None
             deliverables.append(
                 _deliverable_entry("control_sheet", staged_ctrl, final_path=dest_ctrl, pages=ctrl_pages)
+            )
+
+        for item in deliverables:
+            if item["role"] == "support_zip":
+                continue
+            if item["role"] == "control_sheet" and Path(item["filename"]).suffix.lower() != ".pdf":
+                continue
+            if not item.get("page_count"):
+                findings.append({
+                    "code": "INVALID_PDF" if _try_load_pymupdf() is not None else "PDF_PARSER_MISSING",
+                    "severity": "error",
+                    "message": f"{item['role']} ({item['filename']}): cannot verify a readable PDF with at least one page. Check the file and PyMuPDF installation.",
+                })
+        if any(item["severity"] == "error" for item in findings):
+            _cleanup_staged()
+            return _build_payload(
+                status="FAIL", project_root=project_root, out_dir=out_dir, contest_norm=contest_norm,
+                problem=problem, team=team, page_count=page_count, resolved_pdf=resolved_pdf,
+                resolved_tex=resolved_tex, deliverables=[], freeze_sha256={}, excluded_files=excluded_files,
+                zip_contents=[], findings=findings, manifest_json_path=None, manifest_md_path=None,
+                sidecar_verification=sidecar_verification,
             )
 
         freeze_sha256 = {

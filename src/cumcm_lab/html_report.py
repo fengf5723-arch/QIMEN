@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any, Sequence
 
-from .core.io import utc_now
+from .core.io import file_hash, utc_now
 from .experiments.sidecar_manifest import collect_sidecar_manifest
 from .figures.audit import audit_figures_dir
 from .paper_visual_audit import DEFAULT_MIN_MARGIN_MM, audit_pdf_visual
@@ -168,7 +168,6 @@ def build_audit_dashboard_data(
     sidecar_findings: list[dict[str, Any]] = []
     if isinstance(manifest_obj, dict) and isinstance(manifest_obj.get("sidecar_artifacts"), dict):
         sc_obj = manifest_obj["sidecar_artifacts"]
-        sidecar_summary["present"] = True
         sidecar_summary["collected_at"] = sc_obj.get("collected_at")
         sidecar_summary["tables"] = list(sc_obj.get("tables") or ())
         sidecar_summary["figures"] = list(sc_obj.get("figures") or ())
@@ -176,6 +175,13 @@ def build_audit_dashboard_data(
         try:
             ver = collect_sidecar_manifest(project_root, output=m_path, verify=True)
             sidecar_summary["verified"] = bool(ver.get("verified"))
+            sidecar_summary["present"] = ver.get("error_code") != "EMPTY_SIDECAR_MANIFEST"
+            if not sidecar_summary["present"]:
+                sidecar_findings.append({
+                    "source": "sidecar", "code": "EMPTY_SIDECAR_MANIFEST",
+                    "severity": "warning", "page": None,
+                    "message": "冻结清单没有可核验的表格、图件或脚本，不能作为交卷依据。",
+                })
             sidecar_summary["drifted"] = list(ver.get("drifted") or ())
             sidecar_summary["missing"] = list(ver.get("missing") or ())
             sidecar_summary["added"] = list(ver.get("added") or ())
@@ -435,6 +441,34 @@ def build_audit_dashboard_data(
             "message": "未检测到任何 QIMEN 审查或数据冻结证据，不能判定可交卷；请先运行检查或附加 --run。",
         })
 
+    # Only a project report can certify delivery. Standalone QA keeps its own result.
+    ready = False
+    if allow_disk_fallback and evidence_sources:
+        paper = next((d for d in (delivery_data or {}).get("deliverables", [])
+                      if isinstance(d, dict) and d.get("role") == "paper_pdf"), {})
+        visual = visual_data or {}
+        expected = visual.get("pdf_sha256")
+        packed = Path(str(paper.get("path") or ""))
+        if not packed.is_absolute():
+            packed = project_root / packed
+        if (visual.get("status") == "PASS" and (delivery_data or {}).get("status") == "PASS"
+                and expected and paper.get("sha256") and visual.get("page_count")
+                and visual.get("page_count") == paper.get("page_count")):
+            ready = bool(
+                resolved_pdf and resolved_pdf.is_file() and packed.is_file()
+                and expected == paper["sha256"] == file_hash(resolved_pdf) == file_hash(packed)
+            )
+            if not ready:
+                findings.append({
+                    "source": "delivery", "code": "DELIVERY_PDF_MISMATCH", "severity": "error",
+                    "page": None, "message": "质检与打包的 PDF 不一致或文件已缺失，请重新核对。",
+                })
+        elif not source_failed:
+            findings.append({
+                "source": "report", "code": "INCOMPLETE_DELIVERY", "severity": "warning",
+                "page": None, "message": "尚缺同一份 PDF 的版面质检或打包通过记录，暂不能确认交卷。",
+            })
+
     findings.sort(
         key=lambda f: (
             0 if f.get("severity") == "error" else 1,
@@ -460,6 +494,7 @@ def build_audit_dashboard_data(
     return {
         "schema_version": 1,
         "status": status,
+        "submission_ready": ready and status == "PASS",
         "project_name": project_root.name,
         "project_root": str(project_root),
         "pdf_name": resolved_pdf.name if resolved_pdf is not None else "未指定 PDF",
@@ -519,6 +554,7 @@ def generate_html_report(
     )
     return {
         "status": data["status"],
+        "submission_ready": data["submission_ready"],
         "html_path": str(written),
         "size_bytes": int(written.stat().st_size),
         "project_name": data["project_name"],

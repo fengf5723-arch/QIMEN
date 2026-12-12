@@ -20,7 +20,7 @@
 </p>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.0.0-0EA5E9?style=flat-square" alt="Version v1.0.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.4.2-0EA5E9?style=flat-square" alt="Version v1.4.2" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-10B981?style=flat-square" alt="License Apache-2.0" /></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
   <a href="https://github.com/fengf5723-arch/QIMEN/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fengf5723-arch/QIMEN/ci.yml?branch=main&style=flat-square&label=CI" alt="CI Status" /></a>
@@ -61,7 +61,7 @@ Generic "write my modeling paper" prompts fail where real judges and peer review
 
 **QIMEN (奇门)** is not a prompt template—it is a deterministic scientific engineering harness. Your intuition stays yours; QIMEN forces every claim, solver output, figure, prose polish, and final PDF through executable verification gates before delivery.
 
-| Dimension | Typical AI Prompt Wrappers | QIMEN Engine (`v1.0.0`) |
+| Dimension | Typical AI Prompt Wrappers | QIMEN Engine (`v1.4.2`) |
 | --- | --- | --- |
 | **Number Traceability** | Copies numbers from chat memory; silent drift after late-night reruns | Freezes script tables, figures & metrics into `results-manifest.json` with SHA-256 hashes (`qimen manifest collect --verify`) and lints manuscript numbers against manifest records |
 | **Baseline Discipline** | Jumps straight to flashy deep/ensemble models without honest comparison | Enforces same-protocol simple baselines (naive, equal-weight, majority-class, zero-feature template), `min_margin_over_baseline` retention gates, and residual attribution for negative results |
@@ -337,7 +337,7 @@ If QIMEN helps your modeling workflow, reproducible research, or academic toolin
   title   = {QIMEN: Evidence-Driven Mathematical Modeling, Verification, and Publication Engine for AI Agents},
   author  = {QIMEN Contributors},
   year    = {2026},
-  version = {1.0.0},
+  version = {1.4.2},
   license = {Apache-2.0},
   url     = {https://github.com/fengf5723-arch/QIMEN}
 }

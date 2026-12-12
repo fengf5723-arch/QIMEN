@@ -9,6 +9,25 @@ from cumcm_lab.paper_strategy.number_lint import lint_text_numbers
 
 
 class PaperNumberLintTests(unittest.TestCase):
+    def test_model_table_values_match_the_recorded_metric(self) -> None:
+        from cumcm_lab.paper_strategy.number_lint import source_number_ledger
+
+        ledger = source_number_ledger({"experiment_records": [
+            {"model_name": "甲", "primary_metric": "准确率", "result": {"准确率": 0.82}},
+            {"model_name": "乙", "primary_metric": "准确率", "metric_value": 0.96},
+        ]})
+        for text in ("| 模型 | 准确率 |\n| --- | --- |\n| 甲 | 82% |\n| 乙 | 96% |",
+                     "模型 & 准确率 \\\\\n甲 & 82\\% \\\\\n乙 & 96\\% \\\\",
+                     "甲的准确率为82%，乙的准确率为96%。"):
+            good = lint_text_numbers(text, ledger)
+            self.assertEqual(good["untraced_count"], 0, good)
+            self.assertEqual(good["binding_count"], 2, good)
+            swapped = text.replace("82", "XX").replace("96", "82").replace("XX", "96")
+            bad = lint_text_numbers(swapped, ledger)
+            self.assertEqual(bad["untraced_count"], 2)
+            self.assertEqual(bad["findings"][0]["status"], "ENTITY_VALUE_MISMATCH")
+        self.assertEqual(lint_text_numbers("82%", ledger)["verification_scope"], "number_presence")
+
     def test_signed_exponential_numbers_and_declared_precision(self):
         from cumcm_lab.paper_strategy.number_lint import extract_numbers
         from cumcm_lab.paper_strategy.abstract_narrative import numeric_review

@@ -34,6 +34,7 @@ from ._deai_rules import (
     _ZH_NONSTAT_SIG_RE,
 )
 from .language_lint import lint_language
+from .number_lint import labeled_numbers
 
 VALID_PROFILES = ("competition", "thesis")
 
@@ -496,6 +497,29 @@ def verify_deai_rewrite(
     before_anchors = extract_protected_anchors(original_anchor_text if original_anchor_text is not None else original_text)
     after_anchors = extract_protected_anchors(rewritten_anchor_text if rewritten_anchor_text is not None else rewritten_text)
     num_lock = _diff_counter(before_anchors["numbers"], after_anchors["numbers"])
+    num_lock["locked"] = not (num_lock["missing"] or num_lock["added"])
+
+    def bindings(text: str) -> dict[tuple[str, str], Counter]:
+        body, _ = _strip_preamble_and_comments(text)
+        result: dict[tuple[str, str], Counter] = {}
+        for entity, metric, value in labeled_numbers(_CODE_FENCE_RE.sub("", body)).values():
+            result.setdefault((entity, metric), Counter())[value] += 1
+        return result
+
+    original = bindings(original_anchor_text if original_anchor_text is not None else original_text)
+    revised = bindings(rewritten_anchor_text if rewritten_anchor_text is not None else rewritten_text)
+    shared = sorted(original.keys() & revised.keys())
+    changed = [
+        {"entity": key[0], "metric": key[1],
+         "before": sorted(map(str, original[key].elements())),
+         "after": sorted(map(str, revised[key].elements()))}
+        for key in shared if original[key] != revised[key]
+    ]
+    num_lock["binding_count"] = len(shared)
+    num_lock["verification_scope"] = "entity_value" if shared else "number_presence"
+    num_lock["binding_changes"] = changed
+    if changed:
+        num_lock["locked"] = False
     formula_lock = _diff_counter(before_anchors["formulas"], after_anchors["formulas"])
     cite_lock = _diff_counter(before_anchors["citations"], after_anchors["citations"])
     xref_lock = _diff_counter(before_anchors["crossrefs"], after_anchors["crossrefs"])
@@ -511,7 +535,7 @@ def verify_deai_rewrite(
     blocking_errors: list[dict[str, Any]] = []
     warnings: list[dict[str, Any]] = []
     for lock_info, code, detail in (
-        (num_lock, "LOCKED_NUMBER_DRIFT", f"Rewrite dropped or altered original quantitative number(s): {num_lock['missing']}"),
+        (num_lock, "LOCKED_NUMBER_DRIFT", f"Missing {num_lock['missing']}, added {num_lock['added']}, changed assignments {changed[:10]}."),
         (formula_lock, "LOCKED_FORMULA_DRIFT", f"Rewrite altered or removed {len(formula_lock['missing'])} math formula block(s)."),
         (cite_lock, "LOCKED_CITATION_DRIFT", f"Rewrite dropped citation(s): {cite_lock['missing']}"),
         (xref_lock, "LOCKED_CROSSREF_DRIFT", f"Rewrite dropped cross-reference(s): {xref_lock['missing']}"),

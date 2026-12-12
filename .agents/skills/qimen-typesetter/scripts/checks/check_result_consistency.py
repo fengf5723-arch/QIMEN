@@ -72,7 +72,7 @@ def _extract_corpus_numbers(project: Path, exclude: Path) -> list[float]:
 
 
 def _emit(ok: bool, errors: list[str], output: Path | None) -> int:
-    payload = {"check": "check_result_consistency", "ok": ok, "errors": errors}
+    payload = {"check": "check_result_consistency", "verification_scope": "number_presence", "ok": ok, "errors": errors}
     rendered = json.dumps(payload, ensure_ascii=False, indent=2)
     if output is not None:
         output.parent.mkdir(parents=True, exist_ok=True)

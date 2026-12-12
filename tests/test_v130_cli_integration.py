@@ -28,11 +28,12 @@ def _run_qimen(argv: list[str]) -> tuple[int, str, str]:
 
 
 class TestV130CliIntegration(unittest.TestCase):
-    def test_version_is_1_0_0(self) -> None:
-        self.assertEqual(__version__, "1.0.0")
+    def test_version_matches_project(self) -> None:
+        manifest = Path(__file__).resolve().parents[1] / "CANONICAL_MANIFEST.json"
+        self.assertEqual(__version__, json.loads(manifest.read_text(encoding="utf-8"))["version"])
         rc, out, _ = _run_qimen(["--version"])
         self.assertEqual(rc, 0)
-        self.assertIn("1.0.0", out)
+        self.assertEqual(out.strip(), f"QIMEN {__version__}")
 
     def test_export_markdown_bundle_typst_engine_switch(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

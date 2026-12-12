@@ -2,6 +2,12 @@
 
 All notable public changes to **QIMEN (奇门)** are documented in this file.
 
+## 1.4.2 - 2026-12-11
+
+- Require matching audited and packaged PDF files before reporting submission readiness.
+- Reject empty or unreadable PDF documents during packaging, including optional PDF attachments.
+- Check for added numbers and swapped values tied to explicit model names and table rows.
+
 ## 1.0.0 - 2026-12-08
 
 First public **Apache-2.0** open-source release (`v1.0.0`) of **QIMEN (奇门)** — an evidence-driven mathematical modeling, scientific verification, publication visualization, and multi-engine typesetting engine for AI coding agents (**Codex · Claude Code · Antigravity · DeepSeek Harness**) and human researchers.

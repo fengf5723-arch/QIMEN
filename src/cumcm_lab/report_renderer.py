@@ -1148,7 +1148,7 @@ def render_html_report(
     if status not in {"PASS", "WARN", "FAIL"}:
         status = "WARN"
     verdict_label = {
-        "PASS": "可交卷 · READY",
+        "PASS": "可交卷 · READY" if payload.get("submission_ready") else "单项检查通过 · PASS",
         "WARN": "建议复核 · REVIEW",
         "FAIL": "已拦截 · BLOCKED",
     }[status]

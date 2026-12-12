@@ -212,6 +212,40 @@ class TestHtmlReport(unittest.TestCase):
             d_fresh = html_report.build_audit_dashboard_data(fig_proj, run_checks=True)
             self.assertEqual(d_fresh["status"], "FAIL")
 
+    def test_ready_requires_matching_audit_and_pack(self) -> None:
+        from cumcm_lab.delivery_pack import build_delivery_pack
+        from cumcm_lab.core.io import file_hash
+        import pymupdf
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            sidecar_manifest.collect_sidecar_manifest(project)
+            self.assertFalse(sidecar_manifest.collect_sidecar_manifest(project, verify=True)["verified"])
+            empty = html_report.build_audit_dashboard_data(project, strict=True)
+            self.assertEqual(empty["status"], "FAIL")
+            self.assertIn("EMPTY_SIDECAR_MANIFEST", {f["code"] for f in empty["findings"]})
+            (project / "src").mkdir()
+            (project / "src/demo.py").write_text("x = 1", encoding="utf-8")
+            sidecar_manifest.collect_sidecar_manifest(project)
+            self.assertEqual(html_report.build_audit_dashboard_data(project)["status"], "WARN")
+            pdf = project / "main.pdf"
+            with pymupdf.open() as doc:
+                doc.new_page()
+                doc.save(pdf)
+            pack = build_delivery_pack(project, paper_pdf=pdf, strict=True)
+            self.assertEqual(pack["status"], "PASS", pack["findings"])
+            visual = {"status": "PASS", "pdf_path": str(pdf), "pdf_sha256": file_hash(pdf), "page_count": 1}
+            ready = html_report.build_audit_dashboard_data(project, visual_data_override=visual)
+            self.assertTrue(ready["submission_ready"], ready["findings"])
+            self.assertIn("可交卷 · READY", render_html_report(ready))
+            for target in (pdf, Path(pack["deliverables"][0]["path"])):
+                original = target.read_bytes()
+                target.write_bytes(original + b"changed")
+                bad = html_report.build_audit_dashboard_data(project, visual_data_override=visual)
+                self.assertEqual(bad["status"], "FAIL")
+                self.assertFalse(bad["submission_ready"])
+                target.write_bytes(original)
+
     def test_visual_audit_cli_html_flag_and_qimen_report_cli_routing(self) -> None:
         try:
             import pymupdf  # noqa: F401
@@ -255,7 +289,9 @@ class TestHtmlReport(unittest.TestCase):
                 rc2 = qimen_cli.main()
             self.assertEqual(rc2, 0)
             rep_payload = json.loads(buf2.getvalue())
-            self.assertEqual(rep_payload["status"], "PASS")
+            self.assertEqual(rep_payload["status"], "WARN")
+            self.assertFalse(rep_payload["submission_ready"])
+            self.assertNotIn("可交卷 · READY", html_auto.read_text(encoding="utf-8"))
             self.assertTrue(out_cli_html.is_file())
 
             # 3. qimen paper visual-audit --html via main qimen_cli -> cli.py route

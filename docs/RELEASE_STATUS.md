@@ -1,6 +1,10 @@
-# QIMEN Release Status (`v1.0.0`)
+# QIMEN Release Status (`v1.4.2`)
 
-First public **Apache-2.0** release (`v1.0.0`, `https://github.com/fengf5723-arch/QIMEN`): full evidence-driven mathematical modeling, multi-solver verification, 25 publication-grade Matplotlib figure templates + BT.601 grayscale QA, deterministic zero-drift `qimen paper deai` across `.tex`/`.md`/`.docx` (with `--profile competition|thesis`, table-cell scanning, author-year citation locks & paragraph `LOCKED` briefs), unified 3-stage `qimen paper qa`, `qimen manifest collect --verify`, `qimen figure audit`, `qimen delivery pack`, clean-room XeLaTeX / 6 Typst contest templates / DOCX / IEEE `IEEEtran` export, standalone wheel packaging, PEP 562 lazy loading, and dual-OS CI/Release workflows.
+The local release checks the packaged PDF against the audited file. Empty result manifests and unreadable PDFs can no longer qualify a submission. Number checks report the scope of model and metric comparisons.
+
+## Historical public release and verification results
+
+First public **Apache-2.0** release (`1.0.0`, `https://github.com/fengf5723-arch/QIMEN`): full evidence-driven mathematical modeling, multi-solver verification, 25 publication-grade Matplotlib figure templates + BT.601 grayscale QA, deterministic zero-drift `qimen paper deai` across `.tex`/`.md`/`.docx` (with `--profile competition|thesis`, table-cell scanning, author-year citation locks & paragraph `LOCKED` briefs), unified 3-stage `qimen paper qa`, `qimen manifest collect --verify`, `qimen figure audit`, `qimen delivery pack`, clean-room XeLaTeX / 6 Typst contest templates / DOCX / IEEE `IEEEtran` export, standalone wheel packaging, PEP 562 lazy loading, and dual-OS CI/Release workflows.
 
 ```
 VERSION = 1.0.0
