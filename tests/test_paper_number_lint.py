@@ -29,24 +29,25 @@ class PaperNumberLintTests(unittest.TestCase):
         self.assertEqual(lint_text_numbers("82%", ledger)["verification_scope"], "number_presence")
 
     def test_signed_exponential_numbers_and_declared_precision(self):
+        from cumcm_lab.paper_strategy.deai_audit import verify_deai_rewrite
         from cumcm_lab.paper_strategy.number_lint import extract_numbers
-        from cumcm_lab.paper_strategy.abstract_narrative import numeric_review
-        from cumcm_lab.paper_strategy.revision_audit import audit_revision
         for old, new, allowed in (("-0.42", "+0.42", False),
                                   ("1e-3", "1e+3", False),
                                   ("0.001", "1e-3", True),
                                   ("1.23456", "1.235", True)):
             with self.subTest(old=old, new=new):
-                request = {"units": [{"fact_id": "f", "text": old,
-                    "number_evidence": [{"source_value": float(old), "display_precision": 3}]}],
-                    "packet": {"sheet": {"complete_facts": []}}}
-                candidate = {"paragraphs": [{"source_ids": ["f"], "text": new}]}
-                self.assertEqual(not numeric_review(request, candidate)["findings"], allowed)
+                disp = f"{float(old):.3f}" if old == "1.23456" else old
+                rule = "three_decimals" if old == "1.23456" else "exact"
+                ledger = {"claims": [{"claim_id": "f", "number_evidence": [
+                    {"source_value": float(old), "display_value": disp, "rounding_rule": rule}]}]}
+                self.assertEqual(lint_text_numbers(new, ledger)["untraced_count"] == 0, allowed)
                 if not allowed:
                     self.assertNotEqual(extract_numbers(old, equivalent=True),
                                         extract_numbers(new, equivalent=True))
-                    self.assertFalse(audit_revision(old, new, locked_limitations=[],
-                                                    locked_author_views=[]).accepted)
+                    self.assertEqual(
+                        verify_deai_rewrite(f"Value is {old}.", f"Value is {new}.", require_risk_drop=False)["status"],
+                        "FAIL",
+                    )
         self.assertEqual(extract_numbers("0.001", equivalent=True),
                          extract_numbers("1e-3", equivalent=True))
 
@@ -127,14 +128,15 @@ class PaperNumberLintTests(unittest.TestCase):
         self.assertEqual(lint_text_numbers("0.999", ledger)["untraced_count"], 1)
 
     def test_generated_ledger_file_report_rejects_corrupted_display(self) -> None:
-        from cumcm_lab.paper_strategy.claim_ledger import build_claim_ledger, validate_claim_ledger
         from cumcm_lab.paper_strategy.number_lint import lint_files
 
-        ledger = build_claim_ledger("Q1", {"source_experiment": "EXP-Q1-001",
-            "selected_model": "m", "metrics": {"rate": 0.123}}, [])
-        self.assertEqual(validate_claim_ledger(ledger), [])
-        claim = next(item for item in ledger["claims"] if item.get("number_evidence"))
-        claim["number_evidence"][0]["display_value"] = "99.9%"
+        ledger = {
+            "claims": [{
+                "claim_id": "C-Q1-RATE",
+                "source_experiment": "EXP-Q1-001",
+                "number_evidence": [{"source_value": 0.123, "display_value": "99.9%", "rounding_rule": "five_significant_digits"}],
+            }]
+        }
         with tempfile.TemporaryDirectory(prefix="qimen-number-regression-") as directory:
             project = Path(directory)
             body, abstract = project / "body.md", project / "abstract.md"
@@ -146,12 +148,19 @@ class PaperNumberLintTests(unittest.TestCase):
             self.assertEqual([item["untraced_count"] for item in report["documents"]], [1, 1])
 
     def test_generated_five_significant_digit_evidence_stays_traceable(self) -> None:
-        from cumcm_lab.paper_strategy.claim_ledger import build_claim_ledger
-
-        ledger = build_claim_ledger("Q1", {"source_experiment": "EXP-Q1-001",
-            "selected_model": "m", "metrics": {"count": 43, "elapsed": 251.238719,
-                "negative": -0.1234, "small": 1.23456e-8, "large": 1.23456e8,
-                "zero": 0}}, [])
+        metrics = {"count": 43, "elapsed": 251.238719, "negative": -0.1234,
+                   "small": 1.23456e-8, "large": 1.23456e8, "zero": 0}
+        ledger = {
+            "claims": [{
+                "claim_id": f"C-{k}",
+                "source_experiment": "EXP-Q1-001",
+                "number_evidence": [{
+                    "source_value": v,
+                    "display_value": str(v) if isinstance(v, int) else f"{v:.5g}",
+                    "rounding_rule": "five_significant_digits",
+                }],
+            } for k, v in metrics.items()]
+        }
         for claim in ledger["claims"]:
             for item in claim.get("number_evidence", []):
                 with self.subTest(source=item["source_value"], display=item["display_value"]):
@@ -294,7 +303,6 @@ class PaperNumberLintTests(unittest.TestCase):
                     self.assertEqual(lint_text_numbers(token, ledger)["untraced_count"], 1)
 
     def test_source_number_ledger_skips_modeling_strategy_and_supports_scientific_notation(self) -> None:
-        from cumcm_lab.paper_strategy.abstract_narrative import _number_options
         from cumcm_lab.paper_strategy.number_lint import extract_numbers, source_number_ledger
         pack = {
             "title": "\u6d4b\u8bd5\u9898\u76ee",
@@ -312,13 +320,8 @@ class PaperNumberLintTests(unittest.TestCase):
         self.assertEqual(lint_text_numbers("95%", ledger)["untraced_count"], 1)
         self.assertEqual(lint_text_numbers("50.0%", ledger)["untraced_count"], 1)
         self.assertEqual(extract_numbers("1.5e-4"), [("1.5e-4", 0)])
-        unit = {
-            "fact_id": "F1",
-            "text": "\u8bef\u5dee\u964d\u81f3 1.5e-4",
-            "number_evidence": [{"source_value": "N/A", "display_value": "\u5f85\u8fd0\u884c"}],
-        }
-        opts = _number_options(unit)
-        self.assertIn("0.00015", opts)
+        sci_ledger = source_number_ledger({"note": "\u8bef\u5dee\u964d\u81f3 1.5e-4"})
+        self.assertEqual(lint_text_numbers("\u8bef\u5dee\u964d\u81f3 0.00015", sci_ledger)["untraced_count"], 0)
 
     def test_source_number_ledger_blocks_not_run_records_and_bound_traces(self) -> None:
         from cumcm_lab.paper_strategy.number_lint import source_number_ledger, traced_numbers
@@ -412,14 +415,14 @@ class PaperNumberLintTests(unittest.TestCase):
                 self.assertEqual(res["traced_count"], 0)
                 self.assertEqual(res["untraced_count"], 1)
 
-        from cumcm_lab.paper_strategy.revision_audit import audit_revision
+        from cumcm_lab.paper_strategy.deai_audit import verify_deai_rewrite
         for old_txt, new_txt in (
             ("表 1 100 次重复实验的统计结果", "表 1 200 次重复实验的统计结果"),
             ("如图 1\n\n120 是本次实验的耗时。", "如图 1\n\n900 是本次实验的耗时。"),
         ):
             with self.subTest(old=old_txt, new=new_txt):
-                rev = audit_revision(old_txt, new_txt, locked_limitations=[], locked_author_views=[])
-                self.assertFalse(rev.accepted)
+                rev = verify_deai_rewrite(old_txt, new_txt, require_risk_drop=False)
+                self.assertEqual(rev["status"], "FAIL")
 
         numbered_ref_doc = (
             "## 6. 结论\n总目标值为 12456.78。\n\n"

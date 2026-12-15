@@ -1,71 +1,77 @@
-"""Comprehensive-evaluation mathematical core for CUMCM workflows."""
+"""QIMEN v2.0 multi-criteria evaluation engine (Python API + CLI)."""
 
 from __future__ import annotations
 
-from ..core.lazy import make_lazy_getattr
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+from typing import Any, Sequence
 
-_LAZY_EXPORTS: dict[str, tuple[str, str]] = {
-    "AHPConsistencyError": ("ahp", "AHPConsistencyError"),
-    "AHPResult": ("ahp", "AHPResult"),
-    "calculate_ahp": ("ahp", "calculate_ahp"),
-    "perturb_ahp_matrix": ("ahp", "perturb_ahp_matrix"),
-    "synthesize_hierarchy": ("ahp", "synthesize_hierarchy"),
-    "validate_ahp_matrix": ("ahp", "validate_ahp_matrix"),
-    "audit_indicator_data": ("audit", "audit_indicator_data"),
-    "require_audit_pass": ("audit", "require_audit_pass"),
-    "compare_rankings": ("comparison", "compare_rankings"),
-    "compare_weight_vectors": ("comparison", "compare_weight_vectors"),
-    "kendall_rank_correlation": ("comparison", "kendall_rank_correlation"),
-    "spearman_rank_correlation": ("comparison", "spearman_rank_correlation"),
-    "top_k_consistency": ("comparison", "top_k_consistency"),
-    "top_k_indices": ("comparison", "top_k_indices"),
-    "load_evaluation_config": ("config", "load_evaluation_config"),
-    "validate_evaluation_config": ("config", "validate_evaluation_config"),
-    "critic_weights": ("critic", "critic_weights"),
-    "entropy_weights": ("entropy", "entropy_weights"),
-    "build_relation_matrix": ("fuzzy", "build_relation_matrix"),
-    "fuzzy_evaluate": ("fuzzy", "fuzzy_evaluate"),
-    "fuzzy_evaluate_two_level": ("fuzzy", "fuzzy_evaluate_two_level"),
-    "piecewise_linear_membership": ("fuzzy", "piecewise_linear_membership"),
-    "trapezoidal_membership": ("fuzzy", "trapezoidal_membership"),
-    "triangular_membership": ("fuzzy", "triangular_membership"),
-    "validate_fuzzy_relation": ("fuzzy", "validate_fuzzy_relation"),
-    "indicator_from_mapping": ("indicators", "indicator_from_mapping"),
-    "parse_indicators": ("indicators", "parse_indicators"),
-    "compare_normalizations": ("normalization", "compare_normalizations"),
-    "normalize_matrix": ("normalization", "normalize_matrix"),
-    "pca_composite_score": ("pca_score", "pca_composite_score"),
-    "EvaluationPipelineError": ("pipeline", "EvaluationPipelineError"),
-    "EvaluationRunSummary": ("pipeline", "EvaluationRunSummary"),
-    "run_evaluation_pipeline": ("pipeline", "run_evaluation_pipeline"),
-    "SelectionContext": ("selection", "SelectionContext"),
-    "select_evaluation_methods": ("selection", "select_evaluation_methods"),
-    "bootstrap_rank_stability": ("stability", "bootstrap_rank_stability"),
-    "normalization_rank_stability": ("stability", "normalization_rank_stability"),
-    "weight_perturbation_stability": ("stability", "weight_perturbation_stability"),
-    "topsis": ("topsis", "topsis"),
-    "transform_indicators": ("transforms", "transform_indicators"),
-    "EvaluationMethod": ("types", "EvaluationMethod"),
-    "EvaluationObject": ("types", "EvaluationObject"),
-    "IndicatorDirection": ("types", "IndicatorDirection"),
-    "IndicatorSpec": ("types", "IndicatorSpec"),
-    "NormalizationMethod": ("types", "NormalizationMethod"),
-    "WeightMethod": ("types", "WeightMethod"),
-    "validate_closed_loop_evidence": ("validation", "validate_closed_loop_evidence"),
-    "validate_ranking": ("validation", "validate_ranking"),
-    "rank_descending": ("weighted_score", "rank_descending"),
-    "weighted_score": ("weighted_score", "weighted_score"),
-    "alpha_weight_path": ("weights", "alpha_weight_path"),
-    "combine_weights": ("weights", "combine_weights"),
-    "equal_weights": ("weights", "equal_weights"),
-    "normalize_weights": ("weights", "normalize_weights"),
-    "validate_weights": ("weights", "validate_weights"),
-}
+import pandas as pd
 
-__all__ = sorted(_LAZY_EXPORTS)
+from ..core.io import atomic_write_json, read_json, write_text
+from .methods import (
+    AHPConsistencyError, ahp_weights, critic_weights, dea_ccr, entropy_weights, equal_weights,
+    fuzzy_evaluate, normalize_matrix, pca_score, rank_descending, topsis, transform_indicators,
+    triangular_membership, validate_weights, weighted_score,
+)
+from .stability import (
+    compare_rankings, kendall_rank_correlation, run_evaluation, spearman_rank_correlation,
+    top_k_consistency, weight_perturbation_stability,
+)
 
-__getattr__ = make_lazy_getattr(__name__, _LAZY_EXPORTS, globals())
+__all__ = [
+    "AHPConsistencyError", "ahp_weights", "compare_rankings", "critic_weights", "dea_ccr",
+    "entropy_weights", "equal_weights", "fuzzy_evaluate", "kendall_rank_correlation", "main",
+    "normalize_matrix", "pca_score", "rank_descending", "run_evaluation", "spearman_rank_correlation",
+    "top_k_consistency", "topsis", "transform_indicators", "triangular_membership",
+    "validate_weights", "weight_perturbation_stability", "weighted_score",
+]
 
 
-def __dir__() -> list[str]:
-    return sorted(set(globals()) | set(__all__))
+def _clean(v: Any) -> Any:
+    if hasattr(v, "tolist"): v = v.tolist()
+    if isinstance(v, dict): return {str(k): _clean(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)): return [_clean(x) for x in v]
+    return None if (isinstance(v, float) and not math.isfinite(v)) else v
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="qimen evaluation", description="Multi-criteria evaluation & rank stability.")
+    sub = parser.add_subparsers(dest="cmd")
+    p = sub.add_parser("run", help="Run evaluation on CSV --data with explicit --directions or JSON --config.")
+    p.add_argument("--data", type=Path); p.add_argument("--config", type=Path)
+    p.add_argument("--out", "--output", dest="out", type=Path, default=Path("evaluation-output"))
+    p.add_argument("--directions", default=None); p.add_argument("--method", default=None)
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        return exc.code if isinstance(exc.code, int) else 1
+    if args.cmd != "run":
+        parser.print_help(); return 0
+    try:
+        cfg: dict[str, Any] = dict(read_json(args.config)) if args.config else {}
+        data_path = args.data or (Path(cfg["data"]) if "data" in cfg else None)
+        if data_path is None: raise ValueError("Provide --data <csv> or 'data' in --config.")
+        df = pd.read_csv(data_path)
+        id_col = cfg.get("id_column", df.columns[0] if not pd.api.types.is_numeric_dtype(df.iloc[:, 0]) else None)
+        obj_names = df[id_col].astype(str).tolist() if id_col else [f"O{i + 1}" for i in range(len(df))]
+        ind_cols = cfg.get("indicator_columns") or [c for c in df.columns if c != id_col]
+        method = (args.method or cfg.get("method", "entropy_topsis")).strip().lower()
+        if method == "dea_ccr":
+            raw = dea_ccr(df[cfg["input_columns"]].to_numpy(dtype=float), df[cfg["output_columns"]].to_numpy(dtype=float), orientation=cfg.get("orientation", "input"))
+            table = sorted([{"object": obj_names[i], "score": float(raw["efficiency"][i]), "rank": float(raw["ranks"][i]), "status": raw["status"][i]} for i in range(len(obj_names))], key=lambda r: (r["rank"], r["object"]))
+            res: dict[str, Any] = {"method": "dea_ccr", "ranking_table": table, "orientation": raw["orientation"], "peers": raw["peers"]}
+        else:
+            dirs = [d.strip() for d in args.directions.split(",")] if args.directions else cfg.get("directions")
+            res = run_evaluation(df[ind_cols].to_numpy(dtype=object), directions=dirs, object_names=obj_names, indicator_names=ind_cols, method=method, normalization=cfg.get("normalization", "minmax"), ahp_matrix=cfg.get("ahp_matrix"), weights=cfg.get("weights"), stability_iterations=int(cfg.get("stability_iterations", 300)), perturbation_scale=float(cfg.get("perturbation_scale", 0.10)))
+    except (ValueError, KeyError, TypeError, FileNotFoundError, RuntimeError) as exc:
+        print(json.dumps({"error": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False), file=sys.stderr); return 1
+    args.out.mkdir(parents=True, exist_ok=True)
+    atomic_write_json(args.out / "result.json", _clean(res), allow_nan=False)
+    sdf = pd.DataFrame(res["ranking_table"]); sdf.to_csv(args.out / "summary.csv", index=False)
+    write_text(args.out / "summary.md", f"# Evaluation Summary (`{res['method']}`)\n\n" + sdf.to_string(index=False) + "\n")
+    print(json.dumps({"method": res["method"], "top_objects": res.get("tied_first_names", [res["ranking_table"][0]["object"]]), "out": str(args.out)}, ensure_ascii=False))
+    return 0

@@ -1,27 +1,27 @@
 ---
 name: qimen-experiment
-description: "实现并实际运行已有模型，修复程序错误，保存日志和可复现结果。主触发：写代码跑一下、运行模型、修复报错、跑回测、用MATLAB跑、生成结果表。"
+description: "编写代码或调用五大内置引擎真实运行模型，完成基线对照、独立复核并锁定 SHA-256 结果账本。主触发：写代码求解、跑实验、修报错、跑回测、生成结果表。"
 ---
 
-# 奇门·推演
+# 奇门·推演（求解与账本锁定）
 
-## 做什么与输入
+## 1. 执行顺序与防泄漏铁律
 
-实现并真实运行已有模型，保存可复现证据：
-- 先跑同口径简单基线，再用最小对照核对候选与口径后扩大实验。
-- 预处理（插补、缩放、筛选、归一化）仅在训练集拟合；测试集只用于最终计分。
-- 运行入口查 [各题型命令](references/domain-runs.md)，MATLAB 看 [实现说明](references/matlab-note.md)，判别实验见 `<BUNDLE_ROOT>/references/validation/model-validation.md`。
-- 可续跑预测/优化入口：`qimen-local.cmd prediction run --agent` / `optimization run --agent`（或 `python -m cumcm_lab.qimen_cli`），详见 `<BUNDLE_ROOT>/docs/TWO_SYSTEMS.md`。
+- **先体检后运行**：首次执行用 `qimen doctor`（或快速冒烟 `qimen smoke`）确认 Python、求解器与环境无交叉污染；`data/raw/` 严格只读。
+- **先基线后主模型**：按 `<BUNDLE_ROOT>/references/modeling-and-baselines.md` 先跑通同口径简单基线，再跑 5 分钟最小判别实验，通过后展开全量求解与单变量消融（每次消融仅改单一机制）。
+- **折内严格隔离**：插补、编码、缩放与特征筛选仅在训练折拟合，测试集只做最终评估计分。
 
-## 完成标准
+## 2. 自由代码与五大内置计算引擎
 
-- 每次运行保存独立编号、配置/数据哈希、种子、命令、退出码、日志与产物；失败也登记，不覆盖历史。
-- 消融一次只改单一决策；未改进保留基线并写明原因；离散并列裁决用相对容差或精确 `Fraction` 邻域复核（`select_discrete_optimum` / `verify_discrete_optimum_neighborhood`）。
-- 只有通过复核的结果进入 `outputs/results-manifest.json`；未运行绝不称成功。
-- 需改变已选模型、放宽硬约束或删历史实验时停下问作者；常规报错修复与重跑继续。
+- **自由编写 Python / MATLAB 代码**：将定量结果表输出至 `outputs/tables/*.csv`，关键指标与运行参数保存为结构化 JSON/日志，保留随机种子与失败/否决实验记录。
+- **五大内置引擎加速**（均支持 `qimen <engine> --help` 与 `run`）：
+  `qimen prediction run` · `qimen optimization run` · `qimen evaluation run` · `qimen statistics run` · `qimen mechanistic run`。
 
-默认轻量档；明说“精修/正式交付”再读 [精修细则](references/refine-mode.md)。
+## 3. 独立数值复核与账本冻结（入稿必过）
 
-## 进度记录
-
-开始与结束本阶段时运行 `<BUNDLE_ROOT>/qimen-local.cmd trace <PROJECT_ROOT> --skill qimen-experiment --event start|end --note "<简述>"`。
+- **独立验算**：优化问题脱离求解器独立重算变量界、整数性与最大硬约束违约量，诚实区分证明最优（`OPTIMAL`）与限时可行（`FEASIBLE`），离散并列解用 `Fraction`/`Decimal` 精确复核；PDE 核查 `N` 与 `2N` 网格收敛与守恒残差；AHP 无真实来源矩阵绝不编造。
+- **锁定 SHA-256 账本**：计算完成或重跑脚本后立即执行：
+  ```bash
+  qimen manifest collect --project <dir> --verify
+  ```
+  将脚本、结果表与图件指纹登记到 `outputs/results-manifest.json`（契约见 `<BUNDLE_ROOT>/schemas/result-manifest.schema.json`）。未真实运行的代码绝不声称已跑通；需放宽硬约束或更改主模型时停下请作者拍板。

@@ -1,2442 +1,627 @@
-"""Final LaTeX/PDF checks. Missing tools or outputs are failures, not passes."""
+"""Final LaTeX/PDF checks with dynamic contest rule profiles."""
 from __future__ import annotations
 
-import argparse
-from collections.abc import Callable
-import inspect
-import json
-import re
-import subprocess
-import sys
+import argparse, json, re, subprocess, sys
 from pathlib import Path
 from typing import Any
 
 if __package__:
-    from .contest_profiles import (
-        CONTEST_PROFILES,
-        ContestProfile,
-        _APMCM_PATH_RE,
-        detect_contest_from_tex,
-        get_contest_profile,
-        has_placeholder_team_token,
-        normalize_contest_name,
-    )
+    from .contest_profiles import CONTEST_PROFILES, ContestProfile, detect_contest_from_tex, get_contest_profile, has_placeholder_team_token, normalize_contest_name, resolve_contest_profile
 else:
-    try:
-        from contest_profiles import (  # type: ignore[no-redef]
-            CONTEST_PROFILES,
-            ContestProfile,
-            _APMCM_PATH_RE,
-            detect_contest_from_tex,
-            get_contest_profile,
-            has_placeholder_team_token,
-            normalize_contest_name,
-        )
-    except ModuleNotFoundError:
-        import importlib.util as _importlib_util
+    import importlib.util as _ilu
+    _s = _ilu.spec_from_file_location("contest_profiles", Path(__file__).resolve().with_name("contest_profiles.py"))
+    _m = _ilu.module_from_spec(_s); sys.modules[_s.name] = _m; _s.loader.exec_module(_m)  # type: ignore[union-attr]
+    CONTEST_PROFILES, ContestProfile, detect_contest_from_tex, get_contest_profile, has_placeholder_team_token, normalize_contest_name, resolve_contest_profile = (
+        _m.CONTEST_PROFILES, _m.ContestProfile, _m.detect_contest_from_tex, _m.get_contest_profile, _m.has_placeholder_team_token, _m.normalize_contest_name, _m.resolve_contest_profile,
+    )
 
-        _cp_path = Path(__file__).resolve().with_name("contest_profiles.py")
-        _cp_spec = _importlib_util.spec_from_file_location("contest_profiles", _cp_path)
-        if _cp_spec is None or _cp_spec.loader is None:
-            raise
-        _cp_mod = _importlib_util.module_from_spec(_cp_spec)
-        sys.modules[_cp_spec.name] = _cp_mod
-        _cp_spec.loader.exec_module(_cp_mod)
-        CONTEST_PROFILES = _cp_mod.CONTEST_PROFILES
-        ContestProfile = _cp_mod.ContestProfile
-        _APMCM_PATH_RE = _cp_mod._APMCM_PATH_RE
-        detect_contest_from_tex = _cp_mod.detect_contest_from_tex
-        get_contest_profile = _cp_mod.get_contest_profile
-        has_placeholder_team_token = _cp_mod.has_placeholder_team_token
-        normalize_contest_name = _cp_mod.normalize_contest_name
+_CLEAN_RE = re.compile(r"\\begin\{(?:verbatim|lstlisting|minted)\*?\}|\\verb\*?(?![A-Za-z])|\\(?:url|href)(?=\s*\{)|\\+%|%")
+_VERB_RE = re.compile(r"\\begin\{(?:verbatim|lstlisting|minted)\*?\}|\\verb\*?(?![A-Za-z])")
+_TEX_INC_RE = re.compile(r"\\(?:(?:input|include)\s*\{([^}]+)\}|input[ \t]+([^\s\\%{}]+))")
+_GPATH_RE = re.compile(r"\\graphicspath\s*\{((?:\s*\{[^{}]+\}\s*)+)\}")
+_GINC_RE = re.compile(r"\\includegraphics\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
+_BIB_RES_RE = re.compile(r"\\(?:bibliography|addbibresource)\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
+_CLS_RE = re.compile(r"\\(?:documentclass|LoadClass(?:WithOptions)?)\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
+_PKG_RE = re.compile(r"\\(?:usepackage|RequirePackage(?:WithOptions)?)\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
+_FLS_IGNORE = frozenset({".aux", ".toc", ".out", ".bbl", ".blg", ".log", ".fls", ".fdb_latexmk", ".lof", ".lot", ".nav", ".snm", ".vrb", ".idx", ".ilg", ".ind", ".bcf", ".run.xml"})
+_GRAPHIC_EXTS, _HANG_PUNCT, _HANG_ALLOW_PT = ("", ".pdf", ".png", ".jpg", ".jpeg", ".eps", ".svg"), set("，。、；：！？．·,.;:!?)]}"), 13
+_BOOK_M_RE, _BOOK_ID_STRIP_RE = re.compile(r"(?:\{\[M\]\}|\[M\])"), re.compile(r"\b(?:ISBN|ISSN|DOI)\s*[:：]?\s*[0-9A-Za-z./-]+", re.I)
+_BOOK_PAGE_RE = re.compile(r"(?:\b(?:pp\.?|p\.)(?:\s|~|\\[\s,;:])*\d+(?:\s*(?:--|-|–|—)\s*\d+)?|\bpages?(?:\s|~|\\[\s,;:])+\d+(?:\s*(?:--|-|–|—)\s*\d+)?|(?:19|20)\d{2}\s*[:：]\s*\d+(?:\s*(?:--|-|–|—)\s*\d+)?|[:：]\s*\d+\s*(?:--|-|–|—)\s*\d+|第\s*\d+(?:\s*(?:--|-|–|—)\s*\d+)?\s*页|\d+(?:\s*(?:--|-|–|—)\s*\d+)?\s*页)", re.I)
+_PAGE_NUMBER, _CJK_RE = re.compile(r"^\d{1,3}$"), re.compile(r"[\u4e00-\u9fff]+")
+_ID_LEAK_RE = re.compile(r"(?im)^\s*(?:student\s*names?|team\s*members?|advisor|coach|instructor|supervisor|mentor|school\s*name|university\s*name|institution|college|department|author|prepared\s+by|submitted\s+by)\s*[:：]|(?:参赛队员|队员姓名|指导教师|所在学校|姓名\s*[:：])")
+_BODY_HDG_RE, _REFS_RE = re.compile(r"(?im)^\s*1\.?\s+(?:introduction|problem\s+restatement|background)\b"), re.compile(r"(?im)^\s*(?:\d+\.?\s*)?(?:references|bibliography)\s*$")
+_REC_HDG_RE = re.compile(r"^(?:(?:policy|executive|decision)\s+memo(?:randum)?(?:\b|[:\s\-—].*)|memorandum(?:\b|[:\s\-—].*)|policy\s+letter(?:\b|[:\s\-—].*)|(?:open\s+)?letter\s+to\b.*|(?:management|policy|operational|actionable)\s+recommendations?(?:\b|[:\s\-—].*)|(?:政策|管理|决策|行动|运营|实施)建议.*|(?:政策|决策|执行|管理)?备忘录.*|建议书.*|(?:给|致).{1,24}的(?:一封)?(?:建议|公开)?信.*|一封(?:建议|公开)?信.*)$", re.I)
+_HOLLOW_RE = re.compile(r"\breturned\s+by\s+(?:the\s+)?(?:function|solver|script|program|code|routine|algorithm|[a-z_][a-z0-9_]*\s*\(\s*\)|solve\b)|\b(?:output|return\s+value|result)\s+(?:of|from)\s+(?:the\s+)?(?:function|script|program|code|[a-z_][a-z0-9_]*\s*\(\s*\))|\b(?:see|refer\s+to)\s+(?:the\s+)?(?:program|code|script|console|terminal|function)\s+output\b|(?:参见|见|详见|查阅|参考).{0,6}(?:程序|代码|脚本|函数|终端|控制台).{0,4}(?:输出|返回值|运行结果)", re.I)
+_QUANT_RE = re.compile(r"(?<![A-Za-z0-9_])([+-])?(\d+(?:,\d{3})*(?:\.\d+)?)(%)?(?![A-Za-z0-9_])")
+_MANIFEST_META = frozenset({"schema_version", "manifest_version", "version", "seed", "random_state", "timestamp", "created_at", "updated_at"})
+_MANIFEST_SKIP = frozenset({"sidecar_artifacts", "change_log"})
+_HDR_RE = re.compile(r"^(?:(?:team\s*#\S+\s+)?page\s+\d+(?:\s+of\s+\d+)?|team\s*#\S+|control\s+number\s*[:：]?\s*\S+|\d{1,3})$", re.I)
+_TOC_BANNER_RE = re.compile(r"^(?:(?:team\s*#\S+\s+)?page\s+\d+(?:\s+of\s+\d+)?|team\s*#\S+|control\s+number\s*[:：]?\s*\S+)$", re.I)
+_SEC1_RE = re.compile(r"(?im)^\s*(?:1\.?\s+(?:introduction|problem\s+restatement|background|问题重述|问题背景)\b|一、\s*问题)")
+_CONTENTS_RE = re.compile(r"^(?:table\s+of\s+contents|contents|directory|目\s*录)$", re.I)
+_APP_HDG_RE = re.compile(r"^(?:(?:\d+\.?\s+)?(?:appendices|appendix)(?:\b.*)?|(?:[一二三四五六七八九十]+[、.\s]+|\d+\.?\s+)?附录(?:\s*[A-Za-z0-9一二三四五六七八九十]+)?(?:\s*[:：.\-—].*)?)$", re.I)
+_APP_PROSE_RE = re.compile(r"^appendix(?:\s+[A-Za-z0-9]+)?\s+(?:shows|presents|contains|lists|provides|reports|gives|summarizes|details|includes|demonstrates|illustrates|describes|is|are|was|were|has|have|can|will|further)\b", re.I)
+_TOC_CORE = r"(?:\d+(?:\.\d+)*\.?\s+\S.{0,80}|[一二三四五六七八九十]+[、.\s]+\S.{0,60}|(?:references|bibliography|appendices|appendix(?:\s+[A-Za-z0-9]+)?(?:\s*[:：.\-—].{0,60})?|ai\s+usage\s+declaration|report\s+on\s+use\s+of\s+ai|policy\s+memo(?:randum)?|memorandum|参考文献|附录(?:.{0,40})?))"
+_TOC_NUM_RE, _TOC_SPLIT_RE, _APP_TOC_RE = re.compile(rf"^{_TOC_CORE}\s+\d{{1,3}}$", re.I), re.compile(rf"^{_TOC_CORE}$", re.I), re.compile(r"^(?:\d+\.?\s+)?appendices\s+\d{1,3}$", re.I)
 
+def _bslashes(text: str, idx: int) -> int:
+    c = 0
+    while idx - 1 - c >= 0 and text[idx - 1 - c] == "\\": c += 1
+    return c
 
-_CLEAN_TEX_TOKEN_RE = re.compile(
-    r"\\begin\{(?:verbatim|lstlisting|minted)\*?\}|\\verb\*?(?![A-Za-z])|\\(?:url|href)(?=\s*\{)|\\+%|%"
-)
-_VERBATIM_SPAN_RE = re.compile(
-    r"\\begin\{(?:verbatim|lstlisting|minted)\*?\}|\\verb\*?(?![A-Za-z])"
-)
-_TEX_INCLUDE_RE = re.compile(r"\\(?:(?:input|include)\s*\{([^}]+)\}|input[ \t]+([^\s\\%{}]+))")
-_GRAPHICS_PATH_RE = re.compile(r"\\graphicspath\s*\{((?:\s*\{[^{}]+\}\s*)+)\}")
-_GRAPHICS_INCLUDE_RE = re.compile(r"\\includegraphics\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
-_BIB_RESOURCE_RE = re.compile(r"\\(?:bibliography|addbibresource)\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
-_DOC_CLASS_RE = re.compile(r"\\documentclass\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
-_USE_PACKAGE_RE = re.compile(r"\\usepackage\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
-_REQUIRE_PACKAGE_RE = re.compile(r"\\RequirePackage(?:WithOptions)?\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
-_LOAD_CLASS_RE = re.compile(r"\\LoadClass(?:WithOptions)?\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}")
-_FLS_IGNORE_SUFFIXES = frozenset({
-    ".aux", ".toc", ".out", ".bbl", ".blg", ".log", ".fls", ".fdb_latexmk",
-    ".lof", ".lot", ".nav", ".snm", ".vrb", ".idx", ".ilg", ".ind", ".bcf", ".run.xml",
-})
-_GRAPHIC_EXTENSIONS: tuple[str, ...] = ("", ".pdf", ".png", ".jpg", ".jpeg", ".eps", ".svg")
+def _scan_braces(text: str, i: int) -> int:
+    depth, n = 0, len(text)
+    while i < n:
+        if text[i] == "\\": i += 2; continue
+        depth += (text[i] == "{") - (text[i] == "}")
+        if depth == 0: return i
+        i += 1
+    return n - 1
 
-
-def _preceding_backslashes(text: str, index: int) -> int:
-    count = 0
-    pos = index - 1
-    while pos >= 0 and text[pos] == "\\":
-        count += 1
-        pos -= 1
-    return count
-
-
-def _scan_balanced_braces(text: str, open_brace_idx: int) -> int:
-    depth = 0
-    idx = open_brace_idx
-    length = len(text)
-    while idx < length:
-        ch = text[idx]
-        if ch == "\\":
-            idx += 2
-            continue
-        if ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                return idx
-        idx += 1
-    return length - 1
-
+def _verb_end(text: str, e: int, tok: str) -> int:
+    n = len(text)
+    if tok.startswith(r"\begin{"):
+        mk = f"\\end{{{tok[7:-1]}}}"; ci = text.find(mk, e)
+        return n if ci == -1 else ci + len(mk)
+    if e >= n or text[e] == "\n": return e
+    nl = text.find("\n", e + 1); ci = text.find(text[e], e + 1, n if nl == -1 else nl)
+    return (e + 1) if ci == -1 else (ci + 1)
 
 def clean_tex(text: str) -> str:
-    """Strip TeX comments while preserving escaped %, \\\\ %, \\verb, verbatim, and \\url/\\href."""
-    if "%" not in text:
-        return text
-    out: list[str] = []
-    pos = 0
-    length = len(text)
-    while pos < length:
-        match = _CLEAN_TEX_TOKEN_RE.search(text, pos)
-        if match is None:
-            out.append(text[pos:])
-            break
-        start, end = match.span()
-        token = match.group(0)
-        if token.startswith(r"\begin{"):
-            if _preceding_backslashes(text, start) % 2 == 1:
-                out.append(text[pos:end])
-                pos = end
-                continue
-            env_name = token[len(r"\begin{"):-1]
-            close_marker = f"\\end{{{env_name}}}"
-            close_idx = text.find(close_marker, end)
-            if close_idx == -1:
-                out.append(text[pos:])
-                break
-            next_pos = close_idx + len(close_marker)
-            out.append(text[pos:next_pos])
-            pos = next_pos
+    if "%" not in text: return text
+    out, pos, n = [], 0, len(text)
+    while pos < n and (m := _CLEAN_RE.search(text, pos)):
+        s, e, tok = m.start(), m.end(), m.group(0)
+        if tok.startswith((r"\begin{", r"\verb")): nxt = e if _bslashes(text, s) % 2 else _verb_end(text, e, tok)
+        elif tok in (r"\url", r"\href"):
+            bi = -1 if _bslashes(text, s) % 2 else text.find("{", e)
+            nxt = e if bi == -1 else _scan_braces(text, bi) + 1
+        elif tok.endswith("%") and (len(tok) - 1) % 2 == 0:
+            out.append(text[pos : e - 1]); pos = text.find("\n", e)
+            if pos == -1: return "".join(out)
             continue
-        if token.startswith(r"\verb"):
-            if _preceding_backslashes(text, start) % 2 == 1 or end >= length or text[end] == "\n":
-                out.append(text[pos:end])
-                pos = end
-                continue
-            delim = text[end]
-            line_end = text.find("\n", end + 1)
-            close_idx = text.find(delim, end + 1, length if line_end == -1 else line_end)
-            if close_idx == -1:
-                out.append(text[pos:end + 1])
-                pos = end + 1
-                continue
-            out.append(text[pos:close_idx + 1])
-            pos = close_idx + 1
-            continue
-        if token in (r"\url", r"\href"):
-            if _preceding_backslashes(text, start) % 2 == 1:
-                out.append(text[pos:end])
-                pos = end
-                continue
-            brace_idx = text.find("{", end)
-            if brace_idx == -1:
-                out.append(text[pos:end])
-                pos = end
-                continue
-            close_idx = _scan_balanced_braces(text, brace_idx)
-            out.append(text[pos:close_idx + 1])
-            pos = close_idx + 1
-            continue
-        if token.endswith("%"):
-            slashes = len(token) - 1
-            if slashes % 2 == 1:
-                out.append(text[pos:end])
-                pos = end
-                continue
-            # Even number of backslashes before % (e.g. % or \\%): keep backslashes, strip comment.
-            out.append(text[pos:end - 1])
-            nl = text.find("\n", end)
-            if nl == -1:
-                break
-            pos = nl
-            continue
-        out.append(text[pos:end])
-        pos = end
+        else: nxt = e
+        out.append(text[pos:nxt]); pos = nxt
+    out.append(text[pos:])
     return "".join(out)
 
+def _iter_verb_spans(text: str):
+    pos, n = 0, len(text)
+    while pos < n and (m := _VERB_RE.search(text, pos)):
+        s, e, tok = m.start(), m.end(), m.group(0)
+        if _bslashes(text, s) % 2: pos = e; continue
+        end = _verb_end(text, e, tok); yield s, end; pos = end
 
-def _resolve_tex_child(current_file: Path, raw_target: str, root_dir: Path) -> Path:
-    target = raw_target.strip()
-    candidate = Path(target)
-    if not candidate.suffix:
-        candidate = candidate.with_suffix(".tex")
-    if candidate.is_absolute():
-        return candidate
-    root_candidate = root_dir / candidate
-    if root_candidate.is_file():
-        return root_candidate
-    local_candidate = current_file.parent / candidate
-    if local_candidate.is_file():
-        return local_candidate
-    return root_candidate
-
-
-def _iter_verbatim_spans(text: str):
-    """Yield (start, end) spans of \\verb and verbatim-like environments."""
-    pos = 0
-    length = len(text)
-    while pos < length:
-        match = _VERBATIM_SPAN_RE.search(text, pos)
-        if match is None:
-            break
-        start, end = match.span()
-        token = match.group(0)
-        if token.startswith(r"\begin{"):
-            if _preceding_backslashes(text, start) % 2 == 1:
-                pos = end
-                continue
-            env_name = token[len(r"\begin{"):-1]
-            close_marker = f"\\end{{{env_name}}}"
-            close_idx = text.find(close_marker, end)
-            if close_idx == -1:
-                yield start, length
-                break
-            next_pos = close_idx + len(close_marker)
-            yield start, next_pos
-            pos = next_pos
-            continue
-        if _preceding_backslashes(text, start) % 2 == 1 or end >= length or text[end] == "\n":
-            pos = end
-            continue
-        delim = text[end]
-        line_end = text.find("\n", end + 1)
-        close_idx = text.find(delim, end + 1, length if line_end == -1 else line_end)
-        if close_idx == -1:
-            pos = end + 1
-            continue
-        next_pos = close_idx + 1
-        yield start, next_pos
-        pos = next_pos
-
-
-def _sub_outside_verbatim(
-    pattern: re.Pattern[str],
-    repl: Callable[[re.Match[str]], str] | str,
-    text: str,
-) -> str:
-    """Apply regex substitution only outside verbatim and \\verb spans."""
-    spans = list(_iter_verbatim_spans(text))
-    if not spans:
-        return pattern.sub(repl, text)
-    out: list[str] = []
-    pos = 0
-    for start, end in spans:
-        if pos < start:
-            out.append(pattern.sub(repl, text[pos:start]))
-        out.append(text[start:end])
-        pos = end
-    if pos < len(text):
-        out.append(pattern.sub(repl, text[pos:]))
+def _sub_no_verb(pat: re.Pattern[str], repl, text: str) -> str:
+    out, pos = [], 0
+    for s, e in _iter_verb_spans(text): out.append(pat.sub(repl, text[pos:s])); out.append(text[s:e]); pos = e
+    out.append(pat.sub(repl, text[pos:]))
     return "".join(out)
 
-
-def _mask_verbatim_regions(text: str) -> str:
-    """Replace verbatim and \\verb spans with spaces to avoid false regex matches."""
-    spans = list(_iter_verbatim_spans(text))
-    if not spans:
-        return text
-    out: list[str] = []
-    pos = 0
-    for start, end in spans:
-        if pos < start:
-            out.append(text[pos:start])
-        out.append(" " * (end - start))
-        pos = end
-    if pos < len(text):
-        out.append(text[pos:])
+def _mask_verb(text: str) -> str:
+    out, pos = [], 0
+    for s, e in _iter_verb_spans(text): out.append(text[pos:s]); out.append(" " * (e - s)); pos = e
+    out.append(text[pos:])
     return "".join(out)
 
+def _resolve_child(cur: Path, raw: str, root: Path) -> Path:
+    c = Path(raw.strip())
+    c = c if c.suffix else Path(f"{raw.strip()}.tex")
+    return c if c.is_absolute() else ((root / c) if (root / c).is_file() else (cur.parent / c))
 
 def read_tex(path: Path, seen: set[Path] | None = None, *, _root_dir: Path | None = None) -> str:
-    seen = set() if seen is None else seen
-    path = path.resolve()
-    root_dir = path.parent if _root_dir is None else _root_dir
-    if path in seen:
-        raise ValueError(f"循环引用：{path}")
+    seen, path = (set() if seen is None else seen), path.resolve()
+    root = path.parent if _root_dir is None else _root_dir
+    if path in seen: raise ValueError(f"循环引用：{path}")
     seen.add(path)
-    text = clean_tex(path.read_text(encoding="utf-8-sig"))
-    def include(match):
-        target = match.group(1) or match.group(2)
-        child = _resolve_tex_child(path, target, root_dir)
-        return read_tex(child, seen, _root_dir=root_dir)
-    text = _sub_outside_verbatim(_TEX_INCLUDE_RE, include, text)
+    txt = _sub_no_verb(_TEX_INC_RE, lambda m: read_tex(_resolve_child(path, m.group(1) or m.group(2), root), seen, _root_dir=root), clean_tex(path.read_text(encoding="utf-8-sig")))
     seen.remove(path)
-    return text
+    return txt
 
-
-def _resolve_local_style(source_file: Path, raw_style: str, ext: str, root_dir: Path) -> Path | None:
-    style_cand = Path(raw_style)
-    if not style_cand.suffix:
-        style_cand = style_cand.with_suffix(ext)
-    bases = [style_cand] if style_cand.is_absolute() else [root_dir / style_cand, source_file.parent / style_cand]
-    for cand in bases:
-        if cand.is_file():
-            return cand.resolve()
-    return None
-
-
-def collect_tex_dependencies(
-    tex: Path,
-    *,
-    exclude: set[Path] | None = None,
-    include_dir_siblings: bool = False,
-) -> set[Path]:
-    """Collect real TeX dependencies via ``.fls`` recorder (if present) and recursive TeX references."""
-    root_tex = Path(tex).resolve()
-    root_dir = root_tex.parent
-    excluded = {p.resolve() for p in (exclude or set())}
-    deps: set[Path] = set()
-    if root_tex.is_file() and root_tex not in excluded:
-        deps.add(root_tex)
-    if include_dir_siblings and root_dir.is_dir():
-        for entry in root_dir.iterdir():
-            if entry.is_file() and entry.suffix.lower() in (".tex", ".bib", ".sty", ".cls"):
-                resolved = entry.resolve()
-                if resolved not in excluded:
-                    deps.add(resolved)
-
-    # Prefer LaTeX recorder (.fls) inputs that live inside the document tree when present.
-    fls_path = root_tex.with_suffix(".fls")
-    if fls_path.is_file():
-        project_scope = root_dir.parent if root_dir.name.lower() == "paper" else root_dir
-        fls_pwd = root_dir
+def collect_tex_dependencies(tex: Path, *, exclude: set[Path] | None = None, include_dir_siblings: bool = False) -> set[Path]:
+    rtex = Path(tex).resolve()
+    rdir, exc, deps = rtex.parent, {p.resolve() for p in (exclude or set())}, set()
+    if rtex.is_file() and rtex not in exc: deps.add(rtex)
+    if include_dir_siblings and rdir.is_dir():
+        deps.update(e.resolve() for e in rdir.iterdir() if e.is_file() and e.suffix.lower() in (".tex", ".bib", ".sty", ".cls") and e.resolve() not in exc)
+    if (fls := rtex.with_suffix(".fls")).is_file():
+        scope, pwd = (rdir.parent if rdir.name.lower() == "paper" else rdir), rdir
         try:
-            for raw_line in fls_path.read_text(encoding="utf-8", errors="replace").splitlines():
-                if raw_line.startswith("PWD "):
-                    pwd_token = raw_line[4:].strip()
-                    if pwd_token:
-                        fls_pwd = Path(pwd_token).resolve()
-                    continue
-                if not raw_line.startswith("INPUT "):
-                    continue
-                token = raw_line[6:].strip()
-                if not token:
-                    continue
-                cand = Path(token)
-                if cand.is_absolute():
-                    resolved_fls = cand.resolve()
-                else:
-                    pwd_cand = (fls_pwd / cand).resolve()
-                    resolved_fls = pwd_cand if pwd_cand.is_file() else (root_dir / cand).resolve()
-                in_scope = resolved_fls.is_relative_to(project_scope) or (
-                    root_tex.is_relative_to(fls_pwd) and resolved_fls.is_relative_to(fls_pwd)
-                )
-                if (
-                    resolved_fls.is_file()
-                    and in_scope
-                    and resolved_fls.suffix.lower() not in _FLS_IGNORE_SUFFIXES
-                    and resolved_fls not in excluded
-                ):
-                    deps.add(resolved_fls)
-        except OSError:
-            pass
-
-    visited: set[Path] = set()
-    graphics_dirs: list[Path] = []
-    graphic_refs: list[tuple[Path, str]] = []
-    bib_refs: list[tuple[Path, str]] = []
-
-    def _walk(current: Path) -> None:
-        resolved = current.resolve()
-        if resolved in visited or not resolved.is_file():
-            return
-        visited.add(resolved)
-        if resolved not in excluded:
-            deps.add(resolved)
-        try:
-            cleaned = _mask_verbatim_regions(
-                clean_tex(resolved.read_text(encoding="utf-8-sig", errors="replace"))
-            )
-        except OSError:
-            return
-        for gp_match in _GRAPHICS_PATH_RE.finditer(cleaned):
-            for sub in re.findall(r"\{([^{}]+)\}", gp_match.group(1)):
-                sub_path = Path(sub.strip())
-                resolved_dir = sub_path if sub_path.is_absolute() else (root_dir / sub_path)
-                if resolved_dir.is_dir() and resolved_dir not in graphics_dirs:
-                    graphics_dirs.append(resolved_dir)
-        for img_match in _GRAPHICS_INCLUDE_RE.finditer(cleaned):
-            graphic_refs.append((resolved, img_match.group(1).strip()))
-        for bib_match in _BIB_RESOURCE_RE.finditer(cleaned):
-            for item in bib_match.group(1).split(","):
-                token = item.strip()
-                if token:
-                    bib_refs.append((resolved, token))
-        style_candidates: list[tuple[str, str]] = []
-        for cls_match in _DOC_CLASS_RE.finditer(cleaned):
-            token = cls_match.group(1).strip()
-            if token:
-                style_candidates.append((token, ".cls"))
-        for cls_match in _LOAD_CLASS_RE.finditer(cleaned):
-            token = cls_match.group(1).strip()
-            if token:
-                style_candidates.append((token, ".cls"))
-        for pkg_match in _USE_PACKAGE_RE.finditer(cleaned):
-            for item in pkg_match.group(1).split(","):
-                token = item.strip()
-                if token:
-                    style_candidates.append((token, ".sty"))
-        for pkg_match in _REQUIRE_PACKAGE_RE.finditer(cleaned):
-            for item in pkg_match.group(1).split(","):
-                token = item.strip()
-                if token:
-                    style_candidates.append((token, ".sty"))
-        for raw_style, ext in style_candidates:
-            resolved_style = _resolve_local_style(resolved, raw_style, ext, root_dir)
-            if resolved_style is not None:
-                _walk(resolved_style)
-        for inc_match in _TEX_INCLUDE_RE.finditer(cleaned):
-            target = inc_match.group(1) or inc_match.group(2)
-            child = _resolve_tex_child(resolved, target, root_dir)
-            if child.is_file():
-                _walk(child)
-
-    _walk(root_tex)
-
-    for source_file, raw_bib in bib_refs:
-        bib_cand = Path(raw_bib)
-        if not bib_cand.suffix:
-            bib_cand = bib_cand.with_suffix(".bib")
-        bases = [bib_cand] if bib_cand.is_absolute() else [root_dir / bib_cand, source_file.parent / bib_cand]
-        for cand in bases:
-            if cand.is_file():
-                resolved_bib = cand.resolve()
-                if resolved_bib not in excluded:
-                    deps.add(resolved_bib)
+            for ln in fls.read_text(encoding="utf-8", errors="replace").splitlines():
+                if ln.startswith("PWD ") and ln[4:].strip(): pwd = Path(ln[4:].strip()).resolve()
+                elif ln.startswith("INPUT ") and (tok := ln[6:].strip()):
+                    c = Path(tok)
+                    res = c.resolve() if c.is_absolute() else ((pwd / c).resolve() if (pwd / c).is_file() else (rdir / c).resolve())
+                    if res.is_file() and (res.is_relative_to(scope) or (rtex.is_relative_to(pwd) and res.is_relative_to(pwd))) and res.suffix.lower() not in _FLS_IGNORE and res not in exc:
+                        deps.add(res)
+        except OSError: pass
+    vis, gdirs, grefs, brefs = set(), [], [], []
+    def _walk(cur: Path) -> None:
+        res = cur.resolve()
+        if res in vis or not res.is_file(): return
+        vis.add(res)
+        if res not in exc: deps.add(res)
+        try: cl = _mask_verb(clean_tex(res.read_text(encoding="utf-8-sig", errors="replace")))
+        except OSError: return
+        for m in _GPATH_RE.finditer(cl):
+            for sub in re.findall(r"\{([^{}]+)\}", m.group(1)):
+                d = Path(sub.strip()) if Path(sub.strip()).is_absolute() else (rdir / sub.strip())
+                if d.is_dir() and d not in gdirs: gdirs.append(d)
+        grefs.extend((res, m.group(1).strip()) for m in _GINC_RE.finditer(cl))
+        brefs.extend((res, i.strip()) for m in _BIB_RES_RE.finditer(cl) for i in m.group(1).split(",") if i.strip())
+        for raw, ext in [*((m.group(1).strip(), ".cls") for m in _CLS_RE.finditer(cl)), *((i.strip(), ".sty") for m in _PKG_RE.finditer(cl) for i in m.group(1).split(","))]:
+            if not raw: continue
+            sc = Path(raw) if Path(raw).suffix else Path(f"{raw}{ext}")
+            if hit := next((b.resolve() for b in ([sc] if sc.is_absolute() else [rdir / sc, res.parent / sc]) if b.is_file()), None): _walk(hit)
+        for m in _TEX_INC_RE.finditer(cl):
+            if (ch := _resolve_child(res, m.group(1) or m.group(2), rdir)).is_file(): _walk(ch)
+    _walk(rtex)
+    for sf, rb in brefs:
+        bc = Path(rb) if Path(rb).suffix else Path(f"{rb}.bib")
+        if (hit := next((c.resolve() for c in ([bc] if bc.is_absolute() else [rdir / bc, sf.parent / bc]) if c.is_file()), None)) and hit not in exc: deps.add(hit)
+    for sf, ri in grefs:
+        if not (ci := ri.strip().strip("{}")): continue
+        ip, sdirs = Path(ci), [rdir, sf.parent, *gdirs]
+        for ext in _GRAPHIC_EXTS:
+            cr = ip if (ext == "" or ip.suffix) else Path(f"{ci}{ext}")
+            if hit := next((c.resolve() for c in ([cr] if cr.is_absolute() else [d / cr for d in sdirs]) if c.is_file()), None):
+                if hit not in exc: deps.add(hit)
                 break
-
-    for source_file, raw_img in graphic_refs:
-        cleaned_img = raw_img.strip().strip("{}")
-        if not cleaned_img:
-            continue
-        img_path = Path(cleaned_img)
-        search_dirs = [root_dir, source_file.parent, *graphics_dirs]
-        found = False
-        for ext in _GRAPHIC_EXTENSIONS:
-            cand_rel = img_path if (ext == "" or img_path.suffix) else Path(f"{cleaned_img}{ext}")
-            candidates = [cand_rel] if cand_rel.is_absolute() else [d / cand_rel for d in search_dirs]
-            for cand in candidates:
-                if cand.is_file():
-                    resolved_img = cand.resolve()
-                    if resolved_img not in excluded:
-                        deps.add(resolved_img)
-                    found = True
-                    break
-            if found:
-                break
-
     return deps
 
-
 def body_tex(text: str) -> str:
-    text = text.split(r"\begin{document}", 1)[-1]
-    return re.split(
-        r"\\(?:appendix\b|qmappendix\b|section\*?\{(?:附录[^}]*|Append(?:ix|ices)[^}]*|AI\s+Usage[^}]*|Report\s+on\s+Use\s+of\s+AI[^}]*)\}|bibliography\{|begin\{thebibliography\})",
-        text,
-        flags=re.IGNORECASE,
-    )[0]
-
+    return re.split(r"\\(?:appendix\b|qmappendix\b|section\*?\{(?:附录[^}]*|Append(?:ix|ices)[^}]*|AI\s+Usage[^}]*|Report\s+on\s+Use\s+of\s+AI[^}]*)\}|bibliography\{|begin\{thebibliography\})", text.split(r"\begin{document}", 1)[-1], flags=re.I)[0]
 
 def check_source(text: str) -> list[str]:
     body = body_tex(clean_tex(text))
     floats = list(re.finditer(r"\\begin\{(figure\*?|table\*?|longtable)\}(.*?)\\end\{\1\}", body, re.S))
     prose = body
-    for match in reversed(floats):
-        prose = prose[:match.start()] + prose[match.end():]
-    refs = set(re.findall(r"\\ref\*?\{([^}]+)\}", prose))
-    errors = []
-    for match in floats:
-        if re.search(r"\\ContinuedFloat\b", match[2]):
-            continue
-        labels = re.findall(r"\\label\{([^}]+)\}", match[2])
-        if not labels or not any(label in refs for label in labels):
-            errors.append(f"图表未在正文用 \\ref 引用：{labels or match[1]}")
-    # Graphics input filenames are source instructions, not visible prose.
-    visible = re.sub(r"\\includegraphics(?:\[[^]]*\])?\{[^}]*\}", "", body)
-    if re.search(r"(?:work|results|code|data)/|[\w\\.-]+\.(?:json|csv|xlsx|py|m|tex|md)\b", visible):
+    for m in reversed(floats): prose = prose[: m.start()] + prose[m.end() :]
+    refs, errors = set(re.findall(r"\\ref\*?\{([^}]+)\}", prose)), []
+    for m in floats:
+        if not re.search(r"\\ContinuedFloat\b", m[2]):
+            lbs = re.findall(r"\\label\{([^}]+)\}", m[2])
+            if not any(lb in refs for lb in lbs): errors.append(f"图表未在正文用 \\ref 引用：{lbs or m[1]}")
+    if re.search(r"(?:work|results|code|data)/|[\w\\.-]+\.(?:json|csv|xlsx|py|m|tex|md)\b", re.sub(r"\\includegraphics(?:\[[^]]*\])?\{[^}]*\}", "", body)):
         errors.append("正文含文件路径或代码文件名，请移至附录")
     return errors
 
-
 def check_log(log: str) -> list[str]:
-    errors = []
-    for size in re.findall(r"Overfull\s+\\hbox\s*\(([\d.]+)pt too wide\)", log):
-        if float(size) > 1:
-            errors.append(f"Overfull hbox {size}pt")
-    if re.search(r"(?:Citation|Reference)[\s\S]{0,250}?undefined|undefined (?:references|citations)|Label\(s\) may have changed|multiply defined", log, re.I):
-        errors.append("引用或标签未解决（或需再次编译）")
-    if re.search(r"^!|Missing character:|Emergency stop|Fatal error", log, re.M):
-        errors.append("编译错误或缺字")
-    if not re.search(r"Output written on .*\.(?:pdf|xdv)", log):
-        errors.append("日志未确认 PDF 编译完成")
-    return errors
-
+    errs = [f"Overfull hbox {s}pt" for s in re.findall(r"Overfull\s+\\hbox\s*\(([\d.]+)pt too wide\)", log) if float(s) > 1]
+    if re.search(r"(?:Citation|Reference)[\s\S]{0,250}?undefined|undefined (?:references|citations)|Label\(s\) may have changed|multiply defined", log, re.I): errs.append("引用或标签未解决（或需再次编译）")
+    if re.search(r"^!|Missing character:|Emergency stop|Fatal error", log, re.M): errs.append("编译错误或缺字")
+    if not re.search(r"Output written on .*\.(?:pdf|xdv)", log): errs.append("日志未确认 PDF 编译完成")
+    return errs
 
 def _load_pymupdf():
-    """Import PyMuPDF even if this file is executed as a script."""
     if __package__:
         from .core.optional_deps import load_pymupdf
-
         return load_pymupdf(required=True)
-    # Standalone script execution fallback (no package context).
-    here = Path(__file__).resolve().parent
-    saved = list(sys.path)
-    sys.path[:] = [
-        entry
-        for entry in sys.path
-        if not (Path(entry).resolve() == here if entry else False)
-    ]
-    cached = sys.modules.get("statistics")
-    if "cumcm_lab/statistics" in str(getattr(cached, "__file__", "") or "").replace("\\", "/"):
-        del sys.modules["statistics"]
+    here, saved = Path(__file__).resolve().parent, list(sys.path)
+    sys.path[:] = [e for e in sys.path if not (e and Path(e).resolve() == here)]
+    if "cumcm_lab/statistics" in str(getattr(sys.modules.get("statistics"), "__file__", "") or "").replace("\\", "/"): del sys.modules["statistics"]
     try:
-        try:
-            import pymupdf
-            return pymupdf
-        except ImportError:
-            import fitz
-            return fitz
-    finally:
-        sys.path[:] = saved
-
-
-# xeCJK hangs fullwidth punctuation past the text block. That is not an
-# overfull line; one em (小四 12bp) covers it. A wider stick-out still fails.
-_HANG_PUNCT = set("，。、；：！？．·,.;:!?)]}")
-_HANG_ALLOW_PT = 13
-
+        try: import pymupdf; return pymupdf
+        except ImportError: import fitz; return fitz
+    finally: sys.path[:] = saved
 
 def _overflow_word(x1: float, text: str, limit: float) -> bool:
-    if x1 <= limit + 1:
-        return False
-    stripped = text.rstrip()
-    if stripped and stripped[-1] in _HANG_PUNCT and x1 <= limit + _HANG_ALLOW_PT:
-        return False
-    return True
+    return x1 > limit + 1 and not ((st := text.rstrip()) and st[-1] in _HANG_PUNCT and x1 <= limit + _HANG_ALLOW_PT)
 
+def _normalize_contest_name(contest: str | None) -> str | None: return normalize_contest_name(contest, default=None)
+def _is_apmcm(text: str, path: Path | None = None) -> bool: return detect_contest_from_tex(text, path) == "apmcm"
 
-def _is_mathorcup(text: str, path: Path | None = None) -> bool:
-    return detect_contest_from_tex(text, path) == "mathorcup"
-
-
-_BOOK_M_MARKER_RE = re.compile(r"(?:\{\[M\]\}|\[M\])")
-_BOOK_ID_STRIP_RE = re.compile(r"\b(?:ISBN|ISSN|DOI)\s*[:：]?\s*[0-9A-Za-z./-]+", re.IGNORECASE)
-_BOOK_ENTRY_PAGE_RE = re.compile(
-    r"(?:"
-    r"\b(?:pp\.?|p\.)(?:\s|~|\\[\s,;:])*\d+(?:\s*(?:--|-|–|—)\s*\d+)?"
-    r"|\bpages?(?:\s|~|\\[\s,;:])+\d+(?:\s*(?:--|-|–|—)\s*\d+)?"
-    r"|(?:19|20)\d{2}\s*[:：]\s*\d+(?:\s*(?:--|-|–|—)\s*\d+)?"
-    r"|[:：]\s*\d+\s*(?:--|-|–|—)\s*\d+"
-    r"|第\s*\d+(?:\s*(?:--|-|–|—)\s*\d+)?\s*页"
-    r"|\d+(?:\s*(?:--|-|–|—)\s*\d+)?\s*页"
-    r")",
-    re.IGNORECASE,
-)
-
-
-def _normalize_contest_name(contest: str | None) -> str | None:
-    return normalize_contest_name(contest, default=None)
-
-
-def _resolve_contest_profile(
-    source: str,
-    *,
-    contest: str | None = None,
-    path: Path | None = None,
-) -> ContestProfile | None:
-    norm = _normalize_contest_name(contest)
-    if norm is None:
-        norm = detect_contest_from_tex(source, path)
-    return get_contest_profile(norm)
-
-
-def _extract_apmcm_control_number(text: str) -> str | None:
-    placeholders = {tok.upper() for tok in CONTEST_PROFILES["apmcm"].placeholder_team_tokens}
-    patterns = (
-        r"\\(?:newcommand|renewcommand|providecommand)\{\\teamcontrolnumber\}\{(?!\s*\})([^}]+)\}",
-        r"\\teamcontrolnumber\{(?!\s*\})([^}]+)\}",
-        r"\\(?:newcommand|renewcommand|providecommand)\{\\baominghao\}\{(?!\s*\})([^}]+)\}",
-        r"\\baominghao\{(?!\s*\})([^}]+)\}",
-    )
-    for pat in patterns:
-        match = re.search(pat, text)
-        if match:
-            val = match.group(1).strip()
-            if val and val.upper() not in placeholders:
-                return val
+def _extract_apmcm_cid(text: str) -> str | None:
+    ph = {t.upper() for t in CONTEST_PROFILES["apmcm"].placeholder_team_tokens}
+    for pat in (r"\\(?:new|renew|provide)command\{\\(?:teamcontrolnumber|baominghao)\}\{(?!\s*\})([^}]+)\}", r"\\(?:teamcontrolnumber|baominghao)\{(?!\s*\})([^}]+)\}"):
+        if (m := re.search(pat, text)) and (v := m.group(1).strip()) and v.upper() not in ph: return v
     return None
 
-
-def _has_valid_apmcm_control_number(text: str) -> bool:
-    if has_placeholder_team_token(text, "apmcm"):
-        return False
-    return _extract_apmcm_control_number(text) is not None
-
-
-def _has_apmcm_problem_choice(text: str) -> bool:
-    patterns = (
-        r"\\(?:newcommand|renewcommand|providecommand)\{\\(?:problemchosen|problemchoice|tihao)\}\{(?!\s*\})[^}]+\}",
-        r"\\(?:problemchosen|problemchoice|tihao)\{(?!\s*\})[^}]+\}",
-    )
-    return any(re.search(pat, text) for pat in patterns)
-
-
-def _is_apmcm(text: str, path: Path | None = None) -> bool:
-    return detect_contest_from_tex(text, path) == "apmcm"
-
+def _has_valid_apmcm_control_number(text: str) -> bool: return not has_placeholder_team_token(text, "apmcm") and _extract_apmcm_cid(text) is not None
+def _has_apmcm_problem_choice(text: str) -> bool: return bool(re.search(r"\\(?:(?:new|renew|provide)command\{\\)?(?:problemchosen|problemchoice|tihao)\}?\{(?!\s*\})[^}]+\}", text))
 
 def _bibliography_text(tex: Path, source: str, pdf: Path | None = None) -> str:
-    """Prefer a compiled .bbl that actually has entries; else the source list."""
-    bbl_candidates = [tex.with_suffix(".bbl")]
-    if pdf is not None:
-        alt_bbl = pdf.resolve().with_suffix(".bbl")
-        if alt_bbl not in bbl_candidates:
-            bbl_candidates.append(alt_bbl)
-    for bbl_path in bbl_candidates:
-        if bbl_path.is_file():
-            bbl = bbl_path.read_text(encoding="utf-8-sig")
-            if re.search(r"\\bibitem\b", bbl):
-                return bbl
-    if re.search(r"\\begin\{thebibliography\}", source):
-        return source
-    for bbl_path in bbl_candidates:
-        if bbl_path.is_file():
-            return bbl_path.read_text(encoding="utf-8-sig")
-    raise OSError(f"缺少参考文献：{bbl_candidates[0].name}")
-
+    cands = [tex.with_suffix(".bbl"), *([pdf.resolve().with_suffix(".bbl")] if pdf and pdf.resolve().with_suffix(".bbl") != tex.with_suffix(".bbl") else [])]
+    for bp in cands:
+        if bp.is_file() and re.search(r"\\bibitem\b", bbl := bp.read_text(encoding="utf-8-sig")): return bbl
+    if re.search(r"\\begin\{thebibliography\}", source): return source
+    for bp in cands:
+        if bp.is_file(): return bp.read_text(encoding="utf-8-sig")
+    raise OSError(f"缺少参考文献：{cands[0].name}")
 
 def _cite_order(source: str) -> list[str]:
-    order: list[str] = []
-    seen: set[str] = set()
-    for group in re.findall(r"\\cite(?:\[[^]]*\])*\{([^}]+)\}", body_tex(source)):
-        for key in group.split(","):
-            key = key.strip()
-            if key and key not in seen:
-                seen.add(key)
-                order.append(key)
-    return order
+    return list(dict.fromkeys(k.strip() for g in re.findall(r"\\cite(?:\[[^]]*\])*\{([^}]+)\}", body_tex(source)) for k in g.split(",") if k.strip()))
 
+def _book_page_errors(source: str, bib: str, *, contest: str | None = None, path: Path | None = None, profile: ContestProfile | None = None) -> list[str]:
+    prof = profile or get_contest_profile(_normalize_contest_name(contest) or detect_contest_from_tex(source, path))
+    pol = prof.book_page_policy if prof else "publisher_cite_page"
+    if pol == "none": return []
+    cites, errs = re.findall(r"\\cite(\[[^]]*\])?\{([^}]+)\}", body_tex(source)), []
+    for m in re.finditer(r"\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}(.*?)(?=\\bibitem|\\end\{thebibliography\}|\Z)", bib, re.S):
+        key, entry = m.group(1), m.group(2)
+        paged = any(key in [n.strip() for n in ks.split(",")] and opt and re.search(r"页|p{1,2}\.", opt, re.I) for opt, ks in cites)
+        if pol == "apmcm_m_marker":
+            if _BOOK_M_RE.search(entry) and not (paged or _BOOK_PAGE_RE.search(_BOOK_ID_STRIP_RE.sub(" ", entry))):
+                errs.append(f"APMCM book reference [M] '{key}' is missing page number/range (e.g., pp. 12-45 or : 12-45)")
+        elif ("出版社" in entry or "出版地" in entry) and not paged: errs.append(f"书籍 {key} 的正文引用须注明页码")
+    return errs
 
-def _reference_errors(
-    source: str,
-    bibliography: str,
-    *,
-    path: Path | None = None,
-    contest: str | None = None,
-) -> list[str]:
-    entries = re.findall(r"\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}", bibliography)
-    cited = set(_cite_order(source))
-    errors = []
-    if not set(entries) <= cited:
-        errors.append("参考文献须在正文用 \\cite 引用；真实性另需核验来源")
-    cited_in_list = [key for key in _cite_order(source) if key in set(entries)]
-    if entries != cited_in_list:
-        errors.append("参考文献须按正文首次引用次序排列")
-    profile = _resolve_contest_profile(source, contest=contest, path=path)
-    if profile is not None and profile.book_page_policy != "none":
-        errors.extend(_book_page_errors(source, bibliography, contest=profile.contest_id, path=path))
-    return errors
+def _reference_errors(source: str, bib: str, *, path: Path | None = None, contest: str | None = None, profile: ContestProfile | None = None) -> list[str]:
+    entries, order, errs = re.findall(r"\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}", bib), _cite_order(source), []
+    if not set(entries) <= set(order): errs.append("参考文献须在正文用 \\cite 引用；真实性另需核验来源")
+    if entries != [k for k in order if k in set(entries)]: errs.append("参考文献须按正文首次引用次序排列")
+    prof = profile or get_contest_profile(_normalize_contest_name(contest) or detect_contest_from_tex(source, path))
+    if prof and prof.book_page_policy != "none": errs.extend(_book_page_errors(source, bib, contest=prof.contest_id, path=path, profile=prof))
+    return errs
 
-
-def _book_page_errors(
-    source: str,
-    bibliography: str,
-    *,
-    contest: str | None = None,
-    path: Path | None = None,
-) -> list[str]:
-    """Official rule: a book citation must name the page (MathorCup & APMCM [M] books)."""
-    errors = []
-    body = body_tex(source)
-    profile = _resolve_contest_profile(source, contest=contest, path=path)
-    policy = profile.book_page_policy if profile is not None else "publisher_cite_page"
-    if policy == "none":
-        return []
-    apmcm_mode = policy == "apmcm_m_marker"
-    for match in re.finditer(
-        r"\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}(.*?)(?=\\bibitem|\\end\{thebibliography\}|\Z)",
-        bibliography,
-        re.S,
-    ):
-        key, entry = match.group(1), match.group(2)
-        if apmcm_mode:
-            if not _BOOK_M_MARKER_RE.search(entry):
-                continue
-            sanitized_entry = _BOOK_ID_STRIP_RE.sub(" ", entry)
-            paged = bool(_BOOK_ENTRY_PAGE_RE.search(sanitized_entry))
-            if not paged:
-                for optional, keys in re.findall(r"\\cite(\[[^]]*\])?\{([^}]+)\}", body):
-                    names = [item.strip() for item in keys.split(",")]
-                    if key not in names:
-                        continue
-                    if optional and re.search(r"页|p{1,2}\.", optional, re.I):
-                        paged = True
-                        break
-            if not paged:
-                errors.append(
-                    f"APMCM book reference [M] '{key}' is missing page number/range (e.g., pp. 12-45 or : 12-45)"
-                )
-            continue
-
-        if "出版社" not in entry and "出版地" not in entry:
-            continue
-        paged = False
-        for optional, keys in re.findall(r"\\cite(\[[^]]*\])?\{([^}]+)\}", body):
-            names = [item.strip() for item in keys.split(",")]
-            if key not in names:
-                continue
-            if optional and re.search(r"页|p{1,2}\.", optional, re.I):
-                paged = True
-        if not paged:
-            errors.append(f"书籍 {key} 的正文引用须注明页码")
-    return errors
-
-
-def check_ai_declaration(text: str) -> tuple[list[str], list[str]]:
-    """MathorCup: a declaration section must sit after the references."""
-    errors: list[str] = []
-    warnings: list[str] = []
-    bib_at = None
-    for pattern in (r"\\bibliography\{", r"\\begin\{thebibliography\}", r"\\section\*?\{参考文献\}"):
-        match = re.search(pattern, text)
-        if match and (bib_at is None or match.start() < bib_at):
-            bib_at = match.start()
-    if bib_at is None:
-        return ["参考文献之后须有 AI 使用声明，但未找到参考文献"], warnings
-    tail = text[bib_at:]
-    appendix = re.search(r"\\(?:appendix\b|qmappendix\b|section\*?\{附录)", tail)
-    region = tail[:appendix.start()] if appendix else tail
-    heading = re.search(r"\\section\*?\{[^}]*(?:AI|人工智能)[^}]*使用声明[^}]*\}", region)
-    if not heading:
-        return ["参考文献之后、附录之前须有 AI 使用声明"], warnings
-    body = region[heading.end():]
-    compact = re.sub(r"\s+", "", body)
-    placeholder = re.search(r"按实际记录填写|声明占位|不能直接提交|待填", body)
-    unused = "本参赛队未使用任何AI工具" in compact
-    if placeholder and not unused:
-        warnings.append(
-            "⚠ AI 使用声明仍是占位。用了工具就写明工具、用途和人工核对；"
-            "确实未使用则写“本参赛队未使用任何AI工具”"
-        )
-    return errors, warnings
-
-
-def check_apmcm_ai_declaration(text: str) -> tuple[list[str], list[str]]:
-    """APMCM/MCM: warn if an AI Usage Declaration is still an unmodified placeholder."""
-    errors: list[str] = []
-    warnings: list[str] = []
-    heading = re.search(
-        r"\\section\*?\{[^}]*(?:AI\s+Usage\s+Declaration|Report\s+on\s+Use\s+of\s+AI|Use\s+of\s+AI)[^}]*\}",
-        text,
-        re.IGNORECASE,
-    )
-    if not heading:
-        warnings.append(
-            "⚠ No AI Usage Declaration section found; verify whether the current year's official APMCM notice requires one."
-        )
-        return errors, warnings
-    tail = text[heading.end():]
-    next_sec = re.search(r"\\(?:clearpage|newpage|appendix\b|section\*?\{|end\{document\})", tail)
-    body = tail[:next_sec.start()] if next_sec else tail
-    if re.search(r"Placeholder:|Do not submit this placeholder|Replace this placeholder", body, re.IGNORECASE):
-        warnings.append(
-            "⚠ AI Usage Declaration still contains placeholder text; record actual AI tools and human verification (or state no AI tools were used) before submission."
-        )
-    return errors, warnings
-
-
-def _check_profile_ai_declaration(
-    text: str,
-    profile: ContestProfile | None,
-) -> tuple[list[str], list[str]]:
-    if profile is None or profile.ai_declaration_policy == "none":
-        return [], []
+def _check_profile_ai_declaration(text: str, profile: ContestProfile | None) -> tuple[list[str], list[str]]:
+    if not profile or profile.ai_declaration_policy == "none": return [], []
     if profile.ai_declaration_policy == "after_references_required":
-        return check_ai_declaration(text)
-    if profile.ai_declaration_policy == "placeholder_warning":
-        return check_apmcm_ai_declaration(text)
-    return [], []
-
-
-_PAGE_NUMBER = re.compile(r"^\d{1,3}$")
-_CJK_SPAN_RE = re.compile(r"[\u4e00-\u9fff]+")
-_APMCM_IDENTITY_LEAK_RE = re.compile(
-    r"(?im)^\s*(?:student\s*names?|team\s*members?|advisor|coach|instructor|supervisor|mentor|"
-    r"school\s*name|university\s*name|institution|college|department|author|prepared\s+by|submitted\s+by)\s*[:：]|"
-    r"(?:参赛队员|队员姓名|指导教师|所在学校|姓名\s*[:：])"
-)
-_APMCM_BODY_HEADING_RE = re.compile(
-    r"(?im)^\s*1\.?\s+(?:introduction|problem\s+restatement|background)\b"
-)
-_APMCM_REFERENCES_RE = re.compile(
-    r"(?im)^\s*(?:\d+\.?\s*)?(?:references|bibliography)\s*$"
-)
-_REC_HEADING_RE = re.compile(
-    r"^(?:"
-    r"(?:policy|executive|decision)\s+memo(?:randum)?(?:\b|[:\s\-—].*)"
-    r"|memorandum(?:\b|[:\s\-—].*)"
-    r"|policy\s+letter(?:\b|[:\s\-—].*)"
-    r"|(?:open\s+)?letter\s+to\b.*"
-    r"|(?:management|policy|operational|actionable)\s+recommendations?(?:\b|[:\s\-—].*)"
-    r"|(?:政策|管理|决策|行动|运营|实施)建议.*"
-    r"|(?:政策|决策|执行|管理)?备忘录.*"
-    r"|建议书.*"
-    r"|(?:给|致).{1,24}的(?:一封)?(?:建议|公开)?信.*"
-    r"|一封(?:建议|公开)?信.*"
-    r")$",
-    re.IGNORECASE,
-)
-_HOLLOW_DELEGATION_EN_RE = re.compile(
-    r"(?:"
-    r"\breturned\s+by\s+(?:the\s+)?(?:function|solver|script|program|code|routine|algorithm|[a-z_][a-z0-9_]*\s*\(\s*\)|solve\b)"
-    r"|\b(?:output|return\s+value|result)\s+(?:of|from)\s+(?:the\s+)?(?:function|script|program|code|[a-z_][a-z0-9_]*\s*\(\s*\))"
-    r"|\b(?:use|adopt|apply|take|follow)\s+(?:the\s+)?(?:optimal|best|recommended|computed|calculated)?\s*(?:[a-z_-]+\s+){0,4}?(?:value|limit|threshold|solution|parameter|policy|cap|bound|allocation)s?\s+(?:from|in|generated\s+by|produced\s+by)\s+(?:the\s+)?(?:code|script|function|program)\b"
-    r"|\b(?:see|refer\s+to)\s+(?:the\s+)?(?:program|code|script|console|terminal|function)\s+output\b"
-    r")",
-    re.IGNORECASE,
-)
-_HOLLOW_DELEGATION_ZH_RE = re.compile(
-    r"(?:"
-    r"(?:使用|采用|取|按|调用|选用)\s*(?:程序|代码|脚本|函数|求解器|[A-Za-z_][A-Za-z0-9_]*\s*\(\s*\))\s*(?:所)?(?:返回|输出|计算|算出|给出)的?(?:最优|最佳|推荐)?"
-    r"|(?:函数|程序|代码|脚本)\s*(?:返回|输出)的(?:最优|最佳|结果|数值|上限|下限|阈值|方案)"
-    r")"
-)
-_SEE_PROGRAM_OUTPUT_ZH_RE = re.compile(r"(?:详见|参见|见|请看|读取)\s*(?:程序|代码|脚本|控制台|终端|运行)\s*(?:输出|打印结果|返回值)")
-_MEMO_HEADER_KEY_RE = re.compile(
-    r"^\s*(?:[-*]\s+)?\*{0,2}(?:to|recipient|from|date|subject|re)\*{0,2}\s*:\s*(.*?)\s*$",
-    re.IGNORECASE,
-)
-
-
-def _strip_rec_heading_num(title: str) -> str:
-    cleaned = re.sub(r"^(?:[0-9]+(?:\.[0-9]+)*|[一二三四五六七八九十]+)[、.:\s]+", "", (title or "").strip().strip("*").strip())
-    return cleaned.strip() or (title or "").strip().strip("*").strip()
-
-
-def _strip_apmcmmemo_args(tex_chunk: str) -> tuple[str, int]:
-    pos = 0
-    count = 0
-    out: list[str] = []
-    marker = r"\begin{apmcmmemo}"
-    while True:
-        idx = tex_chunk.find(marker, pos)
-        if idx < 0:
-            out.append(tex_chunk[pos:])
-            break
-        out.append(tex_chunk[pos:idx])
-        cur = idx + len(marker)
-        for _ in range(3):
-            while cur < len(tex_chunk) and tex_chunk[cur].isspace():
-                cur += 1
-            if cur < len(tex_chunk) and tex_chunk[cur] == "{":
-                depth = 1
-                cur += 1
-                while cur < len(tex_chunk) and depth > 0:
-                    if tex_chunk[cur] == "\\" and cur + 1 < len(tex_chunk):
-                        cur += 2
-                        continue
-                    if tex_chunk[cur] == "{":
-                        depth += 1
-                    elif tex_chunk[cur] == "}":
-                        depth -= 1
-                    cur += 1
-        count += 1
-        pos = cur
-    return "".join(out).replace(r"\end{apmcmmemo}", ""), count
-
-
-def _extract_recommendation_sections(text: str, *, require_heading: bool = False) -> list[tuple[str, str]]:
-    raw = (text or "").strip()
-    if not raw:
-        return []
-    is_latex = any(tok in raw for tok in (r"\documentclass", r"\begin{document}", r"\begin{apmcmmemo}", r"\section"))
-    if is_latex:
-        scope = body_tex(clean_tex(raw)) if r"\begin{document}" in raw else clean_tex(raw)
-        sec_matches = list(re.finditer(r"\\(sub)?section\*?\{([^}]+)\}", scope))
-        found: list[tuple[str, str]] = []
-        covered_memo = False
-        for i, m in enumerate(sec_matches):
-            h_clean = _strip_rec_heading_num(m.group(2))
-            if not _REC_HEADING_RE.match(h_clean):
-                continue
-            is_sub = bool(m.group(1))
-            end_pos = len(scope)
-            for nxt in sec_matches[i + 1 :]:
-                if not is_sub or not nxt.group(1):
-                    end_pos = nxt.start()
-                    break
-            seg, n_env = _strip_apmcmmemo_args(scope[m.end() : end_pos])
-            if n_env:
-                covered_memo = True
-            found.append((h_clean, seg))
-        if not covered_memo and r"\begin{apmcmmemo}" in scope:
-            pos = 0
-            marker = r"\begin{apmcmmemo}"
-            while (idx := scope.find(marker, pos)) >= 0:
-                end_idx = scope.find(r"\end{apmcmmemo}", idx)
-                if end_idx < 0:
-                    break
-                seg, _ = _strip_apmcmmemo_args(scope[idx : end_idx + len(r"\end{apmcmmemo}")])
-                found.append(("MEMORANDUM", seg))
-                pos = end_idx + len(r"\end{apmcmmemo}")
-        return found
-
-    lines = raw.replace("\r\n", "\n").splitlines()
-    md_heads: list[tuple[int, int, str]] = []
-    in_fence = ""
-    for ln_idx, ln in enumerate(lines):
-        if not in_fence:
-            m_f = re.match(r"^ {0,3}(`{3,}|~{3,})", ln)
-            if m_f:
-                in_fence = m_f.group(1)[0]
-                continue
-            m_h = re.match(r"^(#{1,3})\s+(.+)$", ln)
-            if m_h:
-                md_heads.append((ln_idx, len(m_h.group(1)), m_h.group(2).strip()))
-        elif ln.strip().startswith(in_fence * 3):
-            in_fence = ""
-    if md_heads:
-        found_md: list[tuple[str, str]] = []
-        for idx_h, (start_ln, level, title_raw) in enumerate(md_heads):
-            h_clean = _strip_rec_heading_num(title_raw)
-            if not _REC_HEADING_RE.match(h_clean):
-                continue
-            end_ln = len(lines)
-            for nxt_ln, nxt_lvl, _ in md_heads[idx_h + 1 :]:
-                if nxt_lvl <= level:
-                    end_ln = nxt_ln
-                    break
-            found_md.append((h_clean, "\n".join(lines[start_ln + 1 : end_ln])))
-        return found_md
-
-    looks_like_pdf_doc = bool(
-        re.search(
-            r"(?im)(?:^\s*1\.?\s+(?:introduction|problem\s+restatement|background)\b|\bsummary\s+sheet\b|\bteam\s+control\s+number\b|\bpage\s+\d+\s+of\s+\d+\b|^\s*MEMORANDUM\s*$)",
-            raw,
-        )
-    )
-    if looks_like_pdf_doc or require_heading:
-        found_pdf: list[tuple[str, list[str]]] = []
-        active = False
-        for ln in lines:
-            st = ln.strip()
-            if re.match(r"^(?:Team\s*#\S+\s+)?Page\s+\d+\s+of\s+\d+\s*$", st, re.IGNORECASE) or re.match(r"^Team\s*#\S+\s*$", st, re.IGNORECASE):
-                continue
-            st_clean = _strip_rec_heading_num(st)
-            is_memo_banner = st.upper() == "MEMORANDUM"
-            is_toc_line = bool(re.search(r"(?:\.\s*){3,}\d+\s*$", st))
-            is_rec_head = (
-                not is_memo_banner
-                and not is_toc_line
-                and bool(st)
-                and len(st) <= 90
-                and not st.endswith(".")
-                and bool(_REC_HEADING_RE.match(st_clean))
-            )
-            if is_rec_head or (is_memo_banner and not active):
-                found_pdf.append((st_clean if is_rec_head else "MEMORANDUM", []))
-                active = True
-                continue
-            if active:
-                if is_memo_banner:
-                    continue
-                if re.match(r"^(?:References|Bibliography|AI\s+Usage\s+Declaration|Report\s+on\s+Use\s+of\s+AI|Appendices|Appendix(?:\s+[A-Z0-9]+)?(?:\s*:.*)?)$", st, re.IGNORECASE):
-                    active = False
-                    continue
-                if re.match(r"^\d+\.\s+[A-Z][A-Za-z0-9\s,&:/()-]{2,80}$", st) and not st.endswith("."):
-                    active = False
-                    continue
-                found_pdf[-1][1].append(ln)
-        return [(h, "\n".join(buf)) for h, buf in found_pdf]
-
-    return [("Recommendation", raw)]
-
-
-def _clean_memo_prose(raw_body: str) -> str:
-    body = re.sub(r"(?s)```.*?```|~~~.*?~~~|\\begin\{lstlisting\}.*?\\end\{lstlisting\}", " ", raw_body or "")
-    lines = body.replace("\r\n", "\n").splitlines()
-    cleaned_lines: list[str] = []
-    in_header = True
-    skip_next_val = False
-    for ln in lines:
-        st = ln.strip()
-        if not st:
-            continue
-        if re.match(r"^(?:Team\s*#\S+\s+)?Page\s+\d+\s+of\s+\d+\s*$", st, re.IGNORECASE) or re.match(r"^Team\s*#\S+\s*$", st, re.IGNORECASE):
-            continue
-        if st.upper() == "MEMORANDUM":
-            in_header = True
-            continue
-        if skip_next_val:
-            skip_next_val = False
-            continue
-        if in_header:
-            m_meta = _MEMO_HEADER_KEY_RE.match(st)
-            if m_meta:
-                if not m_meta.group(1).strip().strip("*").strip():
-                    skip_next_val = True
-                continue
-            if re.fullmatch(r"(?:-{3,}|\*{3,}|_{3,})", st):
-                continue
-            in_header = False
-        cleaned_lines.append(st)
-    prose = "\n".join(cleaned_lines)
-    prose = re.sub(r"\\(?:par|noindent|centering|medskip|smallskip|bigskip|item)\b", " ", prose)
-    prose = re.sub(r"\\(?:textbf|textit|emph|texttt|paperstrong)\{([^{}]*)\}", r"\1", prose)
-    return prose.strip()
-
-
-def _scrub_non_quantitative_tokens(prose: str) -> str:
-    scrubbed = re.sub(r"\\(?:cite|ref|eqref|pageref|label|begin|end)(?:\[[^\]]*\])?\{[^}]*\}", " ", prose)
-    scrubbed = re.sub(r"\]\([^)]*\)", "]", scrubbed)
-    scrubbed = re.sub(r"\[\s*\d+(?:\s*[-–—,，]\s*\d+)*\s*\]", " ", scrubbed)
-    scrubbed = re.sub(r"(?m)^\s*(?:#{1,6}\s*)?(?:\d+(?:\.\d+)*[.)、]|\(\d+\)|[（]\d+[）])\s+", " ", scrubbed)
-    scrubbed = re.sub(
-        r"(?i)\b(?:section|sec\.?|subsection|table|tab\.?|figure|fig\.?|equation|eq\.?|appendix|model|step|stage|phase|task|question|problem|part|case|scenario|item|rule|theorem|lemma|proposition|ref\.?)\s*#?\s*\d+(?:\.\d+)*\b",
-        " ",
-        scrubbed,
-    )
-    scrubbed = re.sub(
-        r"第\s*\d+\s*[章节部分问步条点页项类]|(?:表|图|式|公式|问题|小问|步骤|阶段|模型|情形)\s*\d+(?:\.\d+)*",
-        " ",
-        scrubbed,
-    )
-    scrubbed = re.sub(r"\b[A-Za-z]+[-_]?\d+\b", " ", scrubbed)
-    scrubbed = re.sub(r"(?i)\b\d+(?:st|nd|rd|th|d)\b", " ", scrubbed)
-    return scrubbed
-
-
-_QUANT_NUM_RE = re.compile(r"(?<![A-Za-z0-9_])([+-])?(\d+(?:,\d{3})*(?:\.\d+)?)(%)?(?![A-Za-z0-9_])")
-_MANIFEST_META_KEYS = {
-    "schema_version",
-    "manifest_version",
-    "version",
-    "seed",
-    "random_state",
-    "timestamp",
-    "created_at",
-    "updated_at",
-}
-_MANIFEST_SKIP_BRANCHES = {
-    "sidecar_artifacts",
-    "change_log",
-}
-
-
-def _extract_quantitative_tokens(prose: str) -> list[tuple[str, float, int, bool]]:
-    """Return (raw_display, numeric_value, decimal_places, is_percent) for quantitative figures in prose."""
-    scrubbed = _scrub_non_quantitative_tokens(prose)
-    found: list[tuple[str, float, int, bool]] = []
-    for m in _QUANT_NUM_RE.finditer(scrubbed):
-        sign = m.group(1) or ""
-        if sign == "-" and m.start() > 0 and scrubbed[m.start() - 1] in "%0123456789":
-            sign = ""
-        digits = m.group(2)
-        is_pct = bool(m.group(3))
-        clean = digits.replace(",", "")
-        try:
-            val = float(f"{sign}{clean}")
-        except ValueError:
-            continue
-        decimals = len(clean.partition(".")[2]) if "." in clean else 0
-        raw = f"{sign}{digits}{'%' if is_pct else ''}"
-        found.append((raw, val, decimals, is_pct))
-    return found
-
-
-def _has_concrete_quantitative_value(prose: str) -> bool:
-    return bool(_extract_quantitative_tokens(prose))
-
+        bib_at = min((m.start() for p in (r"\\bibliography\{", r"\\begin\{thebibliography\}", r"\\section\*?\{参考文献\}") if (m := re.search(p, text))), default=None)
+        if bib_at is None: return ["参考文献之后须有 AI 使用声明，但未找到参考文献"], []
+        tail = text[bib_at:]
+        region = tail[: m.start()] if (m := re.search(r"\\(?:appendix\b|qmappendix\b|section\*?\{附录)", tail)) else tail
+        if not (hdg := re.search(r"\\section\*?\{[^}]*(?:AI|人工智能)[^}]*使用声明[^}]*\}", region)): return ["参考文献之后、附录之前须有 AI 使用声明"], []
+        body = region[hdg.end() :]
+        return [], (["⚠ AI 使用声明仍是占位。"] if re.search(r"按实际记录填写|声明占位|不能直接提交|待填", body) and "本参赛队未使用任何AI工具" not in re.sub(r"\s+", "", body) else [])
+    if not (hdg := re.search(r"\\section\*?\{[^}]*(?:AI\s+Usage\s+Declaration|Report\s+on\s+Use\s+of\s+AI|Use\s+of\s+AI)[^}]*\}", text, re.I)):
+        return [], ["⚠ No AI Usage Declaration section found; verify whether the current year's official notice requires one."]
+    tail = text[hdg.end() :]
+    body = tail[: m.start()] if (m := re.search(r"\\(?:clearpage|newpage|appendix\b|section\*?\{|end\{document\})", tail)) else tail
+    return [], (["⚠ AI Usage Declaration still contains placeholder text."] if re.search(r"Placeholder:|Do not submit this placeholder|Replace this placeholder", body, re.I) else [])
 
 def _collect_manifest_numbers(obj: object, out: list[float], parent_key: str = "") -> None:
-    if isinstance(obj, bool) or obj is None:
-        return
+    if isinstance(obj, bool) or obj is None: return
     if isinstance(obj, (int, float)):
-        if parent_key.lower() not in _MANIFEST_META_KEYS and obj == obj and abs(obj) != float("inf"):
-            out.append(float(obj))
-        return
-    if isinstance(obj, str):
-        s = obj.strip()
-        m = re.fullmatch(r"([+-]?\d+(?:,\d{3})*(?:\.\d+)?)(%)?", s)
-        if m and parent_key.lower() not in _MANIFEST_META_KEYS:
-            try:
-                v = float(m.group(1).replace(",", ""))
-                out.append(v)
-                if m.group(2):
-                    out.append(v / 100.0)
-            except ValueError:
-                pass
-        return
-    if isinstance(obj, dict):
+        if parent_key.lower() not in _MANIFEST_META and obj == obj and abs(obj) != float("inf"): out.append(float(obj))
+    elif isinstance(obj, str):
+        if parent_key.lower() not in _MANIFEST_META and (m := re.fullmatch(r"([+-]?\d+(?:,\d{3})*(?:\.\d+)?)(%)?", obj.strip())):
+            v = float(m.group(1).replace(",", "")); out.append(v)
+            if m.group(2): out.append(v / 100.0)
+    elif isinstance(obj, dict):
         for k, v in obj.items():
-            if str(k).lower() in _MANIFEST_SKIP_BRANCHES:
-                continue
-            _collect_manifest_numbers(v, out, str(k))
+            if str(k).lower() not in _MANIFEST_SKIP: _collect_manifest_numbers(v, out, str(k))
     elif isinstance(obj, (list, tuple, set)):
-        for item in obj:
-            _collect_manifest_numbers(item, out, parent_key)
-
-
-def _load_manifest_obj(manifest: object) -> dict | None:
-    if isinstance(manifest, dict):
-        return manifest
-    if isinstance(manifest, (str, Path)):
-        p = Path(manifest)
-        if p.is_file():
-            try:
-                loaded = json.loads(p.read_text(encoding="utf-8"))
-                return loaded if isinstance(loaded, dict) else None
-            except (OSError, ValueError):
-                return None
-    return None
-
-
-def _number_matches_target(shown: float, decimals: int, is_pct: bool, target: float, tolerance: float | None = None) -> bool:
-    if tolerance is not None:
-        tol = float(tolerance)
-    else:
-        tol = (0.5 * (10.0 ** -decimals) if decimals > 0 else 0.5) + 1e-9
-    candidates = [target]
-    if is_pct and abs(target) <= 1.0 + 1e-9:
-        candidates.append(target * 100.0)
-    elif not is_pct and abs(shown) <= 1.0 + 1e-9 and abs(target) > 1.0:
-        candidates.append(target / 100.0)
-    for cand in candidates:
-        if decimals == 0 and tolerance is None and cand == int(cand):
-            if abs(shown - cand) <= 1e-9:
-                return True
-        elif abs(shown - cand) <= tol:
-            return True
-    return False
-
-
-def _is_substantive_qualitative_memo(prose: str) -> bool:
-    """Require multi-clause / >= 60 non-whitespace chars for legitimate qualitative-only memos."""
-    non_ws = re.sub(r"\s+", "", prose)
-    if len(non_ws) < 60:
-        return False
-    clauses = [c.strip() for c in re.split(r"[.!?;。！？；\n]+", prose) if len(c.strip()) >= 12]
-    return len(clauses) >= 2
-
-
-def _check_expected_decisions_in_prose(
-    prose: str,
-    heading: str,
-    expected_decisions: list[dict],
-    *,
-    is_zh: bool,
-) -> list[str]:
-    errors: list[str] = []
-    parsed_decisions: list[tuple[str, float, str, float | None]] = []
-    for item in expected_decisions:
-        if not isinstance(item, dict):
-            continue
-        entity = str(item.get("entity") or item.get("object") or item.get("name") or "").strip()
-        raw_val = item.get("value", item.get("expected", item.get("decision", item.get("limit"))))
-        if not entity or isinstance(raw_val, bool) or not isinstance(raw_val, (int, float)):
-            continue
-        unit = str(item.get("unit") or "").strip()
-        tol = item.get("tolerance")
-        parsed_decisions.append((entity, float(raw_val), unit, float(tol) if isinstance(tol, (int, float)) else None))
-    if not parsed_decisions:
-        return errors
-
-    entity_patterns = [
-        (entity, re.compile(rf"(?<![A-Za-z0-9_]){re.escape(entity)}(?![A-Za-z0-9_])", re.IGNORECASE))
-        for entity, _, _, _ in parsed_decisions
-    ]
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?。；;])\s+|\n+", prose) if s.strip()]
-    for entity, exp_val, unit, tol in parsed_decisions:
-        ent_re = re.compile(rf"(?<![A-Za-z0-9_]){re.escape(entity)}(?![A-Za-z0-9_])", re.IGNORECASE)
-        exp_disp = f"{int(exp_val)}" if exp_val == int(exp_val) else f"{exp_val:g}"
-        unit_suffix = f" {unit}" if unit else ""
-        for sent in sentences:
-            matches = list(ent_re.finditer(sent))
-            if not matches:
-                continue
-            for m in matches:
-                # Isolate local span from this entity up to the next distinct expected entity in the same sentence.
-                span_end = len(sent)
-                for other_ent, other_re in entity_patterns:
-                    if other_ent.casefold() == entity.casefold():
-                        continue
-                    om = other_re.search(sent, m.end())
-                    if om and om.start() < span_end:
-                        span_end = om.start()
-                local_span = sent[m.start() : span_end]
-                nums = _extract_quantitative_tokens(local_span)
-                if not nums:
-                    # Fallback to whole sentence only when no other expected entity is present.
-                    if span_end == len(sent) and not any(
-                        other_ent.casefold() != entity.casefold() and other_re.search(sent)
-                        for other_ent, other_re in entity_patterns
-                    ):
-                        nums = _extract_quantitative_tokens(sent)
-                if not nums:
-                    continue
-                if any(_number_matches_target(val, dec, is_pct, exp_val, tol) for _raw, val, dec, is_pct in nums):
-                    continue
-                found_str = ", ".join(raw for raw, _, _, _ in nums[:4])
-                if is_zh:
-                    errors.append(
-                        f"建议/备忘录章节（{heading}）对对象 {entity} 给出的数值（{found_str}）与已登记决策值（{exp_disp}{unit_suffix}）不一致"
-                    )
-                else:
-                    errors.append(
-                        f"Recommendation/Memo section ({heading}) states conflicting value(s) {found_str} for '{entity}' (expected {exp_disp}{unit_suffix})"
-                    )
-                break
-    return errors
-
-
-def check_actionable_recommendations(
-    text: str,
-    *,
-    language: str = "en",
-    allowed_numbers=None,
-    manifest: dict | Path | str | None = None,
-    expected_decisions: list[dict] | None = None,
-    allow_qualitative_only: bool = False,
-) -> list[str]:
-    """Detect empty/hollow/ungrounded recommendation or memo sections."""
-    is_zh = str(language or "en").strip().casefold().startswith("zh")
-    sections = _extract_recommendation_sections(text, require_heading=False)
-    errors: list[str] = []
-
-    allowed_pool: list[float] | None = None
-    if allowed_numbers is not None or manifest is not None:
-        pool: list[float] = []
-        if allowed_numbers is not None:
-            _collect_manifest_numbers(list(allowed_numbers), pool)
-        manifest_obj = _load_manifest_obj(manifest)
-        if manifest_obj is not None:
-            _collect_manifest_numbers(manifest_obj, pool)
-        if expected_decisions:
-            for item in expected_decisions:
-                if isinstance(item, dict):
-                    rv = item.get("value", item.get("expected", item.get("decision", item.get("limit"))))
-                    if isinstance(rv, (int, float)) and not isinstance(rv, bool):
-                        pool.append(float(rv))
-        if pool or allowed_numbers is not None:
-            allowed_pool = pool
-
-    for heading, raw_body in sections:
-        prose = _clean_memo_prose(raw_body)
-        if not prose:
-            if is_zh:
-                errors.append(
-                    f"建议/备忘录章节（{heading}）内容为空；请直接写出具体决策数值、预期收益/风险及未度量现实因素"
-                )
-            else:
-                errors.append(
-                    f"Recommendation/Memo section ({heading}) is empty; state explicit verified decision values, expected gains/risks, trigger thresholds, and unmeasured factors"
-                )
-            continue
-        hollow_hits: list[str] = []
-        for m_en in _HOLLOW_DELEGATION_EN_RE.finditer(prose):
-            hollow_hits.append(re.sub(r"\s+", " ", m_en.group(0)).strip())
-        for m_zh in _HOLLOW_DELEGATION_ZH_RE.finditer(prose):
-            hollow_hits.append(re.sub(r"\s+", " ", m_zh.group(0)).strip())
-        for clause in re.split(r"[。；;!！?\n，,]", prose):
-            m_see = _SEE_PROGRAM_OUTPUT_ZH_RE.search(clause)
-            if m_see and not _has_concrete_quantitative_value(clause):
-                hollow_hits.append(m_see.group(0).strip())
-        if hollow_hits:
-            sample = hollow_hits[0]
-            if is_zh:
-                errors.append(
-                    f"建议/备忘录章节（{heading}）存在空洞的代码指代表述（“{sample}”）；请直接写出具体决策数值、预期收益/风险及未度量因素，勿让读者查阅函数返回值或程序输出"
-                )
-            else:
-                errors.append(
-                    f"Recommendation/Memo section ({heading}) delegates decisions to code output ('{sample}'); state explicit verified decision values, expected gains/risks, and unmeasured factors directly"
-                )
-        quant_tokens = _extract_quantitative_tokens(prose)
-        if not quant_tokens:
-            if allow_qualitative_only and _is_substantive_qualitative_memo(prose):
-                pass
-            elif not hollow_hits:
-                if is_zh:
-                    errors.append(
-                        f"建议/备忘录章节（{heading}）缺少具体量化数值或触发阈值；请补充明确的决策取值、量化预期收益/风险以及未度量现实因素"
-                    )
-                else:
-                    errors.append(
-                        f"Recommendation/Memo section ({heading}) contains zero concrete quantitative figures or thresholds; state explicit decision values, expected gains/risks, trigger thresholds, and unmeasured factors"
-                    )
-        if expected_decisions:
-            errors.extend(
-                _check_expected_decisions_in_prose(prose, heading, expected_decisions, is_zh=is_zh)
-            )
-        if allowed_pool is not None and quant_tokens:
-            untraced: list[str] = []
-            for raw, val, dec, is_pct in quant_tokens:
-                if not any(_number_matches_target(val, dec, is_pct, target) for target in allowed_pool):
-                    if raw not in untraced:
-                        untraced.append(raw)
-            if untraced:
-                sample_nums = ", ".join(untraced[:6])
-                if is_zh:
-                    errors.append(
-                        f"建议/备忘录章节（{heading}）包含无法溯源至已登记结果的决策数值（{sample_nums}）；请核对 results-manifest.json 并使用已验证结果"
-                    )
-                else:
-                    errors.append(
-                        f"Recommendation/Memo section ({heading}) contains untraced decision figure(s) ({sample_nums}) not grounded in the registered manifest/allowed results"
-                    )
-    return errors
-
-
-def _pdf_blocks(page) -> list[tuple[float, float, float, float, str]]:
-    blocks = []
-    for block in page.get_text("blocks"):
-        text = str(block[4] or "").strip()
-        if text:
-            blocks.append((float(block[0]), float(block[1]), float(block[2]), float(block[3]), text))
-    return blocks
-
-
-def _footer_numbers(page) -> list[str]:
-    height, width = page.rect.height, page.rect.width
-    labels = []
-    for x0, y0, x1, _y1, text in _pdf_blocks(page):
-        if y0 < height - 80:
-            continue
-        if abs((x0 + x1) / 2 - width / 2) > width * 0.25:
-            continue
-        if _PAGE_NUMBER.fullmatch(text):
-            labels.append(text)
-    return labels
-
-
-def _header_texts(page) -> list[str]:
-    found = []
-    for _x0, _y0, _x1, y1, text in _pdf_blocks(page):
-        if y1 <= 54 and not _PAGE_NUMBER.fullmatch(text):
-            found.append(re.sub(r"\s+", " ", text)[:40])
-    return found
-
-
-def _appendix_page(texts: list[str]) -> int | None:
-    for index, text in enumerate(texts):
-        if index < 2:
-            continue
-        for line in text.splitlines():
-            stripped = re.sub(r"\s+", "", line)
-            if stripped.startswith("附录") and len(stripped) <= 16:
-                return index
-    return None
-
-
-def check_mathorcup_layout(path: Path) -> list[str]:
-    """2026 format: no header, page 1 abstract, page 2 contents, body numbered from 1."""
-    pymupdf = _load_pymupdf()
-    errors = []
-    with pymupdf.open(path) as pdf:
-        if len(pdf) < 3:
-            return ["MathorCup 论文至少应有摘要页、目录页和正文第 1 页"]
-        texts = [page.get_text() or "" for page in pdf]
-        numbers = [_footer_numbers(page) for page in pdf]
-        headers = []
-        for index, page in enumerate(pdf):
-            found = _header_texts(page)
-            if found:
-                headers.append(f"第 {index + 1} 页：{found[0]}")
-        if headers:
-            errors.append("论文不能有页眉：" + "；".join(headers[:4]))
-        first = re.sub(r"\s+", "", texts[0])
-        if "摘要" not in first or ("关键词" not in first and "关键字" not in first):
-            errors.append("第 1 页须含摘要和关键词")
-        if numbers[0]:
-            errors.append("第 1 页不编页码")
-        if "目录" not in texts[1]:
-            errors.append("第 2 页须为目录")
-        if numbers[1]:
-            errors.append("第 2 页不编页码")
-        broken = []
-        for offset, labels in enumerate(numbers[2:], start=1):
-            if str(offset) not in labels:
-                broken.append(f"第 {offset + 2} 页应为 {offset}，实际 {labels or '无'}")
-        if broken:
-            errors.append("正文页脚应从 1 连续编号：" + "；".join(broken[:4]))
-        appendix_at = _appendix_page(texts)
-        body_pages = (appendix_at if appendix_at is not None else len(pdf)) - 2
-        max_body = CONTEST_PROFILES["mathorcup"].default_max_body_pages or 30
-        if body_pages > max_body:
-            errors.append(f"正文 {body_pages} 页，超过 {max_body} 页（附录不计入）")
-    return errors
-
+        for it in obj: _collect_manifest_numbers(it, out, parent_key)
 
 def _discover_results_manifest(tex: Path) -> dict | None:
-    candidates = [
-        tex.parent / "outputs" / "results-manifest.json",
-        tex.parent / "results-manifest.json",
-    ]
-    if tex.parent.name.lower() in {"paper", "tex", "build", "bundle", "outputs", "drafts"}:
-        candidates.append(tex.parent.parent / "outputs" / "results-manifest.json")
-    for cand in candidates:
-        obj = _load_manifest_obj(cand)
-        if obj is not None:
+    cands = [tex.parent / "outputs/results-manifest.json", tex.parent / "results-manifest.json", *([tex.parent.parent / "outputs/results-manifest.json"] if tex.parent.name.lower() in {"paper", "tex", "build", "bundle", "outputs", "drafts"} else [])]
+    for c in cands:
+        if c.is_file():
+            try: obj = json.loads(c.read_text(encoding="utf-8"))
+            except (OSError, ValueError): continue
             nums: list[float] = []
-            _collect_manifest_numbers(obj, nums)
-            if nums:
-                return obj
+            if isinstance(obj, dict):
+                _collect_manifest_numbers(obj, nums)
+                if nums: return obj
     return None
 
+def _extract_rec_sections(text: str) -> list[tuple[str, str]]:
+    ms = list(re.finditer(r"\\(?:sub)*section\*?\{([^}]+)\}", text))
+    return [(t, text[m.end() : (ms[i + 1].start() if i + 1 < len(ms) else len(text))]) for i, m in enumerate(ms) if _REC_HDG_RE.match(t := re.sub(r"^\s*(?:\d+(?:\.\d+)*\.?\s+|[一二三四五六七八九十]+[、.\s]+)", "", m.group(1).strip()))]
 
-_RUNNING_HEADER_LINE_RE = re.compile(
-    r"^(?:"
-    r"(?:team\s*#\S+\s+)?page\s+\d+(?:\s+of\s+\d+)?"
-    r"|team\s*#\S+"
-    r"|control\s+number\s*[:：]?\s*\S+"
-    r"|\d{1,3}"
-    r")$",
-    re.IGNORECASE,
-)
-_SECTION_ONE_HEADING_RE = re.compile(
-    r"(?im)^\s*(?:1\.?\s+(?:introduction|problem\s+restatement|background|问题重述|问题背景)\b|一、\s*问题)"
-)
-_CONTENTS_HEADING_RE = re.compile(
-    r"^(?:table\s+of\s+contents|contents|directory|目\s*录)$",
-    re.IGNORECASE,
-)
-_APPENDIX_HEADING_RE = re.compile(
-    r"^(?:"
-    r"(?:\d+\.?\s+)?(?:appendices|appendix)(?:\b.*)?"
-    r"|(?:[一二三四五六七八九十]+[、.\s]+|\d+\.?\s+)?附录(?:\s*[A-Za-z0-9一二三四五六七八九十]+)?(?:\s*[:：.\-—].*)?"
-    r")$",
-    re.IGNORECASE,
-)
-_APPENDIX_PROSE_RE = re.compile(
-    r"^appendix(?:\s+[A-Za-z0-9]+)?\s+"
-    r"(?:shows|presents|contains|lists|provides|reports|gives|summarizes|details|"
-    r"includes|demonstrates|illustrates|describes|is|are|was|were|has|have|can|will|further)\b",
-    re.IGNORECASE,
-)
+def check_actionable_recommendations(text: str, *, language: str = "en", manifest: dict | Path | str | None = None) -> list[str]:
+    pool: list[float] = []
+    if isinstance(manifest, dict): _collect_manifest_numbers(manifest, pool)
+    elif isinstance(manifest, (str, Path)) and Path(manifest).is_file():
+        try: _collect_manifest_numbers(json.loads(Path(manifest).read_text(encoding="utf-8")), pool)
+        except (OSError, ValueError): pass
+    errs = []
+    for hdg, raw in _extract_rec_sections(text):
+        prose = re.sub(r"\\[a-zA-Z]+\*?", " ", re.sub(r"\\(?:cite|ref|label|includegraphics)(?:\[[^\]]*\])?\{[^}]*\}", " ", clean_tex(raw))).strip()
+        if not prose: errs.append(f"Recommendation/Memo section ({hdg}) is empty.")
+        elif m := _HOLLOW_RE.search(prose): errs.append(f"Recommendation/Memo section ({hdg}) delegates decisions to code output ('{m.group(0)}').")
+        elif pool:
+            bad = []
+            for m in _QUANT_RE.finditer(prose):
+                v = float(m.group(2).replace(",", "")) * (-1 if m.group(1) == "-" else 1)
+                if not any(abs(v - t) <= 0.5 or abs(v - t * 100.0) <= 0.5 for t in pool): bad.append(str(v))
+            if bad: errs.append(f"Recommendation/Memo section ({hdg}) contains untraced figure(s): {', '.join(bad[:5])}")
+    return errs
 
+def _is_toc_line(raw: str) -> bool: return bool(re.search(r"(?:\.\s*){3,}\d+\s*$|\s{2,}\d{1,3}\s*$", raw.strip()))
 
-_TOC_RUNNING_BANNER_RE = re.compile(
-    r"^(?:"
-    r"(?:team\s*#\S+\s+)?page\s+\d+(?:\s+of\s+\d+)?"
-    r"|team\s*#\S+"
-    r"|control\s+number\s*[:：]?\s*\S+"
-    r")$",
-    re.IGNORECASE,
-)
-_TOC_NUMBERED_OR_SPECIAL_ENTRY_RE = re.compile(
-    r"^(?:"
-    r"\d+(?:\.\d+)*\.?\s+\S.{0,80}"
-    r"|[一二三四五六七八九十]+[、.\s]+\S.{0,60}"
-    r"|(?:references|bibliography|appendices|appendix(?:\s+[A-Za-z0-9]+)?(?:\s*[:：.\-—].{0,60})?|"
-    r"ai\s+usage\s+declaration|report\s+on\s+use\s+of\s+ai|policy\s+memo(?:randum)?|memorandum|"
-    r"参考文献|附录(?:.{0,40})?)"
-    r")\s+\d{1,3}$",
-    re.IGNORECASE,
-)
-_TOC_SPLIT_TITLE_RE = re.compile(
-    r"^(?:"
-    r"\d+(?:\.\d+)*\.?\s+\S.{0,80}"
-    r"|[一二三四五六七八九十]+[、.\s]+\S.{0,60}"
-    r"|(?:references|bibliography|appendices|appendix(?:\s+[A-Za-z0-9]+)?(?:\s*[:：.\-—].{0,60})?|"
-    r"ai\s+usage\s+declaration|report\s+on\s+use\s+of\s+ai|policy\s+memo(?:randum)?|memorandum|"
-    r"参考文献|附录(?:.{0,40})?)"
-    r")$",
-    re.IGNORECASE,
-)
-_APPENDICES_SINGLE_SPACE_TOC_RE = re.compile(
-    r"^(?:\d+\.?\s+)?appendices\s+\d{1,3}$",
-    re.IGNORECASE,
-)
+def _is_contents_page(txt: str) -> bool:
+    top = [ln for raw in (txt or "").splitlines() if (ln := re.sub(r"\s+", " ", raw).strip()) and not _HDR_RE.match(ln)][:5]
+    return any(_CONTENTS_RE.match(ln.strip(":：")) for ln in top)
 
+def _is_toc_cont(txt: str) -> bool:
+    if _is_contents_page(txt): return True
+    raws = [s for ln in (txt or "").splitlines() if (s := ln.strip()) and not _TOC_BANNER_RE.match(re.sub(r"\s+", " ", s))]
+    if not raws: return False
+    th = ph = i = 0
+    while i < len(raws):
+        c = re.sub(r"\s+", " ", raws[i])
+        if _is_toc_line(raws[i]) or _TOC_NUM_RE.match(c): th += 1; i += 1
+        elif i + 1 < len(raws) and re.fullmatch(r"\d{1,3}", raws[i + 1]) and _TOC_SPLIT_RE.match(c) and not (c.endswith(".") and len(c.split()) >= 5): th += 1; i += 2
+        elif re.fullmatch(r"\d{1,3}", c): i += 1
+        elif _SEC1_RE.match(c): return False
+        else: ph += int(len(c) >= 90 or (c[-1] in ".。?!" and len(c.split()) >= 8)); i += 1
+    return (th >= 2 and ph == 0) or (th >= 3 and th >= ph * 2) or (th == 1 and ph == 0 and len(raws) <= 3)
 
-def _is_toc_entry_line(raw_line: str) -> bool:
-    stripped = raw_line.strip()
-    if re.search(r"(?:\.\s*){3,}\d+\s*$", stripped):
-        return True
-    if re.search(r"\s{2,}\d{1,3}\s*$", stripped):
-        return True
-    return False
-
-
-def _top_non_header_lines(page_text: str, max_lines: int = 8) -> list[str]:
-    result: list[str] = []
-    for raw_line in (page_text or "").splitlines():
-        line = re.sub(r"\s+", " ", raw_line).strip()
-        if not line:
-            continue
-        if _RUNNING_HEADER_LINE_RE.match(line):
-            continue
-        result.append(line)
-        if len(result) >= max_lines:
-            break
-    return result
-
-
-def _is_contents_page(page_text: str) -> bool:
-    top_lines = _top_non_header_lines(page_text, max_lines=8)
-    for line in top_lines[:5]:
-        normalized = re.sub(r"\s+", " ", line).strip().strip(":：")
-        if _CONTENTS_HEADING_RE.match(normalized):
-            return True
-    return False
-
-
-def _is_toc_continuation_page(page_text: str) -> bool:
-    """Detect a TOC continuation page spilling past the initial Contents page."""
-    if _is_contents_page(page_text):
-        return True
-    raw_lines: list[str] = []
-    for raw_line in (page_text or "").splitlines():
-        stripped = raw_line.strip()
-        if not stripped:
-            continue
-        compact = re.sub(r"\s+", " ", stripped)
-        if _TOC_RUNNING_BANNER_RE.match(compact):
-            continue
-        raw_lines.append(stripped)
-    if not raw_lines:
-        return False
-
-    toc_hits = 0
-    prose_hits = 0
-    idx = 0
-    n = len(raw_lines)
-    while idx < n:
-        raw_ln = raw_lines[idx]
-        compact = re.sub(r"\s+", " ", raw_ln)
-        if _is_toc_entry_line(raw_ln) or _TOC_NUMBERED_OR_SPECIAL_ENTRY_RE.match(compact):
-            toc_hits += 1
-            idx += 1
-            continue
-        if (
-            idx + 1 < n
-            and re.fullmatch(r"\d{1,3}", raw_lines[idx + 1].strip())
-            and _TOC_SPLIT_TITLE_RE.match(compact)
-            and not (compact.endswith(".") and len(compact.split()) >= 5)
-        ):
-            toc_hits += 1
-            idx += 2
-            continue
-        if re.fullmatch(r"\d{1,3}", compact):
-            idx += 1
-            continue
-        if _SECTION_ONE_HEADING_RE.match(compact):
-            return False
-        if len(compact) >= 90 or (compact[-1] in ".。?!" and len(compact.split()) >= 8):
-            prose_hits += 1
-        idx += 1
-
-    if toc_hits >= 2 and prose_hits == 0:
-        return True
-    if toc_hits >= 3 and toc_hits >= prose_hits * 2:
-        return True
-    if toc_hits == 1 and prose_hits == 0 and len(raw_lines) <= 3:
-        return True
-    return False
-
-
-def _is_summary_front_matter(page_text: str) -> bool:
-    if not page_text or _SECTION_ONE_HEADING_RE.search(page_text):
-        return False
-    if re.search(r"\bsummary\s+sheet\b", page_text, re.IGNORECASE):
-        return True
-    if re.search(r"(?im)^\s*(?:summary|abstract)\b", page_text) and re.search(
-        r"\bkeywords?\b", page_text, re.IGNORECASE
-    ):
-        return True
-    compact = re.sub(r"\s+", "", page_text)
-    if "摘要" in compact and ("关键词" in compact or "关键字" in compact):
-        return True
-    return False
-
-
-def _detect_appendix_start_page(
-    texts: list[str], *, skip_pages: set[int] | None = None
-) -> int | None:
-    """Return 1-based start page of Appendix/Appendices/附录, ignoring TOC/Contents pages."""
-    skip = set(skip_pages or ())
-    for page_num, page_text in enumerate(texts, start=1):
-        if page_num <= 1 or page_num in skip:
-            continue
-        if _is_contents_page(page_text):
-            continue
+def _analyze_pdf_page_structure(texts: list[str], *, assume_page1_front_matter: bool = False) -> dict[str, Any]:
+    total = len(texts)
+    if total == 0: return {"total_pages": 0, "body_pages": 0, "appendix_start_page": None, "front_matter_pages": 0, "contents_page": None, "toc_pages": []}
+    p0 = texts[0]
+    p0_sum = bool(p0 and not _SEC1_RE.search(p0) and (re.search(r"\bsummary\s+sheet\b", p0, re.I) or (re.search(r"(?im)^\s*(?:summary|abstract)\b", p0) and re.search(r"\bkeywords?\b", p0, re.I)) or ("摘要" in re.sub(r"\s+", "", p0) and ("关键词" in p0 or "关键字" in p0))))
+    cp, toc, fm, skip = None, [], 0, {1}
+    if assume_page1_front_matter or p0_sum:
+        fm = 1
+        if total >= 2 and _is_contents_page(texts[1]): cp, fm = 2, 2; toc.append(2); skip.add(2)
+    elif _is_contents_page(p0): cp, fm = 1, 1; toc.append(1)
+    elif total >= 2 and _is_contents_page(texts[1]): cp = 2; toc.append(2); skip.add(2)
+    if cp is not None:
+        nxt = cp
+        while nxt < total and _is_toc_cont(texts[nxt]): toc.append(nxt + 1); skip.add(nxt + 1); fm += int(fm > 0); nxt += 1
+    app = None
+    for pno, txt in enumerate(texts, 1):
+        if pno <= 1 or pno in skip or _is_contents_page(txt): continue
         checked = 0
-        for raw_line in (page_text or "").splitlines():
-            raw_stripped = raw_line.strip()
-            if not raw_stripped:
-                continue
-            compact = re.sub(r"\s+", " ", raw_stripped)
-            if _RUNNING_HEADER_LINE_RE.match(compact):
-                continue
+        for raw in (txt or "").splitlines():
+            if not (s := raw.strip()) or _HDR_RE.match(c := re.sub(r"\s+", " ", s)): continue
             checked += 1
-            if checked > 8:
-                break
-            if len(compact) > 90 or _is_toc_entry_line(raw_stripped):
-                continue
-            if _APPENDICES_SINGLE_SPACE_TOC_RE.match(compact):
-                continue
-            if _APPENDIX_PROSE_RE.match(compact):
-                continue
-            if compact.endswith(".") and len(compact.split()) >= 5:
-                continue
-            if _APPENDIX_HEADING_RE.match(compact):
-                return page_num
-    return None
+            if checked > 8: break
+            if len(c) <= 90 and not (_is_toc_line(s) or _APP_TOC_RE.match(c) or _APP_PROSE_RE.match(c) or (c.endswith(".") and len(c.split()) >= 5)) and _APP_HDG_RE.match(c): app = pno; break
+        if app is not None: break
+    return {"total_pages": total, "body_pages": max(1, ((app - 1) if app is not None else total) - fm), "appendix_start_page": app, "front_matter_pages": fm, "contents_page": cp, "toc_pages": toc}
 
+def _pdf_blocks(page) -> list[tuple[float, float, float, float, str]]:
+    return [(float(b[0]), float(b[1]), float(b[2]), float(b[3]), t) for b in page.get_text("blocks") if (t := str(b[4] or "").strip())]
 
-def _analyze_pdf_page_structure(
-    texts: list[str], *, assume_page1_front_matter: bool = False
-) -> dict[str, Any]:
-    total_pages = len(texts)
-    if total_pages == 0:
-        return {
-            "total_pages": 0,
-            "body_pages": 0,
-            "appendix_start_page": None,
-            "front_matter_pages": 0,
-            "contents_page": None,
-            "toc_pages": [],
-        }
+def _footer_nums(page) -> list[str]:
+    h, w = page.rect.height, page.rect.width
+    return [t for x0, y0, x1, _, t in _pdf_blocks(page) if y0 >= h - 80 and abs((x0 + x1) / 2 - w / 2) <= w * 0.25 and _PAGE_NUMBER.fullmatch(t)]
 
-    contents_page: int | None = None
-    toc_pages: list[int] = []
-    front_matter_pages = 0
-    skip_pages: set[int] = {1}
+def check_mathorcup_layout(path: Path, *, max_body_pages: int | None = None) -> list[str]:
+    errs = []
+    with _load_pymupdf().open(path) as pdf:
+        if len(pdf) < 3: return ["MathorCup 论文至少应有摘要页、目录页和正文第 1 页"]
+        texts, nums = [p.get_text() or "" for p in pdf], [_footer_nums(p) for p in pdf]
+        if hdrs := [f"第 {i + 1} 页：{h[0]}" for i, p in enumerate(pdf) if (h := [re.sub(r"\s+", " ", t)[:40] for _, _, _, y1, t in _pdf_blocks(p) if y1 <= 54 and not _PAGE_NUMBER.fullmatch(t)])]:
+            errs.append("论文不能有页眉：" + "；".join(hdrs[:4]))
+        first = re.sub(r"\s+", "", texts[0])
+        if "摘要" not in first or ("关键词" not in first and "关键字" not in first): errs.append("第 1 页须含摘要和关键词")
+        if nums[0]: errs.append("第 1 页不编页码")
+        if "目录" not in texts[1]: errs.append("第 2 页须为目录")
+        if nums[1]: errs.append("第 2 页不编页码")
+        if broken := [f"第 {o + 2} 页应为 {o}，实际 {lb or '无'}" for o, lb in enumerate(nums[2:], 1) if str(o) not in lb]:
+            errs.append("正文页脚应从 1 连续编号：" + "；".join(broken[:4]))
+        app = next((i for i, t in enumerate(texts) if i >= 2 and any((s := re.sub(r"\s+", "", ln)).startswith("附录") and len(s) <= 16 for ln in t.splitlines())), None)
+        bp, lim = (app if app is not None else len(pdf)) - 2, (max_body_pages if max_body_pages is not None else (CONTEST_PROFILES["mathorcup"].default_max_body_pages or 30))
+        if bp > lim: errs.append(f"正文 {bp} 页，超过 {lim} 页（附录不计入）")
+    return errs
 
-    if assume_page1_front_matter or _is_summary_front_matter(texts[0]):
-        front_matter_pages = 1
-        if total_pages >= 2 and _is_contents_page(texts[1]):
-            contents_page = 2
-            toc_pages.append(2)
-            front_matter_pages = 2
-            skip_pages.add(2)
-    elif _is_contents_page(texts[0]):
-        contents_page = 1
-        toc_pages.append(1)
-        front_matter_pages = 1
-    elif total_pages >= 2 and _is_contents_page(texts[1]):
-        contents_page = 2
-        toc_pages.append(2)
-        skip_pages.add(2)
-
-    if contents_page is not None:
-        next_idx = contents_page
-        while next_idx < total_pages and _is_toc_continuation_page(texts[next_idx]):
-            page_num = next_idx + 1
-            toc_pages.append(page_num)
-            skip_pages.add(page_num)
-            if front_matter_pages > 0:
-                front_matter_pages += 1
-            next_idx += 1
-
-    appendix_start_page = _detect_appendix_start_page(texts, skip_pages=skip_pages)
-    pre_appendix_pages = (appendix_start_page - 1) if appendix_start_page is not None else total_pages
-    body_pages = max(1, pre_appendix_pages - front_matter_pages) if total_pages > 0 else 0
-    return {
-        "total_pages": total_pages,
-        "body_pages": body_pages,
-        "appendix_start_page": appendix_start_page,
-        "front_matter_pages": front_matter_pages,
-        "contents_page": contents_page,
-        "toc_pages": toc_pages,
-    }
-
-
-def _extract_pdf_page_info(path: Path) -> dict[str, Any] | None:
-    """Extract PDF metadata, page texts, and media presence via PyMuPDF/fitz or pypdf fallback."""
-    pymupdf = None
-    try:
-        pymupdf = _load_pymupdf()
-    except ImportError:
-        pymupdf = None
-
-    if pymupdf is not None:
-        with pymupdf.open(path) as pdf:
-            meta = dict(pdf.metadata or {})
-            texts: list[str] = []
-            has_media: list[bool] = []
-            for page in pdf:
-                texts.append(page.get_text() or "")
-                has_media.append(bool(page.get_images() or page.get_drawings()))
-            return {"backend": "pymupdf", "metadata": meta, "texts": texts, "has_media": has_media}
-
-    try:
-        from pypdf import PdfReader
-    except ImportError:
-        return None
-
-    try:
-        reader = PdfReader(str(path))
-        raw_meta = reader.metadata or {}
-        author = ""
-        if hasattr(raw_meta, "author") and raw_meta.author:
-            author = str(raw_meta.author)
-        elif hasattr(raw_meta, "get"):
-            author = str(raw_meta.get("/Author") or raw_meta.get("author") or "")
-        texts = []
-        has_media = []
-        for page in reader.pages:
-            texts.append(page.extract_text() or "")
-            try:
-                has_media.append(bool(getattr(page, "images", None)))
-            except Exception:
-                has_media.append(False)
-        return {"backend": "pypdf", "metadata": {"author": author}, "texts": texts, "has_media": has_media}
-    except (OSError, ValueError, RuntimeError):
-        raise
-    except Exception as exc:
-        raise RuntimeError(f"Failed to read PDF via pypdf: {exc}") from exc
-
+def inspect_pdf(path: Path) -> dict[str, Any]:
+    with _load_pymupdf().open(path) as doc:
+        texts, nums = [p.get_text() or "" for p in doc], [_footer_nums(p) for p in doc]
+        p1 = re.sub(r"\s+", "", texts[0]) if texts else ""
+        log_txt = path.with_suffix(".log").read_text(encoding="utf-8", errors="replace") if path.with_suffix(".log").is_file() else ""
+        body_all = "\n".join(texts[2:])
+        ref_pos, app_m = body_all.find("参考文献"), re.search(r"(?:^|\n)\s*(?:[一二三四五六七八九十]+[、.\s]+|\d+\.?\s+)?附录", body_all)
+        ai_reg = body_all[ref_pos : app_m.start() if app_m and app_m.start() > ref_pos else len(body_all)] if ref_pos >= 0 else ""
+        app_txt = body_all[app_m.start() :] if app_m else ""
+        checks = (
+            ("PAGE_A4", all(abs(p.rect.width - 595.28) <= 6 and abs(p.rect.height - 841.89) <= 6 for p in doc)),
+            ("FIRST_PAGE_CONTENT", "摘要" in p1 and ("关键词" in p1 or "关键字" in p1)),
+            ("PAGE_NUMBERS", len(doc) >= 3 and not nums[0] and not nums[1] and all(str(o) in lb for o, lb in enumerate(nums[2:], 1))),
+            ("MARGIN_TEMPLATE", all(x0 >= 65 and x1 <= p.rect.width - 65 for p in doc[2:] for x0, y0, x1, y1, _ in _pdf_blocks(p) if 54 < y0 and y1 < p.rect.height - 60)),
+            ("GLYPH_INTEGRITY", not (any("\ufffd" in t or "\x00" in t for t in texts) or "Missing character:" in log_txt)),
+            ("AI_DECLARATION", bool(re.search(r"(?:AI|人工智能)\s*工具?使用声明", ai_reg)) and not re.search(r"按实际记录填写|声明占位|待填", ai_reg)),
+            ("CODE_APPENDIX", bool(app_txt and re.search(r"\b(?:def |import |function |for |while |return |class )", app_txt))),
+        )
+    return {"path": str(path), "findings": [{"id": k, "status": "PASS" if ok else "FAIL"} for k, ok in checks]}
 
 def check_apmcm_layout(
-    path: Path,
-    *,
-    require_references: bool = True,
-    allow_chinese: bool = False,
-    manifest: dict | Path | str | None = None,
-    expected_decisions: list[dict] | None = None,
+    path: Path, *, require_references: bool = True, allow_chinese: bool = False, manifest: dict | Path | str | None = None,
     max_body_pages: int | None = CONTEST_PROFILES["apmcm"].default_max_body_pages,
-    source: str | None = None,
-    warnings: list[str] | None = None,
-    metrics: dict[str, Any] | None = None,
+    source: str | None = None, warnings: list[str] | None = None, metrics: dict[str, Any] | None = None,
 ) -> list[str]:
-    """Inspect an English APMCM/MCM PDF for Summary Sheet, 25-page body limit, anonymity, and zero Chinese leakage."""
-    errors: list[str] = []
-    source_control_id: str | None = None
+    errs, src_cid = [], None
     if source is not None:
-        cleaned_source = clean_tex(source)
-        source_control_id = _extract_apmcm_control_number(cleaned_source)
+        cl = clean_tex(source); src_cid = _extract_apmcm_cid(cl)
         if warnings is not None:
-            if (
-                CONTEST_PROFILES["apmcm"].recommends_toc
-                and r"\tableofcontents" not in cleaned_source
-                and not any("\\tableofcontents" in w for w in warnings)
-            ):
-                warnings.append(
-                    "⚠ APMCM .tex source omits \\tableofcontents (2026 APMCM recommends Page 2 Contents/Directory before the main body)."
-                )
-            if not _has_valid_apmcm_control_number(cleaned_source) and not any(
-                "Team Control Number" in w for w in warnings
-            ):
-                warnings.append(
-                    "⚠ Team Control Number is still APMCM0000 or empty; replace with your official assigned control number (\\teamcontrolnumber or \\baominghao)."
-                )
-            if (
-                not _has_apmcm_problem_choice(cleaned_source)
-                and r"\tihao" not in cleaned_source
-                and r"\problemchosen" not in cleaned_source
-                and r"\problemchoice" not in cleaned_source
-            ):
-                pass  # Do not warn on legacy minimal fixtures lacking explicit problem-choice macros.
-
-    pdf_info = _extract_pdf_page_info(path)
-    if pdf_info is None:
-        if warnings is not None:
-            warnings.append(
-                "⚠ Neither PyMuPDF nor pypdf is installed; skipped APMCM PDF layout and page-limit checks."
-            )
-        return errors
-
-    texts: list[str] = pdf_info["texts"]
-    has_media_list: list[bool] = pdf_info["has_media"]
-    meta: dict[str, Any] = pdf_info["metadata"]
-    total_pages = len(texts)
-
-    if total_pages < 2:
-        if metrics is not None:
-            metrics.update(
-                {
-                    "total_pages": total_pages,
-                    "body_pages": total_pages,
-                    "appendix_start_page": None,
-                    "front_matter_pages": total_pages,
-                    "contents_page": None,
-                }
-            )
+            if r"\tableofcontents" not in cl and not any("\\tableofcontents" in w for w in warnings): warnings.append("⚠ APMCM .tex source omits \\tableofcontents (recommends Page 2 Contents).")
+            if not _has_valid_apmcm_control_number(cl) and not any("Team Control Number" in w for w in warnings): warnings.append("⚠ Team Control Number is still APMCM0000 or empty.")
+    try: pymupdf = _load_pymupdf()
+    except ImportError:
+        if warnings is not None: warnings.append("⚠ PyMuPDF is not installed; skipped APMCM PDF layout checks.")
+        return errs
+    with pymupdf.open(path) as pdf:
+        meta, texts, has_m = dict(pdf.metadata or {}), [p.get_text() or "" for p in pdf], [bool(p.get_images() or p.get_drawings()) for p in pdf]
+    total = len(texts)
+    if total < 2:
+        if metrics is not None: metrics.update(total_pages=total, body_pages=total, appendix_start_page=None, front_matter_pages=total, contents_page=None)
         return ["APMCM paper must have at least Page 1 (Summary Sheet) and Page 2+ (main body)"]
-
-    page_struct = _analyze_pdf_page_structure(texts, assume_page1_front_matter=True)
-    body_page_count = int(page_struct["body_pages"] or 0)
-    appendix_start_page = page_struct["appendix_start_page"]
-    toc_pages = set(page_struct.get("toc_pages") or ())
-    if metrics is not None:
-        metrics.update(page_struct)
-
-    if max_body_pages is not None and body_page_count > max_body_pages:
-        appendix_note = (
-            f" (Appendices start on Page {appendix_start_page}; total {total_pages} pages)"
-            if appendix_start_page is not None
-            else f" (total {total_pages} pages, no Appendices section detected)"
-        )
-        errors.append(
-            f"APMCM main body is {body_page_count} pages, exceeding the {max_body_pages}-page limit"
-            f" (excluding Summary Sheet, Contents, and Appendices){appendix_note}"
-        )
-
-    meta_author = str(meta.get("author") or "").strip()
-    if meta_author:
-        errors.append(f"PDF metadata leaks author identity ({meta_author}); clear pdfauthor for anonymity")
-
-    for idx, (page_text, has_media) in enumerate(zip(texts, has_media_list), start=1):
-        if not page_text.strip() and not has_media:
-            errors.append(f"Page {idx} is blank")
-
-        leak_match = _APMCM_IDENTITY_LEAK_RE.search(page_text)
-        if leak_match:
-            snippet = re.sub(r"\s+", " ", leak_match.group(0)).strip()
-            errors.append(f"Page {idx} may leak author/advisor/school identity ({snippet})")
-
-        if not allow_chinese:
-            cjk_hits = _CJK_SPAN_RE.findall(page_text)
-            if cjk_hits:
-                unique_hits = list(dict.fromkeys(cjk_hits))[:4]
-                errors.append(
-                    f"Page {idx} contains unexpected Chinese text in English paper: {' / '.join(unique_hits)}"
-                )
-
-    page1 = texts[0]
-    if not re.search(r"\b(?:summary|abstract)\b", page1, re.IGNORECASE):
-        errors.append("Page 1 Summary Sheet must include a Summary/Abstract section")
-    if not re.search(r"\bkeywords?\b", page1, re.IGNORECASE):
-        errors.append("Page 1 Summary Sheet must include Keywords")
-    if not (
-        re.search(
-            r"(?:team\s+control\s+number|control\s+number|registration\s+number|team\s*#|problem\s+chosen|problem\s+choice)",
-            page1,
-            re.IGNORECASE,
-        )
-        or (bool(source_control_id) and len(source_control_id) >= 4 and source_control_id in page1)
-    ):
-        errors.append("Page 1 Summary Sheet must display Problem Chosen / Team Control Number")
-    if _APMCM_BODY_HEADING_RE.search(page1):
-        errors.append("Main paper Section 1 must begin on Page 2, keeping Page 1 dedicated to the Summary Sheet")
-
-    non_summary_pages = texts[1:]
-    has_control_header = any(
-        re.search(r"(?:team\s*#|control\s+number|registration\s+number)", txt, re.IGNORECASE)
-        or (
-            bool(source_control_id)
-            and len(source_control_id) >= 4
-            and source_control_id in "\n".join(txt.splitlines()[:6] + txt.splitlines()[-4:])
-        )
-        for txt in non_summary_pages
-    )
-    has_page_header = any(
-        re.search(r"\bpage\s+\d+\s+of\s+\d+\b", txt, re.IGNORECASE)
-        for txt in non_summary_pages
-    )
-    if not has_control_header:
-        errors.append("Body pages (Page 2+) must display Team Control Number header (e.g., Team #ControlNumber)")
-    if not has_page_header:
-        errors.append("Body pages (Page 2+) should display Page X of Y header")
-
-    if require_references:
-        if not any(_APMCM_REFERENCES_RE.search(txt) for txt in non_summary_pages):
-            errors.append("English APMCM paper is missing a References section")
-
-    rec_pages = [
-        txt for idx, txt in enumerate(texts, start=1) if idx >= 2 and idx not in toc_pages
-    ]
-    joined_body = "\n\n".join(rec_pages)
-    if _extract_recommendation_sections(joined_body, require_heading=True):
-        errors.extend(
-            check_actionable_recommendations(
-                joined_body,
-                language="en",
-                manifest=manifest,
-                expected_decisions=expected_decisions,
-            )
-        )
-    return errors
-
+    ps = _analyze_pdf_page_structure(texts, assume_page1_front_matter=True)
+    if metrics is not None: metrics.update(ps)
+    if max_body_pages is not None and (bp := int(ps["body_pages"] or 0)) > max_body_pages:
+        errs.append(f"APMCM main body is {bp} pages, exceeding the {max_body_pages}-page limit (total {total} pages)")
+    if ma := str(meta.get("author") or "").strip(): errs.append(f"PDF metadata leaks author identity ({ma}); clear pdfauthor")
+    for idx, (pt, hm) in enumerate(zip(texts, has_m), 1):
+        if not pt.strip() and not hm: errs.append(f"Page {idx} is blank")
+        if lm := _ID_LEAK_RE.search(pt): errs.append(f"Page {idx} may leak identity ({re.sub(r'\\s+', ' ', lm.group(0)).strip()})")
+        if not allow_chinese and (cjks := _CJK_RE.findall(pt)): errs.append(f"Page {idx} contains Chinese text in English paper: {' / '.join(list(dict.fromkeys(cjks))[:4])}")
+    p1, rest = texts[0], texts[1:]
+    if not re.search(r"\b(?:summary|abstract)\b", p1, re.I): errs.append("Page 1 Summary Sheet must include Summary/Abstract")
+    if not re.search(r"\bkeywords?\b", p1, re.I): errs.append("Page 1 Summary Sheet must include Keywords")
+    if not (re.search(r"(?:team\s+control\s+number|control\s+number|registration\s+number|team\s*#|problem\s+chosen|problem\s+choice)", p1, re.I) or (src_cid and len(src_cid) >= 4 and src_cid in p1)):
+        errs.append("Page 1 Summary Sheet must display Problem Chosen / Team Control Number")
+    if _BODY_HDG_RE.search(p1): errs.append("Section 1 must begin on Page 2, keeping Page 1 for Summary Sheet")
+    if not any(re.search(r"(?:team\s*#|control\s+number|registration\s+number)", t, re.I) or (src_cid and len(src_cid) >= 4 and src_cid in "\n".join(t.splitlines()[:6] + t.splitlines()[-4:])) for t in rest):
+        errs.append("Body pages (Page 2+) must display Team Control Number header")
+    if not any(re.search(r"\bpage\s+\d+\s+of\s+\d+\b", t, re.I) for t in rest): errs.append("Body pages (Page 2+) should display Page X of Y header")
+    if require_references and not any(_REFS_RE.search(t) for t in rest): errs.append("English APMCM paper is missing a References section")
+    return errs
 
 def check_pdf(path: Path, right_mm: float = 25) -> tuple[list[str], int]:
-    pymupdf = _load_pymupdf()
-    errors = []
-    with pymupdf.open(path) as pdf:
-        if not len(pdf):
-            return ["PDF 无页面"], 0
-        word_count = 0
-        for num, page in enumerate(pdf, 1):
-            words = page.get_text("words")
-            word_count += len(words)
-            limit = page.rect.width - right_mm * 72 / 25.4
-            bad = [w[4] for w in words if _overflow_word(w[2], w[4], limit)]
-            if bad:
-                errors.append(f"PDF 第 {num} 页文字越过右边距：{' / '.join(bad[:5])}")
-        if not word_count:
-            errors.append("PDF 无可检查的文字，不能验证版面")
-        return errors, len(pdf)
+    errs = []
+    with _load_pymupdf().open(path) as pdf:
+        if not len(pdf): return ["PDF 无页面"], 0
+        wtot = 0
+        for num, pg in enumerate(pdf, 1):
+            ws = pg.get_text("words"); wtot += len(ws); lim = pg.rect.width - right_mm * 72 / 25.4
+            if bad := [w[4] for w in ws if _overflow_word(w[2], w[4], lim)]: errs.append(f"PDF 第 {num} 页文字越过右边距：{' / '.join(bad[:5])}")
+        if not wtot: errs.append("PDF 无可检查的文字，不能验证版面")
+        return errs, len(pdf)
 
+def _run_chktex(tex: Path, chktex: str) -> tuple[list[str], list[str], str | None]:
+    try: r = subprocess.run([chktex, "-q", "-v1", tex.name], cwd=tex.parent, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    except FileNotFoundError as exc: return [], [], str(exc)
+    except (OSError, subprocess.TimeoutExpired) as exc: return [str(exc)], [], None
+    out = r.stdout + r.stderr
+    lines = [ln for ln in out.splitlines() if re.match(r"(?:Warning|Error) \d+", ln)]
+    errs = [ln for ln in lines if ln.startswith("Error") or int(re.search(r"\d+", ln)[0]) in {9, 10, 14, 15, 16, 17, 25, 40}]
+    if r.returncode not in (0, 1, 2, 3) or (r.returncode and not lines): errs.append(f"chktex 运行失败（{r.returncode}）：{out[-500:]}")
+    return errs, [ln for ln in lines if ln not in errs], None
 
-def _call_check_apmcm_layout(
-    pdf_path: Path,
-    *,
-    source: str | None = None,
-    manifest: dict | Path | str | None = None,
-    expected_decisions: list[dict] | None = None,
-    max_body_pages: int | None = None,
-    warnings: list[str] | None = None,
-    metrics: dict[str, Any] | None = None,
-) -> list[str]:
-    """Invoke check_apmcm_layout while tolerating minimal monkeypatched test stubs."""
-    kwargs: dict[str, Any] = {}
-    try:
-        params = inspect.signature(check_apmcm_layout).parameters
-    except (TypeError, ValueError):
-        params = {}
-    has_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
-    if manifest is not None and (has_var_kw or "manifest" in params):
-        kwargs["manifest"] = manifest
-    if expected_decisions is not None and (has_var_kw or "expected_decisions" in params):
-        kwargs["expected_decisions"] = expected_decisions
-    if max_body_pages is not None and (has_var_kw or "max_body_pages" in params):
-        kwargs["max_body_pages"] = max_body_pages
-    if source is not None and (has_var_kw or "source" in params):
-        kwargs["source"] = source
-    if warnings is not None and (has_var_kw or "warnings" in params):
-        kwargs["warnings"] = warnings
-    if metrics is not None and (has_var_kw or "metrics" in params):
-        kwargs["metrics"] = metrics
-    return check_apmcm_layout(pdf_path, **kwargs)
+def _placeholder_warnings(text: str, cid: str | None, prof: ContestProfile | None, *, strict_legacy: bool) -> list[str]:
+    warns = []
+    if cid == "apmcm":
+        if not _has_valid_apmcm_control_number(text): warns.append("⚠ Team Control Number is still APMCM0000 or empty; replace with official control number.")
+        if prof and prof.recommends_toc and r"\tableofcontents" not in clean_tex(text): warns.append("⚠ APMCM .tex source omits \\tableofcontents (recommends Page 2 Contents).")
+    elif cid == "mathorcup" or strict_legacy:
+        if has_placeholder_team_token(text, cid, include_global=strict_legacy, profile=prof) or not re.search(r"\\(?:new|renew|provide)command\{\\teamnumber\}\{(?!\s*\})[^}]+\}", text):
+            warns.append("⚠ 队号仍为 MC0000 或未填写，请换成报名系统完整队号")
+    elif has_placeholder_team_token(text, cid, include_global=True, profile=prof):
+        warns.append("⚠ Team Control Number is still a placeholder." if (prof and prof.language == "en") else "⚠ 队号仍为占位值，请替换为正式队号")
+    return warns
 
+def _is_stale_pdf(tex: Path, pdf: Path, log: Path | None) -> bool:
+    exc = {pdf.resolve(), *([log.resolve()] if log and log.is_file() else [])}
+    newest = max((p.stat().st_mtime for p in collect_tex_dependencies(tex, exclude=exc)), default=tex.stat().st_mtime)
+    ref_t = min(pdf.stat().st_mtime, log.stat().st_mtime) if (log and log.is_file()) else pdf.stat().st_mtime
+    return ref_t < newest
 
-def check_paper(
-    tex: Path,
-    chktex: str = "chktex",
-    right_mm: float = 25,
-    pdf: Path | None = None,
-    *,
-    manifest: dict | Path | str | None = None,
-    expected_decisions: list[dict] | None = None,
-) -> dict:
+def _check_english_only_pdf(path: Path, page_texts: list[str] | None = None) -> list[str]:
+    if page_texts is None:
+        with _load_pymupdf().open(path) as doc:
+            page_texts = [p.get_text() or "" for p in doc]
+    return [f"Page {i} contains Chinese text in English paper: {' / '.join(list(dict.fromkeys(cjks))[:4])}" for i, pt in enumerate(page_texts, 1) if (cjks := _CJK_RE.findall(pt))]
+
+def check_paper(tex: Path, chktex: str = "chktex", right_mm: float = 25, pdf: Path | None = None, *, manifest: dict | Path | str | None = None, contest_config: Path | str | None = None) -> dict:
     tex = tex.resolve()
-    target_pdf = pdf.resolve() if pdf is not None else tex.with_suffix(".pdf")
-    target_log = (
-        target_pdf.with_suffix(".log")
-        if pdf is not None and target_pdf.with_suffix(".log").is_file()
-        else tex.with_suffix(".log")
-    )
-    resolved_manifest = manifest if manifest is not None else _discover_results_manifest(tex)
-    checks = []
-    warnings: list[str] = []
-    pages = 0
-    text = ""
-    detected_contest: str | None = None
-    profile: ContestProfile | None = None
-    is_apmcm = False
-
-    def add(name, errors):
-        checks.append({"name": name, "status": "failed" if errors else "passed", "errors": errors})
-
+    tpdf = pdf.resolve() if pdf else tex.with_suffix(".pdf")
+    tlog = tpdf.with_suffix(".log") if (pdf and tpdf.with_suffix(".log").is_file()) else tex.with_suffix(".log")
+    rm, checks, warnings, pages, text, cid, prof = manifest if manifest is not None else _discover_results_manifest(tex), [], [], 0, "", None, None
+    add = lambda name, errs: checks.append({"name": name, "status": "failed" if errs else "passed", "errors": errs})
     try:
-        text = read_tex(tex)
-        detected_contest = detect_contest_from_tex(text, tex)
-        profile = get_contest_profile(detected_contest)
-        is_apmcm = detected_contest == "apmcm"
-        if is_apmcm:
-            warnings.append(
-                "⚠ Verify formatting, anonymity, page limits, and AI disclosure against the current year's official APMCM notice."
-            )
-        else:
-            warnings.append("⚠ 承诺书签名须由队员核对；自动检查不确认签名真实性")
+        text = read_tex(tex); det = detect_contest_from_tex(text, tex)
+        prof = resolve_contest_profile(det, project_root=tex.parent, config_path=contest_config); cid = prof.contest_id if prof else det
+        warnings.append("⚠ Verify APMCM rules against current official notice." if cid == "apmcm" else "⚠ 承诺书签名须由队员核对；自动检查不确认签名真实性")
         add("正文与图表引用", check_source(text))
-        if is_apmcm:
-            if not _has_valid_apmcm_control_number(text):
-                warnings.append(
-                    "⚠ Team Control Number is still APMCM0000 or empty; replace with your official assigned control number."
-                )
-            if (
-                profile is not None
-                and profile.recommends_toc
-                and r"\tableofcontents" not in clean_tex(text)
-            ):
-                warnings.append(
-                    "⚠ APMCM .tex source omits \\tableofcontents (2026 APMCM recommends Page 2 Contents/Directory before the main body)."
-                )
-        elif has_placeholder_team_token(text, detected_contest, include_global=True) or not re.search(
-            r"\\(?:newcommand|renewcommand|providecommand)\{\\teamnumber\}\{(?!\s*\})[^}]+\}",
-            text,
-        ):
-            warnings.append("⚠ 队号仍为 MC0000 或未填写，请换成报名系统完整队号")
-        add(
-            "参考文献",
-            _reference_errors(
-                text,
-                _bibliography_text(tex, text, pdf=target_pdf),
-                path=tex,
-                contest=detected_contest,
-            ),
-        )
-        if profile is not None and profile.ai_declaration_policy == "after_references_required":
-            declaration_errors, declaration_warnings = _check_profile_ai_declaration(text, profile)
-            add("AI使用声明", declaration_errors)
-            warnings.extend(declaration_warnings)
-        elif profile is not None and profile.ai_declaration_policy == "placeholder_warning":
-            declaration_errors, declaration_warnings = _check_profile_ai_declaration(text, profile)
-            if declaration_errors:
-                add("AI Usage Declaration", declaration_errors)
-            warnings.extend(declaration_warnings)
-        if _extract_recommendation_sections(text, require_heading=True):
-            rec_lang = profile.language if profile is not None else "zh"
-            add(
-                "Actionable Recommendations" if rec_lang == "en" else "可执行建议检查",
-                check_actionable_recommendations(
-                    text,
-                    language=rec_lang,
-                    manifest=resolved_manifest,
-                    expected_decisions=expected_decisions,
-                ),
-            )
-    except (OSError, ValueError) as exc:
-        add("源文件与文献", [str(exc)])
+        warnings.extend(_placeholder_warnings(text, cid, prof, strict_legacy=True))
+        add("参考文献", _reference_errors(text, _bibliography_text(tex, text, pdf=tpdf), path=tex, contest=cid, profile=prof))
+        if prof and prof.ai_declaration_policy != "none":
+            de, dw = _check_profile_ai_declaration(text, prof)
+            if prof.ai_declaration_policy == "after_references_required" or de: add("AI使用声明" if prof.ai_declaration_policy == "after_references_required" else "AI Usage Declaration", de)
+            warnings.extend(dw)
+        if _extract_rec_sections(text): add("Actionable Recommendations" if (prof and prof.language == "en") else "可执行建议检查", check_actionable_recommendations(text, language=(prof.language if prof else "zh"), manifest=rm))
+    except (OSError, ValueError) as exc: add("源文件与文献", [str(exc)])
+    ce, cw, cmiss = _run_chktex(tex, chktex); add("chktex", [cmiss] if cmiss else ce); warnings.extend(cw)
     try:
-        result = subprocess.run([chktex, "-q", "-v1", tex.name], cwd=tex.parent, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
-        output = result.stdout + result.stderr
-        # ChkTeX's syntax/semantic warnings; spacing/quotation preferences (incl. W36) remain advisory.
-        severe = {9, 10, 14, 15, 16, 17, 25, 40}
-        lines = [line for line in output.splitlines() if re.match(r"(?:Warning|Error) \d+", line)]
-        errors = [line for line in lines if line.startswith("Error") or int(re.search(r"\d+", line)[0]) in severe]
-        if result.returncode not in (0, 1, 2, 3) or (result.returncode and not lines):
-            errors.append(f"chktex 运行失败（{result.returncode}）：{output[-500:]}")
-        add("chktex", errors)
-        warnings.extend(line for line in lines if line not in errors)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        add("chktex", [str(exc)])
-    try:
-        add("编译日志", check_log(target_log.read_text(encoding="utf-8", errors="replace")))
-        source_deps = collect_tex_dependencies(tex, exclude={target_pdf.resolve(), target_log.resolve()})
-        newest_source = max(p.stat().st_mtime for p in source_deps) if source_deps else tex.stat().st_mtime
-        add("编译时效", [] if min(target_pdf.stat().st_mtime, target_log.stat().st_mtime) >= newest_source else ["源文件比 PDF/日志新，须重新编译"])
-    except OSError as exc:
-        add("编译产物", [str(exc)])
-    try:
-        pdf_path = target_pdf
-        errors, pages = check_pdf(pdf_path, right_mm)
-        add("PDF右边距", errors)
-    except (ImportError, OSError, ValueError, RuntimeError) as exc:
-        add("PDF右边距", [str(exc)])
-        pdf_path = None
-    if detected_contest == "mathorcup" and pdf_path is not None:
-        try:
-            add("MathorCup版式", check_mathorcup_layout(pdf_path))
-        except (ImportError, OSError, ValueError, RuntimeError) as exc:
-            add("MathorCup版式", [str(exc)])
-    if is_apmcm and pdf_path is not None:
-        try:
-            add(
-                "APMCM Layout",
-                _call_check_apmcm_layout(
-                    pdf_path,
-                    source=text,
-                    manifest=resolved_manifest,
-                    expected_decisions=expected_decisions,
-                    warnings=warnings,
-                ),
-            )
-        except (ImportError, OSError, ValueError, RuntimeError) as exc:
-            add("APMCM Layout", [str(exc)])
+        add("编译日志", check_log(tlog.read_text(encoding="utf-8", errors="replace")))
+        add("编译时效", ["源文件比 PDF/日志新，须重新编译"] if _is_stale_pdf(tex, tpdf, tlog) else [])
+    except OSError as exc: add("编译产物", [str(exc)])
+    try: pe, pages = check_pdf(tpdf, right_mm); add("PDF右边距", pe); pdf_ok: Path | None = tpdf
+    except (ImportError, OSError, ValueError, RuntimeError) as exc: add("PDF右边距", [str(exc)]); pdf_ok = None
+    if pdf_ok and cid == "mathorcup":
+        try: add("MathorCup版式", check_mathorcup_layout(pdf_ok, max_body_pages=prof.default_max_body_pages if prof else None))
+        except Exception as exc: add("MathorCup版式", [str(exc)])
+    if pdf_ok and cid == "apmcm":
+        try: add("APMCM Layout", check_apmcm_layout(pdf_ok, source=text, manifest=rm, max_body_pages=prof.default_max_body_pages if prof else 25, allow_chinese=not (prof.english_only if prof else True), warnings=warnings))
+        except Exception as exc: add("APMCM Layout", [str(exc)])
+    elif pdf_ok and prof and prof.english_only:
+        try: add("English-Only Check", _check_english_only_pdf(pdf_ok))
+        except Exception as exc: add("English-Only Check", [str(exc)])
     return {"status": "failed" if any(c["status"] == "failed" for c in checks) else "passed", "pages": pages, "checks": checks, "warnings": warnings}
 
-
 def run_paper_check(
-    tex: Path,
-    *,
-    pdf: Path | None = None,
-    compile_pdf: bool = False,
-    contest: str | None = None,
-    max_body_pages: int | None = None,
-    chktex: str = "chktex",
-    right_mm: float = 25,
-    manifest: dict | Path | str | None = None,
-    expected_decisions: list[dict] | None = None,
+    tex: Path, *, pdf: Path | None = None, compile_pdf: bool = False, contest: str | None = None,
+    contest_config: Path | str | None = None, max_body_pages: int | None = None, max_total_pages: int | None = None,
+    chktex: str = "chktex", right_mm: float = 25, manifest: dict | Path | str | None = None,
 ) -> dict[str, Any]:
-    """Reusable LaTeX/PDF check returning a structured PASS/WARN/FAIL report."""
-    tex_path = Path(tex).resolve()
-    errors: list[str] = []
-    warnings: list[str] = []
-    info: list[str] = []
-    resolved_contest = _normalize_contest_name(contest)
-    total_pages: int | None = None
-    body_pages: int | None = None
-    appendix_start_page: int | None = None
-    resolved_pdf: Path | None = Path(pdf).resolve() if pdf is not None else None
-
-    if not tex_path.is_file():
-        errors.append(f"TeX source file not found: {tex_path}")
-        return {
-            "status": "FAIL",
-            "errors": errors,
-            "warnings": warnings,
-            "info": info,
-            "tex": str(tex_path),
-            "pdf": str(resolved_pdf) if resolved_pdf is not None and resolved_pdf.is_file() else None,
-            "contest": resolved_contest,
-            "total_pages": total_pages,
-            "body_pages": body_pages,
-            "appendix_start_page": appendix_start_page,
-        }
-
-    try:
-        text = read_tex(tex_path)
-    except (OSError, ValueError) as exc:
-        errors.append(str(exc))
-        return {
-            "status": "FAIL",
-            "errors": errors,
-            "warnings": warnings,
-            "info": info,
-            "tex": str(tex_path),
-            "pdf": str(resolved_pdf) if resolved_pdf is not None and resolved_pdf.is_file() else None,
-            "contest": resolved_contest,
-            "total_pages": total_pages,
-            "body_pages": body_pages,
-            "appendix_start_page": appendix_start_page,
-        }
-
-    if resolved_contest is None:
-        resolved_contest = detect_contest_from_tex(text, tex_path)
-
-    profile = get_contest_profile(resolved_contest)
-    is_mathorcup = resolved_contest == "mathorcup"
-    is_apmcm = resolved_contest == "apmcm"
-    if is_apmcm:
-        info.append(
-            "Verify formatting, anonymity, 25-page body limit, and AI disclosure against the current year's official APMCM notice."
-        )
-
+    tex_path, errors, warnings, info = Path(tex).resolve(), [], [], []
+    r_pdf, total_pages, body_pages, app_start, norm_c = (Path(pdf).resolve() if pdf is not None else None), None, None, None, _normalize_contest_name(contest)
+    ret = lambda st, cid: {"status": st, "errors": errors, "warnings": warnings, "info": info, "tex": str(tex_path), "pdf": str(r_pdf) if r_pdf and r_pdf.is_file() else None, "contest": cid, "total_pages": total_pages, "body_pages": body_pages, "appendix_start_page": app_start}
+    if not tex_path.is_file(): errors.append(f"TeX source file not found: {tex_path}"); return ret("FAIL", norm_c)
+    try: text = read_tex(tex_path)
+    except (OSError, ValueError) as exc: errors.append(str(exc)); return ret("FAIL", norm_c)
+    det = norm_c or detect_contest_from_tex(text, tex_path)
+    prof = resolve_contest_profile(det, project_root=tex_path.parent, config_path=contest_config, max_body_pages=max_body_pages, max_total_pages=max_total_pages)
+    cid, eff_bl, eff_tl = (prof.contest_id if prof else det), (prof.default_max_body_pages if prof else max_body_pages), (prof.default_max_total_pages if prof else max_total_pages)
     if compile_pdf:
         try:
-            compiled_ok = True
-            for _pass in range(2):
-                comp = subprocess.run(
-                    ["xelatex", "-interaction=nonstopmode", "-halt-on-error", tex_path.name],
-                    cwd=tex_path.parent,
-                    capture_output=True,
-                    text=True,
-                    encoding="utf-8",
-                    errors="replace",
-                    timeout=180,
-                )
-                if comp.returncode != 0:
-                    errors.append(
-                        f"xelatex compilation failed (exit {comp.returncode}): {(comp.stdout + comp.stderr)[-400:]}"
-                    )
-                    compiled_ok = False
-                    break
-            if compiled_ok:
-                info.append(f"Compiled PDF via xelatex: {tex_path.with_suffix('.pdf').name}")
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            errors.append(f"xelatex compilation unavailable or failed: {exc}")
-
-    if resolved_pdf is not None:
-        if not resolved_pdf.is_file():
-            errors.append(f"PDF file not found: {resolved_pdf}")
-            resolved_pdf = None
-    else:
-        sibling_pdf = tex_path.with_suffix(".pdf")
-        if sibling_pdf.is_file():
-            resolved_pdf = sibling_pdf
-        else:
-            info.append("No compiled PDF found alongside TeX source; PDF layout checks skipped.")
-
-    resolved_manifest = manifest if manifest is not None else _discover_results_manifest(tex_path)
-    errors.extend(check_source(text))
-
-    if is_apmcm:
-        if not _has_valid_apmcm_control_number(text):
-            warnings.append(
-                "⚠ Team Control Number is still APMCM0000 or empty; replace with your official assigned control number."
-            )
-        if (
-            profile is not None
-            and profile.recommends_toc
-            and r"\tableofcontents" not in clean_tex(text)
-        ):
-            warnings.append(
-                "⚠ APMCM .tex source omits \\tableofcontents (2026 APMCM recommends Page 2 Contents/Directory before the main body)."
-            )
-    elif is_mathorcup:
-        if has_placeholder_team_token(text, "mathorcup") or not re.search(
-            r"\\(?:newcommand|renewcommand|providecommand)\{\\teamnumber\}\{(?!\s*\})[^}]+\}",
-            text,
-        ):
-            warnings.append("⚠ 队号仍为 MC0000 或未填写，请换成报名系统完整队号")
-    elif has_placeholder_team_token(text, resolved_contest, include_global=True):
-        if profile is not None and profile.language == "en":
-            warnings.append(
-                "⚠ Team Control Number is still a placeholder; replace with your official assigned control number."
-            )
-        else:
-            warnings.append("⚠ 队号仍为占位值，请替换为正式队号")
-
-    has_bib_in_source = bool(re.search(r"\\bibliography\{|\\begin\{thebibliography\}", text))
-    has_bbl = tex_path.with_suffix(".bbl").is_file() or (
-        resolved_pdf is not None and resolved_pdf.with_suffix(".bbl").is_file()
-    )
-    has_cites = bool(_cite_order(text))
-    if has_bib_in_source or has_bbl:
+            for _ in range(2):
+                c = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", tex_path.name], cwd=tex_path.parent, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+                if c.returncode != 0: errors.append(f"xelatex failed ({c.returncode}): {(c.stdout + c.stderr)[-400:]}"); break
+        except (OSError, subprocess.TimeoutExpired) as exc: errors.append(f"xelatex unavailable: {exc}")
+    if r_pdf is not None and not r_pdf.is_file(): errors.append(f"PDF file not found: {r_pdf}"); r_pdf = None
+    elif r_pdf is None and (sib := tex_path.with_suffix(".pdf")).is_file(): r_pdf = sib
+    rm = manifest if manifest is not None else _discover_results_manifest(tex_path)
+    errors.extend(check_source(text)); warnings.extend(_placeholder_warnings(text, cid, prof, strict_legacy=False))
+    if re.search(r"\\bibliography\{|\\begin\{thebibliography\}", text) or tex_path.with_suffix(".bbl").is_file() or bool(r_pdf and r_pdf.with_suffix(".bbl").is_file()):
+        try: errors.extend(_reference_errors(text, _bibliography_text(tex_path, text, pdf=r_pdf), path=tex_path, contest=cid, profile=prof))
+        except OSError as exc: errors.append(str(exc))
+    elif _cite_order(text): errors.append(f"缺少参考文献：{tex_path.with_suffix('.bbl').name}")
+    de, dw = _check_profile_ai_declaration(text, prof); errors.extend(de); warnings.extend(dw)
+    if _extract_rec_sections(text): errors.extend(check_actionable_recommendations(text, language=(prof.language if prof else "zh"), manifest=rm))
+    ce, cw, cmiss = _run_chktex(tex_path, chktex)
+    if cmiss: info.append(f"chktex ({chktex}) not found; skipped.")
+    else: errors.extend(ce); warnings.extend(cw)
+    tlog = (r_pdf.with_suffix(".log") if r_pdf and r_pdf.with_suffix(".log").is_file() else tex_path.with_suffix(".log"))
+    if tlog.is_file(): errors.extend(check_log(tlog.read_text(encoding="utf-8", errors="replace")))
+    if r_pdf is not None:
         try:
-            bib_text = _bibliography_text(tex_path, text, pdf=resolved_pdf)
-            errors.extend(_reference_errors(text, bib_text, path=tex_path, contest=resolved_contest))
-        except OSError as exc:
-            errors.append(str(exc))
-    elif has_cites:
-        errors.append(f"缺少参考文献：{tex_path.with_suffix('.bbl').name}")
-
-    decl_errors, decl_warnings = _check_profile_ai_declaration(text, profile)
-    errors.extend(decl_errors)
-    warnings.extend(decl_warnings)
-
-    if _extract_recommendation_sections(text, require_heading=True):
-        rec_lang = profile.language if profile is not None else "zh"
-        errors.extend(
-            check_actionable_recommendations(
-                text,
-                language=rec_lang,
-                manifest=resolved_manifest,
-                expected_decisions=expected_decisions,
-            )
-        )
-
-    try:
-        result = subprocess.run(
-            [chktex, "-q", "-v1", tex_path.name],
-            cwd=tex_path.parent,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=120,
-        )
-        output = result.stdout + result.stderr
-        severe = {9, 10, 14, 15, 16, 17, 25, 40}
-        lines = [line for line in output.splitlines() if re.match(r"(?:Warning|Error) \d+", line)]
-        chk_errors = [
-            line
-            for line in lines
-            if line.startswith("Error") or int(re.search(r"\d+", line)[0]) in severe
-        ]
-        if result.returncode not in (0, 1, 2, 3) or (result.returncode and not lines):
-            chk_errors.append(f"chktex 运行失败（{result.returncode}）：{output[-500:]}")
-        errors.extend(chk_errors)
-        warnings.extend(line for line in lines if line not in chk_errors)
-    except FileNotFoundError:
-        info.append(f"chktex ({chktex}) not found on PATH; skipped LaTeX lint.")
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        warnings.append(f"chktex skipped: {exc}")
-
-    target_log = (
-        resolved_pdf.with_suffix(".log")
-        if resolved_pdf is not None and resolved_pdf.with_suffix(".log").is_file()
-        else tex_path.with_suffix(".log")
-    )
-    has_log = target_log.is_file()
-    if has_log:
-        errors.extend(check_log(target_log.read_text(encoding="utf-8", errors="replace")))
-    if resolved_pdf is not None:
-        try:
-            excluded_deps = {resolved_pdf.resolve()}
-            if has_log:
-                excluded_deps.add(target_log.resolve())
-            source_deps = collect_tex_dependencies(
-                tex_path,
-                exclude=excluded_deps,
-            )
-            newest_source = max(p.stat().st_mtime for p in source_deps) if source_deps else tex_path.stat().st_mtime
-            artifact_mtime = (
-                min(resolved_pdf.stat().st_mtime, target_log.stat().st_mtime)
-                if has_log
-                else resolved_pdf.stat().st_mtime
-            )
-            if artifact_mtime < newest_source:
-                errors.append("源文件比 PDF/日志新，须重新编译")
-        except OSError:
-            pass
-
-    if resolved_pdf is not None:
-        try:
-            pdf_errors, pdf_pages = check_pdf(resolved_pdf, right_mm)
-            errors.extend(pdf_errors)
-            total_pages = pdf_pages
-        except ImportError:
-            warnings.append("PyMuPDF is not installed; skipped PDF right-margin inspection.")
-        except (OSError, ValueError, RuntimeError) as exc:
-            errors.append(str(exc))
-
-        if is_mathorcup:
+            if _is_stale_pdf(tex_path, r_pdf, tlog if tlog.is_file() else None): errors.append("源文件比 PDF/日志新，须重新编译")
+        except OSError: pass
+        try: pe, total_pages = check_pdf(r_pdf, right_mm); errors.extend(pe)
+        except ImportError: warnings.append("PyMuPDF not installed; skipped PDF right-margin check.")
+        except Exception as exc: errors.append(str(exc))
+        if cid == "mathorcup":
             try:
-                errors.extend(check_mathorcup_layout(resolved_pdf))
-            except (ImportError, OSError, ValueError, RuntimeError) as exc:
-                errors.append(str(exc))
-
-        if is_apmcm:
-            layout_metrics: dict[str, Any] = {}
+                errors.extend(check_mathorcup_layout(r_pdf, max_body_pages=eff_bl))
+                if prof and prof.english_only: errors.extend(_check_english_only_pdf(r_pdf))
+            except Exception as exc: errors.append(str(exc))
+        elif cid == "apmcm":
+            lm: dict[str, Any] = {}
             try:
-                errors.extend(
-                    _call_check_apmcm_layout(
-                        resolved_pdf,
-                        source=text,
-                        manifest=resolved_manifest,
-                        expected_decisions=expected_decisions,
-                        max_body_pages=max_body_pages,
-                        warnings=warnings,
-                        metrics=layout_metrics,
-                    )
-                )
-                if "total_pages" in layout_metrics:
-                    total_pages = layout_metrics["total_pages"]
-                    body_pages = layout_metrics["body_pages"]
-                    appendix_start_page = layout_metrics["appendix_start_page"]
-            except (ImportError, OSError, ValueError, RuntimeError) as exc:
-                errors.append(str(exc))
+                errors.extend(check_apmcm_layout(r_pdf, source=text, manifest=rm, max_body_pages=eff_bl, allow_chinese=not (prof.english_only if prof else True), warnings=warnings, metrics=lm))
+                if "total_pages" in lm: total_pages, body_pages, app_start = lm["total_pages"], lm["body_pages"], lm["appendix_start_page"]
+            except Exception as exc: errors.append(str(exc))
         else:
             try:
-                pdf_info = _extract_pdf_page_info(resolved_pdf)
-                if pdf_info is not None:
-                    page_struct = _analyze_pdf_page_structure(
-                        pdf_info["texts"], assume_page1_front_matter=False
-                    )
-                    total_pages = page_struct["total_pages"]
-                    body_pages = page_struct["body_pages"]
-                    appendix_start_page = page_struct["appendix_start_page"]
-                    if (
-                        max_body_pages is not None
-                        and body_pages is not None
-                        and body_pages > max_body_pages
-                    ):
-                        errors.append(
-                            f"Main body is {body_pages} pages, exceeding max_body_pages={max_body_pages} "
-                            f"(total {total_pages} pages)."
-                        )
-            except (ImportError, OSError, ValueError, RuntimeError):
-                pass
-
-    status = "FAIL" if errors else ("WARN" if warnings else "PASS")
-    return {
-        "status": status,
-        "errors": errors,
-        "warnings": warnings,
-        "info": info,
-        "tex": str(tex_path),
-        "pdf": str(resolved_pdf) if resolved_pdf is not None else None,
-        "contest": resolved_contest,
-        "total_pages": total_pages,
-        "body_pages": body_pages,
-        "appendix_start_page": appendix_start_page,
-    }
-
-
-def _configure_utf8_stdout() -> None:
-    if hasattr(sys.stdout, "reconfigure"):
-        try:
-            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        except Exception:
-            pass
-
+                with _load_pymupdf().open(r_pdf) as doc: page_texts = [p.get_text() or "" for p in doc]
+                ps = _analyze_pdf_page_structure(page_texts, assume_page1_front_matter=False)
+                total_pages, body_pages, app_start = ps["total_pages"], ps["body_pages"], ps["appendix_start_page"]
+                if eff_bl is not None and body_pages is not None and body_pages > eff_bl:
+                    errors.append(f"Main body is {body_pages} pages, exceeding max_body_pages={eff_bl} (total {total_pages} pages).")
+                if prof and prof.english_only: errors.extend(_check_english_only_pdf(r_pdf, page_texts))
+            except Exception: pass
+        if eff_tl is not None and total_pages is not None and total_pages > eff_tl:
+            errors.append(f"PDF has {total_pages} total pages, exceeding max_total_pages={eff_tl}.")
+    return ret("FAIL" if errors else ("WARN" if warnings else "PASS"), cid)
 
 def main(argv=None) -> int:
-    _configure_utf8_stdout()
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tex", nargs="?", type=Path, default=None, help="Path to the .tex file.")
-    parser.add_argument(
-        "--tex",
-        dest="tex_opt",
-        type=Path,
-        default=None,
-        help="Path to the .tex file (alternative to positional tex).",
-    )
-    parser.add_argument("--pdf", type=Path, default=None, help="Optional compiled PDF path.")
-    parser.add_argument(
-        "--contest",
-        type=str,
-        default=None,
-        help="Optional contest override (e.g., apmcm, mathorcup, cumcm).",
-    )
-    parser.add_argument(
-        "--max-body-pages",
-        type=int,
-        default=None,
-        help="Optional main-body page limit override (excluding front matter and Appendices).",
-    )
-    parser.add_argument("--chktex", default="chktex")
-    parser.add_argument("--right-mm", type=float, default=25)
-    parser.add_argument("--out", type=Path)
-    parser.add_argument(
-        "--strict",
-        action="store_true",
-        help="Promote WARN status to FAIL (exit code 1).",
-    )
-    parser.add_argument(
-        "--json",
-        action="store_true",
-        dest="emit_json",
-        help="Emit structured JSON report to stdout.",
-    )
-    try:
-        args = parser.parse_args(argv)
-    except SystemExit as exc:
-        return exc.code if isinstance(exc.code, int) else 2
-
-    if args.tex is not None and args.tex_opt is not None:
-        if args.tex.resolve() != args.tex_opt.resolve():
-            print(
-                "[ERROR] Provide either positional <tex> or --tex, not two different TeX paths.",
-                file=sys.stderr,
-            )
-            return 2
-        tex_input = args.tex_opt
-    else:
-        tex_input = args.tex_opt if args.tex_opt is not None else args.tex
-
-    if tex_input is None:
-        print(
-            "[ERROR] Missing input .tex path (pass positional <tex> or --tex <path>).",
-            file=sys.stderr,
-        )
-        return 2
-
-    report = run_paper_check(
-        tex_input,
-        pdf=args.pdf,
-        contest=args.contest,
-        max_body_pages=args.max_body_pages,
-        chktex=args.chktex,
-        right_mm=args.right_mm,
-    )
-    if args.strict and report["status"] == "WARN":
-        report["status"] = "FAIL"
-
-    output = json.dumps(report, ensure_ascii=False, indent=2)
-    if args.out:
-        args.out.write_text(output, encoding="utf-8")
-    try:
-        print(output)
-    except UnicodeEncodeError:
-        print(json.dumps(report, ensure_ascii=True, indent=2))
-    return 1 if report["status"] == "FAIL" else 0
-
+    try: sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+    except Exception: pass
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("tex", nargs="?", type=Path, default=None); p.add_argument("--tex", dest="tex_opt", type=Path, default=None)
+    p.add_argument("--pdf", type=Path, default=None); p.add_argument("--contest", default=None); p.add_argument("--contest-config", type=Path, default=None)
+    p.add_argument("--max-body-pages", type=int, default=None); p.add_argument("--max-total-pages", type=int, default=None)
+    p.add_argument("--chktex", default="chktex"); p.add_argument("--right-mm", type=float, default=25)
+    p.add_argument("--out", type=Path); p.add_argument("--strict", action="store_true"); p.add_argument("--json", action="store_true", dest="emit_json")
+    try: args = p.parse_args(argv)
+    except SystemExit as exc: return exc.code if isinstance(exc.code, int) else 2
+    if args.tex and args.tex_opt and args.tex.resolve() != args.tex_opt.resolve():
+        print("[ERROR] Conflicting positional <tex> and --tex.", file=sys.stderr); return 2
+    if (tex_in := args.tex_opt or args.tex) is None: print("[ERROR] Missing input .tex path.", file=sys.stderr); return 2
+    rep = run_paper_check(tex_in, pdf=args.pdf, contest=args.contest, contest_config=args.contest_config, max_body_pages=args.max_body_pages, max_total_pages=args.max_total_pages, chktex=args.chktex, right_mm=args.right_mm)
+    if args.strict and rep["status"] == "WARN": rep["status"] = "FAIL"
+    out = json.dumps(rep, ensure_ascii=False, indent=2)
+    if args.out: args.out.write_text(out, encoding="utf-8")
+    try: print(out)
+    except UnicodeEncodeError: print(json.dumps(rep, ensure_ascii=True, indent=2))
+    return 1 if rep["status"] == "FAIL" else 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

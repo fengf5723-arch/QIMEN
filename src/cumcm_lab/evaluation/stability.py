@@ -1,550 +1,153 @@
-"""Controlled ranking-stability analyses with reproducible random seeds."""
+"""Rank comparison, row-order-invariant tied-winner Monte Carlo stability, and evaluation runner."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
 
-from .comparison import (
-    kendall_rank_correlation,
-    spearman_rank_correlation,
-    top_k_consistency,
-    _first_place_set,
+from .methods import (
+    ahp_weights, critic_weights, entropy_weights, equal_weights, normalize_matrix,
+    pca_score, rank_descending, topsis, transform_indicators, validate_weights, weighted_score,
 )
-from .types import as_float_matrix
-from .weighted_score import rank_descending, weighted_score
-from .weights import normalize_weights, validate_weights
 
 
-ScoreEvaluator = Callable[[np.ndarray, np.ndarray], Any]
+def _first_set(ranks: np.ndarray, tol: float = 1e-12) -> set[int]:
+    return {int(i) for i in np.where(np.abs(ranks - float(np.min(ranks))) <= tol)[0]}
 
 
-@dataclass
-class RankStabilityResult:
-    """Reference and simulated ranks plus aggregate stability evidence."""
+def spearman_rank_correlation(first: Sequence[float] | np.ndarray, second: Sequence[float] | np.ndarray) -> float:
+    a, b = np.asarray(first, dtype=float), np.asarray(second, dtype=float)
+    ac, bc = a - np.mean(a), b - np.mean(b)
+    den = float(np.sqrt(np.sum(ac * ac) * np.sum(bc * bc)))
+    return (1.0 if bool(np.allclose(a, b, atol=1e-12)) else 0.0) if den <= 1e-15 else float(np.clip(np.sum(ac * bc) / den, -1.0, 1.0))
 
-    analysis: str
-    reference_ranks: np.ndarray
-    simulated_ranks: np.ndarray
-    first_place_retention: float
-    mean_spearman: float
-    mean_kendall: float
-    mean_top_k_consistency: float
-    mean_rank: np.ndarray
-    rank_std: np.ndarray
-    best_rank: np.ndarray
-    worst_rank: np.ndarray
-    stable_objects: list[int]
-    unstable_objects: list[int]
-    random_seed: int
-    metadata: dict[str, Any] = field(default_factory=dict)
-    warnings: list[str] = field(default_factory=list)
 
-    def to_dict(self) -> dict[str, Any]:
-        return {
-            "analysis": self.analysis,
-            "reference_ranks": self.reference_ranks.tolist(),
-            "simulated_ranks": _json_safe(self.simulated_ranks),
-            "iterations": int(self.simulated_ranks.shape[0]),
-            "first_place_retention": self.first_place_retention,
-            "mean_spearman": self.mean_spearman,
-            "mean_kendall": self.mean_kendall,
-            "mean_top_k_consistency": self.mean_top_k_consistency,
-            "mean_rank": self.mean_rank.tolist(),
-            "rank_std": self.rank_std.tolist(),
-            "best_rank": self.best_rank.tolist(),
-            "worst_rank": self.worst_rank.tolist(),
-            "stable_objects": list(self.stable_objects),
-            "unstable_objects": list(self.unstable_objects),
-            "random_seed": self.random_seed,
-            "metadata": _json_safe(self.metadata),
-            "warnings": list(self.warnings),
+def kendall_rank_correlation(first: Sequence[float] | np.ndarray, second: Sequence[float] | np.ndarray) -> float:
+    a, b = np.asarray(first, dtype=float), np.asarray(second, dtype=float)
+    conc = disc = tx = ty = 0
+    for i in range(a.size):
+        for j in range(i + 1, a.size):
+            sa, sb = np.sign(a[i] - a[j]), np.sign(b[i] - b[j])
+            if sa == 0 and sb == 0: continue
+            if sa == 0: tx += 1
+            elif sb == 0: ty += 1
+            elif sa == sb: conc += 1
+            else: disc += 1
+    den = float(np.sqrt((conc + disc + tx) * (conc + disc + ty)))
+    return (1.0 if bool(np.allclose(a, b, atol=1e-12)) else 0.0) if den <= 1e-15 else float((conc - disc) / den)
+
+
+def top_k_consistency(first: Sequence[float] | np.ndarray, second: Sequence[float] | np.ndarray, k: int) -> float:
+    """Tie-aware expected top-k overlap / k (invariant to row order)."""
+    a, b = np.asarray(first, dtype=float), np.asarray(second, dtype=float)
+    ke = max(1, min(int(k), a.size))
+    def _probs(r: np.ndarray) -> np.ndarray:
+        cut = float(np.sort(r)[ke - 1])
+        st, td = r < cut - 1e-12, np.abs(r - cut) <= 1e-12
+        p = np.where(st, 1.0, 0.0)
+        rem, tc = ke - int(np.sum(st)), int(np.sum(td))
+        if rem > 0 and tc > 0: p[td] = rem / tc
+        return p
+    return float(np.sum(_probs(a) * _probs(b)) / ke)
+
+
+def compare_rankings(reference: Sequence[float] | np.ndarray, candidates: Mapping[str, Sequence[float] | np.ndarray], *, top_k: int = 3) -> list[dict[str, Any]]:
+    base = np.asarray(reference, dtype=float)
+    rf = _first_set(base)
+    return [
+        {
+            "method": str(name), "spearman": spearman_rank_correlation(base, cur := np.asarray(r, dtype=float)),
+            "kendall": kendall_rank_correlation(base, cur), "top_k_consistency": top_k_consistency(base, cur, min(top_k, base.size)),
+            "first_place_same": _first_set(cur) == rf, "max_rank_change": float(np.max(np.abs(cur - base))),
+            "mean_abs_rank_change": float(np.mean(np.abs(cur - base))),
         }
+        for name, r in candidates.items()
+    ]
 
 
 def weight_perturbation_stability(
-    values: Sequence[Sequence[float]],
-    weights: Sequence[float],
-    *,
-    evaluator: ScoreEvaluator | None = None,
-    iterations: int = 500,
-    perturbation_scale: float = 0.10,
-    top_k: int = 3,
-    random_seed: int = 20260726,
-    stable_rank_std_threshold: float = 0.5,
-) -> RankStabilityResult:
-    """Perturb weights multiplicatively, clip, and renormalize every draw."""
-    matrix = as_float_matrix(values)
-    if not np.all(np.isfinite(matrix)):
-        raise ValueError("Stability input contains NaN or infinity.")
-    checked = validate_weights(weights, expected_size=matrix.shape[1])
-    _validate_stability_parameters(iterations, perturbation_scale, top_k, matrix.shape[0])
-    evaluation = evaluator or _weighted_score_evaluator
-    object_ids = np.arange(matrix.shape[0], dtype=int)
-    reference_scores = _extract_scores(
-        _call_evaluator(evaluation, matrix, checked, object_indices=object_ids)
-    )
-    reference_ranks, _ = rank_descending(reference_scores)
-    rng = np.random.default_rng(random_seed)
-    ranks = np.empty((iterations, matrix.shape[0]), dtype=float)
-    perturbed_weights = np.empty((iterations, matrix.shape[1]), dtype=float)
-    for iteration in range(iterations):
-        factors = 1.0 + rng.normal(0.0, perturbation_scale, size=checked.size)
-        raw = np.maximum(checked * factors, 0.0)
-        if float(np.sum(raw)) <= 1e-15:
-            raw = checked.copy()
-        current_weights = normalize_weights(raw)
-        perturbed_weights[iteration] = current_weights
-        scores = _extract_scores(
-            _call_evaluator(evaluation, matrix, current_weights, object_indices=object_ids)
-        )
-        ranks[iteration], _ = rank_descending(scores)
-    return _summarize(
-        "weight_perturbation",
-        reference_ranks,
-        ranks,
-        top_k=top_k,
-        random_seed=random_seed,
-        stable_rank_std_threshold=stable_rank_std_threshold,
-        metadata={
-            "resampling_unit": "weights",
-            "perturbation_distribution": "multiplicative Gaussian then nonnegative clipping",
-            "perturbation_scale": float(perturbation_scale),
-            "base_weights": checked,
-            "perturbed_weights": perturbed_weights,
-        },
-    )
+    values: Sequence[Sequence[float]] | np.ndarray, weights: Sequence[float] | np.ndarray, *,
+    object_names: Sequence[str] | None = None, evaluator: Callable[[np.ndarray, np.ndarray], Any] | None = None,
+    iterations: int = 500, perturbation_scale: float = 0.10, top_k: int = 3, seed: int = 20260726,
+) -> dict[str, Any]:
+    """Monte Carlo weight-perturbation rank stability with row-order-invariant tied-winner tracking."""
+    mat = np.asarray(values, dtype=float)
+    if mat.ndim != 2 or mat.shape[0] < 2 or not bool(np.all(np.isfinite(mat))):
+        raise ValueError("Stability matrix must be finite 2D with >= 2 objects.")
+    bw = validate_weights(weights, expected_size=mat.shape[1])
+    if iterations < 1 or not (0.0 < perturbation_scale < 1.0):
+        raise ValueError("iterations >= 1 and 0 < perturbation_scale < 1 required.")
+    names = [str(x) for x in object_names] if object_names is not None else [f"obj_{i}" for i in range(mat.shape[0])]
+    def _ev(m: np.ndarray, w: np.ndarray) -> np.ndarray:
+        r = (m @ w) if evaluator is None else evaluator(m, w)
+        return np.asarray(r["scores"] if isinstance(r, dict) else r, dtype=float)
+    ref_r, ref_ties = rank_descending(_ev(mat, bw))
+    ref_first = _first_set(ref_r)
+    rng, ke = np.random.default_rng(int(seed)), min(int(top_k), mat.shape[0])
+    sim = np.empty((iterations, mat.shape[0]), dtype=float)
+    ret, any_ret, sp, kd, tk = np.empty(iterations), np.empty(iterations), np.empty(iterations), np.empty(iterations), np.empty(iterations)
+    win_cnt = np.zeros(mat.shape[0], dtype=float)
+    for it in range(iterations):
+        rw = np.maximum(bw * (1.0 + rng.normal(0.0, perturbation_scale, size=bw.size)), 0.0)
+        cw = bw.copy() if float(np.sum(rw)) <= 1e-15 else (rw / float(np.sum(rw)))
+        r, _ = rank_descending(_ev(mat, cw))
+        sim[it] = r
+        cur_first = _first_set(r)
+        for idx in cur_first:
+            win_cnt[idx] += 1.0 / len(cur_first)
+        overlap = len(ref_first & cur_first)
+        ret[it], any_ret[it] = overlap / len(ref_first), (1.0 if overlap > 0 else 0.0)
+        sp[it], kd[it], tk[it] = spearman_rank_correlation(ref_r, r), kendall_rank_correlation(ref_r, r), top_k_consistency(ref_r, r, ke)
+    return {
+        "iterations": int(iterations), "perturbation_scale": float(perturbation_scale), "seed": int(seed),
+        "reference_ranks": ref_r.tolist(), "tied_first_indices": sorted(ref_first),
+        "tied_first_names": sorted(names[i] for i in ref_first), "tie_groups": ref_ties,
+        "first_place_retention": float(np.mean(ret)), "any_first_place_retention": float(np.mean(any_ret)),
+        "first_place_frequency": {names[i]: float(win_cnt[i] / iterations) for i in range(mat.shape[0])},
+        "mean_spearman": float(np.mean(sp)), "mean_kendall": float(np.mean(kd)), "mean_top_k_consistency": float(np.mean(tk)),
+        "mean_rank": np.mean(sim, axis=0).tolist(), "rank_std": np.std(sim, axis=0, ddof=0).tolist(),
+        "best_rank": np.min(sim, axis=0).tolist(), "worst_rank": np.max(sim, axis=0).tolist(),
+    }
 
 
-def bootstrap_rank_stability(
-    values: Sequence[Any],
-    weights: Sequence[float],
-    *,
-    evaluator: ScoreEvaluator | None = None,
-    iterations: int = 500,
-    top_k: int = 3,
-    random_seed: int = 20260726,
-    resample_unit: str = "objects",
-    stable_rank_std_threshold: float = 1.0,
-) -> RankStabilityResult:
-    """Bootstrap explicitly declared objects or repeated observations.
-
-    For ``resample_unit='objects'``, input is objects-by-indicators. Each draw
-    samples objects with replacement, evaluates the sampled set, averages scores
-    for duplicate object IDs, and assigns absent objects a common worst score.
-
-    For ``resample_unit='observations'``, input must be
-    objects-by-repeated-observations-by-indicators. Repeated observations are
-    resampled within each object and averaged before evaluation.
-    """
-    array = np.asarray(values, dtype=float)
-    evaluation = evaluator or _weighted_score_evaluator
-    if not isinstance(iterations, int) or isinstance(iterations, bool) or iterations < 1:
-        raise ValueError("iterations must be a positive integer.")
-    rng = np.random.default_rng(random_seed)
-    if resample_unit == "objects":
-        if array.ndim != 2:
-            raise ValueError("Object bootstrap requires an objects-by-indicators matrix.")
-        if not np.all(np.isfinite(array)):
-            raise ValueError("Bootstrap input contains NaN or infinity.")
-        rows, columns = array.shape
-        checked = validate_weights(weights, expected_size=columns)
-        if not 1 <= top_k <= rows:
-            raise ValueError("top_k must be from one to object count.")
-        reference_scores = _extract_scores(
-            _call_evaluator(evaluation, array, checked, object_indices=np.arange(rows, dtype=int))
-        )
-        reference_ranks, _ = rank_descending(reference_scores)
-        reference_first_set = _first_place_set(reference_ranks)
-        valid_rows: list[np.ndarray] = []
-        spearman_draws: list[float] = []
-        kendall_draws: list[float] = []
-        top_k_draws: list[float] = []
-        first_retention_draws: list[float] = []
-        first_place_wins = np.zeros(rows, dtype=int)
-        first_place_opportunities = np.zeros(rows, dtype=int)
-        skipped_draws = 0
-        for _ in range(iterations):
-            sampled_indices = rng.integers(0, rows, size=rows)
-            unique_indices = np.unique(sampled_indices)
-            if unique_indices.size < 2:
-                skipped_draws += 1
-                continue
-            try:
-                sampled_scores = _extract_scores(
-                    _call_evaluator(
-                        evaluation,
-                        array[sampled_indices],
-                        checked,
-                        object_indices=sampled_indices,
-                    )
-                )
-            except ValueError:
-                skipped_draws += 1
-                continue
-            subset_scores = np.asarray(
-                [
-                    float(np.mean(sampled_scores[sampled_indices == int(object_index)]))
-                    for object_index in unique_indices
-                ],
-                dtype=float,
-            )
-            subset_ranks, _ = rank_descending(subset_scores)
-            ref_subset_ranks, _ = rank_descending(-reference_ranks[unique_indices])
-            spearman_draws.append(
-                spearman_rank_correlation(ref_subset_ranks, subset_ranks)
-            )
-            kendall_draws.append(
-                kendall_rank_correlation(ref_subset_ranks, subset_ranks)
-            )
-            top_k_draws.append(
-                top_k_consistency(
-                    ref_subset_ranks,
-                    subset_ranks,
-                    min(top_k, int(unique_indices.size)),
-                )
-            )
-            sorted_ref_subset = np.sort(reference_ranks[unique_indices])
-            mapped_subset = _project_subset_ranks(subset_scores, sorted_ref_subset)
-            draw_row = np.full(rows, np.nan, dtype=float)
-            draw_row[unique_indices] = mapped_subset
-            valid_rows.append(draw_row)
-
-            sampled_set = {int(item) for item in unique_indices}
-            subset_winners = {
-                int(unique_indices[int(pos)])
-                for pos in _first_place_set(subset_ranks)
-            }
-            eligible = reference_first_set & sampled_set
-            if eligible:
-                first_retention_draws.append(len(subset_winners & eligible) / len(eligible))
-            for object_index in sampled_set:
-                first_place_opportunities[object_index] += 1
-                if object_index in subset_winners:
-                    first_place_wins[object_index] += 1
-        if not valid_rows:
-            raise ValueError(
-                "All object-bootstrap draws were degenerate; increase iterations or object count."
-            )
-        ranks = np.vstack(valid_rows)
-        first_place_rates = [
-            float(first_place_wins[index] / first_place_opportunities[index])
-            if first_place_opportunities[index] > 0
-            else 0.0
-            for index in range(rows)
-        ]
-        extra_warnings: list[str] = []
-        if skipped_draws > 0:
-            extra_warnings.append(
-                f"Skipped {skipped_draws} degenerate object-bootstrap draw(s) with "
-                "fewer than two distinct objects or zero spread."
-            )
-        metadata = {
-            "resampling_unit": "objects",
-            "draw_size": rows,
-            "requested_iterations": iterations,
-            "valid_iterations": int(ranks.shape[0]),
-            "skipped_degenerate_draws": skipped_draws,
-            "absent_object_policy": "evaluated on sampled unique-object subsets without worst-score imputation",
-            "first_place_rates": first_place_rates,
-        }
-        return _summarize_object_bootstrap(
-            reference_ranks=reference_ranks,
-            simulated_ranks=ranks,
-            spearman_draws=np.asarray(spearman_draws, dtype=float),
-            kendall_draws=np.asarray(kendall_draws, dtype=float),
-            top_k_draws=np.asarray(top_k_draws, dtype=float),
-            first_retention=(
-                float(np.mean(first_retention_draws))
-                if first_retention_draws
-                else float(np.mean(top_k_draws))
-            ),
-            random_seed=random_seed,
-            stable_rank_std_threshold=stable_rank_std_threshold,
-            metadata=metadata,
-            extra_warnings=extra_warnings,
-        )
-    elif resample_unit == "observations":
-        if array.ndim != 3:
-            raise ValueError(
-                "Observation bootstrap requires objects-by-observations-by-indicators data."
-            )
-        if not np.all(np.isfinite(array)):
-            raise ValueError("Bootstrap input contains NaN or infinity.")
-        objects, observations, columns = array.shape
-        if observations < 2:
-            raise ValueError("Observation bootstrap requires at least two observations.")
-        checked = validate_weights(weights, expected_size=columns)
-        if not 1 <= top_k <= objects:
-            raise ValueError("top_k must be from one to object count.")
-        aggregate = np.mean(array, axis=1)
-        object_ids = np.arange(objects, dtype=int)
-        reference_scores = _extract_scores(
-            _call_evaluator(evaluation, aggregate, checked, object_indices=object_ids)
-        )
-        reference_ranks, _ = rank_descending(reference_scores)
-        ranks = np.empty((iterations, objects), dtype=float)
-        for iteration in range(iterations):
-            sampled = np.empty_like(array)
-            for object_index in range(objects):
-                indices = rng.integers(0, observations, size=observations)
-                sampled[object_index] = array[object_index, indices]
-            scores = _extract_scores(
-                _call_evaluator(
-                    evaluation,
-                    np.mean(sampled, axis=1),
-                    checked,
-                    object_indices=object_ids,
-                )
-            )
-            ranks[iteration], _ = rank_descending(scores)
-        metadata = {
-            "resampling_unit": "repeated observations within each object",
-            "observation_count_per_object": observations,
-        }
+def run_evaluation(
+    values: Sequence[Sequence[Any]] | np.ndarray, *, directions: Sequence[str] | None,
+    object_names: Sequence[str] | None = None, indicator_names: Sequence[str] | None = None,
+    method: str = "entropy_topsis", normalization: str = "minmax",
+    ahp_matrix: Sequence[Sequence[float]] | None = None, weights: Sequence[float] | None = None,
+    stability_iterations: int = 300, perturbation_scale: float = 0.10, seed: int = 20260726,
+) -> dict[str, Any]:
+    """End-to-end evaluation with explicit direction check, equal-weight baseline, and MC stability."""
+    benefit = transform_indicators(values, directions)["matrix"]
+    n_obj, n_ind = benefit.shape
+    obj_names = [str(x) for x in object_names] if object_names is not None else [f"O{i + 1}" for i in range(n_obj)]
+    ind_names = [str(x) for x in indicator_names] if indicator_names is not None else [f"I{j + 1}" for j in range(n_ind)]
+    norm = normalize_matrix(benefit, method=normalization, constant_strategy="zeros")["matrix"]
+    w_eq = equal_weights(n_ind)
+    base = weighted_score(norm, w_eq)
+    m = method.strip().lower()
+    ev_fn: Callable[[np.ndarray, np.ndarray], Any] | None = None
+    if m == "equal":
+        w_u, res = w_eq, base
+    elif m == "entropy":
+        w_u = entropy_weights(norm)["weights"]; res = weighted_score(norm, w_u)
+    elif m == "critic":
+        w_u = critic_weights(norm)["weights"]; res = weighted_score(norm, w_u)
+    elif m in {"topsis", "entropy_topsis"}:
+        w_u = validate_weights(weights, expected_size=n_ind) if weights is not None else entropy_weights(norm)["weights"]
+        res = topsis(benefit, w_u, normalization="vector")
+        ev_fn = lambda mat, w: topsis(mat, w, normalization="vector")["scores"]
+    elif m == "ahp":
+        w_u = ahp_weights(ahp_matrix)["weights"]; res = weighted_score(norm, w_u)
+    elif m == "pca":
+        w_u, res = w_eq, pca_score(benefit)
     else:
-        raise ValueError("resample_unit must be objects or observations.")
-    return _summarize(
-        "bootstrap",
-        reference_ranks,
-        ranks,
-        top_k=top_k,
-        random_seed=random_seed,
-        stable_rank_std_threshold=stable_rank_std_threshold,
-        metadata=metadata,
+        raise ValueError(f"Unsupported evaluation method: {method!r}")
+    stab = weight_perturbation_stability(benefit if m in {"topsis", "entropy_topsis"} else norm, w_u, object_names=obj_names, evaluator=ev_fn, iterations=stability_iterations, perturbation_scale=perturbation_scale, seed=seed)
+    table = sorted(
+        [{"object": obj_names[i], "score": float(res["scores"][i]), "rank": float(res["ranks"][i]), "baseline_equal_score": float(base["scores"][i]), "baseline_equal_rank": float(base["ranks"][i])} for i in range(n_obj)],
+        key=lambda r: (r["rank"], r["object"]),
     )
-
-
-def normalization_rank_stability(
-    rankings: dict[str, Sequence[float]],
-    *,
-    reference_method: str,
-    top_k: int = 3,
-) -> dict[str, dict[str, float | bool]]:
-    """Compare normalization-specific rankings against one declared reference."""
-    if reference_method not in rankings:
-        raise ValueError("reference_method is absent from rankings.")
-    reference = np.asarray(rankings[reference_method], dtype=float)
-    output: dict[str, dict[str, float | bool]] = {}
-    reference_first = _first_place_set(reference)
-    for method, rank_values in rankings.items():
-        if method == reference_method:
-            continue
-        current = np.asarray(rank_values, dtype=float)
-        output[method] = {
-            "spearman": spearman_rank_correlation(reference, current),
-            "kendall": kendall_rank_correlation(reference, current),
-            "top_k_consistency": top_k_consistency(reference, current, top_k),
-            "first_place_same": _first_place_set(current) == reference_first,
-        }
-    if not output:
-        raise ValueError("At least two normalization rankings are required.")
-    return output
-
-
-def _summarize(
-    analysis: str,
-    reference_ranks: np.ndarray,
-    simulated_ranks: np.ndarray,
-    *,
-    top_k: int,
-    random_seed: int,
-    stable_rank_std_threshold: float,
-    metadata: dict[str, Any],
-) -> RankStabilityResult:
-    # Average the retention of all original co-winners, independent of input order.
-    reference_first = _first_place_set(reference_ranks)
-    first_retention = float(np.mean([
-        len(reference_first & _first_place_set(row)) / len(reference_first)
-        for row in simulated_ranks
-    ]))
-    spearman = np.asarray(
-        [spearman_rank_correlation(reference_ranks, row) for row in simulated_ranks],
-        dtype=float,
-    )
-    kendall = np.asarray(
-        [kendall_rank_correlation(reference_ranks, row) for row in simulated_ranks],
-        dtype=float,
-    )
-    top_k_values = np.asarray(
-        [top_k_consistency(reference_ranks, row, top_k) for row in simulated_ranks],
-        dtype=float,
-    )
-    mean_rank = np.mean(simulated_ranks, axis=0)
-    rank_std = np.std(simulated_ranks, axis=0, ddof=0)
-    best_rank = np.min(simulated_ranks, axis=0)
-    worst_rank = np.max(simulated_ranks, axis=0)
-    stable = [int(item) for item in np.where(rank_std <= stable_rank_std_threshold)[0]]
-    unstable = [int(item) for item in np.where(rank_std > stable_rank_std_threshold)[0]]
-    warnings: list[str] = []
-    if first_retention < 0.8 or float(np.mean(spearman)) < 0.9:
-        warnings.append(
-            "Ranking is sensitive to the analyzed perturbation/resampling; report "
-            "stable candidates or rank intervals instead of an absolute order."
-        )
-    if unstable:
-        warnings.append(f"Unstable zero-based object indices: {unstable}")
-    return RankStabilityResult(
-        analysis,
-        reference_ranks,
-        simulated_ranks,
-        first_retention,
-        float(np.mean(spearman)),
-        float(np.mean(kendall)),
-        float(np.mean(top_k_values)),
-        mean_rank,
-        rank_std,
-        best_rank,
-        worst_rank,
-        stable,
-        unstable,
-        int(random_seed),
-        metadata,
-        warnings,
-    )
-
-
-def _validate_stability_parameters(
-    iterations: int,
-    perturbation_scale: float,
-    top_k: int,
-    object_count: int,
-) -> None:
-    if not isinstance(iterations, int) or isinstance(iterations, bool) or iterations < 1:
-        raise ValueError("iterations must be a positive integer.")
-    if not 0 < perturbation_scale < 1:
-        raise ValueError("perturbation_scale must be between zero and one.")
-    if not isinstance(top_k, int) or isinstance(top_k, bool) or not 1 <= top_k <= object_count:
-        raise ValueError("top_k must be from one to object count.")
-
-
-def _weighted_score_evaluator(matrix: np.ndarray, weights: np.ndarray) -> np.ndarray:
-    return weighted_score(matrix, weights).scores
-
-
-def _call_evaluator(
-    evaluation: ScoreEvaluator,
-    matrix: np.ndarray,
-    weights: np.ndarray,
-    *,
-    object_indices: Sequence[int] | np.ndarray | None = None,
-) -> Any:
-    if object_indices is not None:
-        try:
-            return evaluation(matrix, weights, object_indices=object_indices)
-        except TypeError:
-            pass
-    return evaluation(matrix, weights)
-
-
-def _extract_scores(value: Any) -> np.ndarray:
-    if hasattr(value, "scores"):
-        value = value.scores
-    elif hasattr(value, "closeness"):
-        value = value.closeness
-    scores = np.asarray(value, dtype=float)
-    if scores.ndim != 1 or scores.size == 0 or not np.all(np.isfinite(scores)):
-        raise ValueError("Evaluator must return one finite score per input object.")
-    return scores
-
-
-def _project_subset_ranks(
-    subset_scores: np.ndarray,
-    sorted_ref_subset: np.ndarray,
-    *,
-    tolerance: float = 1e-12,
-) -> np.ndarray:
-    order = np.argsort(-subset_scores, kind="stable")
-    projected = np.empty_like(subset_scores, dtype=float)
-    start = 0
-    size = subset_scores.size
-    while start < size:
-        end = start + 1
-        while (
-            end < size
-            and abs(float(subset_scores[order[end]] - subset_scores[order[start]])) <= tolerance
-        ):
-            end += 1
-        projected[order[start:end]] = float(np.mean(sorted_ref_subset[start:end]))
-        start = end
-    return projected
-
-
-def _summarize_object_bootstrap(
-    *,
-    reference_ranks: np.ndarray,
-    simulated_ranks: np.ndarray,
-    spearman_draws: np.ndarray,
-    kendall_draws: np.ndarray,
-    top_k_draws: np.ndarray,
-    first_retention: float,
-    random_seed: int,
-    stable_rank_std_threshold: float,
-    metadata: dict[str, Any],
-    extra_warnings: list[str],
-) -> RankStabilityResult:
-    rows = reference_ranks.size
-    mean_rank = np.empty(rows, dtype=float)
-    rank_std = np.empty(rows, dtype=float)
-    best_rank = np.empty(rows, dtype=float)
-    worst_rank = np.empty(rows, dtype=float)
-    for col in range(rows):
-        present = simulated_ranks[np.isfinite(simulated_ranks[:, col]), col]
-        if present.size == 0:
-            mean_rank[col] = float(reference_ranks[col])
-            rank_std[col] = 0.0
-            best_rank[col] = float(reference_ranks[col])
-            worst_rank[col] = float(reference_ranks[col])
-        else:
-            mean_rank[col] = float(np.mean(present))
-            rank_std[col] = float(np.std(present, ddof=0))
-            best_rank[col] = float(np.min(present))
-            worst_rank[col] = float(np.max(present))
-    stable = [int(item) for item in np.where(rank_std <= stable_rank_std_threshold)[0]]
-    unstable = [int(item) for item in np.where(rank_std > stable_rank_std_threshold)[0]]
-    warnings = list(extra_warnings)
-    mean_spearman = float(np.mean(spearman_draws))
-    mean_kendall = float(np.mean(kendall_draws))
-    mean_top_k = float(np.mean(top_k_draws))
-    if first_retention < 0.8 or mean_spearman < 0.9:
-        warnings.append(
-            "Ranking is sensitive to the analyzed perturbation/resampling; report "
-            "stable candidates or rank intervals instead of an absolute order."
-        )
-    if unstable:
-        warnings.append(f"Unstable zero-based object indices: {unstable}")
-    return RankStabilityResult(
-        "bootstrap",
-        reference_ranks,
-        simulated_ranks,
-        first_retention,
-        mean_spearman,
-        mean_kendall,
-        mean_top_k,
-        mean_rank,
-        rank_std,
-        best_rank,
-        worst_rank,
-        stable,
-        unstable,
-        int(random_seed),
-        metadata,
-        warnings,
-    )
-
-
-def _json_safe(value: Any) -> Any:
-    if isinstance(value, float):
-        return value if np.isfinite(value) else None
-    if isinstance(value, np.ndarray):
-        return [_json_safe(item) for item in value.tolist()]
-    if isinstance(value, np.generic):
-        return _json_safe(value.item())
-    if isinstance(value, dict):
-        return {str(key): _json_safe(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_json_safe(item) for item in value]
-    return value
+    return {"method": m, "indicator_names": ind_names, "weights": {ind_names[j]: float(w_u[j]) for j in range(n_ind)}, "ranking_table": table, "tied_first_names": stab["tied_first_names"], "vs_equal_baseline": compare_rankings(base["ranks"], {m: res["ranks"]})[0], "stability": stab}

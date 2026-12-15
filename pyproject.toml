@@ -1,6 +1,6 @@
 [project]
 name = "qimen"
-version = "1.4.4"
+version = "2.0.0"
 description = "QIMEN: human-guided mathematical modeling, evidence and publication workflows"
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -109,15 +109,15 @@ evaluation = [
   "scipy>=1.11",
 ]
 dev = [
+  "pytest>=8.0",
   "ruff>=0.6",
 ]
 
 [project.scripts]
 qimen = "cumcm_lab.qimen_cli:main"
+cumcm-lab = "cumcm_lab.qimen_cli:main"
 thesis = "cumcm_lab.thesis.cli:main"
 conference = "cumcm_lab.conference.cli:main"
-# Compatibility alias; the internal Python import namespace remains stable.
-cumcm-lab = "cumcm_lab.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]

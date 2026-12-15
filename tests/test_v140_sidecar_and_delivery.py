@@ -18,7 +18,6 @@ from pathlib import Path
 from cumcm_lab import delivery_pack, qimen_timeline
 from cumcm_lab.experiments import sidecar_manifest
 from cumcm_lab.figures import audit as figure_audit
-from cumcm_lab.schemas.versioning import DocumentKind, assert_supported_version
 
 
 def _sha256(path: Path) -> str:
@@ -115,7 +114,8 @@ class TestSidecarManifest(unittest.TestCase):
             self.assertEqual(res["freeze_sha256"]["outputs/tables/q1_metrics.csv"], _sha256(csv_path))
 
             saved = json.loads(manifest_path.read_text(encoding="utf-8"))
-            self.assertEqual(assert_supported_version(saved, DocumentKind.RESULTS_MANIFEST), 1)
+            self.assertEqual(saved["manifest_version"], 1)
+            sidecar_manifest.validate_manifest_against_schema(saved)
             self.assertEqual(saved["questions"]["Q1"]["selected_model"], "ridge")
             self.assertEqual(len(saved["change_log"]), 1)
 

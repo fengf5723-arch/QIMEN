@@ -1,8 +1,8 @@
-"""Build hook to embed lightweight runtime schemas and templates into wheels.
+"""Build hook to embed lightweight runtime schemas, references, and templates into wheels.
 
 Editable installs (``pip install -e .``) read directly from the repository root
 with zero file duplication. Standard wheel/sdist builds copy only the minimal
-JSON schemas, figure reference catalogs, and typesetter templates into
+JSON schemas, core reference cards, Agent Skills, and typesetter templates into
 ``cumcm_lab/_bundled_data/`` so standalone ``pip install qimen`` works offline.
 """
 
@@ -17,13 +17,12 @@ from setuptools.command.build_py import build_py as _build_py
 _REPO_ROOT = Path(__file__).resolve().parent
 _RUNTIME_ASSET_DIRS: tuple[Path, ...] = (
     Path("schemas"),
-    Path("references") / "figures",
-    Path("templates") / "qimen",
-    Path("templates") / "conference",
-    Path(".agents") / "skills" / "qimen-typesetter" / "assets" / "templates",
+    Path("references"),
+    Path(".agents") / "skills",
 )
 _RUNTIME_ASSET_FILES: tuple[Path, ...] = (
-    Path(".agents") / "skills" / "qimen-typesetter" / "scripts" / "latex" / "latex_runtime.py",
+    Path("AGENTS.md"),
+    Path("THESIS.md"),
 )
 
 

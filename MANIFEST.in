@@ -1,8 +1,5 @@
-include LICENSE NOTICE README.md README_ZH.md CITATION.cff THIRD_PARTY_NOTICE.md pyproject.toml setup.py
+include LICENSE NOTICE README.md README_ZH.md CITATION.cff THIRD_PARTY_NOTICE.md AGENTS.md THESIS.md pyproject.toml setup.py
 recursive-include schemas *.json
-recursive-include references/figures *.json
-recursive-include templates/qimen *
-recursive-include templates/conference *
-recursive-include .agents/skills/qimen-typesetter/assets/templates *
-include .agents/skills/qimen-typesetter/scripts/latex/latex_runtime.py
+recursive-include references *.yaml *.md
+recursive-include .agents/skills *
 global-exclude __pycache__ *.py[cod]

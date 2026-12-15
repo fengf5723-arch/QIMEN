@@ -1,4 +1,4 @@
 interface:
   display_name: "择势·选题对比"
-  short_description: "比较本科组各题的难度、数据条件和完成风险，辅助团队确认选题。"
+  short_description: "结合当年赛规与队伍能力比较各候选赛题的数据风险、基线可行性与完赛风险。"
   default_prompt: "请使用 $qimen-selection 比较当前赛题，给出选题建议。"

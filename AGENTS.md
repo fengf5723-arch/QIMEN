@@ -1,21 +1,18 @@
-# QIMEN 工程规则
+# QIMEN 2.0
 
-能用代码检查的规则已写成检查，这里只保留判断底线。
+- **入口**：竞赛 `qimen`（`.agents/skills/qimen-*`，读 `qimen-router` 与 [路由表](references/routing-index.yaml)）；毕设 `thesis`（[THESIS.md](THESIS.md)）。
+- **赛规**：联网查官方新规，写 `contest-profile.json` 或 `--contest-config` 覆盖语种、页数、目录与命名。
+- **底线**：每问必答；模型须赢同口径基线；数字溯源 `outputs/results-manifest.json`；相关非因果、无证明非最优、零编造；`data/raw/` 只读。
+- **主线**：核约束 → 基线 → 代码或五引擎（`prediction`/`optimization`/`evaluation`/`statistics`/`mechanistic`）→ 封卷：
 
-## 入口与底线
-
-- 72h 竞赛默认轻量档；明说“精修”再读 [精修档](docs/refine-mode.md)。毕业论文走 [THESIS.md](THESIS.md)。
-- 技能在 `.agents/skills/`，跨阶段先读 `qimen-router`，按 `references/routing-index.yaml` 按需读取。
-- 每问必答；复杂模型须对照同口径基线；数字图表仅来自真实运行，相关不写因果，无证明不说最优，不编造。
-- 缺依据的方向/矩阵/假设问作者；`data/raw/` 只读，赛题私密。
-- 只改本仓库（`dist/`/`release/`/缓存非源码）；反复错误写成测试或 lint。
-
-```powershell
-$env:PYTHONPATH = Join-Path $PWD 'src'
-python -B scripts/check_agent_text.py --strict
-python -B scripts/check_structure.py
-python -B -m unittest tests.<module>
-python -B scripts/validate_results.py --project <dir>
+```bash
+qimen doctor
+qimen manifest collect --project <d> --verify
+qimen figure audit <d>/figs --strict
+qimen paper deai <b> --verify-against <a> --strict
+qimen paper qa --project <d> --tex <t> --pdf <p> --strict
+qimen delivery pack --project <d> --contest <c> --strict
+qimen report --project <d> --run
 ```
 
-交付前跑 `qimen paper qa` 与 `qimen delivery pack`。
+门禁：`python -B scripts/check_repo.py`。

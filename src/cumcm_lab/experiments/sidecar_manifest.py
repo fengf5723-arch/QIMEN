@@ -11,406 +11,234 @@ import json
 import math
 import os
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ..core.io import atomic_write_json as _core_atomic_write_json, file_hash as _core_file_hash
-from ..schemas.versioning import (
-    DocumentKind,
-    assert_supported_version,
-    stamp_current_version,
-)
+from ..core.io import atomic_write_json as _core_atomic_write_json, file_hash as _core_file_hash, utc_now
+from ..runtime.resources import ResourceLocationError, bundle_resource
 
+MANIFEST_VERSION = 1
 TABLE_EXTENSIONS: frozenset[str] = frozenset({".csv", ".tsv", ".json"})
 FIGURE_EXTENSIONS: frozenset[str] = frozenset({".png", ".jpg", ".jpeg", ".pdf", ".svg"})
 SCRIPT_EXTENSIONS: frozenset[str] = frozenset({".py", ".m", ".r", ".jl"})
-
-_SKIP_DIR_NAMES: frozenset[str] = frozenset(
-    {
-        "history", "delivery", "visual-audit", "__pycache__", ".git", ".hg", ".svn",
-        ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache",
-        "node_modules", ".ipynb_checkpoints",
-    }
-)
-_AUDIT_JSON_NAMES: frozenset[str] = frozenset(
-    {
-        "results-manifest.json", "visual-audit-report.json", "delivery-manifest.json",
-        "figure-audit.json", "paper-qa.json", "paper-fidelity.json", "claim-evidence-ledger.json",
-        "review.json", "artifact-index.json", "warnings.json",
-        "qimen-project.json", "qimen-latest.json", "conversion-audit.json",
-    }
-)
+_SKIP_DIR_NAMES: frozenset[str] = frozenset({
+    "history", "delivery", "visual-audit", "__pycache__", ".git", ".hg", ".svn",
+    ".venv", "venv", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules", ".ipynb_checkpoints",
+})
+_AUDIT_JSON_NAMES: frozenset[str] = frozenset({
+    "results-manifest.json", "visual-audit-report.json", "delivery-manifest.json", "figure-audit.json",
+    "paper-qa.json", "paper-fidelity.json", "claim-evidence-ledger.json", "review.json", "artifact-index.json",
+    "warnings.json", "qimen-project.json", "qimen-latest.json", "conversion-audit.json", "contest-profile.json",
+})
 _CSV_ENCODINGS: tuple[str, ...] = ("utf-8-sig", "utf-8", "gb18030", "latin-1")
+_CACHED_SCHEMA: dict[str, Any] | None = None
 
 
-def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+def _load_manifest_schema() -> dict[str, Any] | None:
+    global _CACHED_SCHEMA
+    if _CACHED_SCHEMA is None:
+        try:
+            _CACHED_SCHEMA = json.loads(bundle_resource("schemas", "result-manifest.schema.json", must_exist=True).read_text(encoding="utf-8"))
+        except (ResourceLocationError, OSError, json.JSONDecodeError):
+            return None
+    return _CACHED_SCHEMA
 
 
-def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
-    return _core_file_hash(path, chunk_size=chunk_size)
-
-
-def _atomic_write_json(path: Path, payload: Any) -> None:
-    """Write JSON atomically without requiring heavy third-party dependencies."""
-    _core_atomic_write_json(path, payload, sort_keys=False, allow_nan=False)
+def validate_manifest_against_schema(manifest: dict[str, Any]) -> None:
+    if (ver := manifest.get("manifest_version")) != MANIFEST_VERSION:
+        raise ValueError(f"Unsupported results-manifest version: {ver!r} (expected {MANIFEST_VERSION})")
+    if (schema := _load_manifest_schema()) is None:
+        return
+    try:
+        import jsonschema
+    except ImportError:
+        return
+    qs = manifest.get("questions")
+    typed = isinstance(qs, dict) and all(isinstance(v, dict) and "result_type" in v for v in qs.values())
+    jsonschema.Draft202012Validator(schema).validate(manifest if typed else {**manifest, "questions": {}})
 
 
 def _hash_files_parallel(paths: list[Path]) -> dict[Path, str]:
-    """Compute SHA-256 digests in parallel (hashlib releases the GIL on large chunks)."""
-    unique_paths = list(dict.fromkeys(paths))
-    if not unique_paths:
-        return {}
-    if len(unique_paths) < 4:
-        return {path: _sha256_file(path) for path in unique_paths}
-    max_workers = min(8, max(2, os.cpu_count() or 4), len(unique_paths))
-    with ThreadPoolExecutor(max_workers=max_workers) as pool:
-        digests = list(pool.map(_sha256_file, unique_paths))
-    return dict(zip(unique_paths, digests))
+    uniq = list(dict.fromkeys(paths))
+    if len(uniq) < 4:
+        return {p: _core_file_hash(p) for p in uniq}
+    with ThreadPoolExecutor(max_workers=min(8, max(2, os.cpu_count() or 4), len(uniq))) as pool:
+        return dict(zip(uniq, pool.map(_core_file_hash, uniq)))
 
 
 def _resolve_input_dir(project: Path, explicit: Path | None) -> list[Path] | None:
     if explicit is None:
         return None
-    candidate = Path(explicit)
-    if candidate.is_absolute():
-        return [candidate.resolve()]
-    under_project = (project / candidate).resolve()
-    if under_project.exists():
-        return [under_project]
-    return [candidate.resolve()]
-
-
-def _resolve_manifest_path(project: Path, output: Path | None) -> Path:
-    if output is None:
-        return (project / "outputs" / "results-manifest.json").resolve()
-    candidate = Path(output)
-    if candidate.is_absolute():
-        return candidate.resolve()
-    return (project / candidate).resolve()
+    cand = Path(explicit)
+    if cand.is_absolute():
+        return [cand.resolve()]
+    under = (project / cand).resolve()
+    return [under] if under.exists() else [cand.resolve()]
 
 
 def _rel_posix(project: Path, path: Path) -> str:
-    resolved = path.resolve()
+    res = path.resolve()
     try:
-        return resolved.relative_to(project.resolve()).as_posix()
+        return res.relative_to(project.resolve()).as_posix()
     except ValueError:
-        return resolved.as_posix()
+        return res.as_posix()
 
 
 def _scan_files(
-    project: Path,
-    roots: list[Path],
-    extensions: frozenset[str],
-    *,
-    exclude_paths: set[Path] | None = None,
-    skip_manifest_names: bool = False,
-    allow_outside_project: bool = False,
+    project: Path, roots: list[Path], extensions: frozenset[str], *,
+    exclude_paths: set[Path] | None = None, skip_manifest_names: bool = False, allow_outside_project: bool = False,
 ) -> list[Path]:
-    project_root = project.resolve()
-    raw_data_root = (project_root / "data").resolve()
-    excluded = exclude_paths or set()
-    seen: set[Path] = set()
-    found: list[Path] = []
+    proot, raw_root = project.resolve(), (project.resolve() / "data").resolve()
+    excluded, seen, found, enforce = exclude_paths or set(), set(), [], not allow_outside_project
     for root in roots:
         if not root.is_dir():
             continue
-        root_resolved = root.resolve()
-        enforce_project_boundary = not allow_outside_project
-        if enforce_project_boundary and (
-            not root_resolved.is_relative_to(project_root)
-            or root_resolved.is_relative_to(raw_data_root)
-        ):
+        rres = root.resolve()
+        if enforce and (not rres.is_relative_to(proot) or rres.is_relative_to(raw_root)):
             continue
         for current, dirs, filenames in os.walk(root):
-            current_path = Path(current)
-            kept_dirs: list[str] = []
-            for d in sorted(dirs):
-                if (
-                    d.lower() in _SKIP_DIR_NAMES
-                    or d.startswith(".")
-                    or d.lower().endswith("-visual-audit")
-                ):
+            cur = Path(current)
+            dirs[:] = [
+                d for d in sorted(dirs)
+                if d.lower() not in _SKIP_DIR_NAMES and not d.startswith(".") and not d.lower().endswith("-visual-audit")
+                and (not enforce or ((cur / d).resolve().is_relative_to(proot) and not (cur / d).resolve().is_relative_to(raw_root)))
+            ]
+            for fn in sorted(filenames):
+                if fn.startswith(".") or (skip_manifest_names and fn.lower() in _AUDIT_JSON_NAMES):
                     continue
-                dir_resolved = (current_path / d).resolve()
-                if enforce_project_boundary and (
-                    not dir_resolved.is_relative_to(project_root)
-                    or dir_resolved.is_relative_to(raw_data_root)
-                ):
+                fp = (cur / fn).resolve()
+                if enforce and (not fp.is_relative_to(proot) or fp.is_relative_to(raw_root)):
                     continue
-                kept_dirs.append(d)
-            dirs[:] = kept_dirs
-            for filename in sorted(filenames):
-                if filename.startswith("."):
-                    continue
-                if skip_manifest_names and filename.lower() in _AUDIT_JSON_NAMES:
-                    continue
-                file_path = (current_path / filename).resolve()
-                if enforce_project_boundary and (
-                    not file_path.is_relative_to(project_root)
-                    or file_path.is_relative_to(raw_data_root)
-                ):
-                    continue
-                if file_path in excluded or file_path in seen:
-                    continue
-                if file_path.suffix.lower() not in extensions:
-                    continue
-                if not file_path.is_file():
-                    continue
-                seen.add(file_path)
-                found.append(file_path)
-    found.sort(key=lambda item: _rel_posix(project_root, item))
+                if fp not in excluded and fp not in seen and fp.suffix.lower() in extensions and fp.is_file():
+                    seen.add(fp)
+                    found.append(fp)
+    found.sort(key=lambda item: _rel_posix(proot, item))
     return found
 
 
 def is_default_sidecar_entry(rel_posix: str) -> bool:
-    """Return True when a project-relative POSIX path matches default sidecar collection rules."""
     if not rel_posix or rel_posix.startswith("/"):
         return False
     norm = rel_posix.replace("\\", "/")
     parts = norm.split("/")
-    if not parts or any(not part or part in {".", ".."} for part in parts):
+    if not parts or any(not p or p in {".", ".."} for p in parts):
         return False
-    low_parts = [part.lower() for part in parts]
-    if low_parts[0] == "data":
+    low = [p.lower() for p in parts]
+    if low[0] == "data" or low[-1].startswith(".") or any(p in _SKIP_DIR_NAMES or p.startswith(".") or p.endswith("-visual-audit") for p in low[:-1]):
         return False
-    for part in low_parts[:-1]:
-        if part in _SKIP_DIR_NAMES or part.startswith(".") or part.endswith("-visual-audit"):
-            return False
-    low_name = low_parts[-1]
-    if low_name.startswith("."):
-        return False
-    ext = Path(low_name).suffix
+    ext = Path(low[-1]).suffix
     if norm.startswith(("src/", "code/", "scripts/")):
         return ext in SCRIPT_EXTENSIONS
-    if norm.startswith(("outputs/", "results/")) and ext in TABLE_EXTENSIONS and low_name not in _AUDIT_JSON_NAMES:
+    if norm.startswith(("outputs/", "results/")) and ext in TABLE_EXTENSIONS and low[-1] not in _AUDIT_JSON_NAMES:
         return True
-    if norm.startswith(("figures/", "outputs/figures/", "paper/figures/")) and ext in FIGURE_EXTENSIONS:
-        return True
-    return False
-
-
-def _read_bytes_snapshot(path: Path) -> bytes:
-    with path.open("rb") as fh:
-        raw = fh.read()
-    if isinstance(raw, str):
-        return raw.encode("utf-8")
-    return bytes(raw)
+    return norm.startswith(("figures/", "outputs/figures/", "paper/figures/")) and ext in FIGURE_EXTENSIONS
 
 
 def _summarize_delimited_bytes(raw: bytes, delimiter: str) -> dict[str, Any]:
-    last_error: Exception | None = None
-    for encoding in _CSV_ENCODINGS:
+    last_err: Exception | None = None
+    for enc in _CSV_ENCODINGS:
         try:
-            text = raw.decode(encoding)
+            text = raw.decode(enc)
         except UnicodeDecodeError as exc:
-            last_error = exc
+            last_err = exc
             continue
         try:
-            handle = io.StringIO(text, newline="")
-            reader = csv.reader(handle, delimiter=delimiter)
+            reader = csv.reader(io.StringIO(text, newline=""), delimiter=delimiter)
             header = next(reader, None)
             if header is None:
-                return {
-                    "row_count": 0,
-                    "columns": [],
-                    "numeric_summary": {},
-                }
-            columns = [cell.strip() for cell in header]
-            col_keys: list[str] = []
-            seen_cols: dict[str, int] = {}
+                return {"row_count": 0, "columns": [], "numeric_summary": {}}
+            columns = [c.strip() for c in header]
+            col_keys, seen = [], {}
             for idx, col in enumerate(columns):
                 base = col or f"col_{idx}"
-                count = seen_cols.get(base, 0)
-                seen_cols[base] = count + 1
-                col_keys.append(base if count == 0 else f"{base}_{count}")
-
+                cnt = seen.get(base, 0)
+                seen[base] = cnt + 1
+                col_keys.append(base if cnt == 0 else f"{base}_{cnt}")
             stats: dict[str, list[Any]] = {}
-            row_count = 0
-            non_finite_count = 0
-            non_finite_cols: set[str] = set()
-            ragged_row_count = 0
-            expected_cols = len(col_keys)
+            rows = nf = ragged = 0
+            nf_cols: set[str] = set()
+            n_cols = len(col_keys)
             for row in reader:
-                if not row or not any(cell.strip() for cell in row):
+                if not row or not any(c.strip() for c in row):
                     continue
-                row_count += 1
-                if len(row) != expected_cols:
-                    ragged_row_count += 1
-                for idx, raw_cell in enumerate(row):
-                    if idx >= expected_cols:
-                        break
-                    cell_text = raw_cell.strip()
-                    if not cell_text:
+                rows += 1
+                ragged += int(len(row) != n_cols)
+                for idx, cell in enumerate(row[:n_cols]):
+                    s = cell.strip()
+                    if not s:
                         continue
                     try:
-                        val = float(cell_text)
+                        val = float(s)
                     except ValueError:
                         continue
                     if not math.isfinite(val):
-                        non_finite_count += 1
-                        non_finite_cols.add(col_keys[idx])
+                        nf += 1
+                        nf_cols.add(col_keys[idx])
                         continue
-                    key = col_keys[idx]
-                    entry = stats.get(key)
-                    if entry is None:
-                        stats[key] = [1, val, val]
+                    e = stats.get(col_keys[idx])
+                    if e is None:
+                        stats[col_keys[idx]] = [1, val, val]
                     else:
-                        entry[0] += 1
-                        if val < entry[1]:
-                            entry[1] = val
-                        if val > entry[2]:
-                            entry[2] = val
-
-            numeric_summary = {
-                key: {"count": int(vals[0]), "min": vals[1], "max": vals[2]}
-                for key, vals in stats.items()
+                        e[0] += 1
+                        e[1], e[2] = min(e[1], val), max(e[2], val)
+            warns = []
+            if nf:
+                warns.append(f"Table contains {nf} non-finite numeric cell(s) (NaN/Inf) in column(s): {', '.join(sorted(nf_cols))}.")
+            if ragged:
+                warns.append(f"Table contains {ragged} ragged row(s) whose column count differs from header ({n_cols}).")
+            if enc == "latin-1":
+                warns.append("Table decoded via lossy latin-1 fallback; non-ASCII text may be garbled.")
+            out: dict[str, Any] = {
+                "row_count": rows, "columns": columns,
+                "numeric_summary": {k: {"count": int(v[0]), "min": v[1], "max": v[2]} for k, v in stats.items()},
+                "encoding": enc, "encoding_fallback": enc == "latin-1", "non_finite_count": nf, "ragged_row_count": ragged,
             }
-            encoding_fallback = encoding == "latin-1"
-            quality_warnings: list[str] = []
-            if non_finite_count > 0:
-                sorted_nf_cols = sorted(non_finite_cols)
-                quality_warnings.append(
-                    f"Table contains {non_finite_count} non-finite numeric cell(s) (NaN/Inf) "
-                    f"in column(s): {', '.join(sorted_nf_cols)}."
-                )
-            if ragged_row_count > 0:
-                quality_warnings.append(
-                    f"Table contains {ragged_row_count} ragged row(s) whose column count "
-                    f"differs from header ({expected_cols})."
-                )
-            if encoding_fallback:
-                quality_warnings.append(
-                    "Table decoded via lossy latin-1 fallback; non-ASCII text may be garbled."
-                )
-            summary: dict[str, Any] = {
-                "row_count": row_count,
-                "columns": columns,
-                "numeric_summary": numeric_summary,
-                "encoding": encoding,
-                "encoding_fallback": encoding_fallback,
-                "non_finite_count": non_finite_count,
-                "ragged_row_count": ragged_row_count,
-            }
-            if non_finite_count > 0:
-                summary["non_finite_columns"] = sorted(non_finite_cols)
-            if quality_warnings:
-                summary["data_quality_warnings"] = quality_warnings
-            return summary
+            if nf:
+                out["non_finite_columns"] = sorted(nf_cols)
+            if warns:
+                out["data_quality_warnings"] = warns
+            return out
         except csv.Error as exc:
-            return {
-                "row_count": 0,
-                "columns": [],
-                "numeric_summary": {},
-                "parse_error": str(exc),
-            }
-    return {
-        "row_count": 0,
-        "columns": [],
-        "numeric_summary": {},
-        "parse_error": str(last_error) if last_error else "unable to decode table",
-    }
-
-
-def _summarize_delimited_table(path: Path, delimiter: str) -> dict[str, Any]:
-    return _summarize_delimited_bytes(_read_bytes_snapshot(path), delimiter)
-
-
-def _summarize_json_table_text(text: str) -> dict[str, Any]:
-    non_finite_count = 0
-
-    def _on_non_finite(token: str) -> float:
-        nonlocal non_finite_count
-        non_finite_count += 1
-        return float(token)
-
-    try:
-        obj = json.loads(text, parse_constant=_on_non_finite)
-    except json.JSONDecodeError as exc:
-        return {
-            "json_type": "invalid",
-            "top_level_keys": [],
-            "parse_error": str(exc),
-        }
-    if isinstance(obj, dict):
-        summary: dict[str, Any] = {
-            "json_type": "dict",
-            "top_level_keys": sorted(str(key) for key in obj.keys()),
-            "key_count": len(obj),
-        }
-    elif isinstance(obj, list):
-        summary = {
-            "json_type": "list",
-            "top_level_keys": [],
-            "item_count": len(obj),
-        }
-    else:
-        summary = {
-            "json_type": type(obj).__name__,
-            "top_level_keys": [],
-        }
-    if non_finite_count > 0:
-        summary["non_finite_count"] = non_finite_count
-        summary["data_quality_warnings"] = [
-            f"JSON table contains {non_finite_count} non-finite numeric literal(s) (NaN/Infinity)."
-        ]
-    return summary
+            return {"row_count": 0, "columns": [], "numeric_summary": {}, "parse_error": str(exc)}
+    return {"row_count": 0, "columns": [], "numeric_summary": {}, "parse_error": str(last_err) if last_err else "unable to decode table"}
 
 
 def _summarize_json_bytes(raw: bytes) -> dict[str, Any]:
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
-        return {
-            "json_type": "invalid",
-            "top_level_keys": [],
-            "parse_error": str(exc),
-        }
-    return _summarize_json_table_text(text)
+        return {"json_type": "invalid", "top_level_keys": [], "parse_error": str(exc)}
+    nf = 0
 
+    def _on_nf(tok: str) -> float:
+        nonlocal nf
+        nf += 1
+        return float(tok)
 
-def _summarize_json_table(path: Path) -> dict[str, Any]:
     try:
-        raw = _read_bytes_snapshot(path)
-    except OSError as exc:
-        return {
-            "json_type": "invalid",
-            "top_level_keys": [],
-            "parse_error": str(exc),
-        }
-    return _summarize_json_bytes(raw)
+        obj = json.loads(text, parse_constant=_on_nf)
+    except json.JSONDecodeError as exc:
+        return {"json_type": "invalid", "top_level_keys": [], "parse_error": str(exc)}
+    if isinstance(obj, dict):
+        out: dict[str, Any] = {"json_type": "dict", "top_level_keys": sorted(str(k) for k in obj), "key_count": len(obj)}
+    elif isinstance(obj, list):
+        out = {"json_type": "list", "top_level_keys": [], "item_count": len(obj)}
+    else:
+        out = {"json_type": type(obj).__name__, "top_level_keys": []}
+    if nf:
+        out["non_finite_count"] = nf
+        out["data_quality_warnings"] = [f"JSON table contains {nf} non-finite numeric literal(s) (NaN/Infinity)."]
+    return out
 
 
-def _describe_table(
-    project: Path, path: Path, *, precomputed_sha256: str | None = None
-) -> dict[str, Any]:
-    ext = path.suffix.lower()
-    raw = _read_bytes_snapshot(path)
-    record: dict[str, Any] = {
-        "path": _rel_posix(project, path),
-        "format": ext.lstrip("."),
-        "size_bytes": len(raw),
-        "sha256": precomputed_sha256 if precomputed_sha256 is not None else hashlib.sha256(raw).hexdigest(),
-    }
-    if ext == ".csv":
-        record.update(_summarize_delimited_bytes(raw, ","))
-    elif ext == ".tsv":
-        record.update(_summarize_delimited_bytes(raw, "\t"))
+def _describe_table(project: Path, path: Path) -> dict[str, Any]:
+    ext, raw = path.suffix.lower(), path.read_bytes()
+    rec: dict[str, Any] = {"path": _rel_posix(project, path), "format": ext.lstrip("."), "size_bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+    if ext in {".csv", ".tsv"}:
+        rec.update(_summarize_delimited_bytes(raw, "," if ext == ".csv" else "\t"))
     elif ext == ".json":
-        record.update(_summarize_json_bytes(raw))
-    return record
-
-
-def _describe_artifact(
-    project: Path, path: Path, *, precomputed_sha256: str | None = None
-) -> dict[str, Any]:
-    return {
-        "path": _rel_posix(project, path),
-        "format": path.suffix.lower().lstrip("."),
-        "size_bytes": int(path.stat().st_size),
-        "sha256": precomputed_sha256 if precomputed_sha256 is not None else _sha256_file(path),
-    }
+        rec.update(_summarize_json_bytes(raw))
+    return rec
 
 
 def _extract_recorded_hashes(manifest: dict[str, Any]) -> dict[str, str]:
@@ -418,296 +246,95 @@ def _extract_recorded_hashes(manifest: dict[str, Any]) -> dict[str, str]:
     if not isinstance(sidecar, dict):
         return {}
     freeze = sidecar.get("freeze_sha256")
-    if isinstance(freeze, dict) and all(
-        isinstance(k, str) and isinstance(v, str) for k, v in freeze.items()
-    ):
+    if isinstance(freeze, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in freeze.items()):
         return dict(freeze)
-    recorded: dict[str, str] = {}
-    for bucket in ("tables", "figures", "scripts"):
-        entries = sidecar.get(bucket)
-        if not isinstance(entries, list):
-            continue
-        for item in entries:
-            if (
-                isinstance(item, dict)
-                and isinstance(item.get("path"), str)
-                and isinstance(item.get("sha256"), str)
-            ):
-                recorded[item["path"]] = item["sha256"]
-    return recorded
+    return {
+        item["path"]: item["sha256"]
+        for bucket in ("tables", "figures", "scripts")
+        for item in (sidecar.get(bucket) if isinstance(sidecar.get(bucket), list) else ())
+        if isinstance(item, dict) and isinstance(item.get("path"), str) and isinstance(item.get("sha256"), str)
+    }
 
 
-def _verify_against_manifest(
-    project: Path,
-    manifest_path: Path,
-    current_freeze: dict[str, str],
-) -> dict[str, Any]:
+def _verify_against_manifest(project: Path, manifest_path: Path, current_freeze: dict[str, str]) -> dict[str, Any]:
+    base_fail = {"status": "DRIFT", "verified": False, "drifted": [], "added": sorted(current_freeze), "drift_details": [], "tracked_count": 0, "manifest_path": str(manifest_path)}
     if not manifest_path.is_file():
-        return {
-            "status": "DRIFT",
-            "verified": False,
-            "drifted": [],
-            "missing": [_rel_posix(project, manifest_path)],
-            "added": sorted(current_freeze),
-            "drift_details": [],
-            "tracked_count": 0,
-            "manifest_path": str(manifest_path),
-        }
+        return {**base_fail, "missing": [_rel_posix(project, manifest_path)]}
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return {
-            "status": "DRIFT",
-            "verified": False,
-            "drifted": [],
-            "missing": [_rel_posix(project, manifest_path)],
-            "added": sorted(current_freeze),
-            "drift_details": [],
-            "tracked_count": 0,
-            "manifest_path": str(manifest_path),
-            "error": str(exc),
-        }
+        return {**base_fail, "missing": [_rel_posix(project, manifest_path)], "error": str(exc)}
     if not isinstance(manifest, dict) or not isinstance(manifest.get("sidecar_artifacts"), dict):
-        return {
-            "status": "DRIFT",
-            "verified": False,
-            "drifted": [],
-            "missing": ["sidecar_artifacts"],
-            "added": sorted(current_freeze),
-            "drift_details": [],
-            "tracked_count": 0,
-            "manifest_path": str(manifest_path),
-        }
-
+        return {**base_fail, "missing": ["sidecar_artifacts"]}
     recorded = _extract_recorded_hashes(manifest)
-    drifted: list[str] = []
-    missing: list[str] = []
-    drift_details: list[dict[str, str]] = []
-
-    project_root = project.resolve()
-    for rel_path, expected_hash in sorted(recorded.items()):
-        actual_hash = current_freeze.get(rel_path)
-        if actual_hash is None:
-            candidate = Path(rel_path)
-            if candidate.is_absolute():
-                missing.append(rel_path)
-                continue
-            disk_path = (project_root / candidate).resolve()
-            if not disk_path.is_relative_to(project_root):
-                missing.append(rel_path)
-                continue
-            if disk_path.is_file():
-                actual_hash = _sha256_file(disk_path)
+    drifted, missing, details, proot = [], [], [], project.resolve()
+    for rel, exp in sorted(recorded.items()):
+        act = current_freeze.get(rel)
+        if act is None:
+            cand = Path(rel)
+            dp = (proot / cand).resolve() if not cand.is_absolute() else None
+            if dp is not None and dp.is_relative_to(proot) and dp.is_file():
+                act = _core_file_hash(dp)
             else:
-                missing.append(rel_path)
+                missing.append(rel)
                 continue
-        if actual_hash != expected_hash:
-            drifted.append(rel_path)
-            drift_details.append(
-                {
-                    "path": rel_path,
-                    "expected_sha256": expected_hash,
-                    "actual_sha256": actual_hash,
-                }
-            )
-
-    added = sorted(rel_path for rel_path in current_freeze if rel_path not in recorded)
-    empty = not recorded or not any(
-        manifest["sidecar_artifacts"].get(k) for k in ("tables", "figures", "scripts")
-    )
+        if act != exp:
+            drifted.append(rel)
+            details.append({"path": rel, "expected_sha256": exp, "actual_sha256": act})
+    added = sorted(p for p in current_freeze if p not in recorded)
+    empty = not recorded or not any(manifest["sidecar_artifacts"].get(k) for k in ("tables", "figures", "scripts"))
     verified = not empty and not drifted and not missing and not added
     return {
-        "status": "PASS" if verified else "DRIFT",
-        **({"error_code": "EMPTY_SIDECAR_MANIFEST"} if empty else {}),
-        "verified": verified,
-        "drifted": drifted,
-        "missing": missing,
-        "added": added,
-        "drift_details": drift_details,
-        "tracked_count": len(recorded),
-        "manifest_path": str(manifest_path),
+        "status": "PASS" if verified else "DRIFT", **({"error_code": "EMPTY_SIDECAR_MANIFEST"} if empty else {}),
+        "verified": verified, "drifted": drifted, "missing": missing, "added": added,
+        "drift_details": details, "tracked_count": len(recorded), "manifest_path": str(manifest_path),
     }
 
 
 def collect_sidecar_manifest(
-    project: Path,
-    *,
-    tables_dir: Path | None = None,
-    figures_dir: Path | None = None,
-    scripts_dir: Path | None = None,
-    output: Path | None = None,
-    verify: bool = False,
+    project: Path, *, tables_dir: Path | None = None, figures_dir: Path | None = None,
+    scripts_dir: Path | None = None, output: Path | None = None, verify: bool = False,
 ) -> dict[str, Any]:
-    """Scan custom-script artifacts into results-manifest.json or verify against frozen hashes."""
-    project_root = Path(project).resolve()
-    if not project_root.is_dir():
-        raise FileNotFoundError(f"Project directory does not exist: {project_root}")
-
-    manifest_path = _resolve_manifest_path(project_root, output)
-    table_roots = _resolve_input_dir(project_root, tables_dir) or [
-        project_root / "outputs" / "tables",
-        project_root / "outputs",
-        project_root / "results",
-    ]
-    figure_roots = _resolve_input_dir(project_root, figures_dir) or [
-        project_root / "figures",
-        project_root / "outputs" / "figures",
-        project_root / "paper" / "figures",
-    ]
-    script_roots = _resolve_input_dir(project_root, scripts_dir) or [
-        project_root / "src",
-        project_root / "scripts",
-        project_root / "code",
-    ]
-
-    table_paths = _scan_files(
-        project_root,
-        table_roots,
-        TABLE_EXTENSIONS,
-        exclude_paths={manifest_path},
-        skip_manifest_names=True,
-        allow_outside_project=tables_dir is not None,
-    )
-    figure_paths = _scan_files(
-        project_root,
-        figure_roots,
-        FIGURE_EXTENSIONS,
-        allow_outside_project=figures_dir is not None,
-    )
-    script_paths = _scan_files(
-        project_root,
-        script_roots,
-        SCRIPT_EXTENSIONS,
-        allow_outside_project=scripts_dir is not None,
-    )
-
+    proot = Path(project).resolve()
+    if not proot.is_dir():
+        raise FileNotFoundError(f"Project directory does not exist: {proot}")
+    mpath = (proot / "outputs" / "results-manifest.json").resolve() if output is None else (Path(output).resolve() if Path(output).is_absolute() else (proot / output).resolve())
+    t_roots = _resolve_input_dir(proot, tables_dir) or [proot / "outputs" / "tables", proot / "outputs", proot / "results"]
+    f_roots = _resolve_input_dir(proot, figures_dir) or [proot / "figures", proot / "outputs" / "figures", proot / "paper" / "figures"]
+    s_roots = _resolve_input_dir(proot, scripts_dir) or [proot / "src", proot / "scripts", proot / "code"]
+    t_paths = _scan_files(proot, t_roots, TABLE_EXTENSIONS, exclude_paths={mpath}, skip_manifest_names=True, allow_outside_project=tables_dir is not None)
+    f_paths = _scan_files(proot, f_roots, FIGURE_EXTENSIONS, allow_outside_project=figures_dir is not None)
+    s_paths = _scan_files(proot, s_roots, SCRIPT_EXTENSIONS, allow_outside_project=scripts_dir is not None)
     if verify:
-        all_paths = [*table_paths, *figure_paths, *script_paths]
-        precomputed_hashes = _hash_files_parallel(all_paths)
-        freeze_map = {
-            _rel_posix(project_root, path): precomputed_hashes[path]
-            for path in all_paths
-        }
-        return _verify_against_manifest(project_root, manifest_path, dict(sorted(freeze_map.items())))
-
-    precomputed_hashes = _hash_files_parallel([*figure_paths, *script_paths])
-    tables = [_describe_table(project_root, path) for path in table_paths]
-    figures = [
-        _describe_artifact(project_root, path, precomputed_sha256=precomputed_hashes[path])
-        for path in figure_paths
-    ]
-    scripts = [
-        _describe_artifact(project_root, path, precomputed_sha256=precomputed_hashes[path])
-        for path in script_paths
-    ]
-
-    freeze_map = {}
-    for entry in (*tables, *figures, *scripts):
-        freeze_map[entry["path"]] = entry["sha256"]
-    freeze_sha256 = dict(sorted(freeze_map.items()))
-
-    now_iso = _utc_now_iso()
-    if manifest_path.is_file():
-        loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
+        all_p = [*t_paths, *f_paths, *s_paths]
+        hashes = _hash_files_parallel(all_p)
+        return _verify_against_manifest(proot, mpath, dict(sorted((_rel_posix(proot, p), hashes[p]) for p in all_p)))
+    hashes = _hash_files_parallel([*f_paths, *s_paths])
+    tables = [_describe_table(proot, p) for p in t_paths]
+    figures = [{"path": _rel_posix(proot, p), "format": p.suffix.lower().lstrip("."), "size_bytes": int(p.stat().st_size), "sha256": hashes[p]} for p in f_paths]
+    scripts = [{"path": _rel_posix(proot, p), "format": p.suffix.lower().lstrip("."), "size_bytes": int(p.stat().st_size), "sha256": hashes[p]} for p in s_paths]
+    freeze = dict(sorted((e["path"], e["sha256"]) for e in (*tables, *figures, *scripts)))
+    now = utc_now()
+    if mpath.is_file():
+        loaded = json.loads(mpath.read_text(encoding="utf-8"))
         if not isinstance(loaded, dict):
-            raise ValueError(f"Existing manifest must be a JSON object: {manifest_path}")
-        if "manifest_version" in loaded:
-            assert_supported_version(loaded, DocumentKind.RESULTS_MANIFEST)
-            manifest = dict(loaded)
-        else:
-            manifest = stamp_current_version(loaded, DocumentKind.RESULTS_MANIFEST)
-        proj_meta = manifest.get("project")
-        if not isinstance(proj_meta, dict):
-            proj_meta = {"name": project_root.name, "updated_at": now_iso}
-        else:
-            proj_meta = dict(proj_meta)
-            if not str(proj_meta.get("name") or "").strip():
-                proj_meta["name"] = project_root.name
-            proj_meta["updated_at"] = now_iso
-        manifest["project"] = proj_meta
-        if not isinstance(manifest.get("questions"), dict):
-            manifest["questions"] = {}
-        if not isinstance(manifest.get("change_log"), list):
-            manifest["change_log"] = []
+            raise ValueError(f"Existing manifest must be a JSON object: {mpath}")
+        if "manifest_version" in loaded and loaded["manifest_version"] != MANIFEST_VERSION:
+            raise ValueError(f"Unsupported results-manifest version: {loaded['manifest_version']!r}")
+        manifest = {"manifest_version": MANIFEST_VERSION, **loaded}
+        pmeta = dict(manifest["project"]) if isinstance(manifest.get("project"), dict) else {}
+        pmeta["name"] = str(pmeta.get("name") or "").strip() or proot.name
+        pmeta["updated_at"] = now
+        manifest["project"] = pmeta
+        manifest["questions"] = manifest["questions"] if isinstance(manifest.get("questions"), dict) else {}
+        manifest["change_log"] = manifest["change_log"] if isinstance(manifest.get("change_log"), list) else []
     else:
-        manifest = stamp_current_version(
-            {
-                "project": {
-                    "name": project_root.name,
-                    "updated_at": now_iso,
-                },
-                "questions": {},
-                "change_log": [],
-            },
-            DocumentKind.RESULTS_MANIFEST,
-        )
-
-    manifest["sidecar_artifacts"] = {
-        "mode": "custom_sidecar",
-        "collected_at": now_iso,
-        "tables": tables,
-        "figures": figures,
-        "scripts": scripts,
-        "freeze_sha256": freeze_sha256,
-    }
-    _atomic_write_json(manifest_path, manifest)
-
-    data_quality_warnings: list[dict[str, str]] = []
-    for table in tables:
-        for msg in table.get("data_quality_warnings", ()):
-            data_quality_warnings.append({"path": table["path"], "message": msg})
-        if table.get("parse_error"):
-            data_quality_warnings.append(
-                {"path": table["path"], "message": f"Parse error: {table['parse_error']}"}
-            )
-
-    return {
-        "status": "COLLECTED",
-        "manifest_path": str(manifest_path),
-        "table_count": len(tables),
-        "figure_count": len(figures),
-        "script_count": len(scripts),
-        "freeze_sha256": freeze_sha256,
-        "data_quality_warnings": data_quality_warnings,
-    }
-
-
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog="qimen manifest",
-        description="Collect custom-script artifacts into outputs/results-manifest.json and verify SHA-256 hashes.",
-    )
-    subparsers = parser.add_subparsers(dest="action", required=True)
-    collect_parser = subparsers.add_parser(
-        "collect",
-        help="Scan tables, figures, and scripts into results-manifest.json (or verify with --verify).",
-    )
-    collect_parser.add_argument(
-        "project_pos",
-        nargs="?",
-        type=Path,
-        default=None,
-        metavar="PROJECT",
-        help="Project directory (positional alias for --project)",
-    )
-    collect_parser.add_argument(
-        "--project",
-        dest="project_opt",
-        type=Path,
-        default=None,
-        help="Project directory",
-    )
-    collect_parser.add_argument("--tables-dir", type=Path, default=None, help="Override tables directory")
-    collect_parser.add_argument("--figures-dir", type=Path, default=None, help="Override figures directory")
-    collect_parser.add_argument("--scripts-dir", type=Path, default=None, help="Override scripts directory")
-    collect_parser.add_argument("--output", type=Path, default=None, help="Override results-manifest.json path")
-    collect_parser.add_argument(
-        "--verify",
-        action="store_true",
-        help="Verify current artifact SHA-256 hashes against existing manifest without modifying it",
-    )
-    collect_parser.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
-    return parser
+        manifest = {"manifest_version": MANIFEST_VERSION, "project": {"name": proot.name, "updated_at": now}, "questions": {}, "change_log": []}
+    manifest["sidecar_artifacts"] = {"mode": "custom_sidecar", "collected_at": now, "tables": tables, "figures": figures, "scripts": scripts, "freeze_sha256": freeze}
+    validate_manifest_against_schema(manifest)
+    _core_atomic_write_json(mpath, manifest, sort_keys=False, allow_nan=False)
+    dq_warns = [{"path": t["path"], "message": msg} for t in tables for msg in (*t.get("data_quality_warnings", ()), *([f"Parse error: {t['parse_error']}"] if t.get("parse_error") else ()))]
+    return {"status": "COLLECTED", "manifest_path": str(mpath), "table_count": len(tables), "figure_count": len(figures), "script_count": len(scripts), "freeze_sha256": freeze, "data_quality_warnings": dq_warns}
 
 
 def _print_utf8(text: str) -> None:
@@ -719,59 +346,42 @@ def _print_utf8(text: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = _build_parser()
+    parser = argparse.ArgumentParser(prog="qimen manifest", description="Collect custom-script artifacts into outputs/results-manifest.json and verify SHA-256 hashes.")
+    sub = parser.add_subparsers(dest="action", required=True)
+    col = sub.add_parser("collect", help="Scan tables, figures, and scripts into results-manifest.json (or verify with --verify).")
+    col.add_argument("project_pos", nargs="?", type=Path, default=None, metavar="PROJECT")
+    col.add_argument("--project", dest="project_opt", type=Path, default=None)
+    col.add_argument("--tables-dir", type=Path, default=None)
+    col.add_argument("--figures-dir", type=Path, default=None)
+    col.add_argument("--scripts-dir", type=Path, default=None)
+    col.add_argument("--output", type=Path, default=None)
+    col.add_argument("--verify", action="store_true")
+    col.add_argument("--json", action="store_true", dest="as_json")
     try:
         args = parser.parse_args(argv)
     except SystemExit as exc:
         return int(exc.code) if isinstance(exc.code, int) else 2
-
-    if args.project_pos is not None and args.project_opt is not None:
-        if args.project_pos.resolve() != args.project_opt.resolve():
-            print(
-                "Conflicting project arguments: specify either positional PROJECT or --project.",
-                file=sys.stderr,
-            )
-            return 2
+    if args.project_pos is not None and args.project_opt is not None and args.project_pos.resolve() != args.project_opt.resolve():
+        print("Conflicting project arguments: specify either positional PROJECT or --project.", file=sys.stderr)
+        return 2
     project = args.project_opt if args.project_opt is not None else args.project_pos
-    if project is None:
-        print("Missing required argument: --project <dir>", file=sys.stderr)
+    if project is None or not project.is_dir():
+        print(f"Missing or non-existent project directory: {project}", file=sys.stderr)
         return 2
-    if not project.is_dir():
-        print(f"Project directory does not exist: {project}", file=sys.stderr)
-        return 2
-
     try:
-        result = collect_sidecar_manifest(
-            project,
-            tables_dir=args.tables_dir,
-            figures_dir=args.figures_dir,
-            scripts_dir=args.scripts_dir,
-            output=args.output,
-            verify=bool(args.verify),
-        )
+        res = collect_sidecar_manifest(project, tables_dir=args.tables_dir, figures_dir=args.figures_dir, scripts_dir=args.scripts_dir, output=args.output, verify=bool(args.verify))
     except Exception as exc:
         print(f"Manifest collection failed: {exc}", file=sys.stderr)
         return 2
-
     if args.as_json:
-        _print_utf8(json.dumps(result, ensure_ascii=False, indent=2))
+        _print_utf8(json.dumps(res, ensure_ascii=False, indent=2))
     elif args.verify:
-        _print_utf8(
-            f"[{result['status']}] manifest={result['manifest_path']} "
-            f"tracked={result.get('tracked_count', 0)} "
-            f"drifted={len(result['drifted'])} missing={len(result['missing'])} added={len(result['added'])}"
-        )
+        _print_utf8(f"[{res['status']}] manifest={res['manifest_path']} tracked={res.get('tracked_count', 0)} drifted={len(res['drifted'])} missing={len(res['missing'])} added={len(res['added'])}")
     else:
-        _print_utf8(
-            f"[{result['status']}] manifest={result['manifest_path']} "
-            f"tables={result['table_count']} figures={result['figure_count']} scripts={result['script_count']}"
-        )
-        for warning in result.get("data_quality_warnings", ()):
-            _print_utf8(f"[WARN] {warning['path']}: {warning['message']}")
-
-    if args.verify:
-        return 0 if result["verified"] else 1
-    return 0
+        _print_utf8(f"[{res['status']}] manifest={res['manifest_path']} tables={res['table_count']} figures={res['figure_count']} scripts={res['script_count']}")
+        for w in res.get("data_quality_warnings", ()):
+            _print_utf8(f"[WARN] {w['path']}: {w['message']}")
+    return (0 if res["verified"] else 1) if args.verify else 0
 
 
 if __name__ == "__main__":

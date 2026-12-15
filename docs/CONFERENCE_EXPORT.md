@@ -1,80 +1,51 @@
 # Competition Paper to IEEE English Conference Paper (`cumcm_lab.conference`)
 
-`cumcm_lab.conference` is a parallel export subsystem (mirroring the isolation pattern of `cumcm_lab.thesis`) that restructures a QIMEN competition project or standalone Markdown paper into an evidence-grounded IEEE conference LaTeX package.
+`cumcm_lab.conference` restructures a verified QIMEN competition project or standalone Markdown manuscript into an evidence-grounded, two-column IEEE `IEEEtran` LaTeX package in an isolated external directory.
 
 ## Design Principles
 
-1. **Strict Separation**: Writes exclusively to a fresh external output directory outside the QIMEN repository root. Existing non-empty directories are never overwritten unless `--overwrite` is explicitly passed. Re-running with `--overwrite` updates figure files in place under deterministic target filenames and cleans stale leftover files from `figures/`.
-2. **Evidence Grounding & Cross-Verification**:
-   - Metrics backed by `outputs/results-manifest.json` (both proposed model metrics and baseline metrics) and optional `outputs/claim-ledger.json` retain traceable source paths (`results-manifest.json#...`) and evidence tiers (`TIER_1_HEADLINE`, `TIER_2_BOUNDED_BODY`).
-   - Prose metrics—including natural comparative expressions (`AUC 0.92 vs 0.84`, `improved from 0.84 to 0.92`, `RMSE of 4.12`)—are checked against both proposed and baseline values in `results-manifest.json`; unmatched claims are flagged as `manuscript_only_unreproduced` (`UNVERIFIED`, `downgraded`).
-   - Copied figures with a companion `<stem>.manifest.json` (containing `metrics` or `provenance`) are cross-checked against `results-manifest.json`. Conflicting numbers emit an explicit `FIGURE_MANIFEST_MISMATCH` warning and mark `all_claims_verified = false`.
-   - `data_nature` defaults strictly to `"unverified"` unless explicitly declared in the source manifest or project metadata.
-3. **Zero Fabrication**: Author names, institutional affiliations, email addresses, funding grants, keywords, references, DOIs, and conference acceptance / EI indexing claims are never fabricated. Missing or non-English keywords emit `[KEYWORDS_TODO]` (with an audit warning and submission TODO) instead of generic filler words.
+1. **Strict External Output**: Writes exclusively to a fresh directory outside the QIMEN source repository. Existing non-empty directories are rejected unless `--overwrite` is explicitly passed (which updates deterministic figure filenames in place and removes stale leftovers).
+2. **Manifest Evidence Grounding**:
+   - Quantitative claims and comparative metrics (`AUC 0.92 vs 0.84`, `RMSE of 4.12`, improvement percentages) are cross-checked against both proposed and baseline records in `outputs/results-manifest.json`; unmatched numbers are flagged as `UNVERIFIED` (`manuscript_only_unreproduced`) in the conversion audit ledger.
+   - Companion `<stem>.manifest.json` figure sidecars are cross-verified against `results-manifest.json`, emitting `FIGURE_MANIFEST_MISMATCH` and marking `all_claims_verified = false` on conflict.
+   - `data_nature` defaults strictly to `"unverified"` unless explicitly declared in project metadata.
+3. **Zero Fabrication**: Author names, affiliations, emails, grant numbers, missing English keywords (`[KEYWORDS_TODO]`), references, DOIs, and peer-review / EI indexing claims are never invented.
 4. **IEEE Two-Column Typesetting & Cleanup**:
-   - Strips competition-only boilerplate ("Problem Restatement" / "问题重述", raw code appendices, contest slogans, internal workflow tags) and maps technical content into standard IEEE sections (`Abstract`, `Index Terms`, `I. Introduction` through `VI. Conclusion`, `References`).
-   - Uses `\usepackage{flafter}` and `[htbp]` / `[tbp]` placement (never `[!t]` above Abstract), keeping Page 1 in strict `Title -> Abstract -> Index Terms -> Section I` order. Wide or composite multi-panel figures automatically use `\begin{figure*}[tbp]` (`width=0.92\textwidth`).
-   - Normalizes `Policy Memo` / `Management Recommendations` sections by stripping `To:` / `From:` / `Date:` / `Subject:` headers into clean conclusion prose or `itemize` lists.
-   - Formats result tables with human-readable column headers (`Task`, `Metric`, `Proposed`, `Baseline`, `Improvement`), readable metric labels (e.g., `ROC-AUC`, `RMSE`, `$R^2$`), and specific academic captions rather than raw internal keys (`Q1`, `EXP-001`, `roc_auc`, `delta_pct`).
-   - Supports citation ranges such as `[1-3]` -> `\cite{ref1,ref2,ref3}` and preserves sentence-case transitions (mid-sentence `"for Problem 2"` -> `"in Stage 2"`).
-5. **Synced Bibliography (`main.tex` + `references.bib`)**: Always writes a valid BibTeX database `<output_dir>/references.bib` with citation keys matching `main.tex` 1-to-1 (or a valid comment placeholder plus audit warning when no references exist). `main.tex` embeds a matching inline `thebibliography` environment so standalone `pdflatex` compiles with zero `[?]` unresolved citations, while `references.bib` is ready for IEEE BibTeX workflows.
+   - Strips contest-only boilerplate ("Problem Restatement", raw code appendices, contest slogans, `Policy Memo` `To:/From:/Date:/Subject:` headers) into standard IEEE sections (`Abstract`, `Index Terms`, `I. Introduction` – `VI. Conclusion`, `References`).
+   - Uses `\documentclass[conference]{IEEEtran}` with `\usepackage{flafter}` and `[htbp]` / `[tbp]` float placement (`figure*` for wide multi-panel figures) so Page 1 stays in strict `Title -> Abstract -> Index Terms -> Section I` order.
+   - Syncs `<output_dir>/references.bib` 1-to-1 with citation keys in `main.tex` alongside an inline `thebibliography` block so standalone LaTeX builds compile cleanly without `[?]` placeholders.
 
-## CLI Usage
+## CLI Usage (QIMEN 2.0.0)
 
-Run from the repository root with `PYTHONPATH=src`:
+Invoke via `qimen conference` (or standalone `conference` / `qimen paper to-conference`):
 
-### Convert a QIMEN Competition Project
+```bash
+# 1) Convert a QIMEN project directory
+qimen conference convert --source <project_dir> --output <external_ieee_dir> [--compile] [--json]
 
-```powershell
-python -m cumcm_lab.conference convert --source <project_dir> --output <conference_dir>
+# 2) Convert a standalone Markdown paper with explicit manifest & figures
+qimen conference convert --source <paper.md> --out <external_ieee_dir> --manifest <results-manifest.json> --figures-dir <figures_dir> [--title "<Title>"]
+
+# 3) Re-audit an exported IEEE conference directory after manual edits
+qimen conference audit --dir <external_ieee_dir> --json
 ```
 
-Auto-detects:
-- `outputs/results-manifest.json`
-- `inputs/project-pack.json` or `materials.json`
-- `outputs/claim-ledger.json`
-- Candidate Markdown manuscript (`paper/candidate.md`, `paper/paper.md`, `outputs/paper.md`, etc.)
-- `figures/` assets and companion `<stem>.manifest.json` files
+Equivalent shortcut from `qimen paper`:
 
-### Convert a Standalone Markdown Paper
-
-```powershell
-python -m cumcm_lab.conference convert --source <paper.md> --out <conference_dir> --manifest <results-manifest.json> --figures-dir <figures_dir>
+```bash
+qimen paper to-conference --source <project_dir_or_md> --out <external_ieee_dir>
 ```
-
-Optional flags:
-- `--output` / `--out` / `-o`: fresh external output directory (defaults to `<source_parent>/conference_ieee`)
-- `--results` / `--manifest`: optional `results-manifest.json` path
-- `--figures-dir`: optional figures directory
-- `--title "<Title>"`: override paper title
-- `--compile`: compile `main.tex` if `latexmk`, `pdflatex`, or `xelatex` is installed (cleanly reports `COMPILE_SKIPPED` or `COMPILER_UNAVAILABLE` otherwise)
-- `--overwrite`: allow writing into an existing non-empty output directory (cleans stale figure leftovers)
-- `--json`: emit structured JSON summary
-
-### Re-Audit a Generated Conference Package
-
-```powershell
-python -m cumcm_lab.conference audit --dir <conference_dir> --json
-```
-
-Re-verifies:
-- `tex_file_synced`: `main.tex` SHA-256 hash matches `conversion-audit.json` (legacy alias `manifest_in_sync` is retained with an explicit deprecation note)
-- `all_claims_verified`: whether every quantitative claim in `claim_evidence` is manifest-backed and zero `FIGURE_MANIFEST_MISMATCH` warnings exist
-- `references_bib_present` / `references_bib_synced` and `unresolved_citations`
-- CJK character leaks (`cjk_count`, `cjk_snippets`), unresolved template tokens (`{{...}}`), remaining author TODO placeholders, and ungrounded slogans
-- Figure link existence and SHA-256 consistency against `conversion-audit.json`
 
 ## Output Artifacts
 
 | File | Purpose |
 | --- | --- |
-| `main.tex` | Clean-room IEEEtran (`\documentclass[conference]{IEEEtran}`) manuscript using standard packages (`amsmath`, `amssymb`, `booktabs`, `graphicx`, `flafter`, `cite`, `hyperref`) with inline `thebibliography` matching `references.bib` |
-| `references.bib` | Valid BibTeX database synced 1-to-1 with citation keys in `main.tex` (or honest comment placeholder when no references exist) |
-| `figures/*` | Verified figures copied with deterministic LaTeX-safe names, recorded SHA-256 digests, and single/double-column layout metadata |
-| `conversion-audit.json` | Machine-readable Evidence & Conversion Audit Ledger (`section_map`, `claim_evidence`, `figure_ledger`, `warnings`, `all_claims_verified`, `language_audit`, `submission_todos`, `compilation`) |
-| `conversion-audit.md` | Human-readable review ledger summarizing mappings, evidence tiers, warnings/mismatches, figure checksums, language check, and mandatory submission TODOs |
-| `main.pdf` / `main.log` | Generated only when `--compile` is enabled and a LaTeX toolchain is available |
+| `main.tex` | Clean-room two-column `IEEEtran` manuscript (`amsmath`, `amssymb`, `booktabs`, `graphicx`, `flafter`, `cite`, `hyperref`) |
+| `references.bib` | BibTeX database synced 1-to-1 with `main.tex` citation keys (or honest placeholder comment when no references exist) |
+| `figures/*` | Copied figures with deterministic LaTeX-safe names, recorded SHA-256 digests, and single/double-column width metadata |
+| `conversion-audit.json` & `.md` | Machine- and human-readable audit ledger (`section_map`, `claim_evidence`, `figure_ledger`, `warnings`, `all_claims_verified`, `language_audit`, `submission_todos`, `compilation`) |
+| `main.pdf` / `main.log` | Produced when `--compile` is passed and a local LaTeX compiler (`latexmk`, `pdflatex`, or `xelatex`) is available |
 
 ## Honest Scope Notice
 
-Converting a competition draft into an IEEE LaTeX package does **not** translate non-English prose automatically, does **not** fabricate keywords, literature reviews, or citations, and makes **no** claim regarding peer-review acceptance or EI/Scopus indexing. Authors must complete all items in `submission_todos`, resolve any `FIGURE_MANIFEST_MISMATCH` or unverified claim warnings, verify target venue guidelines and page limits, and review every quantitative claim before submission.
+Converting a competition manuscript into an IEEE `IEEEtran` package does **not** automatically translate Chinese prose into academic English, fabricate missing citations or keywords, or guarantee conference acceptance / EI indexing. Complete every item in `submission_todos`, verify zero CJK residue (`cjk_count == 0`), resolve any unverified claim warnings, and check target venue page limits before submission.

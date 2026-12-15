@@ -389,6 +389,162 @@ class DelegatedChecksCompatibilityTests(unittest.TestCase):
             self.assertIsNone(delivery_check.qa_problem(qa_payload, pdf, None, "mcm"))
             self.assertIsNotNone(delivery_check.qa_problem(qa_payload, pdf, None, "apmcm"))
 
+    def test_dynamic_contest_profile_json_and_config_override_in_paper_check_and_delivery(self) -> None:
+        import json
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "outputs").mkdir()
+            (root / "paper").mkdir()
+            cfg_path = root / "outputs" / "contest-profile.json"
+            cfg_path.write_text(
+                json.dumps(
+                    {
+                        "contest_id": "custom2026",
+                        "display_name": "CustomCup 2026",
+                        "language": "en",
+                        "english_only": True,
+                        "default_max_body_pages": 18,
+                        "default_max_total_pages": 24,
+                        "recommends_toc": True,
+                        "placeholder_team_tokens": ["CUST0000"],
+                        "book_page_policy": "apmcm_m_marker",
+                        "ai_declaration_policy": "after_references_required",
+                        "paper_pdf_template": "{problem}_custom_{team}.pdf",
+                    }
+                ),
+                encoding="utf-8",
+            )
+            prof = cp.resolve_contest_profile(project_root=root / "paper")
+            self.assertIsNotNone(prof)
+            assert prof is not None
+            self.assertEqual(prof.contest_id, "custom2026")
+            self.assertEqual(prof.display_name, "CustomCup 2026")
+            self.assertTrue(prof.english_only)
+            self.assertEqual(prof.default_max_body_pages, 18)
+            self.assertEqual(prof.default_max_total_pages, 24)
+            self.assertTrue(prof.recommends_toc)
+            self.assertEqual(prof.placeholder_team_tokens, ("CUST0000",))
+            self.assertEqual(prof.book_page_policy, "apmcm_m_marker")
+            self.assertEqual(prof.ai_declaration_policy, "after_references_required")
+            self.assertEqual(prof.format_official_filenames("B", "9001")["paper_pdf"], "B_custom_9001.pdf")
+
+            # Explicit --contest-config overrides built-in APMCM limits and naming
+            explicit_cfg = root / "override.json"
+            explicit_cfg.write_text(
+                json.dumps({"contest_id": "apmcm", "default_max_body_pages": 20, "paper_pdf_template": "NEW_{problem}_{team}.pdf"}),
+                encoding="utf-8",
+            )
+            ov_prof = cp.resolve_contest_profile("apmcm", config_path=explicit_cfg, max_body_pages=15)
+            assert ov_prof is not None
+            self.assertEqual(ov_prof.default_max_body_pages, 15)
+            self.assertEqual(ov_prof.format_official_filenames("A", "1234")["paper_pdf"], "NEW_A_1234.pdf")
+
+            # Verify paper_check honors dynamic contest-profile.json (book_page_policy + ai_declaration_policy + placeholder)
+            tex = root / "paper" / "draft.tex"
+            tex.write_text(
+                "\\documentclass{article}\n\\newcommand{\\teamnumber}{CUST0000}\n\\begin{document}\n"
+                "See \\cite{bk1}.\n\\begin{thebibliography}{9}\n"
+                "\\bibitem{bk1} Smith J. Book[M]. NY: Springer, 2024.\n\\end{thebibliography}\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(paper_check.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")):
+                rep = paper_check.run_paper_check(tex)
+            self.assertEqual(rep["contest"], "custom2026")
+            self.assertTrue(any("bk1" in e for e in rep["errors"]), rep["errors"])
+            self.assertTrue(any("AI 使用声明" in e for e in rep["errors"]), rep["errors"])
+            self.assertTrue(any("placeholder" in w.lower() for w in rep["warnings"]), rep["warnings"])
+
+            # Verify delivery_pack honors dynamic paper_pdf_template via --contest-config
+            import pymupdf
+            pdf = root / "paper" / "draft.pdf"
+            with pymupdf.open() as doc:
+                doc.new_page().insert_text((72, 100), "Custom contest delivery test.")
+                doc.save(pdf)
+            pack = delivery_pack.build_delivery_pack(
+                root, contest="apmcm", contest_config=explicit_cfg, problem_code="C", team_number="7788",
+                paper_pdf=pdf, output_dir=root / "out_dyn",
+            )
+            self.assertEqual(pack["status"], "PASS", pack["findings"])
+            pdf_deliv = next(d for d in pack["deliverables"] if d["role"] == "paper_pdf")
+            self.assertEqual(pdf_deliv["filename"], "NEW_C_7788.pdf")
+
+    def test_english_only_blocks_cjk_for_custom_and_mcm_icm_and_delivery_default_contest(self) -> None:
+        import io
+        import json
+        from contextlib import redirect_stdout
+        import pymupdf
+        from cumcm_lab import qimen_doctor
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "outputs").mkdir()
+            (root / "paper").mkdir()
+            (root / "outputs" / "contest-profile.json").write_text(
+                json.dumps({"contest_id": "custom_en", "english_only": True, "max_body_pages": 5}),
+                encoding="utf-8",
+            )
+            tex = root / "paper" / "draft.tex"
+            tex.write_text("\\documentclass{article}\n\\begin{document}\nHello world.\n\\end{document}\n", encoding="utf-8")
+            pdf = root / "paper" / "draft.pdf"
+            with pymupdf.open() as doc:
+                doc.new_page(width=595.28, height=841.89).insert_text((72, 100), "English body 中文测试泄漏", fontname="china-s")
+                doc.save(pdf)
+            with mock.patch.object(paper_check.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout="", stderr="")):
+                rep_custom = paper_check.run_paper_check(tex, pdf=pdf)
+                rep_mcm = paper_check.run_paper_check(tex, pdf=pdf, contest="mcm-icm")
+            self.assertEqual(rep_custom["status"], "FAIL")
+            self.assertTrue(any("Chinese text" in e for e in rep_custom["errors"]), rep_custom["errors"])
+            self.assertEqual(rep_mcm["status"], "FAIL")
+            self.assertTrue(any("Chinese text" in e for e in rep_mcm["errors"]), rep_mcm["errors"])
+
+            # delivery pack omitting --contest must inherit contest-profile.json=cumcm cleanly without APMCM filename pollution
+            cumcm_root = root / "cumcm_proj"
+            (cumcm_root / "outputs").mkdir(parents=True)
+            (cumcm_root / "paper").mkdir(parents=True)
+            (cumcm_root / "outputs" / "contest-profile.json").write_text(json.dumps({"contest_id": "cumcm"}), encoding="utf-8")
+            cpdf = cumcm_root / "paper" / "main.pdf"
+            with pymupdf.open() as doc:
+                doc.new_page().insert_text((72, 100), "CUMCM test paper.")
+                doc.save(cpdf)
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = delivery_pack.main([
+                    "pack", "--project", str(cumcm_root), "--problem-code", "A", "--team-number", "20260001",
+                    "--paper-pdf", str(cpdf), "--output-dir", str(cumcm_root / "out_cumcm"), "--json",
+                ])
+            self.assertEqual(rc, 0, buf.getvalue())
+            packed = json.loads(buf.getvalue())
+            self.assertEqual(packed["contest"], "cumcm")
+            by_role = {d["role"]: d["filename"] for d in packed["deliverables"]}
+            self.assertEqual(by_role["paper_pdf"], "20260001_A.pdf")
+            self.assertEqual(by_role["support_zip"], "20260001_A_support.zip")
+
+            # qimen_doctor --json and --strict contracts
+            ok_rep = {
+                "CORE_READY": "PASS", "MODELING_READY": "PASS", "VALIDATION_READY": "PASS",
+                "FIGURE_READY": "PASS", "PUBLICATION_READY": "PASS", "QIMEN_RUNTIME_ORIGIN": "PASS",
+                "runtime_origin": {}, "findings": [],
+            }
+            warn_rep = {**ok_rep, "PUBLICATION_READY": "PARTIAL"}
+            finding_rep = {**ok_rep, "findings": [{"id": "TEST", "severity": "WARN"}]}
+            for flags, rep_obj, want_rc, want_json in (
+                (["--json"], ok_rep, 0, True),
+                (["--strict"], ok_rep, 0, False),
+                (["--strict", "--json"], ok_rep, 0, True),
+                (["--strict"], warn_rep, 1, False),
+                (["--strict"], finding_rep, 1, False),
+                ([], warn_rep, 0, False),
+            ):
+                out_buf = io.StringIO()
+                with redirect_stdout(out_buf):
+                    got = qimen_doctor.main(flags, runner=lambda _r=None, _o=rep_obj: _o)
+                self.assertEqual(got, want_rc, (flags, out_buf.getvalue()))
+                if want_json:
+                    self.assertEqual(json.loads(out_buf.getvalue())["CORE_READY"], "PASS")
+                else:
+                    self.assertIn("CORE_READY = PASS", out_buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

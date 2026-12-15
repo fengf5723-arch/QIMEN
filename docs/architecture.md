@@ -1,54 +1,45 @@
-# Architecture
+# Architecture (QIMEN 2.0.0)
+
+QIMEN 2.0.0 condenses the engine into an AI-readable, `<= 14,500`-line Python core (`src/cumcm_lab/`, ~10× smaller than `v1.4.4`'s 142,896 lines) with **100% verified internal imports and zero module-level dependency cycles** enforced by `scripts/check_repo.py`.
 
 ## Layered Dependency Direction
 
 ```text
-core (zero-dependency IO, SHA-256, PEP 562 lazy exports)
+core (zero-dependency IO, SHA-256 hashing, atomic JSON, PEP 562 lazy exports)
         ↓
-runtime (bundle / packaged wheel resource discovery, origin guard, tool probing)
+runtime (bundle / wheel resource discovery, origin contamination guard, TeX/Perl probing)
         ↓
-contracts & schemas (versioned JSON Schema dispatch, handoff & state contracts)
+contest_profiles & schemas (6 built-in profiles + dynamic contest-profile.json overrides)
         ↓
-workflows / experiments / audit / semantics (immutable runs, sidecar manifest, evidence)
+experiments & audit (append-only SHA-256 sidecar manifest: outputs/results-manifest.json)
         ↓
-prediction | optimization | evaluation | statistics | mechanistic | figures
-        ↓
-reporting / reasoning / research_agent / innovation_structure
+prediction | optimization | evaluation | statistics | mechanistic | figures (25 templates)
         ↓
 paper_strategy | paper_agent | paper_check | paper_visual_audit | conference | thesis | delivery_pack
         ↓
-CLI entrypoints (qimen, thesis, conference) & 13 Agent Skills (.agents/skills/)
+Unified CLI (qimen / cumcm-lab, thesis, conference) + 13 Skills (.agents/skills/) + 4 Reference Cards
 ```
-
-The foundation tiers (`core → runtime → contracts`) enforce a strict acyclic dependency DAG verified automatically in `tests/test_architecture_modularity.py`, alongside a whole-package zero module-cycle check across all Python modules under `src/cumcm_lab/`.
 
 ## Core Subsystems
 
-### Foundation & Packaging (`core/`, `runtime/`, `contracts/`, `schemas/`)
+### 1. Foundation, Runtime & Dynamic Contest Rules (`core/`, `runtime/`, `contest_profiles.py`)
 
-- `cumcm_lab.core` holds zero-dependency helpers (`utc_now`, `sha256_file`, `digest`, `read_json`, `write_json`, `atomic_write_json`, and PEP 562 `make_lazy_getattr`) so lower tiers never import domain packages.
-- `cumcm_lab.runtime` resolves `BUNDLE_ROOT` for source checkouts and portable bundles, falls back safely to wheel-embedded `_bundled_data` for standalone `pip install` distributions (built via `setup.py` + `MANIFEST.in` without duplicating files in Git), and detects cross-bundle environment contamination via `inspect_runtime_origin`.
-- Root `schemas/` stores 30 JSON Schema documents; `cumcm_lab.schemas.versioning` dispatches supported versions and rejects unknown future documents.
+- **`cumcm_lab.core`**: Zero-dependency file hashing, atomic JSON persistence, optional-dependency guards, and PEP 562 `make_lazy_getattr` so lightweight commands start fast without importing solver or plotting stacks.
+- **`cumcm_lab.runtime`**: Resolves `BUNDLE_ROOT` across source checkouts, portable bundles, and wheel installs (`setup.py` + `MANIFEST.in`), probes local TeX/Perl/Typst binaries without mutating global `PATH`, and blocks cross-bundle `PYTHONPATH` contamination.
+- **`cumcm_lab.contest_profiles`**: Centralizes built-in defaults (`cumcm`, `mcm-icm`, `apmcm`, `mathorcup`, `huaweibei`, `huashubei`) and merges dynamic per-project overrides from `contest-profile.json` (at project root or `outputs/`) or `--contest-config <path>`.
 
-### Scientific & Modeling Engines
+### 2. Five Domain Engines, Sidecar Manifest & 25 Figure Templates
 
-- **Domain pipelines**: `prediction`, `optimization`, `evaluation`, `statistics`, and `mechanistic` (1D FVM PDE, verified ODE, Owen Sobol sensitivity, antithetic Monte Carlo) enforce same-protocol simple baselines, leak-free splits, independent feasibility/constraint verification, and exact rational discrete tie-breaking.
-- **Visualization (`figures/`, `visual_evidence/`)**: 25 clean-room Matplotlib templates (19 core + 6 multi-panel composite), deterministic `figure.autolayout=False`, and `qimen figure audit` (DPI >= 300, blank/flat checks, ITU-R BT.601 grayscale contrast, and English-contest zero-CJK enforcement).
-- **Experiments & Sidecar Manifest (`experiments/`, `workflows/`)**: Append-only experiment registry, Artifact Index v2, and `qimen manifest collect --verify` for custom-script projects writing SHA-256 `sidecar_artifacts` into `outputs/results-manifest.json`.
+- **Domain Engines (`prediction/`, `optimization/`, `evaluation/`, `statistics/`, `mechanistic/`)**: Enforce same-protocol simple baselines, strictly in-fold preprocessing (`TimeSeriesSplit` / `GroupKFold` / `StratifiedKFold`), independent constraint/optimality-gap recomputation, exact rational (`Fraction`/`Decimal`) discrete tie-breaking, 1D FVM PDE grid-convergence checks, verified ODEs, Owen Sobol sensitivity, and antithetic Monte Carlo.
+- **Sidecar Manifest (`experiments/sidecar_manifest.py`)**: `qimen manifest collect --verify` hashes custom Python/MATLAB tables, figures, and scripts into `outputs/results-manifest.json` (`schemas/result-manifest.schema.json`).
+- **Scientific Visualization (`figures/`)**: 25 clean-room Matplotlib templates (19 core + 6 composite) via `qimen figure list` / `qimen figure render`, paired with `qimen figure audit` (`>= 300 DPI`, ITU-R BT.601 grayscale contrast, blank/flat-plot detection, and English-contest zero-CJK checks).
 
-### Paper Quality, Typesetting, Export & Delivery
+### 3. Anti-AI-ese Gate, Quad-Target Typesetting & Anti-Drift Delivery
 
-- **Strategy & Anti-AI-ese Gate (`paper_strategy/`)**: Claim Ledger, number/language anti-overclaim linting (`language_lint`, `number_lint`), and `qimen paper deai` (`deai_audit.py` + `_deai_docx_and_anchors.py`) across `.tex`/`.md`/`.docx` with `--profile competition|thesis`, paragraph `LOCKED` briefs, and 5 hard post-rewrite locks (`numbers`, `formulas`, `citations`, `crossrefs`, `claims`).
-- **Typesetting & Multi-Target Export (`paper_agent/`, `conference/`, `thesis/`)**: Clean-room XeLaTeX, 6 modular Typst contest templates (`_typeset_typst.py`), DOCX (`_typeset_docx.py`), IEEE `IEEEtran` two-column conference export (`conference/converter.py`), and strictly isolated graduate thesis track (`thesis/`).
-- **3-Stage Paper QA & Delivery (`paper_check.py`, `paper_visual_audit.py`, `delivery_pack.py`)**: Combines static LaTeX/citation/template checks, anti-overclaim linting, PyMuPDF page rendering (2×2 labeled contact sheets, margin/font/body-page limits), and fail-closed official contest packaging (`qimen delivery pack`).
+- **Anti-AI-ese & Claim Linting (`paper_strategy/`)**: `qimen paper lint` checks number provenance and claim calibration; `qimen paper deai` audits `.tex`/`.md`/`.docx` under `--profile competition|thesis`, emits `LOCKED` surgical briefs, and enforces 5 hard post-rewrite locks (`numbers`, `formulas`, `citations`, `crossrefs`, `claims`) via `--verify-against --strict`.
+- **Typesetting & Export (`paper_agent/`, `conference/`, `thesis/`)**: Clean-room XeLaTeX (`export-latex`), 6 modular Typst contest templates (`export-typst`), Word (`export-docx`), evidence-audited two-column IEEE `IEEEtran` export (`conference convert|audit`, `paper to-conference`), and the strictly isolated graduate thesis track (`thesis init|derive|build|status`).
+- **3-Stage Paper QA, Packaging & Dashboard (`paper_check.py`, `paper_visual_audit.py`, `delivery_pack.py`, `html_report.py`, `qimen_timeline.py`)**: Combines LaTeX/citation checks, language lint, and 2×2 PDF contact-sheet rendering (`qimen paper qa`), fail-closed official contest packaging (`qimen delivery pack`), single-file offline HTML reporting (`qimen report`), and zero-JS 8-stage progress timelines (`qimen timeline` / `qimen trace`).
 
-### CLI, Startup Performance & Skills
+### 4. Repository Gate (`scripts/check_repo.py`)
 
-- Public entrypoints: `qimen` (`qimen_cli.py`, including built-in `qimen_doctor.py`, `qimen_smoke.py`, and zero-JS `qimen_timeline.py`), `thesis` (`thesis/cli.py`), and `conference` (`conference/cli.py`).
-- Heavyweight packages (`paper_agent`, `prediction`, `statistics`, `evaluation`, `experiments`, `agent`, `conference`) use PEP 562 lazy `__getattr__` exports so CLI help and lightweight submodule imports stay around ~100 ms.
-- `.agents/skills/` hosts 13 narrow-scope Agent Skills governed by `<1 KB` root `AGENTS.md` and enforced mechanically by `scripts/check_agent_text.py --strict`.
-
-### Workspace Boundary
-
-- `tests/` contains 256 test files (253 `test_*.py` suites, 2,300+ tests); `evals/` validates structural rule contracts.
-- `workspace/*/`, `work/`, and sibling `../work/` hold private runs and generated outputs excluded from Git and public releases.
+A single `<= 150`-line script verifies: (1) full `src/` AST syntax, 100% valid `cumcm_lab.*` internal imports, and zero module dependency cycles; (2) `src/cumcm_lab/` line budget `<= 14,500` lines; (3) `AGENTS.md < 1024` bytes, all 13 skills + `openai.yaml`, `references/routing-index.yaml`, and valid Markdown relative paths & `qimen`/`thesis` CLI subcommands; and (4) zero personal machine paths or `__pycache__` residue.

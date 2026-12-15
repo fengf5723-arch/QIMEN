@@ -1,46 +1,22 @@
 """Official competition delivery packager, AI declaration generator, and manifest freezer."""
-
 from __future__ import annotations
 
-import argparse
-import hashlib
-import json
-import os
-import re
-import shutil
-import sys
-import tempfile
-import zipfile
-from datetime import datetime, timezone
+import argparse, hashlib, json, os, re, shutil, sys, tempfile, zipfile
 from pathlib import Path
 from typing import Any
 
-from .contest_profiles import (
-    DELIVERY_SUPPORTED_CONTESTS,
-    format_official_filenames,
-    get_contest_profile,
-)
-from .core.io import atomic_write_json as _core_atomic_write_json, file_hash as _core_file_hash
+from .contest_profiles import DELIVERY_SUPPORTED_CONTESTS, ContestProfile, format_official_filenames, get_contest_profile, resolve_contest_profile
+from .core.io import atomic_write_json as _core_atomic_write_json, file_hash as _sha256_file, utc_now as _utc_now_iso
 from .core.optional_deps import load_pymupdf as _core_load_pymupdf
 from .delivery_check import _normalize_contest, qa_problem
 from .experiments.sidecar_manifest import _extract_recorded_hashes, is_default_sidecar_entry
 
 SUPPORTED_CONTESTS: tuple[str, ...] = DELIVERY_SUPPORTED_CONTESTS
-_ZIP_COLLECTED_PREFIXES: tuple[str, ...] = (
-    "src/", "code/", "scripts/", "outputs/tables/", "figures/", "outputs/figures/", "paper/figures/",
-)
-
-EXCLUDED_DIR_NAMES: frozenset[str] = frozenset({
-    "__pycache__", ".venv", "venv", ".git", ".hg", ".svn",
-    ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules", ".ipynb_checkpoints", "delivery",
-})
-EXCLUDED_SUFFIXES: frozenset[str] = frozenset({
-    ".xlsb", ".xlsx", ".xls", ".npz", ".npy", ".aux", ".log", ".out", ".toc",
-    ".fdb_latexmk", ".fls", ".bbl", ".blg", ".pyc", ".pyo", ".pdf", ".zip",
-    ".tmp", ".bak", ".swp", ".nav", ".snm", ".vrb", ".lof", ".lot", ".idx", ".ilg", ".ind", ".bcf",
-})
+_ZIP_PREFIXES = ("src/", "code/", "scripts/", "outputs/tables/", "figures/", "outputs/figures/", "paper/figures/")
+EXCLUDED_DIR_NAMES: frozenset[str] = frozenset({"__pycache__", ".venv", "venv", ".git", ".hg", ".svn", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules", ".ipynb_checkpoints", "delivery"})
+EXCLUDED_SUFFIXES: frozenset[str] = frozenset({".xlsb", ".xlsx", ".xls", ".npz", ".npy", ".aux", ".log", ".out", ".toc", ".fdb_latexmk", ".fls", ".bbl", ".blg", ".pyc", ".pyo", ".pdf", ".zip", ".tmp", ".bak", ".swp", ".nav", ".snm", ".vrb", ".lof", ".lot", ".idx", ".ilg", ".ind", ".bcf"})
 EXCLUDED_COMPOUND_SUFFIXES: tuple[str, ...] = (".synctex.gz", ".run.xml")
-_PAPER_SOURCE_EXTENSIONS: frozenset[str] = frozenset({".tex", ".bib", ".cls", ".sty"})
+_PAPER_EXTS = frozenset({".tex", ".bib", ".cls", ".sty"})
 
 
 class DeliveryPackError(Exception):
@@ -51,995 +27,371 @@ class OutputDirectoryNotEmptyError(DeliveryPackError, FileExistsError):
     """Raised when an existing output directory is non-empty and overwrite=False."""
 
 
-def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
-
-
-def _sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
-    return _core_file_hash(path, chunk_size=chunk_size)
-
-
 def _atomic_write_text(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
-    temporary = Path(tmp_name)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent); tp = Path(tmp)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(content)
-        temporary.replace(path)
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh: fh.write(content)
+        tp.replace(path)
     except Exception:
-        temporary.unlink(missing_ok=True)
-        raise
+        tp.unlink(missing_ok=True); raise
 
 
-def _atomic_write_json(path: Path, payload: Any) -> None:
-    _core_atomic_write_json(path, payload, sort_keys=False, allow_nan=False)
-
-
-def _zip_and_hash_entries(
-    dest_zip: Path,
-    support_entries: list[tuple[Path, str]],
-    *,
-    chunk_size: int = 1024 * 1024,
-) -> dict[str, str]:
-    """Stream each support file into ``dest_zip`` once while computing its exact SHA-256."""
+def _zip_and_hash(dest_zip: Path, entries: list[tuple[Path, str]]) -> dict[str, str]:
     dest_zip.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{dest_zip.name}.", suffix=".tmp", dir=dest_zip.parent)
-    os.close(fd)
-    tmp_zip = Path(tmp_name)
-    zipped_hashes: dict[str, str] = {}
+    fd, tmp = tempfile.mkstemp(prefix=f".{dest_zip.name}.", suffix=".tmp", dir=dest_zip.parent)
+    os.close(fd); tz, hashes = Path(tmp), {}
     try:
-        with zipfile.ZipFile(tmp_zip, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
-            for src_path, arcname in support_entries:
-                zinfo = zipfile.ZipInfo.from_file(src_path, arcname=arcname)
-                zinfo.compress_type = zipfile.ZIP_DEFLATED
-                hasher = hashlib.sha256()
-                with src_path.open("rb") as src_handle, zf.open(zinfo, "w") as dst_handle:
-                    while chunk := src_handle.read(chunk_size):
-                        hasher.update(chunk)
-                        dst_handle.write(chunk)
-                zipped_hashes[arcname] = hasher.hexdigest()
-        os.replace(tmp_zip, dest_zip)
+        with zipfile.ZipFile(tz, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for src, arc in entries:
+                zi = zipfile.ZipInfo.from_file(src, arcname=arc); zi.compress_type = zipfile.ZIP_DEFLATED; h = hashlib.sha256()
+                with src.open("rb") as sf, zf.open(zi, "w") as df:
+                    while chunk := sf.read(1024 * 1024): h.update(chunk); df.write(chunk)
+                hashes[arc] = h.hexdigest()
+        os.replace(tz, dest_zip)
     except Exception:
-        tmp_zip.unlink(missing_ok=True)
-        raise
-    return zipped_hashes
-
-
-def _try_load_pymupdf() -> Any | None:
-    return _core_load_pymupdf(required=False)
-
-
-def _safe_resolve(entry: str) -> Path | None:
-    try:
-        return Path(entry).resolve()
-    except OSError:
-        return None
+        tz.unlink(missing_ok=True); raise
+    return hashes
 
 
 def _count_pdf_pages(pdf_path: Path) -> int | None:
-    """Only count pages a PDF reader can open, not page markers in raw bytes."""
-    pymupdf = _try_load_pymupdf()
-    if pymupdf is None:
-        return None
+    if (pymupdf := _core_load_pymupdf(required=False)) is None: return None
     try:
-        with pdf_path.open("rb") as stream:
-            if stream.read(5) != b"%PDF-":
-                return None
+        with pdf_path.open("rb") as fh:
+            if fh.read(5) != b"%PDF-": return None
         with pymupdf.open(pdf_path, filetype="pdf") as doc:
-            if not doc.is_pdf or doc.needs_pass or doc.page_count < 1:
-                return None
-            for page in doc:
-                _ = page.rect
+            if not doc.is_pdf or doc.needs_pass or doc.page_count < 1: return None
+            for pg in doc: _ = pg.rect
             return int(doc.page_count)
     except (OSError, RuntimeError, ValueError):
         return None
 
 
-def _official_filenames(contest: str, problem_code: str, team_number: str) -> dict[str, str]:
-    return format_official_filenames(contest, problem_code, team_number)
+def _official_filenames(contest: str, problem_code: str, team_number: str, *, profile: ContestProfile | None = None) -> dict[str, str]:
+    return format_official_filenames(contest, problem_code, team_number, profile=profile)
 
 
-def _resolve_input_path(project: Path, path: Path) -> Path:
-    candidate = Path(path)
-    if candidate.is_absolute():
-        return candidate.resolve()
-    under_project = (project / candidate).resolve()
-    return under_project if under_project.exists() else candidate.resolve()
+def _resolve_in(project: Path, path: Path) -> Path:
+    c = Path(path); return c.resolve() if c.is_absolute() else ((project / c).resolve() if (project / c).exists() else c.resolve())
 
 
-def _resolve_output_path(project: Path, path: Path) -> Path:
-    candidate = Path(path)
-    return candidate.resolve() if candidate.is_absolute() else (project / candidate).resolve()
+def _resolve_out(project: Path, path: Path) -> Path:
+    c = Path(path); return c.resolve() if c.is_absolute() else (project / c).resolve()
 
 
-def _is_excluded_path(rel_parts: tuple[str, ...], filename: str) -> bool:
-    for part in rel_parts[:-1]:
-        low_part = part.lower()
-        if low_part in EXCLUDED_DIR_NAMES or low_part.startswith("."):
-            return True
-    low_name = filename.lower()
-    if low_name.startswith("."):
-        return True
-    if any(low_name.endswith(suffix) for suffix in EXCLUDED_COMPOUND_SUFFIXES):
-        return True
-    return Path(low_name).suffix in EXCLUDED_SUFFIXES
+def _is_excluded(rel_parts: tuple[str, ...], name: str) -> bool:
+    low = name.lower()
+    return any(p.lower() in EXCLUDED_DIR_NAMES or p.startswith(".") for p in rel_parts[:-1]) or low.startswith(".") or any(low.endswith(s) for s in EXCLUDED_COMPOUND_SUFFIXES) or Path(low).suffix in EXCLUDED_SUFFIXES
 
 
-def _discover_paper_pdf(project: Path, nested_out_dir: Path | None) -> Path | None:
-    candidates: list[Path] = []
-    for search_dir in (project / "paper", project / "outputs"):
-        if not search_dir.is_dir():
-            continue
-        for path in search_dir.rglob("*.pdf"):
-            try:
-                resolved = path.resolve()
-            except OSError:
-                continue
-            if not resolved.is_file() or not resolved.is_relative_to(project):
-                continue
-            if nested_out_dir is not None and resolved.is_relative_to(nested_out_dir):
-                continue
-            low_parts = [p.lower() for p in resolved.relative_to(project).parts[:-1]]
-            if any(p in {"figures", "figure", "history", "delivery"} for p in low_parts):
-                continue
-            candidates.append(resolved)
-    if not candidates:
-        return None
-    primary = [
-        p for p in candidates
-        if not p.stem.lower().endswith("ai")
-        and "control" not in p.stem.lower()
-        and not p.stem.lower().startswith("fig")
-    ]
-    if not primary:
-        return None
-    primary.sort(key=lambda item: (item.stat().st_mtime, item.as_posix()), reverse=True)
-    return primary[0]
+def _discover_paper_pdf(project: Path, nested_out: Path | None) -> Path | None:
+    cands = []
+    for base in (project / "paper", project / "outputs"):
+        if not base.is_dir(): continue
+        for p in base.rglob("*.pdf"):
+            try: r = p.resolve()
+            except OSError: continue
+            if not r.is_file() or not r.is_relative_to(project) or (nested_out and r.is_relative_to(nested_out)): continue
+            if any(x.lower() in {"figures", "figure", "history", "delivery"} for x in r.relative_to(project).parts[:-1]): continue
+            sl = r.stem.lower()
+            if not (sl.endswith("ai") or "control" in sl or sl.startswith("fig")): cands.append(r)
+    return max(cands, key=lambda i: (i.stat().st_mtime, i.as_posix()), default=None)
 
 
-def _discover_paper_tex(project: Path, paper_pdf: Path, explicit_tex: Path | None) -> Path | None:
-    if explicit_tex is not None:
-        return _resolve_input_path(project, explicit_tex)
-    sibling = paper_pdf.with_suffix(".tex")
-    if sibling.is_file():
-        return sibling.resolve()
-    for candidate in (paper_pdf.parent / "main.tex", project / "paper" / "main.tex"):
-        if candidate.is_file():
-            return candidate.resolve()
-    paper_dir = project / "paper"
-    if paper_dir.is_dir():
-        tex_files = [
-            p.resolve() for p in sorted(paper_dir.glob("*.tex"))
-            if p.is_file() and not p.stem.lower().endswith("ai")
-        ]
-        if len(tex_files) == 1:
-            return tex_files[0]
+def _discover_paper_tex(project: Path, pdf: Path, explicit: Path | None) -> Path | None:
+    if explicit is not None: return _resolve_in(project, explicit)
+    for c in (pdf.with_suffix(".tex"), pdf.parent / "main.tex", project / "paper/main.tex"):
+        if c.is_file(): return c.resolve()
+    if (pdir := project / "paper").is_dir() and len(texs := [p.resolve() for p in sorted(pdir.glob("*.tex")) if p.is_file() and not p.stem.lower().endswith("ai")]) == 1:
+        return texs[0]
     return None
 
 
-def _collect_support_files(
-    project: Path, nested_out_dir: Path | None, paper_tex: Path | None,
-) -> tuple[list[tuple[Path, str]], list[str]]:
-    """Collect clean source/table/figure/TeX files for support ZIP and log excluded paths."""
-    included: dict[str, Path] = {}
-    excluded: set[str] = set()
+def _collect_support_files(project: Path, nested_out: Path | None, paper_tex: Path | None) -> tuple[list[tuple[Path, str]], list[str]]:
+    inc, exc, raw_root = {}, set(), (project / "data").resolve()
+    in_out = lambda p: nested_out is not None and p.is_relative_to(nested_out)
 
-    def _in_nested_out(path: Path) -> bool:
-        return nested_out_dir is not None and path.is_relative_to(nested_out_dir)
-
-    def _walk_tree(root: Path, *, allowed_exts: frozenset[str] | None = None) -> None:
-        if not root.is_dir():
-            return
-        for current, dirs, filenames in os.walk(root):
-            current_path = Path(current).resolve()
-            if _in_nested_out(current_path):
-                dirs[:] = []
-                continue
-            kept_dirs: list[str] = []
-            raw_data_root = (project / "data").resolve()
+    def _walk(root: Path, *, exts: frozenset[str] | None = None) -> None:
+        if not root.is_dir(): return
+        for cur, dirs, fns in os.walk(root):
+            cp = Path(cur).resolve()
+            if in_out(cp): dirs[:] = []; continue
+            kept = []
             for d in sorted(dirs):
-                raw_dir = current_path / d
-                dir_path = raw_dir.resolve()
-                if not dir_path.is_relative_to(project) or dir_path.is_relative_to(raw_data_root):
-                    rel_raw = raw_dir.relative_to(project).as_posix() if raw_dir.is_relative_to(project) else d
-                    excluded.add(rel_raw + "/")
-                    continue
-                rel_dir = dir_path.relative_to(project).as_posix()
-                if _in_nested_out(dir_path) or d.lower() in EXCLUDED_DIR_NAMES or d.startswith("."):
-                    excluded.add(rel_dir + "/")
-                    continue
-                kept_dirs.append(d)
-            dirs[:] = kept_dirs
+                rd, dp = cp / d, (cp / d).resolve()
+                if not dp.is_relative_to(project) or dp.is_relative_to(raw_root): exc.add((rd.relative_to(project).as_posix() if rd.is_relative_to(project) else d) + "/")
+                elif in_out(dp) or d.lower() in EXCLUDED_DIR_NAMES or d.startswith("."): exc.add(dp.relative_to(project).as_posix() + "/")
+                else: kept.append(d)
+            dirs[:] = kept
+            for fn in sorted(fns):
+                rf, fp = cp / fn, (cp / fn).resolve()
+                if not fp.is_relative_to(project) or fp.is_relative_to(raw_root): exc.add(rf.relative_to(project).as_posix() if rf.is_relative_to(project) else fn); continue
+                if in_out(fp): continue
+                rel = fp.relative_to(project)
+                if _is_excluded(rel.parts, fn): exc.add(rel.as_posix())
+                elif exts is None or fp.suffix.lower() in exts: inc[rel.as_posix()] = fp
 
-            for filename in sorted(filenames):
-                raw_file = current_path / filename
-                file_path = raw_file.resolve()
-                if not file_path.is_relative_to(project) or file_path.is_relative_to(raw_data_root):
-                    rel_raw = raw_file.relative_to(project).as_posix() if raw_file.is_relative_to(project) else filename
-                    excluded.add(rel_raw)
-                    continue
-                if _in_nested_out(file_path):
-                    continue
-                rel = file_path.relative_to(project)
-                rel_posix = rel.as_posix()
-                if _is_excluded_path(rel.parts, filename):
-                    excluded.add(rel_posix)
-                    continue
-                if allowed_exts is not None and file_path.suffix.lower() not in allowed_exts:
-                    continue
-                included[rel_posix] = file_path
-
-    for tree_rel in ("src", "code", "scripts", "outputs/tables", "figures", "outputs/figures", "paper/figures"):
-        _walk_tree(project / tree_rel)
-    _walk_tree(project / "paper", allowed_exts=_PAPER_SOURCE_EXTENSIONS)
-
-    raw_dir = project / "data"
-    if raw_dir.is_dir():
-        for path in sorted(raw_dir.rglob("*")):
-            if not path.is_file():
-                continue
+    for tr in ("src", "code", "scripts", "outputs/tables", "figures", "outputs/figures", "paper/figures"): _walk(project / tr)
+    _walk(project / "paper", exts=_PAPER_EXTS)
+    if raw_root.is_dir():
+        for p in sorted(raw_root.rglob("*")):
+            if p.is_file():
+                try: rp = p.resolve(); exc.add(rp.relative_to(project).as_posix() if rp.is_relative_to(project) else p.name)
+                except OSError: pass
+    for tf in sorted(project.iterdir()):
+        if tf.is_file() and tf.suffix.lower() in _PAPER_EXTS:
             try:
-                resolved_raw = path.resolve()
-            except OSError:
-                continue
-            if resolved_raw.is_relative_to(project):
-                excluded.add(resolved_raw.relative_to(project).as_posix())
-            elif path.is_relative_to(project):
-                excluded.add(path.relative_to(project).as_posix())
-            else:
-                excluded.add(path.name)
-
-    for top_file in sorted(project.iterdir()):
-        if not (top_file.is_file() and top_file.suffix.lower() in _PAPER_SOURCE_EXTENSIONS):
-            continue
-        try:
-            resolved_top = top_file.resolve()
-        except OSError:
-            continue
-        if not resolved_top.is_relative_to(project):
-            excluded.add(top_file.relative_to(project).as_posix() if top_file.is_relative_to(project) else top_file.name)
-            continue
-        included[resolved_top.relative_to(project).as_posix()] = resolved_top
-
-    if paper_tex is not None and paper_tex.is_file():
-        resolved_tex = paper_tex.resolve()
-        if resolved_tex.is_relative_to(project):
-            rel = resolved_tex.relative_to(project)
-            if not _is_excluded_path(rel.parts, resolved_tex.name):
-                included[rel.as_posix()] = resolved_tex
-
-    entries = sorted(((path, arc) for arc, path in included.items()), key=lambda item: item[1])
-    return entries, sorted(excluded)
-
-
-def _copy_if_needed(source: Path, destination: Path) -> None:
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    if source.resolve() != destination.resolve():
-        shutil.copy2(source, destination)
+                rt = tf.resolve()
+                if rt.is_relative_to(project): inc[rt.relative_to(project).as_posix()] = rt
+                else: exc.add(tf.name)
+            except OSError: pass
+    if paper_tex and paper_tex.is_file() and (rtex := paper_tex.resolve()).is_relative_to(project) and not _is_excluded(rtex.relative_to(project).parts, rtex.name):
+        inc[rtex.relative_to(project).as_posix()] = rtex
+    return sorted(((p, a) for a, p in inc.items()), key=lambda x: x[1]), sorted(exc)
 
 
 def _escape_latex(text: str) -> str:
-    replacements = {
-        "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$",
-        "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}",
-        "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
-    }
-    return "".join(replacements.get(ch, ch) for ch in str(text))
+    rep = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+    return "".join(rep.get(c, c) for c in str(text))
 
 
-def render_ai_declaration_tex(
-    *, contest: str = "apmcm", problem_code: str = "A", team_number: str = "0000",
-    contest_year: str = "2026", tools: list[dict[str, str]] | None = None, statement: str | None = None,
-) -> str:
-    """Render a standalone, anonymous LaTeX source for the official AI Usage Declaration PDF."""
-    contest_norm = _normalize_contest(contest)
-    profile = get_contest_profile(contest_norm)
-    contest_label = profile.display_name if profile is not None else contest_norm.upper()
-    problem = _escape_latex(re.sub(r"[^A-Za-z0-9]", "", problem_code).upper() or "A")
-    team = _escape_latex(team_number.strip() or "0000")
-    year = _escape_latex(contest_year.strip() or "2026")
-
-    tool_rows = tools or [{
-        "tool": "Large Language Model Assistant",
-        "version": "Specify exact model/version",
-        "purpose": "Code refactoring, LaTeX formatting checks, and language polishing",
-        "verification": "All equations, scripts, and reported numbers were independently executed and verified by the team",
-    }]
-    rows_tex: list[str] = []
-    for item in tool_rows:
-        t_name = _escape_latex(item.get("tool") or item.get("name") or "Unspecified Tool")
-        t_ver = _escape_latex(item.get("version") or item.get("provider") or "-")
-        t_use = _escape_latex(item.get("purpose") or item.get("scope") or "-")
-        t_verif = _escape_latex(item.get("verification") or "Independently checked against team scripts and outputs")
-        rows_tex.append(f"{t_name} & {t_ver} & {t_use} & {t_verif} \\\\")
-
-    body_statement = _escape_latex(
-        statement or (
-            "We hereby declare that all AI tools used during the preparation of this paper are "
-            "truthfully listed above. No fabricated data, unverified citations, or unexecuted "
-            "numerical outputs were included. Every mathematical derivation, script, figure, and "
-            "numerical claim in the final submission was independently reviewed and verified by our team."
-        )
-    )
-    title_line = "{\\Large\\bfseries " + f"{year} {contest_label} AI Usage Declaration" + r"}\\[0.5em]"
-    meta_line = (
-        "{\\normalsize Problem Choice: \\textbf{" + problem
-        + r"} \quad|\quad Team Control Number: \textbf{" + team + "}}"
-    )
-    rows_block = "\n".join(rows_tex)
-    return (
-        "\\documentclass[11pt,a4paper]{article}\n"
-        "\\usepackage[margin=2.5cm]{geometry}\n"
-        "\\usepackage[T1]{fontenc}\n"
-        "\\usepackage[utf8]{inputenc}\n"
-        "\\usepackage{booktabs,tabularx,array}\n"
-        "\\setlength{\\parindent}{0pt}\\setlength{\\parskip}{0.6em}\n"
-        "\\begin{document}\n"
-        f"\\begin{{center}}\n{title_line}\n{meta_line}\n\\end{{center}}\n"
-        "\\vspace{0.8em}\n"
-        "\\section*{1. Summary of AI Tools Used}\n"
-        "\\begin{table}[h!]\\centering\\renewcommand{\\arraystretch}{1.25}\n"
-        "\\begin{tabularx}{\\textwidth}{>{\\raggedright\\arraybackslash}p{3.0cm} >{\\raggedright\\arraybackslash}p{2.6cm} >{\\raggedright\\arraybackslash}X >{\\raggedright\\arraybackslash}X}\n"
-        "\\toprule\n"
-        "\\textbf{Tool / Model} & \\textbf{Version} & \\textbf{Purpose \\& Scope} & \\textbf{Human Verification} \\\\\n"
-        f"\\midrule\n{rows_block}\n\\bottomrule\n"
-        "\\end{tabularx}\\end{table}\n"
-        f"\\section*{{2. Integrity Statement}}\n{body_statement}\n"
-        "\\vspace{1.2em}\n"
-        "\\noindent\\textit{Note: This declaration intentionally omits personal names, affiliations, and institutional identifiers to comply with anonymous review rules.}\n"
-        "\\end{document}\n"
-    )
+def render_ai_declaration_tex(*, contest: str = "apmcm", problem_code: str = "A", team_number: str = "0000", contest_year: str = "2026", tools: list[dict[str, str]] | None = None, statement: str | None = None, profile: ContestProfile | None = None) -> str:
+    cn = _normalize_contest(contest); prof = profile or get_contest_profile(cn); label = prof.display_name if prof else cn.upper()
+    prob, team, yr = _escape_latex(re.sub(r"[^A-Za-z0-9]", "", problem_code).upper() or "A"), _escape_latex(team_number.strip() or "0000"), _escape_latex(contest_year.strip() or "2026")
+    rows = tools or [{"tool": "LLM Assistant", "version": "Specify version", "purpose": "Refactoring, checks, and polishing", "verification": "Independently verified by team"}]
+    rtex = "\n".join(f"{_escape_latex(i.get('tool') or i.get('name') or 'Unspecified')} & {_escape_latex(i.get('version') or i.get('provider') or '-')} & {_escape_latex(i.get('purpose') or i.get('scope') or '-')} & {_escape_latex(i.get('verification') or 'Verified')} \\\\" for i in rows)
+    stmt = _escape_latex(statement or "We declare all AI tools used are truthfully listed above; all derivations, code, figures, and numbers were independently verified by our team.")
+    return f"\\documentclass[11pt,a4paper]{{article}}\n\\usepackage[margin=2.5cm]{{geometry}}\n\\usepackage[T1]{{fontenc}}\n\\usepackage[utf8]{{inputenc}}\n\\usepackage{{booktabs,tabularx,array}}\n\\begin{{document}}\n\\begin{{center}}\n{{\\Large\\bfseries {yr} {label} AI Usage Declaration}}\\\\[0.5em]\n{{\\normalsize Problem Choice: \\textbf{{{prob}}} \\quad|\\quad Team Control Number: \\textbf{{{team}}}}}\n\\end{{center}}\n\\section*{{1. Summary of AI Tools Used}}\n\\begin{{tabularx}}{{\\textwidth}}{{p{{3.0cm}} p{{2.6cm}} X X}}\n\\toprule\n\\textbf{{Tool / Model}} & \\textbf{{Version}} & \\textbf{{Purpose \\& Scope}} & \\textbf{{Human Verification}} \\\\\n\\midrule\n{rtex}\n\\bottomrule\n\\end{{tabularx}}\n\\section*{{2. Integrity Statement}}\n{stmt}\n\\end{{document}}\n"
 
 
-def _render_delivery_manifest_md(payload: dict[str, Any]) -> str:
-    lines: list[str] = [
-        "# Delivery Manifest", "",
-        f"- **Status**: `{payload['status']}`",
-        f"- **Contest**: `{payload['contest']}` | **Problem**: `{payload['problem_code']}` | **Team**: `{payload['team_number']}`",
-        f"- **Generated (UTC)**: `{payload['generated_at']}`",
-        f"- **Actual Paper Page Count**: `{payload['paper_page_count']}`", "",
-        "## Final Deliverables", "",
-        "| Role | Filename | Size (bytes) | Pages / Entries | SHA-256 |",
-        "| --- | --- | ---: | ---: | --- |",
-    ]
-    for item in payload["deliverables"]:
-        extra = (
-            f"{item['page_count']} pages" if item.get("page_count") is not None
-            else (f"{item['entry_count']} files" if item.get("entry_count") is not None else "-")
-        )
-        lines.append(
-            f"| `{item['role']}` | `{item['filename']}` | {item['size_bytes']} | {extra} | `{item['sha256']}` |"
-        )
-    if payload["findings"]:
-        lines.extend(["", "## Findings", ""])
-        for finding in payload["findings"]:
-            lines.append(f"- **[{finding['severity'].upper()}]** `{finding['code']}`: {finding['message']}")
-
-    lines.extend(["", "## Frozen Source & Table SHA-256 (`src/` + `outputs/tables/`)", "", "| Path | SHA-256 |", "| --- | --- |"])
-    if payload["freeze_sha256"]:
-        for rel_path, digest in payload["freeze_sha256"].items():
-            lines.append(f"| `{rel_path}` | `{digest}` |")
-    else:
-        lines.append("| _(none)_ | - |")
-
-    lines.extend([
-        "", "## Support ZIP Exclusion Policy", "",
-        "- **Excluded Patterns**: " + ", ".join(f"`{pat}`" for pat in payload["excluded_patterns"]),
-        f"- **Skipped Files / Dirs Logged**: {len(payload['excluded_files'])}",
-        "", "## Support ZIP Contents", "",
-    ])
-    lines.extend([f"- `{entry}`" for entry in payload["zip_contents"]] or ["- _(empty)_"])
-    lines.append("")
+def _render_manifest_md(p: dict[str, Any]) -> str:
+    lines = ["# Delivery Manifest", "", f"- **Status**: `{p['status']}` | **Contest**: `{p['contest']}` | **Problem**: `{p['problem_code']}` | **Team**: `{p['team_number']}` | **Pages**: `{p['paper_page_count']}`", "", "## Final Deliverables", "", "| Role | Filename | Size | Pages/Entries | SHA-256 |", "| --- | --- | ---: | ---: | --- |"]
+    for d in p["deliverables"]:
+        extra = f"{d['page_count']} pages" if d.get("page_count") is not None else (f"{d['entry_count']} files" if d.get("entry_count") is not None else "-")
+        lines.append(f"| `{d['role']}` | `{d['filename']}` | {d['size_bytes']} | {extra} | `{d['sha256']}` |")
+    if p["findings"]: lines.extend(["", "## Findings", *(f"- **[{f['severity'].upper()}]** `{f['code']}`: {f['message']}" for f in p["findings"])])
+    lines.extend(["", "## Frozen SHA-256", *([f"- `{k}`: `{v}`" for k, v in p["freeze_sha256"].items()] or ["- _(none)_"]), ""])
     return "\n".join(lines)
 
 
-def _build_payload(
-    *,
-    status: str,
-    project_root: Path,
-    out_dir: Path,
-    contest_norm: str,
-    problem: str,
-    team: str,
-    page_count: int | None,
-    resolved_pdf: Path,
-    resolved_tex: Path | None,
-    deliverables: list[dict[str, Any]],
-    freeze_sha256: dict[str, str],
-    excluded_files: list[str],
-    zip_contents: list[str],
-    findings: list[dict[str, str]],
-    manifest_json_path: Path | None,
-    manifest_md_path: Path | None,
-    sidecar_verification: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    error_count = sum(1 for item in findings if item["severity"] == "error")
-    warning_count = sum(1 for item in findings if item["severity"] == "warning")
-    excluded_patterns = sorted(
-        list(EXCLUDED_SUFFIXES) + list(EXCLUDED_COMPOUND_SUFFIXES) + [f"{d}/" for d in EXCLUDED_DIR_NAMES]
-    )
-    payload: dict[str, Any] = {
-        "schema_version": 1, "status": status, "generated_at": _utc_now_iso(),
-        "project": str(project_root), "output_dir": str(out_dir),
-        "contest": contest_norm, "problem_code": problem, "team_number": team,
-        "paper_page_count": page_count, "paper_source_pdf": str(resolved_pdf),
-        "paper_source_tex": str(resolved_tex) if resolved_tex is not None else None,
-        "deliverables": deliverables, "freeze_sha256": freeze_sha256,
-        "excluded_patterns": excluded_patterns, "excluded_files": excluded_files,
-        "zip_contents": zip_contents, "findings": findings,
-        "error_count": error_count, "warning_count": warning_count,
-        "manifest_json": str(manifest_json_path) if manifest_json_path is not None else None,
-        "manifest_md": str(manifest_md_path) if manifest_md_path is not None else None,
-    }
-    if sidecar_verification is not None:
-        payload["sidecar_verification"] = sidecar_verification
-    return payload
-
-
-def _ensure_output_dir_writable(out_dir: Path, *, overwrite: bool) -> None:
-    """Refuse non-directory targets and (unless overwrite=True) non-empty output directories."""
-    if out_dir.is_symlink() and not out_dir.is_dir():
-        raise DeliveryPackError(f"Output path is a symlink to non-directory or broken target: {out_dir}")
+def _ensure_out_writable(out_dir: Path, *, overwrite: bool) -> None:
+    if out_dir.is_symlink() and not out_dir.is_dir(): raise DeliveryPackError(f"Broken symlink: {out_dir}")
     if out_dir.exists():
-        if not out_dir.is_dir():
-            raise DeliveryPackError(f"Output path exists and is not a directory: {out_dir}")
+        if not out_dir.is_dir(): raise DeliveryPackError(f"Output path is not a directory: {out_dir}")
         if not overwrite:
             try:
-                with os.scandir(out_dir) as entries:
-                    has_entries = next(entries, None) is not None
-            except OSError as exc:
-                raise DeliveryPackError(f"Cannot inspect output directory {out_dir}: {exc}") from exc
-            if has_entries:
-                raise OutputDirectoryNotEmptyError(
-                    f"Output directory is not empty: {out_dir} (pass --overwrite to allow overwriting)"
-                )
+                with os.scandir(out_dir) as it: has_any = next(it, None) is not None
+            except OSError as exc: raise DeliveryPackError(f"Cannot inspect {out_dir}: {exc}") from exc
+            if has_any: raise OutputDirectoryNotEmptyError(f"Output directory is not empty: {out_dir} (pass --overwrite)")
 
 
 def _verify_strict_sidecar(project_root: Path) -> tuple[dict[str, Any] | None, list[dict[str, str]]]:
-    """Verify frozen sidecar artifact SHA-256 hashes when sidecar_artifacts is present."""
-    manifest_path = project_root / "outputs" / "results-manifest.json"
-    if not manifest_path.exists() and not manifest_path.is_symlink():
-        return None, []
-    if manifest_path.is_symlink() and not manifest_path.exists():
-        return None, [{"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": f"Sidecar manifest is a broken symlink: {manifest_path}"}]
-    if manifest_path.is_dir() or not manifest_path.is_file():
-        return None, [{"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": f"Sidecar manifest path is not a regular file: {manifest_path}"}]
-
-    try:
-        manifest_obj = json.loads(manifest_path.read_text(encoding="utf-8"))
+    mp = project_root / "outputs/results-manifest.json"
+    if not mp.exists() and not mp.is_symlink(): return None, []
+    if (mp.is_symlink() and not mp.exists()) or mp.is_dir() or not mp.is_file():
+        return None, [{"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": f"Sidecar manifest unreadable: {mp}"}]
+    try: mobj = json.loads(mp.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        return None, [{"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": f"Cannot parse sidecar manifest {manifest_path.name}: {exc}"}]
-
-    if not isinstance(manifest_obj, dict):
-        return None, [{"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": f"Sidecar manifest must be a JSON object, got {type(manifest_obj).__name__}."}]
-    if "sidecar_artifacts" not in manifest_obj:
-        return None, []
-    if not isinstance(manifest_obj.get("sidecar_artifacts"), dict):
-        return None, [{"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": "Manifest 'sidecar_artifacts' field must be a JSON object."}]
-
+        return None, [{"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": f"Cannot parse {mp.name}: {exc}"}]
+    if not isinstance(mobj, dict): return None, [{"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": "Sidecar manifest must be a JSON object."}]
+    if "sidecar_artifacts" not in mobj: return None, []
+    if not isinstance(mobj.get("sidecar_artifacts"), dict): return None, [{"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": "'sidecar_artifacts' must be a JSON object."}]
     try:
         from .experiments.sidecar_manifest import collect_sidecar_manifest
-
-        verification = collect_sidecar_manifest(project_root, verify=True)
+        ver = collect_sidecar_manifest(project_root, verify=True)
     except Exception as exc:
-        return None, [{"code": "SIDECAR_VERIFICATION_ERROR", "severity": "error", "message": f"Sidecar SHA-256 verification failed: {exc}"}]
+        return None, [{"code": "SIDECAR_VERIFICATION_ERROR", "severity": "error", "message": f"Sidecar verification failed: {exc}"}]
+    if not isinstance(ver, dict): return None, [{"code": "SIDECAR_VERIFICATION_ERROR", "severity": "error", "message": "Invalid verification response."}]
+    if ver.get("error_code") == "EMPTY_SIDECAR_MANIFEST": return ver, [{"code": "EMPTY_SIDECAR_MANIFEST", "severity": "error", "message": "Empty sidecar manifest."}]
+    if ver.get("verified") is True:
+        warns = [{"code": "SIDECAR_TABLE_QUALITY_WARNING", "severity": "warning", "message": f"{t.get('path', '<table?>')}: {msg}"} for t in (mobj["sidecar_artifacts"].get("tables") or ()) if isinstance(t, dict) for msg in (*t.get("data_quality_warnings", ()), *([f"Parse error: {t['parse_error']}"] if t.get("parse_error") else ()))]
+        return {**ver, "_verified_freeze_sha256": _extract_recorded_hashes(mobj)}, warns
+    if ver.get("error"): return ver, [{"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": str(ver["error"])}]
+    fnds = [{"code": "SIDECAR_ARTIFACT_DRIFT", "severity": "error", "message": f"Frozen artifact drifted: {r}"} for r in ver.get("drifted", [])]
+    fnds.extend({"code": "SIDECAR_ARTIFACT_MISSING", "severity": "error", "message": f"Frozen artifact missing: {r}"} for r in ver.get("missing", []))
+    fnds.extend({"code": "SIDECAR_ARTIFACT_ADDED", "severity": "error", "message": f"Untracked artifact added: {r}"} for r in ver.get("added", []))
+    return ver, fnds or [{"code": "SIDECAR_VERIFICATION_FAILED", "severity": "error", "message": "Sidecar verification failed."}]
 
-    if not isinstance(verification, dict):
-        return None, [{"code": "SIDECAR_VERIFICATION_ERROR", "severity": "error", "message": "Sidecar verification returned an invalid response."}]
-    if verification.get("error_code") == "EMPTY_SIDECAR_MANIFEST":
-        return verification, [{"code": "EMPTY_SIDECAR_MANIFEST", "severity": "error",
-                               "message": "The sidecar manifest contains no verifiable files."}]
-    if verification.get("verified") is True:
-        quality_warnings: list[dict[str, str]] = []
-        sidecar_obj = manifest_obj.get("sidecar_artifacts")
-        if isinstance(sidecar_obj, dict):
-            for table in sidecar_obj.get("tables") or ():
-                if not isinstance(table, dict):
-                    continue
-                t_path = str(table.get("path") or "<table?>")
-                for msg in table.get("data_quality_warnings") or ():
-                    quality_warnings.append({
-                        "code": "SIDECAR_TABLE_QUALITY_WARNING",
-                        "severity": "warning",
-                        "message": f"{t_path}: {msg}",
-                    })
-                if table.get("parse_error"):
-                    quality_warnings.append({
-                        "code": "SIDECAR_TABLE_QUALITY_WARNING",
-                        "severity": "warning",
-                        "message": f"{t_path}: Parse error: {table['parse_error']}",
-                    })
-        verification = dict(verification)
-        verification["_verified_freeze_sha256"] = _extract_recorded_hashes(manifest_obj)
-        return verification, quality_warnings
 
-    sidecar_findings: list[dict[str, str]] = []
-    if verification.get("error"):
-        sidecar_findings.append({"code": "SIDECAR_MANIFEST_UNREADABLE", "severity": "error", "message": f"Sidecar manifest verification error: {verification['error']}"})
-        return verification, sidecar_findings
-
-    drift_details = {
-        item["path"]: item
-        for item in verification.get("drift_details", [])
-        if isinstance(item, dict) and isinstance(item.get("path"), str)
+def _mk_payload(status: str, proot: Path, odir: Path, cn: str, prob: str, team: str, pcnt: int | None, rpdf: Path, rtex: Path | None, delivs: list[dict[str, Any]], freeze: dict[str, str], exc: list[str], zc: list[str], fnds: list[dict[str, str]], mj: Path | None, mm: Path | None, scv: dict[str, Any] | None = None) -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "schema_version": 1, "status": status, "generated_at": _utc_now_iso(), "project": str(proot), "output_dir": str(odir),
+        "contest": cn, "problem_code": prob, "team_number": team, "paper_page_count": pcnt, "paper_source_pdf": str(rpdf),
+        "paper_source_tex": str(rtex) if rtex else None, "deliverables": delivs, "freeze_sha256": freeze,
+        "excluded_patterns": sorted([*EXCLUDED_SUFFIXES, *EXCLUDED_COMPOUND_SUFFIXES, *(f"{d}/" for d in EXCLUDED_DIR_NAMES)]),
+        "excluded_files": exc, "zip_contents": zc, "findings": fnds,
+        "error_count": sum(1 for i in fnds if i["severity"] == "error"), "warning_count": sum(1 for i in fnds if i["severity"] == "warning"),
+        "manifest_json": str(mj) if mj else None, "manifest_md": str(mm) if mm else None,
     }
-    for rel_path in verification.get("drifted", []):
-        detail = drift_details.get(rel_path)
-        suffix = (
-            f" (expected {str(detail['expected_sha256'])[:12]}..., actual {str(detail['actual_sha256'])[:12]}...)"
-            if detail and detail.get("expected_sha256") and detail.get("actual_sha256")
-            else ""
-        )
-        sidecar_findings.append({"code": "SIDECAR_ARTIFACT_DRIFT", "severity": "error", "message": f"Frozen sidecar artifact drifted (SHA-256 mismatch): {rel_path}{suffix}"})
-    for rel_path in verification.get("missing", []):
-        sidecar_findings.append({"code": "SIDECAR_ARTIFACT_MISSING", "severity": "error", "message": f"Frozen sidecar artifact is missing from project: {rel_path}"})
-    for rel_path in verification.get("added", []):
-        sidecar_findings.append({"code": "SIDECAR_ARTIFACT_ADDED", "severity": "error", "message": f"Untracked artifact added after sidecar freeze: {rel_path}"})
-    if not sidecar_findings:
-        sidecar_findings.append({"code": "SIDECAR_VERIFICATION_FAILED", "severity": "error", "message": "Sidecar SHA-256 verification failed."})
-    return verification, sidecar_findings
+    if scv is not None: out["sidecar_verification"] = scv
+    return out
 
 
 def build_delivery_pack(
-    project: Path, *, contest: str = "apmcm", problem_code: str = "A", team_number: str = "0000",
+    project: Path, *, contest: str | None = None, problem_code: str = "A", team_number: str = "0000",
     paper_pdf: Path | None = None, paper_tex: Path | None = None, ai_pdf: Path | None = None,
     control_sheet: Path | None = None, output_dir: Path | None = None, strict: bool = False,
-    overwrite: bool = False,
+    overwrite: bool = False, contest_config: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Assemble an official contest delivery directory with clean ZIP, SHA-256 hashes, and synced manifests."""
-    project_root = Path(project).resolve()
-    if not project_root.is_dir():
-        raise FileNotFoundError(f"Project directory does not exist: {project_root}")
-
-    out_dir = _resolve_output_path(project_root, output_dir) if output_dir is not None else (project_root / "outputs" / "delivery").resolve()
-    if out_dir == project_root:
-        raise ValueError(f"Output directory cannot be the project root itself: {out_dir}")
-    _ensure_output_dir_writable(out_dir, overwrite=overwrite)
-
-    nested_out_dir = out_dir if out_dir.is_relative_to(project_root) else None
-    contest_norm = _normalize_contest(contest)
-    problem = re.sub(r"[^A-Za-z0-9]", "", problem_code).upper() or "A"
-    team = re.sub(r"[^A-Za-z0-9_-]", "", team_number.strip()) or "0000"
-    names = _official_filenames(contest_norm, problem, team)
-
-    resolved_pdf = _resolve_input_path(project_root, paper_pdf) if paper_pdf is not None else _discover_paper_pdf(project_root, nested_out_dir)
-    if resolved_pdf is None or not resolved_pdf.is_file():
-        raise FileNotFoundError(f"Paper PDF not found (checked --paper-pdf and {project_root}/paper, {project_root}/outputs).")
-
-    resolved_ai: Path | None = None
-    if ai_pdf is not None:
-        resolved_ai = _resolve_input_path(project_root, ai_pdf)
-        if not resolved_ai.is_file():
-            raise FileNotFoundError(f"AI declaration PDF does not exist: {resolved_ai}")
-
-    resolved_ctrl: Path | None = None
-    if control_sheet is not None:
-        resolved_ctrl = _resolve_input_path(project_root, control_sheet)
-        if not resolved_ctrl.is_file():
-            raise FileNotFoundError(f"Control sheet does not exist: {resolved_ctrl}")
-
-    resolved_tex = _discover_paper_tex(project_root, resolved_pdf, paper_tex)
-    findings: list[dict[str, str]] = []
-    if resolved_tex is not None and resolved_tex.is_file():
+    proot = Path(project).resolve()
+    if not proot.is_dir(): raise FileNotFoundError(f"Project directory does not exist: {proot}")
+    odir = _resolve_out(proot, output_dir) if output_dir is not None else (proot / "outputs/delivery").resolve()
+    if odir == proot: raise ValueError(f"Output directory cannot be project root: {odir}")
+    _ensure_out_writable(odir, overwrite=overwrite)
+    nested_out = odir if odir.is_relative_to(proot) else None
+    prof = resolve_contest_profile(contest, project_root=proot, config_path=contest_config)
+    if prof is None and contest is None:
+        prof = resolve_contest_profile("apmcm", project_root=proot, config_path=contest_config)
+    cn, prob, team = (prof.contest_id if prof else _normalize_contest(contest or "apmcm")), (re.sub(r"[^A-Za-z0-9]", "", problem_code).upper() or "A"), (re.sub(r"[^A-Za-z0-9_-]", "", team_number.strip()) or "0000")
+    names = _official_filenames(cn, prob, team, profile=prof)
+    rpdf = _resolve_in(proot, paper_pdf) if paper_pdf is not None else _discover_paper_pdf(proot, nested_out)
+    if rpdf is None or not rpdf.is_file(): raise FileNotFoundError(f"Paper PDF not found in {proot}.")
+    rai = _resolve_in(proot, ai_pdf) if ai_pdf is not None else None
+    if rai is not None and not rai.is_file(): raise FileNotFoundError(f"AI PDF not found: {rai}")
+    rctrl = _resolve_in(proot, control_sheet) if control_sheet is not None else None
+    if rctrl is not None and not rctrl.is_file(): raise FileNotFoundError(f"Control sheet not found: {rctrl}")
+    rtex, findings = _discover_paper_tex(proot, rpdf, paper_tex), []
+    if rtex and rtex.is_file():
         from .paper_check import collect_tex_dependencies
-
-        tex_deps = collect_tex_dependencies(resolved_tex, exclude={resolved_pdf.resolve()})
-        if not tex_deps:
-            tex_deps = {resolved_tex}
-        pdf_mtime = resolved_pdf.stat().st_mtime
-        newest_dep = max(tex_deps, key=lambda item: item.stat().st_mtime)
-        delta_s = newest_dep.stat().st_mtime - pdf_mtime
-        if delta_s > 1.0:
-            dep_label = (
-                newest_dep.relative_to(project_root).as_posix()
-                if newest_dep.is_relative_to(project_root)
-                else newest_dep.name
-            )
-            source_desc = (
-                f"TeX source ({resolved_tex.name})"
-                if newest_dep.resolve() == resolved_tex.resolve()
-                else f"TeX dependency ({dep_label}, included by {resolved_tex.name})"
-            )
-            findings.append({
-                "code": "STALE_PDF_OLDER_THAN_TEX",
-                "severity": "error" if strict else "warning",
-                "message": (
-                    f"Paper PDF ({resolved_pdf.name}) is older than {source_desc} "
-                    f"by {delta_s:.1f}s; recompile PDF before delivery."
-                ),
-            })
-
-    page_count = None
-    sidecar_verification: dict[str, Any] | None = None
-    verified_sidecar_hashes: dict[str, str] | None = None
-    qa_path = project_root / "outputs/paper-qa.json"
-    qa_hash = _sha256_file(qa_path) if qa_path.is_file() else None
+        newest = max(collect_tex_dependencies(rtex, exclude={rpdf.resolve()}) or {rtex}, key=lambda i: i.stat().st_mtime)
+        if (delta := newest.stat().st_mtime - rpdf.stat().st_mtime) > 1.0:
+            findings.append({"code": "STALE_PDF_OLDER_THAN_TEX", "severity": "error" if strict else "warning", "message": f"Paper PDF ({rpdf.name}) is older than {newest.name} by {delta:.1f}s."})
+    qa_path = proot / "outputs/paper-qa.json"; qa_hash = _sha256_file(qa_path) if qa_path.is_file() else None
     if qa_hash:
-        try:
-            qa = json.loads(qa_path.read_text(encoding="utf-8"))
-            issue = qa_problem(qa if isinstance(qa, dict) else {}, resolved_pdf, resolved_tex, contest_norm)
-        except (OSError, ValueError) as exc:
-            issue = f"论文质检记录无法核验 {exc}"
-        if issue:
-            findings.append({"code": "PAPER_QA_INVALID", "severity": "error" if strict else "warning", "message": issue})
-    results_path = project_root / "outputs/results-manifest.json"
-    results_hash = _sha256_file(results_path) if results_path.is_file() else None
+        try: issue = qa_problem(q if isinstance(q := json.loads(qa_path.read_text(encoding="utf-8")), dict) else {}, rpdf, rtex, cn)
+        except (OSError, ValueError) as exc: issue = f"论文质检记录无法核验 {exc}"
+        if issue: findings.append({"code": "PAPER_QA_INVALID", "severity": "error" if strict else "warning", "message": issue})
+    res_path = proot / "outputs/results-manifest.json"; res_hash = _sha256_file(res_path) if res_path.is_file() else None
+    scv, verified_sc = None, None
     if strict:
-        sidecar_verification, sidecar_findings = _verify_strict_sidecar(project_root)
-        if isinstance(sidecar_verification, dict) and "_verified_freeze_sha256" in sidecar_verification:
-            verified_sidecar_hashes = dict(sidecar_verification.pop("_verified_freeze_sha256"))
-        findings.extend(sidecar_findings)
+        scv, sc_f = _verify_strict_sidecar(proot)
+        if isinstance(scv, dict) and "_verified_freeze_sha256" in scv: verified_sc = dict(scv.pop("_verified_freeze_sha256"))
+        findings.extend(sc_f)
+    if any(i["severity"] == "error" for i in findings):
+        return _mk_payload("FAIL", proot, odir, cn, prob, team, None, rpdf, rtex, [], {}, [], [], findings, None, None, scv)
 
-    error_count = sum(1 for item in findings if item["severity"] == "error")
-    if error_count > 0:
-        return _build_payload(
-            status="FAIL", project_root=project_root, out_dir=out_dir, contest_norm=contest_norm,
-            problem=problem, team=team, page_count=page_count, resolved_pdf=resolved_pdf,
-            resolved_tex=resolved_tex, deliverables=[], freeze_sha256={}, excluded_files=[],
-            zip_contents=[], findings=findings, manifest_json_path=None, manifest_md_path=None,
-            sidecar_verification=sidecar_verification,
-        )
+    existed = odir.exists(); odir.mkdir(parents=True, exist_ok=True); staged, commits = [], []
+    def _stage(dest: Path) -> Path:
+        fd, tmp = tempfile.mkstemp(prefix=f".{dest.name}.stage.", suffix=".tmp", dir=odir); os.close(fd); p = Path(tmp); staged.append(p); return p
+    def _stage_copy(src: Path, dest: Path) -> Path:
+        if src.resolve() == dest.resolve(): return src
+        sp = _stage(dest); shutil.copy2(src, sp); commits.append((sp, dest)); return sp
+    def _cleanup() -> None:
+        for sp in staged: sp.unlink(missing_ok=True)
+        if not existed:
+            try: odir.rmdir()
+            except OSError: pass
 
-    out_dir_existed = out_dir.exists()
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    def _deliverable_entry(
-        role: str,
-        staged_path: Path,
-        *,
-        final_path: Path | None = None,
-        pages: int | None = None,
-        entries: int | None = None,
-    ) -> dict[str, Any]:
-        target_path = final_path if final_path is not None else staged_path
-        item: dict[str, Any] = {
-            "role": role,
-            "filename": target_path.name,
-            "path": str(target_path),
-            "size_bytes": int(staged_path.stat().st_size),
-            "sha256": _sha256_file(staged_path),
-        }
-        if pages is not None or role in {"paper_pdf", "ai_pdf", "control_sheet"}:
-            item["page_count"] = pages
-        if entries is not None:
-            item["entry_count"] = entries
-        return item
-
-    staged_temp_files: list[Path] = []
-    pending_commits: list[tuple[Path, Path]] = []
-
-    def _new_stage_path(final_dest: Path) -> Path:
-        fd, tmp_name = tempfile.mkstemp(
-            prefix=f".{final_dest.name}.stage.",
-            suffix=".tmp",
-            dir=out_dir,
-        )
-        os.close(fd)
-        staged = Path(tmp_name)
-        staged_temp_files.append(staged)
-        return staged
-
-    def _stage_copy(source: Path, final_dest: Path) -> Path:
-        if source.resolve() == final_dest.resolve():
-            return source
-        staged = _new_stage_path(final_dest)
-        _copy_if_needed(source, staged)
-        pending_commits.append((staged, final_dest))
-        return staged
-
-    def _cleanup_staged() -> None:
-        for staged_path in staged_temp_files:
-            staged_path.unlink(missing_ok=True)
-        if not out_dir_existed:
-            try:
-                out_dir.rmdir()
-            except OSError:
-                pass
-
-    support_entries, excluded_files = _collect_support_files(project_root, nested_out_dir, resolved_tex)
-    dest_zip = out_dir / names["support_zip"]
-    staged_zip = _new_stage_path(dest_zip)
-    pending_commits.append((staged_zip, dest_zip))
+    entries, exc_files = _collect_support_files(proot, nested_out, rtex)
+    dzip = odir / names["support_zip"]; szip = _stage(dzip); commits.append((szip, dzip))
     try:
-        zipped_hashes = _zip_and_hash_entries(staged_zip, support_entries)
-        zip_contents = [arcname for _, arcname in support_entries]
-
-        if strict and verified_sidecar_hashes is not None:
-            toctou_errors: list[dict[str, str]] = []
-            for arcname, actual_hash in sorted(zipped_hashes.items()):
-                expected_hash = verified_sidecar_hashes.get(arcname)
-                if expected_hash is not None and actual_hash != expected_hash:
-                    toctou_errors.append({
-                        "code": "SIDECAR_TOCTOU_DRIFT",
-                        "severity": "error",
-                        "message": (
-                            f"Artifact mutated during delivery packaging (TOCTOU drift): {arcname} "
-                            f"(verified {expected_hash[:12]}..., zipped {actual_hash[:12]}...)"
-                        ),
-                    })
-                elif expected_hash is None and is_default_sidecar_entry(arcname):
-                    toctou_errors.append({
-                        "code": "SIDECAR_TOCTOU_ADDED",
-                        "severity": "error",
-                        "message": (
-                            f"Untracked sidecar artifact appeared during delivery packaging (TOCTOU): {arcname}"
-                        ),
-                    })
-            for expected_arc in sorted(verified_sidecar_hashes):
-                if expected_arc in zipped_hashes:
-                    continue
-                if (
-                    expected_arc.startswith(_ZIP_COLLECTED_PREFIXES)
-                    and is_default_sidecar_entry(expected_arc)
-                    and Path(expected_arc).suffix.lower() not in EXCLUDED_SUFFIXES
-                ):
-                    toctou_errors.append({
-                        "code": "SIDECAR_TOCTOU_MISSING",
-                        "severity": "error",
-                        "message": (
-                            f"Frozen sidecar artifact disappeared before ZIP packaging (TOCTOU): {expected_arc}"
-                        ),
-                    })
-                elif is_default_sidecar_entry(expected_arc):
-                    cand = (project_root / expected_arc).resolve()
-                    if not cand.is_relative_to(project_root) or not cand.is_file():
-                        toctou_errors.append({
-                            "code": "SIDECAR_TOCTOU_MISSING",
-                            "severity": "error",
-                            "message": (
-                                f"Frozen sidecar artifact disappeared before delivery packaging (TOCTOU): {expected_arc}"
-                            ),
-                        })
-            if toctou_errors:
-                _cleanup_staged()
-                findings.extend(toctou_errors)
-                return _build_payload(
-                    status="FAIL", project_root=project_root, out_dir=out_dir, contest_norm=contest_norm,
-                    problem=problem, team=team, page_count=page_count, resolved_pdf=resolved_pdf,
-                    resolved_tex=resolved_tex, deliverables=[], freeze_sha256={}, excluded_files=excluded_files,
-                    zip_contents=[], findings=findings, manifest_json_path=None, manifest_md_path=None,
-                    sidecar_verification=sidecar_verification,
-                )
-
-        dest_pdf = out_dir / names["paper_pdf"]
-        staged_pdf = _stage_copy(resolved_pdf, dest_pdf)
-        page_count = _count_pdf_pages(staged_pdf)
-
-        deliverables: list[dict[str, Any]] = [
-            _deliverable_entry("paper_pdf", staged_pdf, final_path=dest_pdf, pages=page_count),
-            _deliverable_entry("support_zip", staged_zip, final_path=dest_zip, entries=len(zip_contents)),
-        ]
-
-        if resolved_ai is not None:
-            dest_ai = out_dir / names["ai_pdf"]
-            staged_ai = _stage_copy(resolved_ai, dest_ai)
-            deliverables.append(
-                _deliverable_entry("ai_pdf", staged_ai, final_path=dest_ai, pages=_count_pdf_pages(staged_ai))
-            )
-
-        if resolved_ctrl is not None:
-            used_names = {item["filename"] for item in deliverables}
-            ctrl_name = resolved_ctrl.name if resolved_ctrl.name not in used_names else f"control_{resolved_ctrl.name}"
-            dest_ctrl = out_dir / ctrl_name
-            staged_ctrl = _stage_copy(resolved_ctrl, dest_ctrl)
-            ctrl_pages = _count_pdf_pages(staged_ctrl) if dest_ctrl.suffix.lower() == ".pdf" else None
-            deliverables.append(
-                _deliverable_entry("control_sheet", staged_ctrl, final_path=dest_ctrl, pages=ctrl_pages)
-            )
-
-        for item in deliverables:
-            if item["role"] == "support_zip":
-                continue
-            if item["role"] == "control_sheet" and Path(item["filename"]).suffix.lower() != ".pdf":
-                continue
-            if not item.get("page_count"):
-                findings.append({
-                    "code": "INVALID_PDF" if _try_load_pymupdf() is not None else "PDF_PARSER_MISSING",
-                    "severity": "error",
-                    "message": f"{item['role']} ({item['filename']}): cannot verify a readable PDF with at least one page. Check the file and PyMuPDF installation.",
-                })
-        if any(item["severity"] == "error" for item in findings):
-            _cleanup_staged()
-            return _build_payload(
-                status="FAIL", project_root=project_root, out_dir=out_dir, contest_norm=contest_norm,
-                problem=problem, team=team, page_count=page_count, resolved_pdf=resolved_pdf,
-                resolved_tex=resolved_tex, deliverables=[], freeze_sha256={}, excluded_files=excluded_files,
-                zip_contents=[], findings=findings, manifest_json_path=None, manifest_md_path=None,
-                sidecar_verification=sidecar_verification,
-            )
-
-        freeze_sha256 = dict(zipped_hashes)
-        warning_count = sum(1 for item in findings if item["severity"] == "warning")
-        status = "WARN" if warning_count > 0 else "PASS"
-
-        manifest_json_path = out_dir / "delivery-manifest.json"
-        manifest_md_path = out_dir / "DELIVERY_MANIFEST.md"
-        payload = _build_payload(
-            status=status, project_root=project_root, out_dir=out_dir, contest_norm=contest_norm,
-            problem=problem, team=team, page_count=page_count, resolved_pdf=resolved_pdf,
-            resolved_tex=resolved_tex, deliverables=deliverables, freeze_sha256=freeze_sha256,
-            excluded_files=excluded_files, zip_contents=zip_contents, findings=findings,
-            manifest_json_path=manifest_json_path, manifest_md_path=manifest_md_path,
-            sidecar_verification=sidecar_verification,
-        )
-        payload["qa_sha256"] = qa_hash
-        payload["results_sha256"] = results_hash
-        manifest_md_text = _render_delivery_manifest_md(payload)
-
-        for staged_path, final_dest in pending_commits:
-            os.replace(staged_path, final_dest)
-        _atomic_write_json(manifest_json_path, payload)
-        _atomic_write_text(manifest_md_path, manifest_md_text)
+        zhashes = _zip_and_hash(szip, entries); zc = [a for _, a in entries]
+        if strict and verified_sc is not None:
+            toctou = []
+            for arc, ah in sorted(zhashes.items()):
+                if (eh := verified_sc.get(arc)) is not None and ah != eh: toctou.append({"code": "SIDECAR_TOCTOU_DRIFT", "severity": "error", "message": f"TOCTOU drift: {arc}"})
+                elif eh is None and is_default_sidecar_entry(arc): toctou.append({"code": "SIDECAR_TOCTOU_ADDED", "severity": "error", "message": f"TOCTOU added: {arc}"})
+            for earc in sorted(verified_sc):
+                if earc not in zhashes and is_default_sidecar_entry(earc) and ((earc.startswith(_ZIP_PREFIXES) and Path(earc).suffix.lower() not in EXCLUDED_SUFFIXES) or not ((c := (proot / earc).resolve()).is_relative_to(proot) and c.is_file())):
+                    toctou.append({"code": "SIDECAR_TOCTOU_MISSING", "severity": "error", "message": f"TOCTOU missing: {earc}"})
+            if toctou:
+                _cleanup(); findings.extend(toctou)
+                return _mk_payload("FAIL", proot, odir, cn, prob, team, None, rpdf, rtex, [], {}, exc_files, [], findings, None, None, scv)
+        def _entry(role: str, sp: Path, fp: Path, *, pages: int | None = None, ecnt: int | None = None) -> dict[str, Any]:
+            return {"role": role, "filename": fp.name, "path": str(fp), "size_bytes": int(sp.stat().st_size), "sha256": _sha256_file(sp), **({"page_count": pages} if pages is not None or role in {"paper_pdf", "ai_pdf", "control_sheet"} else {}), **({"entry_count": ecnt} if ecnt is not None else {})}
+        dpdf = odir / names["paper_pdf"]; spdf = _stage_copy(rpdf, dpdf); pcnt = _count_pdf_pages(spdf)
+        delivs = [_entry("paper_pdf", spdf, dpdf, pages=pcnt), _entry("support_zip", szip, dzip, ecnt=len(zc))]
+        if rai is not None:
+            dai = odir / names["ai_pdf"]; sai = _stage_copy(rai, dai); delivs.append(_entry("ai_pdf", sai, dai, pages=_count_pdf_pages(sai)))
+        if rctrl is not None:
+            dctrl = odir / (rctrl.name if rctrl.name not in {d["filename"] for d in delivs} else f"control_{rctrl.name}")
+            sctrl = _stage_copy(rctrl, dctrl); delivs.append(_entry("control_sheet", sctrl, dctrl, pages=_count_pdf_pages(sctrl) if dctrl.suffix.lower() == ".pdf" else None))
+        for item in delivs:
+            if item["role"] != "support_zip" and (item["role"] != "control_sheet" or Path(item["filename"]).suffix.lower() == ".pdf") and not item.get("page_count"):
+                findings.append({"code": "INVALID_PDF" if _core_load_pymupdf(required=False) else "PDF_PARSER_MISSING", "severity": "error", "message": f"{item['role']} ({item['filename']}): unreadable PDF."})
+        if any(i["severity"] == "error" for i in findings):
+            _cleanup(); return _mk_payload("FAIL", proot, odir, cn, prob, team, pcnt, rpdf, rtex, [], {}, exc_files, [], findings, None, None, scv)
+        mj, mm = odir / "delivery-manifest.json", odir / "DELIVERY_MANIFEST.md"
+        payload = _mk_payload("WARN" if any(i["severity"] == "warning" for i in findings) else "PASS", proot, odir, cn, prob, team, pcnt, rpdf, rtex, delivs, dict(zhashes), exc_files, zc, findings, mj, mm, scv)
+        payload["qa_sha256"], payload["results_sha256"] = qa_hash, res_hash
+        md_txt = _render_manifest_md(payload)
+        for sp, fd in commits: os.replace(sp, fd)
+        _core_atomic_write_json(mj, payload, sort_keys=False, allow_nan=False); _atomic_write_text(mm, md_txt)
         return payload
     except Exception:
-        _cleanup_staged()
-        raise
+        _cleanup(); raise
 
 
 def delivery_problems(root: Path, delivery: dict[str, Any], qa: dict | None) -> list[tuple[str, str]]:
-    errors = []
-    pdf = Path(str(delivery.get("paper_source_pdf") or ""))
+    errors, pdf = [], Path(str(delivery.get("paper_source_pdf") or ""))
     tex = Path(delivery["paper_source_tex"]) if delivery.get("paper_source_tex") else None
-    if not qa:
-        errors.append(("PAPER_QA_MISSING", "缺少综合质检记录，请先执行 paper qa。"))
-    else:
-        problem = qa_problem(qa, pdf, tex, str(delivery.get("contest", "")))
-        if problem:
-            errors.append(("PAPER_QA_INVALID", problem))
-        elif not tex or not qa.get("contest"):
-            errors.append(("PAPER_QA_INCOMPLETE", "仅凭版面检查不能确认可交卷，请补做带赛事参数的正文及语言检查。"))
-        elif delivery.get("qa_sha256") != _sha256_file(root / "outputs/paper-qa.json"):
-            errors.append(("PAPER_QA_CHANGED", "打包时的质检记录与当前记录不一致，请重新打包。"))
+    if not qa: errors.append(("PAPER_QA_MISSING", "缺少综合质检记录，请先执行 paper qa。"))
+    elif prob := qa_problem(qa, pdf, tex, str(delivery.get("contest", ""))): errors.append(("PAPER_QA_INVALID", prob))
+    elif not tex or not qa.get("contest"): errors.append(("PAPER_QA_INCOMPLETE", "请补做带赛事参数的正文及语言检查。"))
+    elif delivery.get("qa_sha256") != _sha256_file(root / "outputs/paper-qa.json"): errors.append(("PAPER_QA_CHANGED", "质检记录已变化，请重新打包。"))
     roles = set()
-    for item in delivery.get("deliverables") or []:
-        if not isinstance(item, dict):
-            errors.append(("DELIVERY_INVALID", "交付清单格式不正确。"))
-            continue
-        roles.add(item.get("role"))
-        path = root / str(item.get("path") or "")
-        if not path.is_file() or not item.get("sha256") or _sha256_file(path) != item["sha256"]:
-            errors.append(("DELIVERY_FILE_MISMATCH", f"交付文件缺失或已变化，需重新打包 {path.name}。"))
-    if not {"paper_pdf", "support_zip"} <= roles:
-        errors.append(("DELIVERY_INCOMPLETE", "清单缺少论文或支撑材料压缩包。"))
+    for it in delivery.get("deliverables") or ():
+        if not isinstance(it, dict): errors.append(("DELIVERY_INVALID", "交付清单格式不正确。")); continue
+        roles.add(it.get("role")); p = root / str(it.get("path") or "")
+        if not p.is_file() or not it.get("sha256") or _sha256_file(p) != it["sha256"]: errors.append(("DELIVERY_FILE_MISMATCH", f"交付文件缺失或已变化：{p.name}。"))
+    if not {"paper_pdf", "support_zip"} <= roles: errors.append(("DELIVERY_INCOMPLETE", "缺少论文或支撑材料压缩包。"))
     out = Path(delivery["output_dir"]) if delivery.get("output_dir") else root / "outputs/delivery"
-    entries, _ = _collect_support_files(root, out, tex)
-    current = {arc: _sha256_file(path) for path, arc in entries}
-    manifest = root / "outputs/results-manifest.json"
-    if (current != delivery.get("freeze_sha256")
-            or (_sha256_file(manifest) if manifest.is_file() else None) != delivery.get("results_sha256")):
-        errors.append(("SUPPORT_OUTDATED", "支撑材料或结果清单与打包时不一致，请核对正文并重新打包。"))
+    man = root / "outputs/results-manifest.json"
+    if {a: _sha256_file(p) for p, a in _collect_support_files(root, out, tex)[0]} != delivery.get("freeze_sha256") or (_sha256_file(man) if man.is_file() else None) != delivery.get("results_sha256"):
+        errors.append(("SUPPORT_OUTDATED", "支撑材料或结果清单与打包时不一致，请重新打包。"))
     return errors
 
 
-def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="qimen delivery", description="Build clean official contest delivery packs.")
-    subparsers = parser.add_subparsers(dest="action", required=True)
-    pack = subparsers.add_parser("pack", help="Package final PDF, clean support ZIP, and synced delivery manifests.")
-    pack.add_argument("project_pos", nargs="?", type=Path, default=None, metavar="PROJECT", help="Project directory")
-    pack.add_argument("--project", dest="project_opt", type=Path, default=None, help="Project directory")
-    pack.add_argument("--contest", choices=list(SUPPORTED_CONTESTS), default="apmcm", help="Contest naming rule")
-    pack.add_argument("--problem-code", default="A", help="Problem choice letter/code")
-    pack.add_argument("--team-number", default="0000", help="Official team control number")
-    pack.add_argument("--contest-year", default="2026", help="Contest year for AI declaration TeX")
-    pack.add_argument("--paper-pdf", type=Path, default=None, help="Explicit final paper PDF path")
-    pack.add_argument("--paper-tex", type=Path, default=None, help="Explicit paper TeX source for freshness check")
-    pack.add_argument("--ai-pdf", type=Path, default=None, help="Optional compiled AI Usage Declaration PDF")
-    pack.add_argument("--control-sheet", type=Path, default=None, help="Optional signed control sheet copy")
-    pack.add_argument("--output-dir", "--out", dest="output_dir", type=Path, default=None, help="Output directory")
-    pack.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing non-empty output directory")
-    pack.add_argument("--strict", action="store_true", help="Fail closed on stale PDF warnings and sidecar SHA-256 drift")
-    pack.add_argument("--emit-ai-tex", type=Path, default=None, help="Write standalone AI declaration .tex file")
-    pack.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON output")
-    return parser
-
-
 def _print_utf8(text: str) -> None:
-    try:
-        sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
-    except (AttributeError, ValueError, OSError):
-        pass
+    try: sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
+    except Exception: pass
     print(text)
 
 
-def _emit_cli_error(exc: Exception, *, as_json: bool, error_code: str = "DELIVERY_PACK_FAILED") -> None:
-    if as_json:
-        payload = {
-            "status": "FAIL",
-            "error_code": error_code,
-            "error": str(exc),
-            "findings": [{"code": error_code, "severity": "error", "message": str(exc)}],
-            "error_count": 1,
-            "warning_count": 0,
-        }
-        _print_utf8(json.dumps(payload, ensure_ascii=False, indent=2))
-    else:
-        print(f"Delivery pack failed: {exc}", file=sys.stderr)
+def _emit_err(exc: Exception, *, as_json: bool, code: str) -> None:
+    if as_json: _print_utf8(json.dumps({"status": "FAIL", "error_code": code, "error": str(exc), "findings": [{"code": code, "severity": "error", "message": str(exc)}], "error_count": 1, "warning_count": 0}, ensure_ascii=False, indent=2))
+    else: print(f"Delivery pack failed: {exc}", file=sys.stderr)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = _build_parser()
+    p = argparse.ArgumentParser(prog="qimen delivery"); sub = p.add_subparsers(dest="action", required=True)
+    pk = sub.add_parser("pack")
+    pk.add_argument("project_pos", nargs="?", type=Path, default=None); pk.add_argument("--project", dest="project_opt", type=Path, default=None)
+    pk.add_argument("--contest", default=None); pk.add_argument("--contest-config", type=Path, default=None)
+    pk.add_argument("--problem-code", default="A"); pk.add_argument("--team-number", default="0000"); pk.add_argument("--contest-year", default="2026")
+    pk.add_argument("--paper-pdf", type=Path, default=None); pk.add_argument("--paper-tex", type=Path, default=None)
+    pk.add_argument("--ai-pdf", type=Path, default=None); pk.add_argument("--control-sheet", type=Path, default=None)
+    pk.add_argument("--output-dir", "--out", dest="output_dir", type=Path, default=None); pk.add_argument("--overwrite", action="store_true")
+    pk.add_argument("--strict", action="store_true"); pk.add_argument("--emit-ai-tex", type=Path, default=None); pk.add_argument("--json", action="store_true", dest="as_json")
+    try: args = p.parse_args(argv)
+    except SystemExit as exc: return int(exc.code) if isinstance(exc.code, int) else 2
+    if args.project_pos and args.project_opt and args.project_pos.resolve() != args.project_opt.resolve():
+        print("Conflicting project arguments.", file=sys.stderr); return 2
+    if (proj := args.project_opt or args.project_pos) is None: print("Missing --project <dir>", file=sys.stderr); return 2
+    if not proj.is_dir(): _emit_err(FileNotFoundError(f"Project not found: {proj}"), as_json=bool(args.as_json), code="PROJECT_NOT_FOUND"); return 2
+    prof = resolve_contest_profile(args.contest, project_root=proj.resolve(), config_path=args.contest_config)
+    eff_contest = prof.contest_id if prof else (args.contest or "apmcm")
+    ai_tex = render_ai_declaration_tex(contest=eff_contest, problem_code=args.problem_code, team_number=args.team_number, contest_year=args.contest_year, profile=prof) if args.emit_ai_tex else None
     try:
-        args = parser.parse_args(argv)
-    except SystemExit as exc:
-        return int(exc.code) if isinstance(exc.code, int) else 2
-
-    if args.project_pos is not None and args.project_opt is not None:
-        if args.project_pos.resolve() != args.project_opt.resolve():
-            print("Conflicting project arguments: specify either positional PROJECT or --project.", file=sys.stderr)
-            return 2
-    project = args.project_opt if args.project_opt is not None else args.project_pos
-    if project is None:
-        print("Missing required argument: --project <dir>", file=sys.stderr)
-        return 2
-    if not project.is_dir():
-        _emit_cli_error(FileNotFoundError(f"Project directory does not exist: {project}"), as_json=bool(args.as_json), error_code="PROJECT_NOT_FOUND")
-        return 2
-
-    ai_tex_content: str | None = None
-    if args.emit_ai_tex is not None:
-        ai_tex_content = render_ai_declaration_tex(
-            contest=args.contest, problem_code=args.problem_code,
-            team_number=args.team_number, contest_year=args.contest_year,
-        )
-
-    try:
-        result = build_delivery_pack(
-            project, contest=args.contest, problem_code=args.problem_code, team_number=args.team_number,
-            paper_pdf=args.paper_pdf, paper_tex=args.paper_tex, ai_pdf=args.ai_pdf,
-            control_sheet=args.control_sheet, output_dir=args.output_dir,
-            strict=bool(args.strict), overwrite=bool(args.overwrite),
-        )
-    except OutputDirectoryNotEmptyError as exc:
-        _emit_cli_error(exc, as_json=bool(args.as_json), error_code="OUTPUT_DIR_NOT_EMPTY")
-        return 1
-    except DeliveryPackError as exc:
-        _emit_cli_error(exc, as_json=bool(args.as_json), error_code="DELIVERY_PACK_ERROR")
-        return 1
+        res = build_delivery_pack(proj, contest=args.contest, contest_config=args.contest_config, problem_code=args.problem_code, team_number=args.team_number, paper_pdf=args.paper_pdf, paper_tex=args.paper_tex, ai_pdf=args.ai_pdf, control_sheet=args.control_sheet, output_dir=args.output_dir, strict=bool(args.strict), overwrite=bool(args.overwrite))
+    except OutputDirectoryNotEmptyError as exc: _emit_err(exc, as_json=bool(args.as_json), code="OUTPUT_DIR_NOT_EMPTY"); return 1
+    except DeliveryPackError as exc: _emit_err(exc, as_json=bool(args.as_json), code="DELIVERY_PACK_ERROR"); return 1
     except FileNotFoundError as exc:
-        if (
-            ai_tex_content is not None
-            and args.paper_pdf is None
-            and args.ai_pdf is None
-            and args.control_sheet is None
-            and "Paper PDF not found" in str(exc)
-        ):
-            if args.strict:
-                _, sidecar_findings = _verify_strict_sidecar(project.resolve())
-                if sidecar_findings:
-                    err_msg = "; ".join(item["message"] for item in sidecar_findings)
-                    _emit_cli_error(DeliveryPackError(err_msg), as_json=bool(args.as_json), error_code=sidecar_findings[0]["code"])
-                    return 1
-            ai_tex_path = _resolve_output_path(project.resolve(), args.emit_ai_tex)
-            _atomic_write_text(ai_tex_path, ai_tex_content)
-            payload = {
-                "status": "EMITTED_AI_TEX", "ai_tex_path": str(ai_tex_path),
-                "contest": _normalize_contest(args.contest),
-                "problem_code": args.problem_code, "team_number": args.team_number,
-            }
-            _print_utf8(json.dumps(payload, ensure_ascii=False, indent=2) if args.as_json else f"[EMITTED_AI_TEX] {ai_tex_path}")
+        if ai_tex and not args.paper_pdf and not args.ai_pdf and not args.control_sheet and "Paper PDF not found" in str(exc):
+            if args.strict and (sf := _verify_strict_sidecar(proj.resolve())[1]):
+                _emit_err(DeliveryPackError("; ".join(i["message"] for i in sf)), as_json=bool(args.as_json), code=sf[0]["code"]); return 1
+            ap = _resolve_out(proj.resolve(), args.emit_ai_tex); _atomic_write_text(ap, ai_tex)
+            _print_utf8(json.dumps({"status": "EMITTED_AI_TEX", "ai_tex_path": str(ap), "contest": _normalize_contest(eff_contest), "problem_code": args.problem_code, "team_number": args.team_number}, ensure_ascii=False, indent=2) if args.as_json else f"[EMITTED_AI_TEX] {ap}")
             return 0
-        _emit_cli_error(exc, as_json=bool(args.as_json), error_code="FILE_NOT_FOUND")
-        return 1
-    except Exception as exc:
-        _emit_cli_error(exc, as_json=bool(args.as_json), error_code="DELIVERY_PACK_FAILED")
-        return 1
-
-    if ai_tex_content is not None and result["status"] != "FAIL":
-        ai_tex_path = _resolve_output_path(project.resolve(), args.emit_ai_tex)
-        _atomic_write_text(ai_tex_path, ai_tex_content)
-        result["ai_tex_path"] = str(ai_tex_path)
-
-    if args.as_json:
-        _print_utf8(json.dumps(result, ensure_ascii=False, indent=2))
+        _emit_err(exc, as_json=bool(args.as_json), code="FILE_NOT_FOUND"); return 1
+    except Exception as exc: _emit_err(exc, as_json=bool(args.as_json), code="DELIVERY_PACK_FAILED"); return 1
+    if ai_tex and res["status"] != "FAIL":
+        ap = _resolve_out(proj.resolve(), args.emit_ai_tex); _atomic_write_text(ap, ai_tex); res["ai_tex_path"] = str(ap)
+    if args.as_json: _print_utf8(json.dumps(res, ensure_ascii=False, indent=2))
     else:
-        _print_utf8(
-            f"[{result['status']}] delivery={result['output_dir']} pages={result['paper_page_count']} "
-            f"deliverables={len(result['deliverables'])} zip_files={len(result['zip_contents'])}"
-        )
-        for finding in result["findings"]:
-            _print_utf8(f"  [{finding['severity'].upper()}] {finding['code']}: {finding['message']}")
-    return 1 if result["status"] == "FAIL" else 0
+        _print_utf8(f"[{res['status']}] delivery={res['output_dir']} pages={res['paper_page_count']} deliverables={len(res['deliverables'])} zip_files={len(res['zip_contents'])}")
+        for f in res["findings"]: _print_utf8(f"  [{f['severity'].upper()}] {f['code']}: {f['message']}")
+    return 1 if res["status"] == "FAIL" else 0
 
 
 if __name__ == "__main__":

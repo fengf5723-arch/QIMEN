@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest import mock
 from xml.sax.saxutils import escape
 
-from cumcm_lab import cli
+from cumcm_lab import qimen_cli as cli
 from cumcm_lab.paper_strategy.deai_audit import (
     DISCLAIMER,
     _sentence_metrics,

@@ -1,357 +1,188 @@
-"""Public QIMEN entry point; scientific CLI and authority gates are unchanged."""
+"""Unified QIMEN 2.0.0 CLI entrypoint with lazy imports and automatic trace logging."""
 from __future__ import annotations
-import argparse
-import json
-import os
-import sys
-import time
+
+import argparse, importlib, json, os, sys
 from pathlib import Path
+from typing import Any, Sequence
+
 from . import __version__
 from .runtime.origin import inspect_runtime_origin
 from .runtime.resources import locate_bundle_root
 
-_CLI_TRACE_MAP: dict[tuple[str, str], tuple[str, str]] = {
-    ("competition", "select-topic"): ("qimen-selection", "end"),
-    ("modeling", "run"): ("qimen-modeling", "start"),
-    ("prediction", "run"): ("qimen-experiment", "end"),
-    ("optimization", "run"): ("qimen-experiment", "end"),
-    ("evaluation", "run"): ("qimen-experiment", "end"),
-    ("statistics", "run"): ("qimen-experiment", "end"),
-    ("paper", "init-pack"): ("qimen-argument", "start"),
-    ("paper", "prepare"): ("qimen-argument", "start"),
-    ("paper", "enhance"): ("qimen-argument", "start"),
-    ("paper", "realize-sections"): ("qimen-argument", "start"),
-    ("paper", "abstract"): ("qimen-trust", "start"),
-    ("paper", "build"): ("qimen-argument", "start"),
-    ("paper", "audit"): ("qimen-review", "start"),
-    ("paper", "check"): ("qimen-review", "end"),
-    ("paper", "lint"): ("qimen-review", "end"),
-    ("paper", "deai"): ("qimen-trust", "end"),
-    ("paper", "qa"): ("qimen-review", "end"),
-    ("paper", "visual-audit"): ("qimen-review", "end"),
-    ("paper", "export-typst"): ("qimen-typesetter", "end"),
-    ("paper", "to-conference"): ("qimen-delivery", "end"),
+_ENGINES = ("prediction", "optimization", "evaluation", "statistics", "mechanistic")
+_TOP_COMMANDS = ("doctor", "smoke", "manifest", "figure", "paper", "delivery", "report", "timeline", "trace", "conference", *_ENGINES)
+_TRACE_MAP = {
+    **{(e, "run"): ("qimen-experiment", "end") for e in _ENGINES},
+    ("figure", "render"): ("qimen-figure", "end"), ("figure", "audit"): ("qimen-figure", "end"),
+    ("manifest", "collect"): ("qimen-experiment", "end"), ("paper", "deai"): ("qimen-trust", "end"),
+    ("paper", "check"): ("qimen-review", "end"), ("paper", "lint"): ("qimen-review", "end"),
+    ("paper", "visual-audit"): ("qimen-review", "end"), ("paper", "qa"): ("qimen-review", "end"),
+    ("paper", "export-typst"): ("qimen-typesetter", "end"), ("paper", "export-docx"): ("qimen-typesetter", "end"),
+    ("paper", "export-latex"): ("qimen-typesetter", "end"), ("paper", "to-conference"): ("qimen-delivery", "end"),
+    ("delivery", "pack"): ("qimen-delivery", "end"),
 }
-_REAL_PROJECT_MARKERS = (
-    "qimen-trace.jsonl", "qimen-project.json", "outputs", "experiments",
-    "paper-run", "modeling-agent", "selection",
+_HELP_ZH = (
+    "命令分组速览 (QIMEN 2.0.0):\n"
+    "  ① 五步查账封卷门禁: doctor | smoke | manifest collect --verify | figure list/render/audit\n"
+    "     paper deai/check/lint/visual-audit/qa (排版: export-typst/export-docx/export-latex/to-conference)\n"
+    "     delivery pack | report (支持 contest-profile.json / --contest-config 动态赛规)\n"
+    "  ② 五大科学计算引擎: prediction | optimization | evaluation | statistics | mechanistic\n"
+    "  ③ 进度与会议扩展:   timeline | trace | conference (毕业论文独立入口: thesis)"
 )
-_HANDOFF_STATES = {"WAITING_INPUT", "NEEDS_HUMAN", "author_input_required"}
-_TERMINAL_NON_PAUSE_STATES = {
-    "FAILED", "ERROR", "BLOCKED", "CANCELLED", "COMPLETED", "STOP",
-    "blocked", "rejected", "REJECTED", "FAIL", "enhanced", "succeeded",
-}
-_DETERMINISTIC_PAUSE_CODES = {4, 5}
-_CLOCK_SKEW_TOLERANCE_SECONDS = 15.0
-_TOP_COMMANDS = [
-    "project", "doctor", "smoke", "modeling", "prediction", "optimization",
-    "evaluation", "statistics", "figure", "paper", "conference", "manifest",
-    "delivery", "report", "competition", "solve", "timeline", "trace",
-]
-_HELP_GROUPS_ZH = """
-命令分组速览 (Command Groups):
-  ① 默认五步质检与封卷门禁 (Default 5-Step QA & Delivery Gates — 自由代码通吃所有赛题)
-    1) qimen doctor                    环境与编译工具链体检 (快速冒烟: qimen smoke)
-    2) qimen manifest collect --verify 登记表图产出并锁死 SHA-256 防漂移账本
-    3) qimen figure audit              核查 300 DPI、黑白灰度对比度与英文赛零中文残留
-    4) qimen paper deai / paper qa     零漂移去 AI 味硬锁校验与三段式 LaTeX/PDF 质检
-    5) qimen delivery pack / report    赛事官方命名封卷打包与离线交卷体检驾驶舱
-
-  ② 四大标准题型计算引擎 (Standard Domain Engines — 按需选用，内置同口径基线与防泄漏切分)
-    qimen prediction / optimization / evaluation / statistics run
-    (选题与立模辅助: competition, modeling, solve; 毕业论文独立入口: thesis)
-
-  ③ 进度看板与论文转写扩展 (Progress Dashboard & Extensions)
-    qimen timeline / trace             离线 8 阶段 × 分问闭环看板与会话留痕
-    qimen conference                   竞赛论文转双栏 IEEE IEEEtran 会议论文与证据审计
-    qimen project                      完整项目包初始化、构建与状态查看
-""".strip("\n")
-_HELP_GROUPS_ASCII = """
-Command Groups:
-  [1] Default 5-Step QA & Delivery Gates (works with any custom Python/MATLAB code)
-    1) qimen doctor                    Environment & toolchain readiness check (smoke: quick check)
-    2) qimen manifest collect --verify Register tables/figures & lock SHA-256 anti-drift ledger
-    3) qimen figure audit              Verify 300 DPI, B&W grayscale contrast & zero CJK residue
-    4) qimen paper deai / paper qa     Zero-drift anti-AI-ese lock & 3-stage LaTeX/PDF QA
-    5) qimen delivery pack / report    Official contest naming archive & offline HTML cockpit
-
-  [2] Standard Domain Engines (opt-in; built-in same-protocol baselines & leakage-free splits)
-    qimen prediction / optimization / evaluation / statistics run
-    (Intake & modeling helpers: competition, modeling, solve; graduate thesis CLI: thesis)
-
-  [3] Progress Dashboard & Paper Extensions
-    qimen timeline / trace             Offline 8-stage x per-question dashboard & CLI trace
-    qimen conference                   Two-column IEEE IEEEtran conversion & evidence audit
-    qimen project                      Project pack init, build & status inspection
-""".strip("\n")
+_HELP_ASCII = (
+    "Command Groups (QIMEN 2.0.0):\n"
+    "  [1] 5-Step QA & Delivery: doctor | smoke | manifest collect --verify | figure list/render/audit\n"
+    "      paper deai/check/lint/visual-audit/qa (export-typst/export-docx/export-latex/to-conference)\n"
+    "      delivery pack | report (dynamic contest-profile.json / --contest-config)\n"
+    "  [2] 5 Scientific Engines: prediction | optimization | evaluation | statistics | mechanistic\n"
+    "  [3] Timeline & Extensions: timeline | trace | conference (thesis CLI: thesis)"
+)
 
 
-def _extract_final_option(args: list[str], flag: str) -> str | None:
-    found: str | None = None
-    prefix = f"{flag}="
-    i = 0
-    while i < len(args):
-        tok = args[i]
-        if tok == flag and i + 1 < len(args):
-            found = args[i + 1]
-            i += 2
-            continue
-        if tok.startswith(prefix):
-            found = tok.split("=", 1)[1]
-        i += 1
-    return found if found else None
+def _print_json(payload: Any) -> None:
+    try: sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+    except Exception: pass
+    try: print(json.dumps(payload, ensure_ascii=False, indent=2))
+    except UnicodeEncodeError: print(json.dumps(payload, ensure_ascii=True, indent=2))
 
 
-def _extract_final_project(args: list[str]) -> Path | None:
-    found = _extract_final_option(args, "--project")
-    return Path(found) if found else None
+def _parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(prog="qimen")
+    sub = root.add_subparsers(dest="domain", required=True).add_parser("paper").add_subparsers(dest="action", required=True)
+    deai = sub.add_parser("deai")
+    deai.add_argument("source", type=Path); deai.add_argument("--verify-against", type=Path, default=None)
+    deai.add_argument("--language", default="auto"); deai.add_argument("--profile", choices=("competition", "thesis"), default="competition")
+    deai.add_argument("--max-risk", type=float, default=None); deai.add_argument("--emit-brief", type=Path, default=None)
+    deai.add_argument("--output", "--out", dest="output", type=Path, default=None); deai.add_argument("--strict", action="store_true")
+    lint = sub.add_parser("lint")
+    lint.add_argument("files", nargs="+", type=Path); lint.add_argument("--ledger", type=Path, default=None); lint.add_argument("--strict", action="store_true")
+    qa = sub.add_parser("qa")
+    qa.add_argument("--project", type=Path, default=None); qa.add_argument("--tex", type=Path, default=None); qa.add_argument("--pdf", type=Path, default=None)
+    qa.add_argument("--contest", default=None); qa.add_argument("--contest-config", type=Path, default=None)
+    qa.add_argument("--out", "--output-dir", dest="out", type=Path, default=None); qa.add_argument("--dpi", type=int, default=150)
+    qa.add_argument("--max-pages", type=int, default=None); qa.add_argument("--max-body-pages", type=int, default=None)
+    qa.add_argument("--min-margin-mm", type=float, default=12.0); qa.add_argument("--workers", type=int, default=None)
+    qa.add_argument("--skip-visual", action="store_true"); qa.add_argument("--strict", action="store_true")
+    qa.add_argument("--html", nargs="?", const="__AUTO__", default=None)
+    return root
 
 
-def _safe_token(val: str | None) -> str | None:
-    if not val or any(sep in val for sep in ("/", "\\", "*", "?")):
-        return None
-    return val
+def _run_paper_qa(args: argparse.Namespace) -> int:
+    from .contest_profiles import resolve_contest_profile
+    from .core.io import atomic_write_json, file_hash
+    from .delivery_check import source_hashes
+    from .paper_check import run_paper_check
+    from .paper_strategy.language_lint import lint_language
+    from .paper_visual_audit import audit_pdf_visual
+
+    proj = args.project.resolve() if args.project else None
+    tex = args.tex.resolve() if args.tex else None
+    pdf = args.pdf.resolve() if args.pdf else (tex.with_suffix(".pdf") if tex and tex.with_suffix(".pdf").is_file() else None)
+    base_dir = proj or (tex.parent if tex else (pdf.parent if pdf else Path.cwd()))
+    prof = resolve_contest_profile(args.contest, project_root=base_dir, config_path=args.contest_config, max_body_pages=args.max_body_pages, max_total_pages=args.max_pages)
+    stages: dict[str, dict[str, Any]] = {"paper_check": {"status": "skipped"}, "language_lint": {"status": "skipped"}, "visual_audit": {"status": "skipped"}}
+    if tex and tex.is_file():
+        stages["paper_check"] = run_paper_check(tex, pdf=pdf, contest=args.contest, contest_config=args.contest_config, max_body_pages=args.max_body_pages, max_total_pages=args.max_pages)
+        issues = lint_language(tex.read_text(encoding="utf-8", errors="replace"))
+        stages["language_lint"] = {"status": "FAIL" if (issues and args.strict) else ("WARN" if issues else "PASS"), "finding_count": len(issues), "findings": issues}
+    if not args.skip_visual and pdf and pdf.is_file():
+        va_out = args.out.resolve() if args.out else ((proj / "outputs/visual-audit") if proj else (pdf.parent / f"{pdf.stem}-visual-audit"))
+        stages["visual_audit"] = audit_pdf_visual(
+            pdf, va_out, dpi=args.dpi,
+            max_pages=args.max_pages if args.max_pages is not None else (prof.default_max_total_pages if prof else None),
+            max_body_pages=args.max_body_pages if args.max_body_pages is not None else (prof.default_max_body_pages if prof else None),
+            min_margin_mm=args.min_margin_mm, strict=bool(args.strict), workers=args.workers,
+        )
+    summary = {k: str(v.get("status", "skipped")) for k, v in stages.items()}
+    executed = [s for s in summary.values() if s.lower() != "skipped"]
+    warn_msg = "No QA stages executed; all stages were skipped." if not executed else None
+    status = ("FAIL" if args.strict else "WARN") if not executed else ("FAIL" if (any(s == "FAIL" for s in executed) or (args.strict and any(s == "WARN" for s in executed))) else ("WARN" if any(s == "WARN" for s in executed) else "PASS"))
+    contest_out = (stages["paper_check"].get("contest") if summary["paper_check"] != "skipped" else None) or (prof.contest_id if prof else args.contest)
+    payload: dict[str, Any] = {
+        "workflow": "paper_qa", "status": status, "contest": contest_out, "tex": str(tex) if tex else None, "pdf": str(pdf) if pdf else None,
+        "pdf_sha256": file_hash(pdf) if (pdf and pdf.is_file()) else None, "tex_sha256": source_hashes(tex, pdf) if (tex and tex.is_file()) else {},
+        "stage_summary": summary, "stages": stages, **({"warning": warn_msg} if warn_msg else {}),
+    }
+    if proj and proj.is_dir(): atomic_write_json(proj / "outputs/paper-qa.json", payload, sort_keys=False)
+    if args.html is not None:
+        from .html_report import build_audit_dashboard_data
+        from .report_renderer import write_html_report
+        dash = build_audit_dashboard_data(
+            base_dir, pdf=pdf, strict=bool(args.strict), allow_disk_fallback=False,
+            visual_data_override=stages["visual_audit"] if summary["visual_audit"] != "skipped" else None,
+            paper_check_override=stages["paper_check"] if summary["paper_check"] != "skipped" else None,
+            language_lint_override=stages["language_lint"] if summary["language_lint"] != "skipped" else None,
+        )
+        ht = (base_dir / "outputs/qimen-report.html") if args.html == "__AUTO__" else Path(args.html)
+        payload["html_report_path"] = str(write_html_report(dash, ht, allowed_preview_roots=tuple(r for r in (base_dir, args.out.resolve() if args.out else None) if r)))
+    _print_json(payload)
+    return 1 if status == "FAIL" else 0
 
 
-def _handoff_patterns(key: tuple[str, str], args: list[str], rc: int | None = None) -> list[str]:
-    run_id = _safe_token(_extract_final_option(args, "--run-id"))
-    qid = _safe_token(_extract_final_option(args, "--question"))
-    if key == ("modeling", "run") and (rc is None or rc in {1, *_DETERMINISTIC_PAUSE_CODES}):
-        return [f"modeling-agent/{run_id}/result.json"] if run_id else ["modeling-agent/*/result.json"]
-    if key == ("paper", "build") and (rc is None or rc in {1, *_DETERMINISTIC_PAUSE_CODES}):
-        if run_id:
-            return [f"paper-run/{run_id}/state/run-result.json", f"paper-run/{run_id}/state/run.json"]
-        return ["paper-run/*/state/run-result.json", "paper-run/*/state/run.json"]
-    if key[0] in {"prediction", "optimization"} and "--agent" in args and (rc is None or rc in {1, *_DETERMINISTIC_PAUSE_CODES}):
-        return [f"experiments/agent-runs/{run_id}/result.json"] if run_id else ["experiments/agent-runs/*/result.json"]
-    if key in {("paper", "prepare"), ("paper", "enhance"), ("paper", "audit")} and (rc is None or rc in _DETERMINISTIC_PAUSE_CODES):
-        if qid:
-            return [
-                f"analysis/{qid}-paper-gates.json",
-                f"paper/strategy/{qid}-*.json",
-                "paper/strategy/*.json",
-                "outputs/paper-strategy/*.json",
-            ]
-        return ["analysis/*-paper-gates.json", "paper/strategy/*.json", "outputs/paper-strategy/*.json"]
-    return []
+def _dispatch_paper(argv: list[str]) -> int:
+    if not argv or argv[0] in {"-h", "--help"}:
+        print("usage: qimen paper {deai,check,lint,visual-audit,qa,export-typst,export-docx,export-latex,to-conference} [options]"); return 0
+    act, rest = argv[0], argv[1:]
+    if act == "check": return importlib.import_module("cumcm_lab.paper_check").main(rest)
+    if act == "visual-audit": return importlib.import_module("cumcm_lab.paper_visual_audit").main(rest, default_json=True, workflow="paper_visual_audit")
+    if act in {"export-typst", "export-docx", "export-latex"}: return getattr(importlib.import_module("cumcm_lab.paper_agent"), act.replace("-", "_") + "_main")(rest)
+    if act == "to-conference": return importlib.import_module("cumcm_lab.conference.cli").main(rest)
+    if act in {"deai", "lint", "qa"}:
+        try: args = _parser().parse_args(["paper", act, *rest])
+        except SystemExit as exc: return int(exc.code) if isinstance(exc.code, int) else 2
+        if act == "deai":
+            from .paper_strategy.deai_audit import run_paper_deai
+            rep = run_paper_deai(args.source, verify_against=args.verify_against, language=args.language, profile=args.profile, max_risk_score=args.max_risk, emit_brief=args.emit_brief, output_json=args.output, strict=bool(args.strict))
+            _print_json(rep); return 1 if rep["status"] == "FAIL" else 0
+        if act == "lint":
+            from .paper_strategy.language_lint import lint_language
+            from .paper_strategy.number_lint import lint_text_numbers
+            ledger = json.loads(args.ledger.read_text(encoding="utf-8")) if args.ledger else None
+            docs = [{"path": str(fp), "language_findings": lint_language(txt := fp.read_text(encoding="utf-8", errors="replace")), **({"number_lint": lint_text_numbers(txt, ledger)} if ledger is not None else {})} for fp in args.files]
+            n_err = sum(len(d["language_findings"]) + d.get("number_lint", {}).get("untraced_count", 0) for d in docs)
+            st = "FAIL" if (n_err and args.strict) else ("WARN" if n_err else "PASS")
+            _print_json({"status": st, "finding_count": n_err, "documents": docs}); return 1 if st == "FAIL" else 0
+        return _run_paper_qa(args)
+    print(f"Unknown paper action: {act}", file=sys.stderr); return 2
 
 
-def _file_signature(path: Path) -> tuple[int, bytes] | None:
-    try:
-        st = path.stat()
-        payload = path.read_bytes() if st.st_size <= 1_048_576 else str(st.st_size).encode("ascii")
-        return (st.st_mtime_ns, payload)
-    except OSError:
-        return None
-
-
-def _capture_handoff_snapshot(args: list[str]) -> dict[Path, tuple[int, bytes]] | None:
-    if os.environ.get("QIMEN_NO_AUTO_TRACE") == "1" or len(args) < 2 or "-h" in args or "--help" in args:
-        return None
-    key = (args[0], args[1])
-    patterns = _handoff_patterns(key, args, rc=None)
-    if not patterns:
-        return None
-    proj = _extract_final_project(args[2:])
-    if proj is None or not proj.is_dir():
-        return {}
-    snap: dict[Path, tuple[int, bytes]] = {}
-    for pat in [*patterns, "logs/cli-internal-error.log"]:
-        for p in proj.glob(pat):
-            if p.is_file():
-                sig = _file_signature(p)
-                if sig is not None:
-                    snap[p.resolve()] = sig
-    return snap
-
-
-def _classify_handoff_payload(obj: dict) -> bool | None:
-    state = obj.get("state")
-    status = obj.get("status")
-    if state in _HANDOFF_STATES or status in _HANDOFF_STATES:
-        return True
-    if state not in _TERMINAL_NON_PAUSE_STATES and (
-        bool(obj.get("waiting_steps")) or bool(obj.get("human_required"))
-    ):
-        return True
-    missing_gates = obj.get("missing_required_human_gates")
-    if isinstance(missing_gates, list):
-        if missing_gates:
-            return True
-        if obj.get("passed") is False:
-            return False
-    if state in _TERMINAL_NON_PAUSE_STATES or status in _TERMINAL_NON_PAUSE_STATES:
-        return False
-    return None
-
-
-def _is_handoff_pause(
-    proj: Path,
-    key: tuple[str, str],
-    args: list[str],
-    rc: int,
-    started_at: float,
-    *,
-    before_snapshot: dict[Path, tuple[int, bytes]] | None = None,
-) -> bool:
-    if rc == 0:
-        return False
-    patterns = _handoff_patterns(key, args, rc=rc)
-    if not patterns:
-        return False
-    seen: set[Path] = set()
-    records: list[tuple[Path, float, int]] = []
-    for pat in patterns:
-        for raw_path in proj.glob(pat):
-            if not raw_path.is_file():
-                continue
-            resolved = raw_path.resolve()
-            if resolved in seen:
-                continue
-            try:
-                st = raw_path.stat()
-            except OSError:
-                continue
-            seen.add(resolved)
-            records.append((resolved, st.st_mtime, st.st_mtime_ns))
-    records.sort(key=lambda item: (item[2], item[0].as_posix()), reverse=True)
-
-    err_log = (proj / "logs" / "cli-internal-error.log").resolve()
-    if before_snapshot is not None:
-        err_sig = _file_signature(err_log)
-        fresh_error = err_sig is not None and before_snapshot.get(err_log) != err_sig
-        touched = [p for p, _, _ in records if _file_signature(p) != before_snapshot.get(p)]
-        if touched:
-            if fresh_error and err_log.is_file():
-                err_ns = err_log.stat().st_mtime_ns
-                touched = [p for p in touched if p.stat().st_mtime_ns >= err_ns]
-            candidates = touched
-        elif rc in _DETERMINISTIC_PAUSE_CODES and not fresh_error:
-            candidates = [p for p, _, _ in records]
-        else:
-            return False
-    else:
-        err_mtime = err_log.stat().st_mtime if err_log.is_file() else None
-        cutoff = started_at - _CLOCK_SKEW_TOLERANCE_SECONDS
-        recent = [
-            p for p, mtime, _ in records
-            if mtime >= cutoff and (err_mtime is None or mtime >= err_mtime)
-        ]
-        if recent:
-            candidates = recent
-        elif rc in _DETERMINISTIC_PAUSE_CODES:
-            candidates = [p for p, mtime, _ in records if err_mtime is None or mtime >= err_mtime]
-        else:
-            candidates = []
-
-    for p in candidates:
-        try:
-            obj = json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            continue
-        if not isinstance(obj, dict):
-            continue
-        verdict = _classify_handoff_payload(obj)
-        if verdict is not None:
-            return verdict
-    return False
-
-
-def _maybe_auto_trace(
-    args: list[str],
-    rc: int,
-    started_at: float | None = None,
-    *,
-    before_snapshot: dict[Path, tuple[int, bytes]] | None = None,
-) -> None:
-    if rc == 2 or os.environ.get("QIMEN_NO_AUTO_TRACE") == "1":
+def _maybe_auto_trace(args: list[str], rc: int) -> None:
+    if rc == 2 or os.environ.get("QIMEN_NO_AUTO_TRACE") == "1" or len(args) < 2 or "-h" in args or "--help" in args or (key := (args[0], args[1])) not in _TRACE_MAP:
         return
-    if len(args) < 2 or "-h" in args or "--help" in args:
+    pstr = next((args[i + 1] for i in range(2, len(args) - 1) if args[i] == "--project"), None) or next((t.split("=", 1)[1] for t in args[2:] if t.startswith("--project=")), None)
+    if not pstr or not (proj := Path(pstr)).is_dir() or (proj / "thesis-project.json").exists() or not any((proj / m).exists() for m in ("qimen-trace.jsonl", "outputs", "paper", "src")):
         return
-    key = (args[0], args[1])
-    if key not in _CLI_TRACE_MAP:
-        return
-    proj = _extract_final_project(args[2:])
-    if proj is None or not proj.is_dir() or (proj / "thesis-project.json").exists():
-        return
-    if not any((proj / m).exists() for m in _REAL_PROJECT_MARKERS):
-        return
-    skill, default_ev = _CLI_TRACE_MAP[key]
-    t0 = (time.time() - 5.0) if started_at is None else started_at
-    if rc != 0 and _is_handoff_pause(proj, key, args, rc, t0, before_snapshot=before_snapshot):
-        event, status, note = "start", "进行中", f"qimen {key[0]} {key[1]}（等待确认/输入）"
-    else:
-        event = "end" if rc != 0 else default_ev
-        status = "失败" if rc != 0 else ("进行中" if event == "start" else "完成")
-        note = f"qimen {key[0]} {key[1]}"
+    skill, ev = _TRACE_MAP[key]
     from .qimen_timeline import record_cli_trace
-    record_cli_trace(proj, skill=skill, event=event, status=status, note=note)
+    record_cli_trace(proj, skill=skill, event=("end" if rc != 0 else ev), status=("失败" if rc != 0 else "完成"), note=f"qimen {key[0]} {key[1]}")
 
 
-def _print_grouped_help() -> None:
-    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
-    try:
-        _HELP_GROUPS_ZH.encode(enc)
-        print(_HELP_GROUPS_ZH)
-    except UnicodeEncodeError:
-        print(_HELP_GROUPS_ASCII)
-
-
-def main() -> int:
-    args = sys.argv[1:]
-    if args == ["--version"]:
-        print(f"QIMEN {__version__}")
+def main(argv: Sequence[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args == ["--version"]: print(f"QIMEN {__version__}"); return 0
+    if not args or args[0] in {"-h", "--help"}:
+        p = argparse.ArgumentParser(prog="qimen", description="QIMEN 2.0.0 mathematical modeling & QA CLI")
+        p.add_argument("command", nargs="?", choices=_TOP_COMMANDS); p.add_argument("--version", action="store_true"); p.print_help(); print()
+        try: _HELP_ZH.encode(getattr(sys.stdout, "encoding", None) or "utf-8"); print(_HELP_ZH)
+        except UnicodeEncodeError: print(_HELP_ASCII)
         return 0
-    if not args or args == ["--help"] or args == ["-h"]:
-        parser = argparse.ArgumentParser(prog="qimen", description="Human-guided mathematical modeling")
-        parser.add_argument("command", nargs="?", choices=_TOP_COMMANDS)
-        parser.add_argument("--version", action="store_true")
-        parser.print_help()
-        print()
-        _print_grouped_help()
-        print("\nUse qimen <command> --help for options. Existing scientific subcommands remain available.")
-        return 0
-    try:
-        origin = inspect_runtime_origin(locate_bundle_root())
-    except Exception:
-        origin = inspect_runtime_origin()
-    if origin.get("contaminated"):
-        print("ENVIRONMENT_CONTAMINATION_DETECTED", file=sys.stderr)
-        print(origin.get("detail"), file=sys.stderr)
-        return 2
-    if args[0] == "project":
-        from .qimen_project import main as project_main
-        return project_main(args[1:])
-    if args[0] == "figure":
-        from .figures.origin import main as figure_main
-        return figure_main(args[1:])
-    if args[0] == "conference":
-        from .conference.cli import main as conference_main
-        return conference_main(args[1:])
-    if args[0] == "manifest":
-        from .experiments.sidecar_manifest import main as manifest_main
-        return manifest_main(args[1:])
-    if args[0] == "delivery":
-        from .delivery_pack import main as delivery_main
-        return delivery_main(args[1:])
-    if args[0] == "report":
-        from .html_report import main as report_main
-        return report_main(args[1:])
-    if args[0] in {"timeline", "trace"}:
-        from .qimen_timeline import main as timeline_main
-        return timeline_main(args)
-    if args[0] == "doctor":
-        from .qimen_doctor import main as doctor_main
-        return doctor_main(args[1:])
-    if args[0] == "smoke":
-        from .qimen_smoke import main as smoke_main
-        return smoke_main(args[1:])
-    from .cli import main as scientific_main
-    before_snapshot = _capture_handoff_snapshot(args)
-    t0 = time.time()
-    rc = scientific_main()
-    _maybe_auto_trace(args, rc, started_at=t0, before_snapshot=before_snapshot)
+    try: origin = inspect_runtime_origin(locate_bundle_root())
+    except Exception: origin = inspect_runtime_origin()
+    if origin.get("contaminated"): print("ENVIRONMENT_CONTAMINATION_DETECTED\n" + str(origin.get("detail")), file=sys.stderr); return 2
+    cmd, rest = args[0], args[1:]
+    if cmd == "paper": rc = _dispatch_paper(rest)
+    elif cmd == "figure":
+        mod = importlib.import_module("cumcm_lab.figures")
+        rc = mod.main(rest) if hasattr(mod, "main") else (importlib.import_module("cumcm_lab.figures.audit").main(rest[1:]) if rest[:1] == ["audit"] else 2)
+    elif cmd in {"timeline", "trace"}: rc = importlib.import_module("cumcm_lab.qimen_timeline").main(args)
+    elif cmd in _ENGINES: rc = importlib.import_module(f"cumcm_lab.{cmd}").main(rest)
+    elif (mod_name := {"doctor": "cumcm_lab.qimen_doctor", "smoke": "cumcm_lab.qimen_smoke", "manifest": "cumcm_lab.experiments.sidecar_manifest", "delivery": "cumcm_lab.delivery_pack", "report": "cumcm_lab.html_report", "conference": "cumcm_lab.conference.cli"}.get(cmd)):
+        rc = importlib.import_module(mod_name).main(rest)
+    else:
+        print(f"Unknown command: {cmd}. Run `qimen --help`.", file=sys.stderr); return 2
+    _maybe_auto_trace(args, rc)
     return rc
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

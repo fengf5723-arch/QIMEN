@@ -1,29 +1,33 @@
 ---
 name: qimen-delivery
-description: "整理论文、图表、代码与复现说明，核对材料完整性并制作本地交付包。主触发：打包交付、整理提交材料、生成交付包、核对材料完整性。"
+description: "按当年官方赛规校验防漂移账本与质检回执，生成规范命名交付包、离线体检报告或 IEEE 会议论文包。主触发：打包封卷、整理提交材料、生成交付包、转IEEE会议论文。"
 ---
 
-# 奇门·封卷
+# 奇门·封卷（防漂移打包与会议转写）
 
-## 做什么与输入
+## 1. 官方赛规核实与五步封卷闭环（详见 `<BUNDLE_ROOT>/references/typesetting-and-delivery.md`）
 
-把现有论文、图表、代码、数据说明和 AI 使用记录整理成独立、不覆盖旧包的比赛交付包，并标明缺失或未核对项；精修档生产者交接见 [交接说明](references/producer-handoff.md)。
+- 封卷前结合用户官方通知并主动联网核对本届提交命名格式、正文/总页数上限、支撑附件白名单及 AI 使用声明政策，按需在 `contest-profile.json` 或 `--contest-config` 中配置 `paper_pdf_template`、`ai_declaration_policy` 等字段。
+- 严格按顺序执行防漂移封卷与离线体检报告生成：
 
-## 交付与防漂移（`qimen delivery pack`）
+```bash
+qimen manifest collect --project <dir> --verify
+qimen paper qa --project <dir> --tex <main.tex> --pdf <main.pdf> --contest <id> [--contest-config <json>] --strict
+qimen delivery pack --project <dir> --contest <id> --problem-code <P> --team-number <T> [--contest-config <json>] [--emit-ai-tex <ai.tex>] [--ai-pdf <ai.pdf>] --strict
+qimen report --project <dir> --run
+```
 
-1. **冻结校验与封卷**：封卷前先跑 `qimen manifest collect --project <项目目录> --verify` 确认无哈希漂移，再执行：
-   `qimen delivery pack --project <项目目录> --contest <apmcm|cumcm|mcm-icm|mathorcup> --problem-code <题号> --team-number <队号> [--paper-pdf <论文.pdf>] [--paper-tex <论文.tex>] [--ai-pdf <ai.pdf>] [--control-sheet <控制表>] [--output-dir <交付目录>] [--overwrite] [--strict]`
-   - 默认拒绝覆盖非空输出目录（需显式 `--overwrite`）；`--strict` 同时校验证书时效与 sidecar SHA-256 冻结哈希，发现漂移即阻断退出且不写入交付目录。
-   - 自动按赛事规范命名交付物并生成干净支撑 ZIP（排除原始数据、`.pyc`、`__pycache__`、`.venv`、`.git` 与编译中间文件），同步刷新 `DELIVERY_MANIFEST.md` 与 `delivery-manifest.json`；需独立 AI 声明时先用 `--emit-ai-tex <路径>` 生成并编译再传入 `--ai-pdf`。
-   - 核实本次综合质检记录 `outputs/paper-qa.json`。质检失败先改稿。更新结果、重新收集清单或更换附件后要重新核对并打包，最后执行 `qimen report --project <项目目录> --run --strict`。
-2. **改稿重跑铁律**：只要改动过 `.tex`（含纯文字微调），必须重编译并重跑 `qimen paper qa --project <项目目录> --tex <论文.tex> --pdf <论文.pdf> --contest <赛事> [--max-body-pages <正文页数上限>] --strict` 与 `qimen delivery pack`。
-3. **成品核对**：
-   - PDF 可用 `qimen paper visual-audit <论文.pdf> --out <目录> --grid 2x2 [--max-pages <页数>] [--max-body-pages <正文页数>] [--html] --strict` 筛查空白页、边距侵入、缺字、断引、低 DPI 与页数超限，并可用 `qimen report --project <项目目录> --run` 汇总成单文件离线网页报告；MathorCup 可跑 `<BUNDLE_ROOT>/scripts/check_pdf_format.py --pdf <论文.pdf>`。
-   - 仅当用户要求 Word 交付时检查 `.docx`（国赛样式参考 [默认论文版式](../qimen-typesetter/references/latex-bootstrap.md#默认论文版式)），核对可编辑公式/表格、交叉引用与实际渲染，不以未授权转码代替成品阅读。
-   - 复现交付在独立目录重跑核心入口；匿名核查正文、页眉页脚、元数据、批注与文件名；不替作者确认 AI 声明或补造结果。
+## 2. 防漂移、隐私与改稿重跑铁律
 
-默认轻量档；明说“精修/正式交付”再读 [精修细则](references/refine-mode.md)。
+- `qimen delivery pack` 默认拒绝覆盖非空目录（须显式 `--overwrite`）；`--strict` 强校验成稿 PDF 与最新 `outputs/paper-qa.json` 及 `outputs/results-manifest.json` SHA-256 指纹一致，并自动过滤 `data/raw/`、`__pycache__`、`.venv`、`.git` 与编译缓存生成干净支撑 ZIP。
+- 全面排查正文、页眉页脚、PDF 元数据、代码注释与文件名中的学校/姓名等违规非匿名信息；AI 使用声明须经作者真实确认。
+- **改稿重跑铁律**：只要改动过 `.tex`/`.typ`/`.docx` 或重跑过脚本（哪怕只改一字），必须重编译并重跑 `manifest collect --verify`、`paper qa --strict` 与 `delivery pack --strict`。
 
-## 进度记录
+## 3. 双栏 IEEE 会议论文派生导出（按需扩展）
 
-开始与结束本阶段时运行 `<BUNDLE_ROOT>/qimen-local.cmd trace <PROJECT_ROOT> --skill qimen-delivery --event start|end --outputs "<交付物>" --note "<简述>"`。
+赛后需将竞赛成果整理为英文双栏 IEEE `IEEEtran` 会议草稿时（详见 `<BUNDLE_ROOT>/docs/CONFERENCE_EXPORT.md`）：
+
+```bash
+qimen conference convert --source <dir_or_md> --output <external_ieee_dir> [--compile]
+qimen conference audit --dir <external_ieee_dir> --json
+```

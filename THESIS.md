@@ -1,35 +1,30 @@
-# thesis：工科与数学毕业论文
+# thesis：工科与数学毕业论文（2.0.0）
 
-源码入口：`thesis-source.cmd`，或 `python -m cumcm_lab.thesis`（PYTHONPATH 指向源码 src）。
-这不安装或覆盖任何 QIMEN/Nature 版本。使用说明见 [两套系统](docs/TWO_SYSTEMS.md)。
+独立于竞赛轨道的本硕毕业论文入口（源码可直接运行 `thesis-source.cmd` 或 `PYTHONPATH=src python -m cumcm_lab.thesis`；双轨边界详见 [两套系统](docs/TWO_SYSTEMS.md)）。
 
-作者提供核心思路、难点判断和整体把握。系统先推进能够完成的材料整理、常规推导、
-验证准备、章节论述和导出；只在实质性证明缺口、反例、方向变化、重大结论取舍时
-把具体判断交还作者。已有有效采用决定按其绑定对象复用，不因阶段变化再问一次。
-普通编辑、实现及已授权验证不再额外求许可；未决分支不阻塞独立工作。
+## 1. 核心 CLI 入口
 
-原始想法可以不成熟，不要求作者先写完模型或证明。保留其比喻和命名并定义，与简单可行方案比较不同数学解释；沿现有 materials、idea_argument_trace、证据快照及 impact 记录追踪，不新增状态。采用、证据与表达三者分开判断。
+```bash
+thesis init --project <dir> --type engineering|mathematics
+thesis derive --expression "(x+1)**2" --variable x
+thesis build --project <dir> [--run-id <id>] [--sections <sections.json>] [--no-render]
+thesis status --project <dir>
+```
 
-完整写作时读取 [宿主统稿方法](references/paper/paper-writing.md#从程序材料到宿主统稿)；仅该共享小节适用于 thesis，竞赛 H 门禁和小问结构不随之加载为毕业论文要求。宿主先完成候选论述，再通过现有审查及新 run 导入。缺少 Nature 仍可完成独立写作，复杂改写与证明的真实人工审查不由宿主代签。
+- **严格隔离**：只读取当前论文项目的 `thesis-project.json`、`config/thesis.json` 与 `materials.json`，绝不套用 72 小时竞赛倒计时、A/B/C 小问模板或竞赛评分规则；修订生成新 `run_id`，不覆盖历史稿。
+- **作者主导**：保留作者原始思路、术语定义与取舍决定；常规整理、SymPy 多项式/求导验算（`thesis derive`）、实验组织与章节初稿由系统推进，仅在实质性证明缺口、反例或核心结论取舍时请作者拍板。
 
-先识别工科或数学论文及研究性质。只读当前材料，不加载竞赛模式、评分、小问模板、
-B 题条件或竞赛时间表。`config/thesis.json` 是章节与阶段配置，项目材料是唯一内容来源，
-导出的章节不因模板存在就被视为完成。长周期修订使用新 run，不覆盖旧稿。
+## 2. 学科叙事脊柱
 
-- 数学：研究问题 → 定义与记号 → 命题/引理及依赖 → 推导与证明 → 前提/反例检查 → 论述。
-  对能够完成的多项式展开、逐项求导可直接使用 `derive`；其他推导按现有数学能力推进，
-  明确无法完成的步骤，不把数值相符视作证明。不强制实验、数值 baseline 或算法章节。
-- 工科：需求与约束 → 候选比较 → 设计依据 → 设计/实现 → 验证及误差分析 → 论述。
-  数值研究给出参数及计算口径；只有优化问题需要目标函数（formalization.task_kind=optimization）。验证依研究对象选用实测、设计校核、软件测试、数值比较或解析证明；每个结论仍须通过对应证据审查，不能用流程图代替结果。
-- 每章先回答研究问题及其与其他章节的依赖，再补有价值的材料；不要在答案尚未闭合时反复润色。
-  保留公式来源和推导衔接，区分“其他场景未验证”和“已证明不适用”。
-- 用户原话、AI 形式化和证据来源留在溯源。正文用学术中文，不杜撰研究过程、机制或突破。
-  术语、符号、量词、比较对象和边界不得靠同义词轮换；没有材料不补造章节。
-- Nature 按需使用已有 provider/handoff/返回审查。先读取交接上下文，再调用实际发现的 Skill；
-  作者指令、学科及学校模板优先，不机械施加 Nature 期刊结构、英文风格或 Nature/CNS 检索限制。
-  其写作、绘图和一般审稿结果不能认证数学证明，不直接覆盖作者稿。
-- 正文可形成草稿、可导出，不等于科学内容通过或可交付。学校模板缺失时保留 UNCONFIGURED。
-  重大采用和最终交付由作者决定，现有科学证据及正式门禁不因赶稿而取消。
-- 学位论文文风自然度与长表段落核查可对 `.md`/`.tex`/`.docx` 运行 `qimen paper deai <稿件> --profile thesis --emit-brief <工单.md>`，生成段落锁定与定向改写工单，修改后执行 `--verify-against <原稿> --strict` 校验数值、公式及著者-出版年引文零漂移；该工具仅作可读性诊断，不能替代 `HUMAN_REWRITE_REVIEW` 与 [AI 使用政策](references/rules/ai-usage-policy.md)。
+- **数学论文**：研究问题 → 定义与记号 → 命题/引理及依赖 → 推导与证明 → 前提与反例核查 → 结论边界。数值吻合不等于数学证明，不强制要求算法实验或数值基线章节。
+- **工科论文**：需求与约束 → 候选方案对比 → 设计依据 → 架构/算法实现 → 实测或仿真对比与误差分析 → 适用范围。仅优化问题需声明目标函数；所有定量指标必须交代样本、参数与计算口径，不能用流程图代替验证结果。
 
-从已有专业、方向、课题材料和导师意见提取与本题有关的对象、术语、约束、指标和方法，不发大表让作者重填。按 [材料与协作接入](docs/TWO_SYSTEMS.md#材料与协作接入) 记录来源及其对问题、方案、前提、验证和解释的影响；未知标准待确认。先完成可行方案，再独立比较有价值的特色候选，不要求先经过 QIMEN。
+## 3. 学校模板、零漂移去 AI 味与人工签核
+
+- **学校模板绑定**：在 `school_format.docx_template` 或 `school_format.latex_template`（含 `{{TITLE}}` / `{{BODY}}`）指定高校官方模板；未配置时保持 `UNCONFIGURED` 并使用通用学位论文模板导出草稿，不宣称学校格式已验收通过。
+- **零漂移去 AI 味（`--profile thesis`）**：支持 `.tex` / `.md` / `.docx`（自动跳过修订删除内容并扫描长表段落），详见 [写作与去 AI 红线](references/writing-and-deai.md)：
+  ```bash
+  qimen paper deai <稿件> --profile thesis --emit-brief <工单.md>
+  qimen paper deai <改写稿> --profile thesis --verify-against <原稿> --strict
+  ```
+- **人工审查红线**：非平凡定理证明须经真实 `HUMAN_PROOF_REVIEW`，复杂忠实改写须经 `HUMAN_REWRITE_REVIEW`；工具链与 AI 宿主不代签人工学术审查，也不虚构外部商业查重/AIGC 检测百分比。

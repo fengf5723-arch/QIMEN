@@ -1,33 +1,29 @@
 ---
 name: qimen-modeling
-description: "审查数据、检索相近研究，与作者比较建模路线并设计简单基线和独立验证。主触发：建模、选模型、找论文灵感、比较方案、建立优化模型；实现运行交实验入口。"
+description: "结合文献启发设计数学模型、同口径简单基线、防泄漏切分与独立验证方案。主触发：建模、选模型、设计基线、比较建模路线。"
 ---
 
-# 奇门·立模
+# 奇门·立模（模型与基线设计）
 
-## 做什么与输入
+## 1. 联网文献对标与硬约束验算
 
-从题目目标、信息与约束建立数学模型，保留忠实简单基线并比较 2–3 个机制不同的候选；原始数据只读。
-- 选路线读 `<BUNDLE_ROOT>/references/models/model-selection.md`，文献启发读 [人机共创](../qimen-insight/references/human-insight-loop.md)。
-- 分题型查 [各题型模型与诊断](references/domain-branches.md) 与 [常见题型方法](references/problem-type-playbooks.md)；设计完成后可用 [经验检查项](references/experience-card-checks.md) 对照验证缺口。
-- 题面转模型协同入口：`qimen-local.cmd modeling run`（或 `-m cumcm_lab.qimen_cli modeling run`），详见 `<BUNDLE_ROOT>/docs/TWO_SYSTEMS.md`。
+- 结合拆题清单与主动联网检索到的相关公开文献，提取可迁移机理并核对本题假设适用边界；同时结合官方赛规与 `contest-profile.json`（或 `--contest-config`）确认输出指标口径。
+- 动手求解前把先后顺序、容量上下界、守恒关系与整数性写成精确数学等式/不等式，并用极小边界算例手算验算，严防漏写现实约束导致伪最优解。
 
-## 选线与最小判别门
+## 2. 两道强制立模门槛（详见 `<BUNDLE_ROOT>/references/modeling-and-baselines.md`）
 
-1. 明确核心困难，区分数学模型与求解算法；硬约束写成精确不等式并用边界例子验算。
-2. 文献启发提取可迁移机制并核对假设与适用边界；既找支持证据也检查相反解释。
-3. 排除泄漏未来信息、不可得数据或无法检验的路线；保留简单基线，实际采用以本题验证结果为准。
-   - 预测时逐列核实起点可用性。未来特征表须含同名日期列，逐期对应。先查首末日期，再核对回测与正式预测的训练窗口。按题号引用各实验的验证文件。
-4. 大规模展开前按 `<BUNDLE_ROOT>/references/validation/model-validation.md` 先做最小判别实验（见 [各题型模型与诊断](references/domain-branches.md) 两道门槛）。
-5. 仅在目标解释、作者已选模型或不可代填参数存在实质分歧时停下给备选、差异和建议。
+1. **同口径简单基线门**：每问必配同切分、同指标、同样本的零特征或极简基线（历史均值/进度模板、多数类/L2 逻辑回归、等权评价、现行贪心规则）；主模型未跑赢基线则保留基线并做残差归因。
+2. **5 分钟最小判别实验门**：全量铺开前先用小样本或单折快验确认新机制确实有效，并彻底排除未来信息泄漏（预测逐列核查起点可得性与时间窗口对齐，折内独立拟合插补与归一化）。
 
-## 完成标准
+## 3. 求解通道选择与交付标准
 
-- 每问给出数学模型、同口径基线、淘汰/保留理由、关键假设、求解入口与独立验证方案（优化独立重算约束与目标）。
-- 预处理与调参只看训练数据；设计、已运行、已验证三者分开，无可靠增益时采用简单方案。
-
-默认轻量档；明说“精修/正式交付”再读 [精修细则](references/refine-mode.md)。
-
-## 进度记录
-
-开始与结束本阶段时运行 `<BUNDLE_ROOT>/qimen-local.cmd trace <PROJECT_ROOT> --skill qimen-modeling --event start|end --note "<简述>"`。
+- **默认自由代码主干**：复杂耦合机理或定制算法直接设计模块化 Python / MATLAB 脚本，产物交 `qimen manifest collect --project <dir> --verify` 锁入 `outputs/results-manifest.json`。
+- **五大内置计算引擎（按需选用）**：
+  ```bash
+  qimen prediction run --help
+  qimen optimization run --help
+  qimen evaluation run --help
+  qimen statistics run --help
+  qimen mechanistic run --help
+  ```
+- **完成标准**：每问交付明确的目标与约束方程、同口径基线定义、2–3 个候选路线取舍理由与独立复核方案（优化重算约束违约量、PDE 网格收敛核查、评价权重扰动分析）；实现运行交 [qimen-experiment](../qimen-experiment/SKILL.md)。

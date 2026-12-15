@@ -1,72 +1,24 @@
-"""Publication-size profiles and semantic Matplotlib style."""
+"""Publication-size profiles, semantic palette, bilingual style, and array validators."""
 
 from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any, Iterator, Mapping
+from typing import Any, Iterator, Mapping, Sequence
 
-from cumcm_lab.runtime.discovery import discover_fonts
+import numpy as np
 
+from ..runtime.discovery import discover_fonts
 
-MM_PER_INCH = 25.4
-PNG_DPI_PREVIEW = 300
-PNG_DPI_PRINT = 600
-LATIN_SERIF = ("Times New Roman", "DejaVu Serif")
-LATIN_SANS = ("Arial", "Helvetica", "DejaVu Sans")
-ENGLISH_CONTESTS = ("apmcm", "mcm", "icm")
-LINESTYLES = ("-", "--", "-.", ":")
-MARKERS = ("o", "s", "D", "^", "v", "x")
-
-
-def _classify_lang_token(value: str | None) -> str | None:
-    if not value or not str(value).strip():
-        return None
-    norm = str(value).strip().lower()
-    if norm in {"zh", "zh-cn", "zh_cn", "chinese", "cn", "cumcm"}:
-        return "zh"
-    if norm in {"en", "en-us", "en_us", "en-gb", "en_gb", "english"}:
-        return "en"
-    if any(tag in norm for tag in ENGLISH_CONTESTS):
-        return "en"
-    if "cumcm" in norm:
-        return "zh"
-    return None
-
-
-def resolve_language(
-    language: str | None = None,
-    *,
-    contest: str | None = None,
-    context: Mapping[str, Any] | None = None,
-) -> str:
-    """Resolve 'en' vs 'zh' from explicit language, contest, or spec/intent context."""
-
-    raw_lang = str(language).strip().lower() if language is not None else ""
-    explicit = _classify_lang_token(language)
-    if explicit is not None and (raw_lang != "zh" or (contest is None and context is None)):
-        return explicit
-    if context is not None:
-        ctx_lang = _classify_lang_token(
-            str(context.get("language") or context.get("lang") or "")
-        )
-        if ctx_lang is not None:
-            return ctx_lang
-    contest_token = _classify_lang_token(contest)
-    if contest_token is not None:
-        return contest_token
-    if context is not None:
-        for key in ("contest", "competition"):
-            found = _classify_lang_token(str(context.get(key) or ""))
-            if found is not None:
-                return found
-        proj = context.get("project")
-        if isinstance(proj, Mapping):
-            for key in ("language", "contest", "competition"):
-                found = _classify_lang_token(str(proj.get(key) or ""))
-                if found is not None:
-                    return found
-    return explicit or "zh"
+MM_PER_INCH, PNG_DPI_PREVIEW, PNG_DPI_PRINT = 25.4, 300, 600
+LATIN_SERIF, LATIN_SANS = ("Times New Roman", "DejaVu Serif"), ("Arial", "Helvetica", "DejaVu Sans")
+ENGLISH_CONTESTS, LINESTYLES, MARKERS = ("apmcm", "mcm", "icm"), ("-", "--", "-.", ":"), ("o", "s", "D", "^", "v", "x")
+SEMANTIC_COLORS: dict[str, str] = {
+    "primary": "#28679E", "primary_light": "#D9E8F3", "secondary": "#D8842F", "secondary_light": "#F5E2CC",
+    "feasible": "#2F7D5B", "infeasible": "#B84C43", "threshold": "#A33B35", "selected": "#6F4C9B",
+    "neutral_dark": "#27313A", "neutral_mid": "#67737D", "neutral_light": "#D8DEE3", "background": "#FFFFFF",
+}
+SERIES_COLORS: tuple[str, ...] = tuple(SEMANTIC_COLORS[k] for k in ("primary", "secondary", "feasible", "selected", "infeasible", "neutral_mid"))
 
 
 @dataclass(frozen=True)
@@ -86,168 +38,146 @@ class FigureProfile:
 
 
 PROFILES: dict[str, FigureProfile] = {
-    "single_column": FigureProfile("single_column", 89.0, 62.0, 8.0, 6.0, 9.0, 0.9, 3.4),
-    "double_column": FigureProfile("double_column", 183.0, 105.0, 8.5, 6.0, 9.0, 1.0, 3.8),
-    "full_page": FigureProfile("full_page", 183.0, 225.0, 9.0, 6.5, 10.0, 1.05, 4.0),
-    "competition_single_column": FigureProfile("competition_single_column", 89.0, 68.0, 8.0, 6.0, 9.0, 0.9, 3.4),
-    "competition_double_column": FigureProfile("competition_double_column", 183.0, 110.0, 8.5, 6.0, 9.0, 1.0, 3.8),
-    "competition_full_width": FigureProfile("competition_full_width", 183.0, 92.0, 8.5, 6.0, 9.0, 1.0, 3.8),
-    "full_page_figure": FigureProfile("full_page_figure", 183.0, 225.0, 9.0, 6.5, 10.0, 1.05, 4.0),
+    row[0]: FigureProfile(*row) for row in (
+        ("single_column", 89.0, 62.0, 8.0, 6.0, 9.0, 0.9, 3.4),
+        ("double_column", 183.0, 105.0, 8.5, 6.0, 9.0, 1.0, 3.8),
+        ("full_page", 183.0, 225.0, 9.0, 6.5, 10.0, 1.05, 4.0),
+        ("competition_single_column", 89.0, 68.0, 8.0, 6.0, 9.0, 0.9, 3.4),
+        ("competition_double_column", 183.0, 110.0, 8.5, 6.0, 9.0, 1.0, 3.8),
+        ("competition_full_width", 183.0, 92.0, 8.5, 6.0, 9.0, 1.0, 3.8),
+        ("full_page_figure", 183.0, 225.0, 9.0, 6.5, 10.0, 1.05, 4.0),
+    )
 }
+_REGISTERED_FONTS: tuple[str, ...] | None = None
 
 
-SEMANTIC_COLORS = {
-    "primary": "#28679E",
-    "primary_light": "#D9E8F3",
-    "secondary": "#D8842F",
-    "secondary_light": "#F5E2CC",
-    "feasible": "#2F7D5B",
-    "infeasible": "#B84C43",
-    "threshold": "#A33B35",
-    "selected": "#6F4C9B",
-    "neutral_dark": "#27313A",
-    "neutral_mid": "#67737D",
-    "neutral_light": "#D8DEE3",
-    "background": "#FFFFFF",
-}
+def _classify_lang(value: str | None) -> str | None:
+    norm = str(value or "").strip().lower()
+    if not norm:
+        return None
+    if norm in {"zh", "zh-cn", "zh_cn", "chinese", "cn", "cumcm"} or "cumcm" in norm:
+        return "zh"
+    if norm in {"en", "en-us", "en_us", "en-gb", "en_gb", "english"} or any(t in norm for t in ENGLISH_CONTESTS):
+        return "en"
+    return None
 
 
-_REGISTERED_FONT_NAMES: tuple[str, ...] | None = None
+def contains_cjk(obj: Any) -> bool:
+    if isinstance(obj, str):
+        return any("\u4e00" <= ch <= "\u9fff" for ch in obj)
+    if isinstance(obj, Mapping):
+        return any(contains_cjk(v) for v in obj.values())
+    return isinstance(obj, (list, tuple)) and any(contains_cjk(v) for v in obj)
+
+
+def resolve_language(language: str | None = None, *, contest: str | None = None, context: Mapping[str, Any] | None = None) -> str:
+    explicit = _classify_lang(language)
+    if explicit is not None and (str(language or "").strip().lower() != "zh" or (contest is None and context is None)):
+        return explicit
+    cands: list[Any] = [contest]
+    if context is not None:
+        cands.extend(context.get(k) for k in ("language", "lang", "contest", "competition"))
+        if isinstance(context.get("project"), Mapping):
+            cands.extend(context["project"].get(k) for k in ("language", "contest", "competition"))
+    return next((r for c in cands if (r := _classify_lang(str(c or ""))) is not None), explicit or "zh")
+
+
+def infer_language(data: Mapping[str, Any]) -> str:
+    exp = data.get("language")
+    return resolve_language(str(exp), context=data) if (exp is not None and str(exp).strip()) else ("zh" if contains_cjk(data) else "en")
 
 
 def register_local_fonts() -> tuple[str, ...]:
-    """Discover installed CJK fonts without fixed paths or copying font files."""
-
-    global _REGISTERED_FONT_NAMES
-    if _REGISTERED_FONT_NAMES is not None:
-        return _REGISTERED_FONT_NAMES
-    _REGISTERED_FONT_NAMES = tuple(discover_fonts()["chinese_font_candidates"])
-    return _REGISTERED_FONT_NAMES
+    global _REGISTERED_FONTS
+    if _REGISTERED_FONTS is None:
+        _REGISTERED_FONTS = tuple(discover_fonts()["chinese_font_candidates"])
+    return _REGISTERED_FONTS
 
 
 def get_profile(value: str | FigureProfile) -> FigureProfile:
     if isinstance(value, FigureProfile):
         return value
-    try:
+    if value in PROFILES:
         return PROFILES[value]
-    except KeyError as exc:
-        raise ValueError(f"Unknown figure profile: {value}") from exc
+    raise ValueError(f"Unknown figure profile: {value}")
 
 
 def format_si(value: float, digits: int = 3) -> str:
-    """Display rounding only. Never a second calculation of the source value."""
-
     return f"{float(value):.{digits}f}"
 
 
+def safe_fontsize(selected: FigureProfile, delta: float = 0.0) -> float:
+    return max(selected.minimum_text_pt + 0.2, selected.font_size_pt + delta)
+
+
 def rc_params(profile: str | FigureProfile, language: str = "zh") -> dict[str, Any]:
-    selected = get_profile(profile)
-    local_fonts = list(register_local_fonts())
-    latin = [name for name in LATIN_SERIF]
-    cjk = [*local_fonts, "SimSun", "Microsoft YaHei", "SimHei"]
-    if resolve_language(language) == "en":
-        cjk_fallbacks = list(dict.fromkeys(cjk))
-        family_stack = [*LATIN_SERIF, *cjk_fallbacks]
-        serif_stack = [*LATIN_SERIF, *cjk_fallbacks]
-        sans_stack = [*LATIN_SANS, *cjk_fallbacks]
-    else:
-        family_stack = [*latin, *cjk, "DejaVu Serif"]
-        serif_stack = [*latin, *cjk, "DejaVu Serif"]
-        sans_stack = [*cjk, "Arial", "DejaVu Sans"]
+    sel = get_profile(profile)
+    cjk = list(dict.fromkeys([*register_local_fonts(), "SimSun", "Microsoft YaHei", "SimHei"]))
+    is_en = resolve_language(language) == "en"
+    serif = [*LATIN_SERIF, *cjk] if is_en else [*LATIN_SERIF, *cjk, "DejaVu Serif"]
+    sans = [*LATIN_SANS, *cjk] if is_en else [*cjk, "Arial", "DejaVu Sans"]
+    from cycler import cycler
     return {
-        # List form enables per-glyph fallback: Latin from Times/Arial, CJK from fallbacks.
-        "font.family": family_stack,
-        "font.serif": serif_stack,
-        "font.sans-serif": sans_stack,
-        "mathtext.fontset": "stix",
-        "axes.unicode_minus": False,
-        "svg.fonttype": "none",
-        "svg.hashsalt": "cumcm-modeling-lab",
-        "pdf.fonttype": 42,
-        "ps.fonttype": 42,
-        "font.size": selected.font_size_pt,
-        "axes.titlesize": selected.font_size_pt + 0.5,
-        "axes.labelsize": selected.font_size_pt,
-        "xtick.labelsize": selected.font_size_pt - 0.4,
-        "ytick.labelsize": selected.font_size_pt - 0.4,
-        "legend.fontsize": selected.font_size_pt - 0.4,
-        "axes.linewidth": selected.line_width_pt,
-        "lines.linewidth": selected.line_width_pt * 1.35,
-        "lines.markersize": selected.marker_size_pt,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "legend.frameon": False,
-        "figure.facecolor": SEMANTIC_COLORS["background"],
-        "axes.facecolor": SEMANTIC_COLORS["background"],
-        "savefig.facecolor": SEMANTIC_COLORS["background"],
-        "savefig.transparent": False,
-        "axes.prop_cycle": __import__("cycler").cycler(
-            color=[
-                SEMANTIC_COLORS["primary"],
-                SEMANTIC_COLORS["secondary"],
-                SEMANTIC_COLORS["feasible"],
-                SEMANTIC_COLORS["selected"],
-                SEMANTIC_COLORS["neutral_mid"],
-            ],
-            linestyle=list(LINESTYLES) + ["-"],
-            marker=list(MARKERS)[:5],
-        ),
-        "axes.grid": False,
-        "legend.borderpad": 0.3,
-        "figure.dpi": 120,
-        "figure.autolayout": False,
-        "savefig.dpi": PNG_DPI_PREVIEW,
+        "font.family": serif, "font.serif": serif, "font.sans-serif": sans,
+        "mathtext.fontset": "stix", "axes.unicode_minus": False,
+        "svg.fonttype": "none", "svg.hashsalt": "cumcm-modeling-lab", "pdf.fonttype": 42, "ps.fonttype": 42,
+        "font.size": sel.font_size_pt, "axes.titlesize": sel.font_size_pt + 0.5, "axes.labelsize": sel.font_size_pt,
+        "xtick.labelsize": sel.font_size_pt - 0.4, "ytick.labelsize": sel.font_size_pt - 0.4, "legend.fontsize": sel.font_size_pt - 0.4,
+        "axes.linewidth": sel.line_width_pt, "lines.linewidth": sel.line_width_pt * 1.35, "lines.markersize": sel.marker_size_pt,
+        "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False, "axes.grid": False, "legend.borderpad": 0.3,
+        "figure.facecolor": SEMANTIC_COLORS["background"], "axes.facecolor": SEMANTIC_COLORS["background"],
+        "savefig.facecolor": SEMANTIC_COLORS["background"], "savefig.transparent": False,
+        "axes.prop_cycle": cycler(color=[*SERIES_COLORS[:4], SEMANTIC_COLORS["neutral_mid"]], linestyle=[*LINESTYLES, "-"], marker=list(MARKERS)[:5]),
+        "figure.dpi": 120, "figure.autolayout": False, "savefig.dpi": PNG_DPI_PREVIEW,
     }
 
 
 @contextmanager
-def publication_style(
-    profile: str | FigureProfile,
-    language: str = "zh",
-) -> Iterator[FigureProfile]:
+def publication_style(profile: str | FigureProfile, language: str = "zh") -> Iterator[FigureProfile]:
     import matplotlib as mpl
-
-    selected = get_profile(profile)
-    with mpl.rc_context(rc=rc_params(selected, language=language)):
-        yield selected
+    sel = get_profile(profile)
+    with mpl.rc_context(rc=rc_params(sel, language=language)):
+        yield sel
 
 
 def add_panel_label(axis: Any, label: str, profile: str | FigureProfile) -> None:
-    selected = get_profile(profile)
-    if hasattr(axis, "text2D"):
-        axis.text2D(
-            -0.10,
-            1.04,
-            label,
-            transform=axis.transAxes,
-            fontsize=selected.panel_label_pt,
-            fontweight="bold",
-            va="top",
-            ha="left",
-            color=SEMANTIC_COLORS["neutral_dark"],
-        )
-    else:
-        axis.text(
-            -0.10,
-            1.04,
-            label,
-            transform=axis.transAxes,
-            fontsize=selected.panel_label_pt,
-            fontweight="bold",
-            va="top",
-            ha="left",
-            color=SEMANTIC_COLORS["neutral_dark"],
-        )
+    sel = get_profile(profile)
+    (axis.text2D if hasattr(axis, "text2D") else axis.text)(
+        -0.10, 1.04, label, transform=axis.transAxes, fontsize=sel.panel_label_pt,
+        fontweight="bold", va="top", ha="left", color=SEMANTIC_COLORS["neutral_dark"],
+    )
 
 
 def clean_axis(axis: Any, grid_axis: str | None = None) -> None:
     axis.spines["top"].set_visible(False)
     axis.spines["right"].set_visible(False)
     if grid_axis:
-        axis.grid(
-            axis=grid_axis,
-            color=SEMANTIC_COLORS["neutral_light"],
-            linewidth=0.55,
-            alpha=0.7,
-            zorder=0,
-        )
+        axis.grid(axis=grid_axis, color=SEMANTIC_COLORS["neutral_light"], linewidth=0.55, alpha=0.7, zorder=0)
+
+
+def req_array(data: Mapping[str, Any], key: str, *, dtype: Any = float) -> np.ndarray:
+    if key not in data:
+        raise ValueError(f"Template data lacks {key}")
+    arr = np.asarray(data[key], dtype=dtype)
+    if arr.size == 0:
+        raise ValueError(f"Template data {key} is empty")
+    return arr
+
+
+def finite_1d(data: Mapping[str, Any], key: str, *, min_len: int = 1) -> np.ndarray:
+    arr = req_array(data, key, dtype=float)
+    if arr.ndim != 1 or arr.size < min_len or not np.all(np.isfinite(arr)):
+        raise ValueError(f"Template data {key} must be a finite 1D array with >= {min_len} element(s)")
+    return arr
+
+
+def finite_2d(data: Mapping[str, Any], key: str) -> np.ndarray:
+    arr = req_array(data, key, dtype=float)
+    if arr.ndim != 2 or arr.shape[0] == 0 or arr.shape[1] == 0 or not np.all(np.isfinite(arr)):
+        raise ValueError(f"Template data {key} must be a non-empty finite 2D array")
+    return arr
+
+
+def same_length(*arrays: Sequence[Any]) -> None:
+    if len({len(a) for a in arrays}) > 1:
+        raise ValueError(f"Template arrays have inconsistent lengths: {sorted({len(a) for a in arrays})}")

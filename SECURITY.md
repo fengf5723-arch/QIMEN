@@ -43,7 +43,7 @@ QIMEN is designed around conservative, local-first boundaries:
 - **Read-Only Raw Data**: `data/raw/` is treated as immutable; derived datasets and manifests are written to separate output paths.
 - **Path-Safety Validation**: Packaging (`qimen delivery pack`), typesetting (`typeset_formal`, `conference`), and artifact indexing reject path traversal (`..`) and prevent writing release ZIPs over project roots.
 - **No Silent Binary Downloads**: QIMEN inspects host-installed `xelatex`, `pdflatex`, `latexmk`, `perl`, `typst`, `MATLAB`, or `OriginPro` on demand and never silently downloads or executes third-party installers during CLI or agent runs.
-- **Secret & Personal-Path Hygiene Gate**: `scripts/check_public_release.py` and `scripts/build_release.py` scan for `.env` files, private keys, API tokens, and personal user directory paths before packaging.
+- **Personal-Path & Bytecode Hygiene Gate**: `scripts/check_repo.py` scans tracked text files for personal user directory paths and `__pycache__` residue before release packaging.
 
 ---
 

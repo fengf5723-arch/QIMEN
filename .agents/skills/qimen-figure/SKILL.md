@@ -1,68 +1,31 @@
 ---
 name: qimen-figure
-description: "为国赛、美赛论文设计数学结构、方案权衡、诊断和稳健性图，并按真实结果绘制与导出。主触发：优秀论文绘图、画图、做论文图、改图、美化图表、这张图怎么画；缺证据时不编造图中内容。"
+description: "基于已冻结结果清单调用 25 套科研图模板或自定义绘图，并通过 300 DPI、灰度与零中文严格审计。主触发：画论文图、改科研图、25套模板选型、图表质检。"
 ---
 
-# 奇门·绘象
+# 奇门·绘象（科研绘图与视觉质检）
 
-## 做什么
+## 1. 证据绑定与语种赛规
 
-用已登记结果画科学图、改图和写图注，每张图回答一个具体问题。
-先判断图能否帮助读者理解，再选图型；文字或表格已足够时不凑图。
-除英文赛（MCM/ICM、APMCM）外，图题、坐标轴、图例、注释和分图说明默认中文；英文赛（MCM/ICM、APMCM）所有图题、坐标轴、图例、注释和分图说明必须全英文且零中文字符残留（零 CJK）。数学符号、变量和规范单位保留原形式，用户指定语言优先，参考图或示例代码的英文标签需同步替换。
+- 只消费 `outputs/results-manifest.json` 中已核实的实验数据，绝不在绘图环节编造数值、伪造确定性结果的误差棒或添加未经检验的显著性标记；文字或表格已足够清晰时不硬凑图。
+- 按当年赛规或 `contest-profile.json` 决定语种：中文赛默认规范中文标签；英文赛（MCM/ICM、APMCM 或 `english_only: true`）所有图题、轴标签、图例、注释与文件名必须全英文且零中文（零 CJK）残留。
 
-## 国赛 / 美赛论文的表达目标
+## 2. 25 套科研图模板与矢量架构分流（详见 `<BUNDLE_ROOT>/references/figure-and-visual-rules.md`）
 
-用户要求“优秀论文级别”时，先把问题、数学结构和主要发现变成可读的图；这不等于增加图数、换配色或强制启动整套精修流程。
-先明确：读者要判断什么、哪个数学对象最能解释它、什么对照或诊断能够支撑结论。
-在已有证据上选择能承担论证的构图：
+- **定量数据图（19 基础 + 6 高密度组合模板）**：涵盖 `trend-uncertainty`、`residual-diagnostic`、`pareto-feasible-region`、`sensitivity-robustness`、`heatmap-ranking-stability` 及 `paired-raincloud`、`cv-roc-ci`、`taylor-diagram`、`prediction-marginal-grid`、`corr-split-violin`、`shap-summary-combo` 等：
+  ```bash
+  qimen figure list
+  qimen figure render --template <id> --data <data.json> --out <dir>/figures/<name> --dpi 300 --grayscale-preview [--language zh|en]
+  ```
+- **非数据路线/机制示意图**：使用 `mechanism-strategy` 模板或可编辑矢量 SVG/Draw.io 导出，严禁用低清截图充当架构图；优先 2D 呈现约束与极值，不滥用遮挡读数的 3D 图。
 
-| 论文要解释的内容 | 优先考虑的图与组合 |
-| --- | --- |
-| 最优方案为什么成立 | 参数/目标区域与约束边界 → 已评估方案的 Pareto 权衡 → 所选方案在扰动下的表现 |
-| 模型为什么可信 | 真实值和预测/同口径基线 → 残差或校准 → 分场景误差与真实区间 |
-| 方法的数学结构 | 原问题的几何/网络 → 变量、约束或状态转移 → 结构化简与结果证据 |
-| 系统如何变化 | 轨迹或时空分布 → 阈值与阶段 → 参数改变后的机制差异 |
-| 评价结论是否稳健 | 指标贡献或方案比较 → 权重扰动与排名稳定性；不给雷达图面积赋予不存在的总分含义 |
+## 3. 出图必过门禁（`qimen figure audit`）
 
-这些是候选组合，不是必须齐全的面板清单。主图突出一个判断，其余面板解释原因、给出比较或界定适用范围；避免用多个相近指标重复证明同一点。
-空间关系使用真实坐标/拓扑，示意坐标明确标注；网络节点、边宽、颜色与面积的编码要对应已知变量。
-先用 2D 把约束、极值或相界解释清楚；第三维确有数学意义且不遮挡证据时才用 3D，并保留能核查数值的视图。
+所有模板图或自定义 Python / MATLAB 图件导出后，必须执行并全绿通过：
 
-## 选型与实现
+```bash
+qimen figure audit <dir>/figures --min-dpi 300 [--english-only] --strict
+qimen manifest collect --project <dir> --verify
+```
 
-按需读 `<BUNDLE_ROOT>/references/figures/chart-selection.md` 和 `template-library.md`；需要呈现创新/结构时读 `competition-figure-principles.md`。
-已有 25 种模板（19 种基础模板 + 6 种发表级组合模板）由 `cumcm_lab.figures.templates.render_template` 提供：`parameter-contour` 可叠加已计算约束网格和可行性掩膜，`sensitivity-robustness` 可对照上下扰动的真实结果，Pareto 默认保留离散已评估点；新增 6 种组合模板覆盖常见竞赛高信息密度论证场景：`paired-raincloud`（配对云雨图）、`cv-roc-ci`（多折 ROC + 均值/方差带）、`taylor-diagram`（多模型泰勒图）、`prediction-marginal-grid`（真值-预测边际联合图）、`corr-split-violin`（下三角相关热图 + 分组半小提琴组合）与 `shap-summary-combo`（平均 `|SHAP|` 柱图 + 蜂群图组合）。
-数据图与非数据架构图严格分流：所有定量数据图走 Matplotlib 模板（或按需走 Origin）消费真实数值快照；非数据的技术路线图、建模流程图、多阶段架构与机制示意图优先使用 QIMEN 原生矢量示意管线（`cumcm_lab.figures` 的 `mechanism-strategy` 模板与 `academic_svg` / 可编辑 SVG 输出，或用户本机已安装的 Draw.io 桌面端/CLI 导出可编辑 `.drawio` 与 SVG/PDF/PNG），避免用粗糙截图替代架构图。
-导出检查灰度可读性时，可调用 `export_figure(..., grayscale_preview=True)` 同步写出 `<stem>.grayscale.png` 并登记到清单，核查黑白打印下仅靠线型/标记/填充纹理仍可区分。
-使用自定义 Matplotlib/Python 脚本出图（不经内置模板）时，导出后运行 `qimen figure audit <图目录> [--min-dpi 300] [--english-only] [--strict]` 自动核查分辨率（DPI ≥ 300）、空白/平淡图风险、灰度打印对比度及英文赛零中文字符（`--english-only` 同步检查文件名、PNG 元数据及 SVG/PDF 文本中的 CJK 字符）。
-综合图复用现有 FigureSpec 的 `HERO_LEFT`、`HERO_TOP`、`HORIZONTAL_2` 或 `GRID_2X2`；布局服从论证，不默认四宫格。热图和等高线的色条放在各自面板内，比较同一量时明确采用共同尺度。
-只有渲染已登记的面板快照时才走 `<BUNDLE_ROOT>/scripts/render_figure_template.py`；概念规划和图型讨论无需先制作整套文件。
-把演示/合成数据与用户真实结果分开；迁移模板时替换完整数据映射、单位和标签，不能沿用示例结论。
-
-用户指定 Origin 或 OriginPro 时，从已核对的结果 CSV 选择 X、Y 列。Windows 需有可用的 Origin 桌面授权，在当前 QIMEN Python 环境安装 `.[origin]`。运行 `qimen figure origin --csv 结果.csv --x 时间 --y 观测值 预测值 --kind line --output-directory 对比图`，在新目录得到含工作表和可编辑图层的 `figure.opju` 及 `figure.png`。支持折线（line）、散点（scatter）、柱状（column）；用 `--xlabel`、`--ylabel` 写入带单位的轴标题。后端检测见 `<BUNDLE_ROOT>/scripts/check_figure_backends.py`。
-
-## 需要什么输入
-
-图要回答的问题、项目结果清单、源实验、数据和已有图；需要解释机制时给出实际依据。
-只消费已登记证据，图形本身不能新增科学数字、误差带、显著性或因果关系。
-
-## 做到什么程度算完
-
-保存源数据位置、生成入口、可编辑图和导出文件，附对象、单位、比较方法与必要限制。
-在论文最终尺寸检查字体、图例、颜色、拥挤和图注，数字与源实验一致。
-预测图标出时间边界和基线；优化图区分可行解、界和已证明最优；评价图保留基线与排名适用范围。
-统计图优先呈现效应量和区间，不自动删异常点；随机图只用真实重复，确定性结果不凭空加误差棒。
-构图改进不改变结果或证据强度，缺依据的面板明确移除或留待补齐。
-
-默认比赛轻量档；用户明说“精修/正式交付”时才按需读取 [精修细则](references/refine-mode.md)。
-其中的作者问答、三层稿、交接证明与状态流程不作为普通任务的开工条件；调用现有工具仍遵守其实际检查。
-
-## 什么时候停下来问作者
-
-需要替换作者已选的正式图、删除影响答案的面板，或改动会改变科学解释时。
-没有可画结果时列出缺什么；其他有证据的图和已授权的版式修改继续。
-
-## 进度记录
-
-开始与结束本阶段时，用 `<BUNDLE_ROOT>/qimen-local.cmd trace <PROJECT_ROOT> --skill qimen-figure --event start|end --note "<简述>"` 记录状态与图表文件（自动刷新项目时间线看板）。
+逐张核查：`>= 300 DPI`、无空白/平淡图、ITU-R BT.601 黑白打印灰度可区分（结合线型/标记/纹理）、英文赛零 CJK 残留，以及缩放到论文实际栏宽后无文字重叠与裁切。

@@ -34,7 +34,7 @@ jobs:
         id: meta
         shell: bash
         run: |
-          VERSION=$(python -c "import pathlib, tomllib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version'])")
+          VERSION=$(python -B -c "import pathlib, tomllib; print(tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version'])")
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "Resolved QIMEN version: ${VERSION}"
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != "v${VERSION}" ]]; then
@@ -45,44 +45,28 @@ jobs:
       - name: Install QIMEN and release build tools
         run: |
           python -m pip install --upgrade pip
-          python -m pip install build twine pytest "PyMuPDF>=1.24" "ruff>=0.6"
-          python -m pip install -e ".[modeling]"
+          python -m pip install -e ".[modeling,dev]" build twine "PyMuPDF>=1.24"
           python -m pip check
 
-      - name: Verify repository structure and public release gate
+      - name: Verify repository gate, smoke checks, and full test suite
         run: |
           ruff check src scripts tests
-          python scripts/check_structure.py
-          python scripts/check_public_release.py
-          python scripts/check_agent_text.py --strict
+          python -B scripts/check_repo.py
+          qimen doctor
           qimen smoke
-          python scripts/run_evals.py
-          python -m pytest tests/test_paper_check.py -v
-
-      - name: Runtime contracts
-        run: python -B scripts/check_contracts.py --output-dir work/contract-checks --summary work/contract-checks/summary.json
-
-      - name: Preserve contract reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-contract-reports-v${{ steps.meta.outputs.version }}
-          path: work/contract-checks/
-          if-no-files-found: warn
+          python -B examples/minimal/run_smoke.py
+          python -B -m unittest discover -s tests -v
 
       - name: Build Python wheel and sdist
         run: |
-          python -m build --outdir dist/python
-          python -m twine check dist/python/*
-
-      - name: Build portable release bundle
-        run: python scripts/build_release.py --profile public --output-root dist/portable
+          python -B -m build --outdir dist/python
+          python -B -m twine check dist/python/*
 
       - name: Assemble release assets and SHA-256 checksums
         shell: bash
         run: |
           mkdir -p dist/release-assets
-          cp dist/python/*.whl dist/python/*.tar.gz dist/portable/*.zip dist/release-assets/
+          cp dist/python/*.whl dist/python/*.tar.gz dist/release-assets/
           (cd dist/release-assets && sha256sum * > SHA256SUMS-v${{ steps.meta.outputs.version }}.txt)
           ls -lh dist/release-assets/
 

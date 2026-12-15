@@ -27,7 +27,7 @@ Invoke-Checked $python @('-m','pip','check')
 Invoke-Checked (Join-Path $EnvironmentPath 'Scripts/qimen.exe') @('--help')
 Invoke-Checked (Join-Path $EnvironmentPath 'Scripts/cumcm-lab.exe') @('--help')
 if(-not $SkipSmoke){
-    Invoke-Checked $python @((Join-Path $root 'scripts/public_smoke.py'))
+    Invoke-Checked $python @('-B','-m','cumcm_lab.qimen_cli','smoke')
 }
 # No registry, global PATH, marketplace or plugin changes.
 

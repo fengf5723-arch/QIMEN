@@ -60,24 +60,20 @@ Run checks from the repository root with `PYTHONPATH=src` (or inside the activat
 ### Core Fast Checks (run before every PR)
 
 ```bash
-python scripts/check_structure.py
-python scripts/check_public_release.py
+python -B scripts/check_repo.py
+qimen doctor --strict
 qimen smoke
-python scripts/run_evals.py
-pytest tests/test_paper_check.py
+python -B examples/minimal/run_smoke.py
 ```
 
 ### Targeted & Full Regression Tests
 
 ```bash
 # Run a specific unittest module
-python -m unittest tests/test_v140_cli_qa.py
+python -B -m unittest tests.test_v140_sidecar_and_delivery -v
 
 # Run the full unittest regression suite
-python -m unittest discover -s tests
-
-# Run runtime contract gates
-python -B scripts/check_contracts.py --output-dir work/contract-checks --summary work/contract-checks/summary.json
+python -B -m unittest discover -s tests -v
 
 # Lint syntax / undefined names with ruff
 ruff check src scripts tests
@@ -92,7 +88,7 @@ ruff check src scripts tests
 - **Source of Truth**: Keep scientific algorithms, solvers, auditing logic, and typesetting pipelines inside `src/cumcm_lab/`. Do **not** duplicate computation code into `.agents/skills/` prompt markdown files.
 - **Skills (`13` Agent Skills under `.agents/skills/qimen-*`)**: Preserve each skill's valid YAML frontmatter (`name`, `description`), `agents/openai.yaml`, and valid relative links.
 - **No Unlicensed or Copyrighted Material**: Never commit official competition PDFs, raw contest datasets, third-party screenshots, personal student papers, or unlicensed external code/images. All test fixtures and showcase assets must be original synthetic data or clearly licensed Apache-2.0 compatible contributions.
-- **No Machine-Local Paths or Secrets**: Do not hardcode personal home directories, API keys, `.env` files, or OS-specific absolute paths in code, docs, or tests (`scripts/check_public_release.py` enforces this gate).
+- **No Machine-Local Paths or Secrets**: Do not hardcode personal home directories, API keys, `.env` files, or OS-specific absolute paths in code, docs, or tests (`scripts/check_repo.py` enforces this gate).
 - **Deterministic & Reproducible**: Use fixed random seeds in tests and synthetic fixtures, avoid network calls in unit tests, and ensure Windows GBK console safety when printing Unicode output.
 
 ---
@@ -113,5 +109,5 @@ ruff check src scripts tests
 
 1. **守住四条科学底线**：小问闭环、同口径简单基线对照、论文数字与 `outputs/results-manifest.json` 零漂移、绝不夸大或编造数据/文献/最优性结论。
 2. **洁净室与隐私红线**：严禁提交带版权的官方赛题 PDF、原始竞赛附件、个人在赛论文、队号隐私、第三方未授权截图或本机绝对路径；所有示例与测试必须使用自建合成数据。
-3. **源码边界**：科学算法与确定性校验逻辑统一放在 `src/cumcm_lab/`，不向 `.agents/skills/` 复制代码；改动前请确保通过 `scripts/check_structure.py`、`scripts/check_public_release.py`、`qimen smoke`、`scripts/run_evals.py` 及相关 `unittest` / `pytest` 回归。
+3. **源码边界**：科学算法与确定性校验逻辑统一放在 `src/cumcm_lab/`，不向 `.agents/skills/` 复制代码；改动前请确保通过 `python -B scripts/check_repo.py`、`qimen doctor --strict`、`qimen smoke`、`python -B examples/minimal/run_smoke.py` 及 `python -B -m unittest discover -s tests` 回归。
 4. **诚实汇报**：PR 描述中如实列出已运行与未验证项，如使用 AI 辅助编程请如实说明并亲自复核验证结果。

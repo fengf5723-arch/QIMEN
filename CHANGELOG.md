@@ -2,6 +2,13 @@
 
 All notable public changes to **QIMEN (奇门)** are documented in this file.
 
+## 2.0.0 - 2026-12-15
+
+- **AI-Minimal Lite Core (~10x Smaller Codebase)**: Streamline `src/cumcm_lab/` to a zero-cycle, `<= 14,500`-line scientific verification and publication core while removing heavyweight legacy state machines and redundant handoff Ceremonies.
+- **Dynamic Contest Governance (`contest-profile.json` / `--contest-config`)**: Allow per-project JSON/YAML rule injection (`contest_id`, `display_name`, `language`, `english_only`, `default_max_body_pages`, `default_max_total_pages`, `recommends_toc`, `placeholder_team_tokens`, `book_page_policy`, `ai_declaration_policy`, `paper_pdf_template`) across QA, typesetting, and official packaging.
+- **Unified `qimen` 2.0 CLI**: Consolidate `doctor`, `smoke`, the 5-step audit/delivery gates (`manifest collect`, `figure list|render|audit`, `paper deai|check|lint|visual-audit|qa|export-typst|export-docx|export-latex|to-conference`, `delivery pack`, `report`, `timeline`/`trace`), `conference convert|audit`, standalone `thesis init|derive|build|status`, and all 5 domain engines (`prediction`, `optimization`, `evaluation`, `statistics`, `mechanistic`).
+- **Distilled Agent Skills, Reference Cards & Repo Gate**: Condense all 13 `.agents/skills/qimen-*/SKILL.md` guides (25–45 lines each), replace scattered references with 4 sub-100-line core cards under `references/`, and add the single-command repository gate `scripts/check_repo.py`.
+
 ## 1.4.4 - 2026-12-14
 
 - Separate file/format compliance from substantive scientific content verification in submission readiness reporting to prevent empty-shell green lights.
