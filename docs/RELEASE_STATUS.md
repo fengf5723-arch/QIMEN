@@ -1,6 +1,6 @@
-# QIMEN Release Status (`v1.4.3`)
+# QIMEN Release Status (`v1.4.4`)
 
-The local release checks the full paper QA decision, source hashes, packaged files and current results before reporting readiness. Forecasts use date-aligned features and matching training windows. Manuscript checks preserve model and metric assignments.
+The `v1.4.4` local release hardens four workflow layers: (1) splitting submission readiness reporting into file/layout compliance versus substantive scientific content verification to prevent empty-shell green lights; (2) expanding `qimen paper deai` semantic preservation locks across model names, domain metrics, dataset splits, comparative rankings, and directional polarity while modularizing the audit engine; (3) centralizing six-contest rules into a unified `contest_profiles` registry; and (4) streamlining the default free-form code + 5-step audit main workflow alongside grouped CLI help and `qimen timeline` paused-state recognition. It also checks the full paper QA decision, source hashes, packaged files, date-aligned forecast windows, and model/metric assignments before reporting readiness.
 
 ## Historical public release and verification results
 

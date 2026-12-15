@@ -15,12 +15,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .contest_profiles import (
+    DELIVERY_SUPPORTED_CONTESTS,
+    format_official_filenames,
+    get_contest_profile,
+)
 from .core.io import atomic_write_json as _core_atomic_write_json, file_hash as _core_file_hash
 from .core.optional_deps import load_pymupdf as _core_load_pymupdf
 from .delivery_check import _normalize_contest, qa_problem
 from .experiments.sidecar_manifest import _extract_recorded_hashes, is_default_sidecar_entry
 
-SUPPORTED_CONTESTS: tuple[str, ...] = ("apmcm", "cumcm", "mcm-icm", "mathorcup")
+SUPPORTED_CONTESTS: tuple[str, ...] = DELIVERY_SUPPORTED_CONTESTS
 _ZIP_COLLECTED_PREFIXES: tuple[str, ...] = (
     "src/", "code/", "scripts/", "outputs/tables/", "figures/", "outputs/figures/", "paper/figures/",
 )
@@ -132,16 +137,7 @@ def _count_pdf_pages(pdf_path: Path) -> int | None:
 
 
 def _official_filenames(contest: str, problem_code: str, team_number: str) -> dict[str, str]:
-    contest_norm = _normalize_contest(contest)
-    problem = re.sub(r"[^A-Za-z0-9]", "", problem_code).upper() or "A"
-    team = re.sub(r"[^A-Za-z0-9_-]", "", team_number.strip()) or "0000"
-    if contest_norm == "apmcm":
-        stem = f"{problem}apmcm{team}"
-        return {"paper_pdf": f"{stem}.pdf", "support_zip": f"{stem}fj.zip", "ai_pdf": f"{stem}ai.pdf"}
-    if contest_norm == "mcm-icm":
-        return {"paper_pdf": f"{team}.pdf", "support_zip": f"{team}_support.zip", "ai_pdf": f"{team}_ai.pdf"}
-    stem = f"{team}_{problem}"
-    return {"paper_pdf": f"{stem}.pdf", "support_zip": f"{stem}_support.zip", "ai_pdf": f"{stem}_ai.pdf"}
+    return format_official_filenames(contest, problem_code, team_number)
 
 
 def _resolve_input_path(project: Path, path: Path) -> Path:
@@ -338,7 +334,8 @@ def render_ai_declaration_tex(
 ) -> str:
     """Render a standalone, anonymous LaTeX source for the official AI Usage Declaration PDF."""
     contest_norm = _normalize_contest(contest)
-    contest_label = {"apmcm": "APMCM", "cumcm": "CUMCM", "mcm-icm": "MCM/ICM", "mathorcup": "MathorCup"}.get(contest_norm, contest_norm.upper())
+    profile = get_contest_profile(contest_norm)
+    contest_label = profile.display_name if profile is not None else contest_norm.upper()
     problem = _escape_latex(re.sub(r"[^A-Za-z0-9]", "", problem_code).upper() or "A")
     team = _escape_latex(team_number.strip() or "0000")
     year = _escape_latex(contest_year.strip() or "2026")

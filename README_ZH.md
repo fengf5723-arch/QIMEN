@@ -20,7 +20,7 @@
 </p>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.4.3-0EA5E9?style=flat-square" alt="Version v1.4.3" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.4.4-0EA5E9?style=flat-square" alt="Version v1.4.4" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-10B981?style=flat-square" alt="License Apache-2.0" /></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
   <a href="https://github.com/fengf5723-arch/QIMEN/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fengf5723-arch/QIMEN/ci.yml?branch=main&style=flat-square&label=CI" alt="CI Status" /></a>
@@ -46,7 +46,7 @@
 五道确定性工程门禁终端流程示意——**`doctor`** → **`manifest collect --verify`** → **`paper deai`** → **`paper qa`** → **`delivery pack`** 端到端全绿闭环：
 
 <p align="center">
-  <img src="docs/assets/showcase/qimen-demo-flow.gif" alt="QIMEN v1.0.0 五步端到端动态终端演示" width="100%" />
+  <img src="docs/assets/showcase/qimen-demo-flow.gif" alt="QIMEN v1.4.4 五步端到端动态终端演示" width="100%" />
 </p>
 
 <p align="center">
@@ -61,7 +61,7 @@
 
 **QIMEN（奇门）**不是一套提示词套壳，而是一套**可执行的科学工程门禁框架**：直觉、洞察和最终判断永远归你，但每一个数据、求解器结果、图表、文风润色与成稿 PDF，都必须穿过确定性的检验卡口才能封卷。
 
-| 核心维度 | 常见 AI 提示词套壳 | QIMEN 奇门引擎（`v1.4.3`） |
+| 核心维度 | 常见 AI 提示词套壳 | QIMEN 奇门引擎（`v1.4.4`） |
 | --- | --- | --- |
 | **数字溯源与零漂移** | 从对话记忆抄数字，深夜改完脚本正文悄悄过期 | 用 `results-manifest.json` 与 SHA-256 冻结表图与指标（`qimen manifest collect --verify`），论文数字逐项核验来源 |
 | **基线纪律与负结果诚实** | 上来直接堆深度学习或复杂集成，不做同口径对照 | 强制先跑同口径简单基线（均值/等权/多数类/零特征进度模板），未达 `min_margin_over_baseline` 自动保留基线，并对负结果做残差归因 |
@@ -221,19 +221,25 @@ cat /tmp/qimen-demo/用户结果/02_实验结果/结果摘要.md
 
 ## 核心命令行速查
 
-| 使用场景 | 命令（`v1.0.0` 实测可用） |
+奇门采用**「一主一辅」**参赛路径设计，开局无需在多套子命令之间纠结：
+
+- **① 默认主路径（自由代码 + 5 步查账封卷门禁，通吃所有赛题）**：按赛题机理自由编写 Python 或 MATLAB 求解代码产出 CSV 结果表与图表，随后穿过五道核心门禁——`qimen doctor`（体检工具链）→ `qimen manifest collect --verify`（冻结并核验表图 SHA-256 账本）→ `qimen figure audit`（核查 300 DPI、黑白打印灰度与零中文残留）→ `qimen paper deai` & `qimen paper qa`（防改反去 AI 味硬锁与三段式 PDF/LaTeX 质检）→ `qimen delivery pack` & `qimen report`（官方命名打包与离线交卷体检驾驶舱）。
+- **② 标准题型内置加速引擎（按需选用）**：若赛题小问恰好属于标准时间序列预测、线性/混合整数规划、多指标综合评价或统计推断，可直接调用 `qimen prediction run`、`qimen optimization run`、`qimen evaluation run` 或 `qimen statistics run` 获得开箱即用的同口径基线对照与防泄漏切分；工科与数学毕业论文始终独立走 `thesis` 入口。
+
+| 使用场景 | 命令（`v1.4.4` 实测可用） |
 | --- | --- |
-| **环境与工具链自检** | `qimen doctor` *（严格/JSON 输出：`qimen doctor --strict --json`）* |
-| **零漂移学术去 AI 味诊断与硬锁校验** | `qimen paper deai paper/draft.tex --profile competition --emit-brief outputs/deai-brief.md` &nbsp;/&nbsp; `qimen paper deai paper/polished.tex --verify-against paper/draft.tex --strict` |
-| **三段式一键论文质检** *（格式/引用 + 语言审查 + PDF 视觉审计）* | `qimen paper qa --tex paper/main.tex --pdf paper/main.pdf --contest apmcm --max-body-pages 25 --strict` |
-| **PDF 2×2 带标视觉拼图与字体/边距审查** | `qimen paper visual-audit paper/main.pdf --out outputs/visual-audit --grid 2x2 --max-body-pages 25 --require-embedded-fonts --html` |
-| **离线单文件网页版「论文交卷体检驾驶舱」** | `qimen report --project ./my-project --run` *（生成零外链 `outputs/qimen-report.html`，含红框越界标注与 SHA-256 数据账本）* |
-| **模块化原创 Typst 导出** *（支持 6 大竞赛模板）* | `qimen paper export-typst paper/draft.md --out outputs/typst-paper --contest apmcm --problem-code B --team-number 260001` |
-| **自定义科研图分辨率、灰度与零中文质检** | `qimen figure audit outputs/figures --min-dpi 300 --english-only --strict` |
-| **自定义脚本伴生清单冻结与漂移核验** | `qimen manifest collect --project ./my-project` &nbsp;/&nbsp; `qimen manifest collect --project ./my-project --verify` |
-| **赛事官方命名封卷、支撑压缩包与匿名 AI 声明** | `qimen delivery pack --project ./my-project --contest apmcm --problem-code B --team-number 260001 --emit-ai-tex paper/ai_declaration.tex --strict` |
-| **零 JS 8 阶段 × 分问实时进度看板** | `qimen timeline ./my-project --session auto --watch 5` |
-| **竞赛论文转双栏 IEEE `IEEEtran` 会议论文** | `qimen conference convert --source ./my-project --output ./ieee-paper` &nbsp;/&nbsp; `qimen conference audit --dir ./ieee-paper --json` |
+| **1. 环境与工具链自检** | `qimen doctor` *（严格/JSON 输出：`qimen doctor --strict --json`）* |
+| **2. 自定义脚本清单冻结与漂移核验** | `qimen manifest collect --project ./my-project` &nbsp;/&nbsp; `qimen manifest collect --project ./my-project --verify` |
+| **3. 科研图分辨率、灰度与零中文质检** | `qimen figure audit outputs/figures --min-dpi 300 --english-only --strict` |
+| **4a. 零漂移学术去 AI 味诊断与硬锁校验** | `qimen paper deai paper/draft.tex --profile competition --emit-brief outputs/deai-brief.md` &nbsp;/&nbsp; `qimen paper deai paper/polished.tex --verify-against paper/draft.tex --strict` |
+| **4b. 三段式一键论文质检** *（格式/引用 + 语言审查 + PDF 视觉审计）* | `qimen paper qa --tex paper/main.tex --pdf paper/main.pdf --contest apmcm --max-body-pages 25 --strict` |
+| **5a. 赛事官方命名封卷、支撑压缩包与匿名 AI 声明** | `qimen delivery pack --project ./my-project --contest apmcm --problem-code B --team-number 260001 --emit-ai-tex paper/ai_declaration.tex --strict` |
+| **5b. 离线单文件网页版「论文交卷体检驾驶舱」** | `qimen report --project ./my-project --run` *（生成零外链 `outputs/qimen-report.html`，含红框越界标注与 SHA-256 数据账本）* |
+| **按需：四大标准题型内置加速引擎** | `qimen prediction run` / `qimen optimization run` / `qimen evaluation run` / `qimen statistics run` *（附 `--project ./my-project --config ...`）* |
+| **扩展：PDF 2×2 带标视觉拼图与字体/边距审查** | `qimen paper visual-audit paper/main.pdf --out outputs/visual-audit --grid 2x2 --max-body-pages 25 --require-embedded-fonts --html` |
+| **扩展：模块化原创 Typst 导出** *（支持 6 大竞赛模板）* | `qimen paper export-typst paper/draft.md --out outputs/typst-paper --contest apmcm --problem-code B --team-number 260001` |
+| **扩展：零 JS 8 阶段 × 分问实时进度看板** | `qimen timeline ./my-project --session auto --watch 5` |
+| **扩展：竞赛论文转双栏 IEEE `IEEEtran` 会议论文** | `qimen conference convert --source ./my-project --output ./ieee-paper` &nbsp;/&nbsp; `qimen conference audit --dir ./ieee-paper --json` |
 
 ---
 
@@ -338,7 +344,7 @@ cat /tmp/qimen-demo/用户结果/02_实验结果/结果摘要.md
   title   = {QIMEN: Evidence-Driven Mathematical Modeling, Verification, and Publication Engine for AI Agents},
   author  = {QIMEN Contributors},
   year    = {2026},
-  version = {1.4.3},
+  version = {1.4.4},
   license = {Apache-2.0},
   url     = {https://github.com/fengf5723-arch/QIMEN}
 }

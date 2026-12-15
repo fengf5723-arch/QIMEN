@@ -3,14 +3,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .contest_profiles import normalize_contest_name
 from .core.io import file_hash
 
 
 def _normalize_contest(contest: str) -> str:
-    norm = contest.strip().lower().replace("_", "-")
-    if norm in {"mcm", "icm", "mcm-icm"}:
-        return "mcm-icm"
-    return norm or "apmcm"
+    return normalize_contest_name(contest, default="apmcm") or "apmcm"
 
 
 def source_hashes(tex: Path | None, pdf: Path | None) -> dict[str, str]:

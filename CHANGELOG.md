@@ -2,6 +2,13 @@
 
 All notable public changes to **QIMEN (奇门)** are documented in this file.
 
+## 1.4.4 - 2026-12-14
+
+- Separate file/format compliance from substantive scientific content verification in submission readiness reporting to prevent empty-shell green lights.
+- Expand `qimen paper deai` semantic preservation locks for model names, domain-specific metrics, dataset splits, comparisons, and directional polarity, and modularize the anti-AI-ese audit implementation.
+- Centralize six-contest governance rules, page limits, language requirements, and packaging conventions into a unified `contest_profiles` registry.
+- Streamline the default free-form code + 5-step audit main workflow, group CLI help subcommands, and detect paused/waiting session states in `qimen timeline`.
+
 ## 1.4.3 - 2026-12-11
 
 - Align forecast dates and training windows, reject target leakage and keep separate validation files for each experiment.

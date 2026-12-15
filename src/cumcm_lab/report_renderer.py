@@ -1147,11 +1147,14 @@ def render_html_report(
     status = str(payload.get("status") or "PASS").upper()
     if status not in {"PASS", "WARN", "FAIL"}:
         status = "WARN"
-    verdict_label = {
-        "PASS": "可交卷 · READY" if payload.get("submission_ready") else "单项检查通过 · PASS",
-        "WARN": "建议复核 · REVIEW",
-        "FAIL": "已拦截 · BLOCKED",
-    }[status]
+    if status != "FAIL" and payload.get("files_verified") and not payload.get("content_verified"):
+        verdict_label = "文件检查通过，内容待核对 · VERIFY CONTENT"
+    else:
+        verdict_label = {
+            "PASS": "可交卷 · READY" if payload.get("submission_ready") else "单项检查通过 · PASS",
+            "WARN": "建议复核 · REVIEW",
+            "FAIL": "已拦截 · BLOCKED",
+        }[status]
 
     project_name = html.escape(str(payload.get("project_name") or "QIMEN Project"))
     raw_generated = str(payload.get("generated_at") or "")
@@ -1189,6 +1192,8 @@ def render_html_report(
     else:
         sc_headline = f"{sc_tables + sc_figs + sc_scripts} 项已记"
         sc_sub = f"表 {sc_tables} · 图 {sc_figs} · 脚本 {sc_scripts}"
+    if sidecar.get("present") and sc_tables == 0:
+        sc_sub = f"{sc_sub}（未登记数据表，请人工核对正文数值）"
 
     delivery = payload.get("delivery") or {}
     if delivery:
@@ -1330,9 +1335,14 @@ def build_dashboard_from_visual_report(visual_report: Mapping[str, Any]) -> dict
     pdf_raw = str(visual_report.get("pdf_path") or "")
     pdf_name = Path(pdf_raw).name if pdf_raw else "paper.pdf"
     summary = visual_report.get("summary") or {}
+    raw_status = str(visual_report.get("status") or "PASS")
     return {
         "schema_version": 1,
-        "status": str(visual_report.get("status") or "PASS"),
+        "status": raw_status,
+        "submission_ready": False,
+        "files_verified": False,
+        "content_verified": False,
+        "readiness_state": "BLOCKED" if raw_status.upper() == "FAIL" else "INCOMPLETE",
         "project_name": Path(pdf_raw).stem if pdf_raw else "Visual Audit",
         "pdf_name": pdf_name,
         "generated_at": utc_now(),

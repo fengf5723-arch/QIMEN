@@ -461,6 +461,68 @@ class PaperNumberLintTests(unittest.TestCase):
             self.assertEqual(file_report["untraced_number_count"], 0)
             self.assertEqual(file_report["documents"][0]["path"], "paper/draft.md")
 
+    def test_canonical_metrics_bilingual_bindings_and_proprietary_metric_swap_mismatch(self) -> None:
+        from cumcm_lab.paper_strategy.number_lint import _canonical_metric, labeled_numbers, source_number_ledger
+
+        expected_map = {
+            "准确率": "accuracy",
+            "正确率": "accuracy",
+            "training set accuracy": "accuracy",
+            "精确率": "precision",
+            "查准率": "precision",
+            "Precision": "precision",
+            "召回率": "recall",
+            "查全率": "recall",
+            "Recall": "recall",
+            "F1-score": "f1",
+            "F1值": "f1",
+            "Macro-F1": "macro_f1",
+            "宏平均F1": "macro_f1",
+            "ROC-AUC": "roc_auc",
+            "均方根误差": "rmse",
+            "out-of-sample RMSE": "rmse",
+            "平均绝对误差": "mae",
+            "平均绝对百分比误差": "mape",
+            "均方误差": "mse",
+            "决定系数": "r2",
+            "R^2": "r2",
+        }
+        for raw_metric, canon in expected_map.items():
+            with self.subTest(raw_metric=raw_metric):
+                self.assertEqual(_canonical_metric(raw_metric), canon)
+        # Generic Chinese '预测精度' must NOT be conflated with binary classification accuracy
+        self.assertNotEqual(_canonical_metric("预测精度"), "accuracy")
+
+        en_labels = list(labeled_numbers("Model A achieved an accuracy of 82.4%.").values())
+        self.assertEqual(len(en_labels), 1)
+        self.assertEqual(en_labels[0][0], "model a")
+        self.assertEqual(_canonical_metric(en_labels[0][1]), "accuracy")
+
+        zh_labels = list(labeled_numbers("在测试集上，模型甲取得了 82.4% 的召回率。").values())
+        self.assertEqual(len(zh_labels), 1)
+        self.assertEqual(zh_labels[0][0], "模型甲")
+        self.assertEqual(_canonical_metric(zh_labels[0][1]), "recall")
+
+        ledger = source_number_ledger(
+            {
+                "experiment_records": [
+                    {"model_name": "Model A", "primary_metric": "accuracy", "metric_value": 0.824},
+                    {"model_name": "模型甲", "primary_metric": "准确率", "metric_value": 0.824},
+                ]
+            }
+        )
+        ok_en = lint_text_numbers("Model A achieved an accuracy of 82.4%.", ledger)
+        self.assertEqual(ok_en["untraced_count"], 0, ok_en)
+        self.assertEqual(ok_en["verification_scope"], "entity_value")
+
+        bad_en = lint_text_numbers("Model A achieved a recall of 82.4%.", ledger)
+        self.assertEqual(bad_en["untraced_count"], 1, bad_en)
+        self.assertEqual(bad_en["findings"][0]["status"], "ENTITY_VALUE_MISMATCH")
+
+        bad_zh = lint_text_numbers("模型甲的召回率为 82.4%。", ledger)
+        self.assertEqual(bad_zh["untraced_count"], 1, bad_zh)
+        self.assertEqual(bad_zh["findings"][0]["status"], "ENTITY_VALUE_MISMATCH")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -20,7 +20,7 @@
 </p>
 
 <p>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.4.3-0EA5E9?style=flat-square" alt="Version v1.4.3" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v1.4.4-0EA5E9?style=flat-square" alt="Version v1.4.4" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-10B981?style=flat-square" alt="License Apache-2.0" /></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" /></a>
   <a href="https://github.com/fengf5723-arch/QIMEN/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fengf5723-arch/QIMEN/ci.yml?branch=main&style=flat-square&label=CI" alt="CI Status" /></a>
@@ -46,7 +46,7 @@
 Illustrative 5-gate CLI walkthrough — watch **`doctor`** → **`manifest collect --verify`** → **`paper deai`** → **`paper qa`** → **`delivery pack`** turn green end to end:
 
 <p align="center">
-  <img src="docs/assets/showcase/qimen-demo-flow.gif" alt="QIMEN v1.0.0 Animated 5-Step End-to-End Terminal Demo" width="100%" />
+  <img src="docs/assets/showcase/qimen-demo-flow.gif" alt="QIMEN v1.4.4 Animated 5-Step End-to-End Terminal Demo" width="100%" />
 </p>
 
 <p align="center">
@@ -61,7 +61,7 @@ Generic "write my modeling paper" prompts fail where real judges and peer review
 
 **QIMEN (奇门)** is not a prompt template—it is a deterministic scientific engineering harness. Your intuition stays yours; QIMEN forces every claim, solver output, figure, prose polish, and final PDF through executable verification gates before delivery.
 
-| Dimension | Typical AI Prompt Wrappers | QIMEN Engine (`v1.4.3`) |
+| Dimension | Typical AI Prompt Wrappers | QIMEN Engine (`v1.4.4`) |
 | --- | --- | --- |
 | **Number Traceability** | Copies numbers from chat memory; silent drift after late-night reruns | Freezes script tables, figures & metrics into `results-manifest.json` with SHA-256 hashes (`qimen manifest collect --verify`) and lints manuscript numbers against manifest records |
 | **Baseline Discipline** | Jumps straight to flashy deep/ensemble models without honest comparison | Enforces same-protocol simple baselines (naive, equal-weight, majority-class, zero-feature template), `min_margin_over_baseline` retention gates, and residual attribution for negative results |
@@ -220,19 +220,25 @@ QIMEN ships native agent instructions at repository root (**[AGENTS.md](AGENTS.m
 
 ## Flagship CLI Cheatsheet
 
-| Task | Command |
+QIMEN organizes contest work around **one default primary trunk** and **opt-in domain accelerators**, so teams never stall deciding which command set to start with:
+
+- **1. Default Primary Path (Free-Form Code + 5-Step Audit & Packaging Gates — works for every contest problem)**: Write custom Python or MATLAB solvers freely to produce CSV tables and figures, then lock quality with five deterministic commands: `qimen doctor` (toolchain check) -> `qimen manifest collect --verify` (register artifacts and lock SHA-256 hashes) -> `qimen figure audit` (verify 300 DPI, B&W grayscale contrast, and zero CJK residue) -> `qimen paper deai` & `qimen paper qa` (anti-drift prose lock and 3-stage PDF/LaTeX QA) -> `qimen delivery pack` & `qimen report` (official contest naming archive and offline HTML audit cockpit).
+- **2. Standard Domain Accelerators (Opt-In)**: When a sub-question fits standard time-series forecasting, LP/MILP optimization, multi-criteria evaluation, or statistical testing, invoke `qimen prediction run`, `qimen optimization run`, `qimen evaluation run`, or `qimen statistics run` for built-in same-protocol baselines and leakage-free validation splits; graduate theses run separately via the `thesis` CLI entrypoint.
+
+| Task | Command (`v1.4.4`) |
 | --- | --- |
-| **Environment & toolchain check** | `qimen doctor` *(or `qimen doctor --strict --json`)* |
-| **Zero-drift anti-AI-ese style audit & lock check** | `qimen paper deai paper/draft.tex --profile competition --emit-brief outputs/deai-brief.md` &nbsp;/&nbsp; `qimen paper deai paper/polished.tex --verify-against paper/draft.tex --strict` |
-| **One-shot 3-stage paper QA** *(LaTeX/template + language lint + PDF visual audit)* | `qimen paper qa --tex paper/main.tex --pdf paper/main.pdf --contest apmcm --max-body-pages 25 --strict` |
-| **PDF 2×2 contact sheet & layout/font audit** | `qimen paper visual-audit paper/main.pdf --out outputs/visual-audit --grid 2x2 --max-body-pages 25 --require-embedded-fonts --html` |
-| **Offline interactive HTML audit dashboard** | `qimen report --project ./my-project --run` *(single-file `outputs/qimen-report.html` with live SVG margin/bleed overlays & SHA-256 ledger)* |
-| **Clean-room modular Typst export** *(6 contest templates)* | `qimen paper export-typst paper/draft.md --out outputs/typst-paper --contest apmcm --problem-code B --team-number 260001` |
-| **Figure DPI, grayscale & zero-CJK audit** | `qimen figure audit outputs/figures --min-dpi 300 --english-only --strict` |
-| **Custom-script sidecar manifest & drift check** | `qimen manifest collect --project ./my-project` &nbsp;/&nbsp; `qimen manifest collect --project ./my-project --verify` |
-| **Official contest delivery pack & AI declaration** | `qimen delivery pack --project ./my-project --contest apmcm --problem-code B --team-number 260001 --emit-ai-tex paper/ai_declaration.tex --strict` |
-| **Offline 8-stage × per-question dashboard** | `qimen timeline ./my-project --session auto --watch 5` |
-| **Competition paper -> IEEE `IEEEtran` conference** | `qimen conference convert --source ./my-project --output ./ieee-paper` &nbsp;/&nbsp; `qimen conference audit --dir ./ieee-paper --json` |
+| **1. Environment & toolchain check** | `qimen doctor` *(or `qimen doctor --strict --json`)* |
+| **2. Custom-script manifest freeze & drift check** | `qimen manifest collect --project ./my-project` &nbsp;/&nbsp; `qimen manifest collect --project ./my-project --verify` |
+| **3. Figure DPI, grayscale & zero-CJK audit** | `qimen figure audit outputs/figures --min-dpi 300 --english-only --strict` |
+| **4a. Zero-drift anti-AI-ese style audit & lock check** | `qimen paper deai paper/draft.tex --profile competition --emit-brief outputs/deai-brief.md` &nbsp;/&nbsp; `qimen paper deai paper/polished.tex --verify-against paper/draft.tex --strict` |
+| **4b. One-shot 3-stage paper QA** *(LaTeX/template + language lint + PDF visual audit)* | `qimen paper qa --tex paper/main.tex --pdf paper/main.pdf --contest apmcm --max-body-pages 25 --strict` |
+| **5a. Official contest delivery pack & AI declaration** | `qimen delivery pack --project ./my-project --contest apmcm --problem-code B --team-number 260001 --emit-ai-tex paper/ai_declaration.tex --strict` |
+| **5b. Offline interactive HTML audit dashboard** | `qimen report --project ./my-project --run` *(single-file `outputs/qimen-report.html` with live SVG margin/bleed overlays & SHA-256 ledger)* |
+| **Opt-in: 4 standard domain accelerators** | `qimen prediction run` / `qimen optimization run` / `qimen evaluation run` / `qimen statistics run` *(with `--project ./my-project --config ...`)* |
+| **Ext: PDF 2×2 contact sheet & layout/font audit** | `qimen paper visual-audit paper/main.pdf --out outputs/visual-audit --grid 2x2 --max-body-pages 25 --require-embedded-fonts --html` |
+| **Ext: Clean-room modular Typst export** *(6 contest templates)* | `qimen paper export-typst paper/draft.md --out outputs/typst-paper --contest apmcm --problem-code B --team-number 260001` |
+| **Ext: Offline 8-stage × per-question dashboard** | `qimen timeline ./my-project --session auto --watch 5` |
+| **Ext: Competition paper -> IEEE `IEEEtran` conference** | `qimen conference convert --source ./my-project --output ./ieee-paper` &nbsp;/&nbsp; `qimen conference audit --dir ./ieee-paper --json` |
 
 ---
 
@@ -337,7 +343,7 @@ If QIMEN helps your modeling workflow, reproducible research, or academic toolin
   title   = {QIMEN: Evidence-Driven Mathematical Modeling, Verification, and Publication Engine for AI Agents},
   author  = {QIMEN Contributors},
   year    = {2026},
-  version = {1.4.3},
+  version = {1.4.4},
   license = {Apache-2.0},
   url     = {https://github.com/fengf5723-arch/QIMEN}
 }

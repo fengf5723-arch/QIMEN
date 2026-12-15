@@ -398,6 +398,181 @@ class PaperDeaiAuditTests(unittest.TestCase):
             self.assertEqual(payload_comp["profile"], "competition")
             self.assertEqual(payload_comp["max_risk_score"], 30.0)
 
+    def test_blocks_single_model_explicit_entity_swap_and_allows_generic_subject_rewrite(self) -> None:
+        tamper_pairs = [
+            ("模型甲的准确率为 82.4%。", "模型乙的准确率为 82.4%。"),
+            ("模型甲准确率为 82.4%", "模型乙准确率为 82.4%"),
+            ("方案一的总成本为 128.5 万元。", "方案二的总成本为 128.5 万元。"),
+            ("Model A achieved an accuracy of 82.4%.", "Model B achieved an accuracy of 82.4%."),
+            ("LSTM achieved an RMSE of 0.0412.", "GRU achieved an RMSE of 0.0412."),
+            ("XGBoost模型的准确率为 91.2%。", "ARIMA模型的准确率为 91.2%。"),
+            ("基线模型的准确率为 82.4%。", "改进模型的准确率为 82.4%。"),
+            ("模型甲", "模型乙"),
+        ]
+        for orig, tampered in tamper_pairs:
+            with self.subTest(orig=orig, tampered=tampered):
+                res = verify_deai_rewrite(orig, tampered, require_risk_drop=False)
+                self.assertEqual(res["status"], "FAIL", res)
+                self.assertFalse(res["all_scientific_locks_passed"])
+                codes = {e["code"] for e in res["blocking_errors"]}
+                self.assertTrue(codes & {"LOCKED_NUMBER_DRIFT", "LOCKED_ENTITY_DRIFT"}, codes)
+
+        valid_pairs = [
+            ("该模型的总成本为 128.5 万元。", "调度模型的总成本为 128.5 万元。"),
+            (
+                "The proposed optimization method achieves a latency of 18.5 ms.",
+                "The rolling-horizon schedule achieves a latency of 18.5 ms.",
+            ),
+            ("The LSTM model achieved an accuracy of 82.4%.", "LSTM achieved 82.4% accuracy."),
+            ("该模型一般采用分时约束，运行成本为 128.5 万元。", "调度策略采用分时约束，运行成本为 128.5 万元。"),
+        ]
+        for orig, clean in valid_pairs:
+            with self.subTest(valid_orig=orig, valid_clean=clean):
+                res = verify_deai_rewrite(orig, clean, require_risk_drop=False, max_risk_score=60.0)
+                self.assertEqual(res["status"], "PASS", res)
+
+    def test_blocks_proprietary_metric_swap_without_false_positive_on_generic_precision(self) -> None:
+        tamper_pairs = [
+            ("模型甲的准确率为 82.4%。", "模型甲的召回率为 82.4%。"),
+            ("模型甲准确率为 82.4%", "模型甲召回率为 82.4%"),
+            ("该模型的精确率为 82.4%。", "调度模型的召回率为 82.4%。"),
+            ("Model A achieved an accuracy of 82.4%.", "Model A achieved a recall of 82.4%."),
+            ("The proposed method holds RMSE at 0.0412.", "The rolling-horizon schedule holds MAE at 0.0412."),
+            ("Macro-F1 reached 0.861 on the holdout fold.", "ROC-AUC reached 0.861 on the holdout fold."),
+            ("实验结果显示分类器的准确率高于阈值。", "实验结果显示分类器的召回率高于阈值。"),
+        ]
+        for orig, tampered in tamper_pairs:
+            with self.subTest(orig=orig, tampered=tampered):
+                res = verify_deai_rewrite(orig, tampered, require_risk_drop=False)
+                self.assertEqual(res["status"], "FAIL", res)
+                codes = {e["code"] for e in res["blocking_errors"]}
+                self.assertIn("LOCKED_METRIC_DRIFT", codes)
+
+        valid_pairs = [
+            ("模型甲的精确率为 82.4%。", "模型甲的查准率为 82.4%。"),
+            ("Model A's F1-score is 0.861.", "Model A achieved an F1 score of 0.861."),
+            ("该模型提升了预测精度，相对误差为 3.25%。", "调度模型将相对误差控制在 3.25%。"),
+        ]
+        for orig, clean in valid_pairs:
+            with self.subTest(valid_orig=orig, valid_clean=clean):
+                res = verify_deai_rewrite(orig, clean, require_risk_drop=False, max_risk_score=60.0)
+                self.assertEqual(res["status"], "PASS", res)
+
+    def test_blocks_trend_direction_reversal_and_allows_equivalent_noun_reframe(self) -> None:
+        tamper_pairs = [
+            ("模型误差下降了 14.6%。", "模型误差上升了 14.6%。"),
+            ("误差下降 15%", "误差上升 15%"),
+            ("该模型降低了 14.6% 的预测误差。", "调度模型提高了 14.6% 的预测误差。"),
+            ("峰谷差降幅达到 42.5%。", "峰谷差涨幅达到 42.5%。"),
+            ("Prediction error decreased by 14.6%.", "Prediction error increased by 14.6%."),
+            (
+                "The rolling schedule reduces allocation cost by 14.6%.",
+                "The rolling schedule increases allocation cost by 14.6%.",
+            ),
+            ("We observed a 14.6% reduction in latency.", "We observed a 14.6% increase in latency."),
+        ]
+        for orig, tampered in tamper_pairs:
+            with self.subTest(orig=orig, tampered=tampered):
+                res = verify_deai_rewrite(orig, tampered, require_risk_drop=False)
+                self.assertEqual(res["status"], "FAIL", res)
+                self.assertIn("LOCKED_DIRECTION_REVERSAL", {e["code"] for e in res["blocking_errors"]})
+
+        equivalent = verify_deai_rewrite(
+            "The proposed method improves fleet allocation by 14.6%.",
+            "The rolling-horizon schedule cuts allocation cost by 14.6%.",
+            require_risk_drop=False,
+            max_risk_score=60.0,
+        )
+        self.assertEqual(equivalent["status"], "PASS", equivalent)
+
+    def test_blocks_comparative_polarity_reversal_and_allows_valid_converse(self) -> None:
+        tamper_pairs = [
+            ("方案甲误差显著低于方案乙。", "方案甲误差显著高于方案乙。"),
+            ("方案甲的误差低于方案乙。", "方案乙的误差低于方案甲。"),
+            ("误差低于 3.5%。", "误差高于 3.5%。"),
+            ("显著低于", "显著高于"),
+            ("Model A is significantly lower than Model B.", "Model A is significantly higher than Model B."),
+            ("Model A outperforms Model B across depots.", "Model A underperforms Model B across depots."),
+            ("The schedule performs better than the greedy baseline.", "The schedule performs worse than the greedy baseline."),
+        ]
+        for orig, tampered in tamper_pairs:
+            with self.subTest(orig=orig, tampered=tampered):
+                res = verify_deai_rewrite(orig, tampered, require_risk_drop=False)
+                self.assertEqual(res["status"], "FAIL", res)
+                self.assertIn("LOCKED_POLARITY_REVERSAL", {e["code"] for e in res["blocking_errors"]})
+
+        valid_converse = verify_deai_rewrite(
+            "方案甲的误差低于方案乙。",
+            "方案乙的误差高于方案甲。",
+            require_risk_drop=False,
+            max_risk_score=60.0,
+        )
+        self.assertEqual(valid_converse["status"], "PASS", valid_converse)
+
+    def test_blocks_dataset_split_tampering_and_allows_clarifying_undeclared_split(self) -> None:
+        tamper_pairs = [
+            ("在训练集上准确率为 82.4%。", "在测试集上准确率为 82.4%。"),
+            ("在训练集上准确率为 82.4%。", "准确率为 82.4%。"),
+            ("验证集上的相对误差为 3.2%。", "训练集上的相对误差为 3.2%。"),
+            ("训练集", "测试集"),
+            ("training set accuracy is 82.4%.", "test set accuracy is 82.4%."),
+            ("The in-sample RMSE is 0.0412.", "The out-of-sample RMSE is 0.0412."),
+            (
+                "在训练集上准确率为 95.0%，在测试集上准确率为 82.4%。",
+                "在测试集上准确率为 95.0%，在训练集上准确率为 82.4%。",
+            ),
+        ]
+        for orig, tampered in tamper_pairs:
+            with self.subTest(orig=orig, tampered=tampered):
+                res = verify_deai_rewrite(orig, tampered, require_risk_drop=False)
+                self.assertEqual(res["status"], "FAIL", res)
+                self.assertIn("LOCKED_DATASET_SPLIT_DRIFT", {e["code"] for e in res["blocking_errors"]})
+
+        undeclared_clarified = verify_deai_rewrite(
+            "The schedule holds RMSE at 0.0412.",
+            "The schedule holds out-of-sample RMSE at 0.0412.",
+            require_risk_drop=False,
+            max_risk_score=60.0,
+        )
+        self.assertEqual(undeclared_clarified["status"], "PASS", undeclared_clarified)
+
+        same_val_split = verify_deai_rewrite(
+            "验证集涵盖 48 个样本，模型甲的准确率为 82.4%。",
+            "在 48 个验证样本上，模型甲取得了 82.4% 的准确率。",
+            require_risk_drop=False,
+            max_risk_score=60.0,
+        )
+        self.assertEqual(same_val_split["status"], "PASS", same_val_split)
+
+    def test_unverified_numbers_attribution_scope_and_brief_notice(self) -> None:
+        orig = "模型甲的准确率为 82.4%。\n在 48 个测试样本上，最大响应延迟控制在 18.5 ms 以内。"
+        clean = "模型甲取得了 82.4% 的准确率。\n在 48 个测试样本上，最大响应延迟不超过 18.5 ms。"
+        res = verify_deai_rewrite(orig, clean, require_risk_drop=False, max_risk_score=60.0)
+        self.assertEqual(res["status"], "PASS", res)
+        num_lock = res["locks"]["numbers"]
+        self.assertEqual(num_lock["verification_scope"], "entity_value")
+        self.assertEqual(num_lock["binding_count"], 1)
+        self.assertNotIn("82.4%", num_lock["unverified_numbers"])
+        self.assertIn("48个", num_lock["unverified_numbers"])
+        self.assertIn("18.5ms", num_lock["unverified_numbers"])
+        self.assertEqual(len(num_lock["unverified_attribution_sentences"]), 1)
+        self.assertEqual(num_lock["unverified_attribution_sentences"][0]["line"], 2)
+
+        brief_md = render_deai_brief_markdown(res, source_path="draft.md")
+        self.assertIn("Presence-Only Number Attribution Notice", brief_md)
+        self.assertIn("dataset split", brief_md)
+        self.assertIn("increase/decrease", brief_md)
+
+        presence_only = verify_deai_rewrite(
+            "响应延迟控制在 18.5 ms 以内。",
+            "响应延迟不超过 18.5 ms。",
+            require_risk_drop=False,
+            max_risk_score=60.0,
+        )
+        self.assertEqual(presence_only["status"], "PASS", presence_only)
+        self.assertEqual(presence_only["locks"]["numbers"]["verification_scope"], "number_presence")
+        self.assertIn("18.5ms", presence_only["locks"]["numbers"]["unverified_numbers"])
+
 
 if __name__ == "__main__":
     unittest.main()

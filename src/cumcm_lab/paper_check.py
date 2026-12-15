@@ -11,6 +11,45 @@ import sys
 from pathlib import Path
 from typing import Any
 
+if __package__:
+    from .contest_profiles import (
+        CONTEST_PROFILES,
+        ContestProfile,
+        _APMCM_PATH_RE,
+        detect_contest_from_tex,
+        get_contest_profile,
+        has_placeholder_team_token,
+        normalize_contest_name,
+    )
+else:
+    try:
+        from contest_profiles import (  # type: ignore[no-redef]
+            CONTEST_PROFILES,
+            ContestProfile,
+            _APMCM_PATH_RE,
+            detect_contest_from_tex,
+            get_contest_profile,
+            has_placeholder_team_token,
+            normalize_contest_name,
+        )
+    except ModuleNotFoundError:
+        import importlib.util as _importlib_util
+
+        _cp_path = Path(__file__).resolve().with_name("contest_profiles.py")
+        _cp_spec = _importlib_util.spec_from_file_location("contest_profiles", _cp_path)
+        if _cp_spec is None or _cp_spec.loader is None:
+            raise
+        _cp_mod = _importlib_util.module_from_spec(_cp_spec)
+        sys.modules[_cp_spec.name] = _cp_mod
+        _cp_spec.loader.exec_module(_cp_mod)
+        CONTEST_PROFILES = _cp_mod.CONTEST_PROFILES
+        ContestProfile = _cp_mod.ContestProfile
+        _APMCM_PATH_RE = _cp_mod._APMCM_PATH_RE
+        detect_contest_from_tex = _cp_mod.detect_contest_from_tex
+        get_contest_profile = _cp_mod.get_contest_profile
+        has_placeholder_team_token = _cp_mod.has_placeholder_team_token
+        normalize_contest_name = _cp_mod.normalize_contest_name
+
 
 _CLEAN_TEX_TOKEN_RE = re.compile(
     r"\\begin\{(?:verbatim|lstlisting|minted)\*?\}|\\verb\*?(?![A-Za-z])|\\(?:url|href)(?=\s*\{)|\\+%|%"
@@ -498,12 +537,9 @@ def _overflow_word(x1: float, text: str, limit: float) -> bool:
 
 
 def _is_mathorcup(text: str, path: Path | None = None) -> bool:
-    if path is not None and path.name.lower().startswith("mathorcup"):
-        return True
-    return r"\papertrack" in text
+    return detect_contest_from_tex(text, path) == "mathorcup"
 
 
-_APMCM_PATH_RE = re.compile(r"(?:^|[^a-z])[a-d]?apmcm(?:\d+|[^a-z]|$)", re.IGNORECASE)
 _BOOK_M_MARKER_RE = re.compile(r"(?:\{\[M\]\}|\[M\])")
 _BOOK_ID_STRIP_RE = re.compile(r"\b(?:ISBN|ISSN|DOI)\s*[:：]?\s*[0-9A-Za-z./-]+", re.IGNORECASE)
 _BOOK_ENTRY_PAGE_RE = re.compile(
@@ -520,21 +556,23 @@ _BOOK_ENTRY_PAGE_RE = re.compile(
 
 
 def _normalize_contest_name(contest: str | None) -> str | None:
-    if not contest:
-        return None
-    token = re.sub(r"[^a-z]+", "", contest.strip().lower())
-    if "apmcm" in token:
-        return "apmcm"
-    if "mathorcup" in token:
-        return "mathorcup"
-    if "cumcm" in token:
-        return "cumcm"
-    if "mcm" in token or "icm" in token:
-        return "mcm-icm"
-    return contest.strip().lower() or None
+    return normalize_contest_name(contest, default=None)
+
+
+def _resolve_contest_profile(
+    source: str,
+    *,
+    contest: str | None = None,
+    path: Path | None = None,
+) -> ContestProfile | None:
+    norm = _normalize_contest_name(contest)
+    if norm is None:
+        norm = detect_contest_from_tex(source, path)
+    return get_contest_profile(norm)
 
 
 def _extract_apmcm_control_number(text: str) -> str | None:
+    placeholders = {tok.upper() for tok in CONTEST_PROFILES["apmcm"].placeholder_team_tokens}
     patterns = (
         r"\\(?:newcommand|renewcommand|providecommand)\{\\teamcontrolnumber\}\{(?!\s*\})([^}]+)\}",
         r"\\teamcontrolnumber\{(?!\s*\})([^}]+)\}",
@@ -545,13 +583,13 @@ def _extract_apmcm_control_number(text: str) -> str | None:
         match = re.search(pat, text)
         if match:
             val = match.group(1).strip()
-            if val and val.upper() != "APMCM0000":
+            if val and val.upper() not in placeholders:
                 return val
     return None
 
 
 def _has_valid_apmcm_control_number(text: str) -> bool:
-    if "APMCM0000" in text:
+    if has_placeholder_team_token(text, "apmcm"):
         return False
     return _extract_apmcm_control_number(text) is not None
 
@@ -565,27 +603,7 @@ def _has_apmcm_problem_choice(text: str) -> bool:
 
 
 def _is_apmcm(text: str, path: Path | None = None) -> bool:
-    if path is not None:
-        if _APMCM_PATH_RE.search(path.stem):
-            return True
-        for parent in list(path.parents)[:2]:
-            if parent.name and not parent.name.lower().startswith("test_") and _APMCM_PATH_RE.search(parent.name):
-                return True
-    if re.search(r"\\documentclass(?:\[[^\]]*\])?\{[^}]*apmcmthesis[^}]*\}", text, re.IGNORECASE):
-        return True
-    if r"\baominghao" in text and not re.search(
-        r"\\documentclass(?:\[[^\]]*\])?\{[^}]*cumcmthesis[^}]*\}", text, re.IGNORECASE
-    ):
-        return True
-    if r"\teamcontrolnumber" in text or r"\problemchosen" in text or r"\problemchoice" in text:
-        return True
-    return bool(
-        re.search(
-            r"\\(?:new|renew|provide)command\{\\contestname\}\{[^}]*(?:APMCM|MCM|ICM)",
-            text,
-            re.IGNORECASE,
-        )
-    )
+    return detect_contest_from_tex(text, path) == "apmcm"
 
 
 def _bibliography_text(tex: Path, source: str, pdf: Path | None = None) -> str:
@@ -635,13 +653,9 @@ def _reference_errors(
     cited_in_list = [key for key in _cite_order(source) if key in set(entries)]
     if entries != cited_in_list:
         errors.append("参考文献须按正文首次引用次序排列")
-    norm_contest = _normalize_contest_name(contest)
-    is_mc = norm_contest == "mathorcup" or (norm_contest is None and _is_mathorcup(source, path))
-    is_ap = norm_contest == "apmcm" or (norm_contest is None and not is_mc and _is_apmcm(source, path))
-    if is_mc:
-        errors.extend(_book_page_errors(source, bibliography, contest="mathorcup", path=path))
-    elif is_ap:
-        errors.extend(_book_page_errors(source, bibliography, contest="apmcm", path=path))
+    profile = _resolve_contest_profile(source, contest=contest, path=path)
+    if profile is not None and profile.book_page_policy != "none":
+        errors.extend(_book_page_errors(source, bibliography, contest=profile.contest_id, path=path))
     return errors
 
 
@@ -655,10 +669,11 @@ def _book_page_errors(
     """Official rule: a book citation must name the page (MathorCup & APMCM [M] books)."""
     errors = []
     body = body_tex(source)
-    norm_contest = _normalize_contest_name(contest)
-    apmcm_mode = norm_contest == "apmcm" or (
-        norm_contest is None and not _is_mathorcup(source, path) and _is_apmcm(source, path)
-    )
+    profile = _resolve_contest_profile(source, contest=contest, path=path)
+    policy = profile.book_page_policy if profile is not None else "publisher_cite_page"
+    if policy == "none":
+        return []
+    apmcm_mode = policy == "apmcm_m_marker"
     for match in re.finditer(
         r"\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}(.*?)(?=\\bibitem|\\end\{thebibliography\}|\Z)",
         bibliography,
@@ -749,6 +764,19 @@ def check_apmcm_ai_declaration(text: str) -> tuple[list[str], list[str]]:
             "⚠ AI Usage Declaration still contains placeholder text; record actual AI tools and human verification (or state no AI tools were used) before submission."
         )
     return errors, warnings
+
+
+def _check_profile_ai_declaration(
+    text: str,
+    profile: ContestProfile | None,
+) -> tuple[list[str], list[str]]:
+    if profile is None or profile.ai_declaration_policy == "none":
+        return [], []
+    if profile.ai_declaration_policy == "after_references_required":
+        return check_ai_declaration(text)
+    if profile.ai_declaration_policy == "placeholder_warning":
+        return check_apmcm_ai_declaration(text)
+    return [], []
 
 
 _PAGE_NUMBER = re.compile(r"^\d{1,3}$")
@@ -1354,8 +1382,9 @@ def check_mathorcup_layout(path: Path) -> list[str]:
             errors.append("正文页脚应从 1 连续编号：" + "；".join(broken[:4]))
         appendix_at = _appendix_page(texts)
         body_pages = (appendix_at if appendix_at is not None else len(pdf)) - 2
-        if body_pages > 30:
-            errors.append(f"正文 {body_pages} 页，超过 30 页（附录不计入）")
+        max_body = CONTEST_PROFILES["mathorcup"].default_max_body_pages or 30
+        if body_pages > max_body:
+            errors.append(f"正文 {body_pages} 页，超过 {max_body} 页（附录不计入）")
     return errors
 
 
@@ -1687,7 +1716,7 @@ def check_apmcm_layout(
     allow_chinese: bool = False,
     manifest: dict | Path | str | None = None,
     expected_decisions: list[dict] | None = None,
-    max_body_pages: int | None = 25,
+    max_body_pages: int | None = CONTEST_PROFILES["apmcm"].default_max_body_pages,
     source: str | None = None,
     warnings: list[str] | None = None,
     metrics: dict[str, Any] | None = None,
@@ -1699,8 +1728,10 @@ def check_apmcm_layout(
         cleaned_source = clean_tex(source)
         source_control_id = _extract_apmcm_control_number(cleaned_source)
         if warnings is not None:
-            if r"\tableofcontents" not in cleaned_source and not any(
-                "\\tableofcontents" in w for w in warnings
+            if (
+                CONTEST_PROFILES["apmcm"].recommends_toc
+                and r"\tableofcontents" not in cleaned_source
+                and not any("\\tableofcontents" in w for w in warnings)
             ):
                 warnings.append(
                     "⚠ APMCM .tex source omits \\tableofcontents (2026 APMCM recommends Page 2 Contents/Directory before the main body)."
@@ -1912,6 +1943,8 @@ def check_paper(
     warnings: list[str] = []
     pages = 0
     text = ""
+    detected_contest: str | None = None
+    profile: ContestProfile | None = None
     is_apmcm = False
 
     def add(name, errors):
@@ -1919,7 +1952,9 @@ def check_paper(
 
     try:
         text = read_tex(tex)
-        is_apmcm = _is_apmcm(text, tex)
+        detected_contest = detect_contest_from_tex(text, tex)
+        profile = get_contest_profile(detected_contest)
+        is_apmcm = detected_contest == "apmcm"
         if is_apmcm:
             warnings.append(
                 "⚠ Verify formatting, anonymity, page limits, and AI disclosure against the current year's official APMCM notice."
@@ -1932,31 +1967,44 @@ def check_paper(
                 warnings.append(
                     "⚠ Team Control Number is still APMCM0000 or empty; replace with your official assigned control number."
                 )
-            if r"\tableofcontents" not in clean_tex(text):
+            if (
+                profile is not None
+                and profile.recommends_toc
+                and r"\tableofcontents" not in clean_tex(text)
+            ):
                 warnings.append(
                     "⚠ APMCM .tex source omits \\tableofcontents (2026 APMCM recommends Page 2 Contents/Directory before the main body)."
                 )
-        elif "MC0000" in text or not re.search(
+        elif has_placeholder_team_token(text, detected_contest, include_global=True) or not re.search(
             r"\\(?:newcommand|renewcommand|providecommand)\{\\teamnumber\}\{(?!\s*\})[^}]+\}",
             text,
         ):
             warnings.append("⚠ 队号仍为 MC0000 或未填写，请换成报名系统完整队号")
-        add("参考文献", _reference_errors(text, _bibliography_text(tex, text, pdf=target_pdf), path=tex))
-        if _is_mathorcup(text, tex):
-            declaration_errors, declaration_warnings = check_ai_declaration(text)
+        add(
+            "参考文献",
+            _reference_errors(
+                text,
+                _bibliography_text(tex, text, pdf=target_pdf),
+                path=tex,
+                contest=detected_contest,
+            ),
+        )
+        if profile is not None and profile.ai_declaration_policy == "after_references_required":
+            declaration_errors, declaration_warnings = _check_profile_ai_declaration(text, profile)
             add("AI使用声明", declaration_errors)
             warnings.extend(declaration_warnings)
-        elif is_apmcm:
-            declaration_errors, declaration_warnings = check_apmcm_ai_declaration(text)
+        elif profile is not None and profile.ai_declaration_policy == "placeholder_warning":
+            declaration_errors, declaration_warnings = _check_profile_ai_declaration(text, profile)
             if declaration_errors:
                 add("AI Usage Declaration", declaration_errors)
             warnings.extend(declaration_warnings)
         if _extract_recommendation_sections(text, require_heading=True):
+            rec_lang = profile.language if profile is not None else "zh"
             add(
-                "Actionable Recommendations" if is_apmcm else "可执行建议检查",
+                "Actionable Recommendations" if rec_lang == "en" else "可执行建议检查",
                 check_actionable_recommendations(
                     text,
-                    language="en" if is_apmcm else "zh",
+                    language=rec_lang,
                     manifest=resolved_manifest,
                     expected_decisions=expected_decisions,
                 ),
@@ -1990,7 +2038,7 @@ def check_paper(
     except (ImportError, OSError, ValueError, RuntimeError) as exc:
         add("PDF右边距", [str(exc)])
         pdf_path = None
-    if _is_mathorcup(text, tex) and pdf_path is not None:
+    if detected_contest == "mathorcup" and pdf_path is not None:
         try:
             add("MathorCup版式", check_mathorcup_layout(pdf_path))
         except (ImportError, OSError, ValueError, RuntimeError) as exc:
@@ -2068,11 +2116,9 @@ def run_paper_check(
         }
 
     if resolved_contest is None:
-        if _is_mathorcup(text, tex_path):
-            resolved_contest = "mathorcup"
-        elif _is_apmcm(text, tex_path):
-            resolved_contest = "apmcm"
+        resolved_contest = detect_contest_from_tex(text, tex_path)
 
+    profile = get_contest_profile(resolved_contest)
     is_mathorcup = resolved_contest == "mathorcup"
     is_apmcm = resolved_contest == "apmcm"
     if is_apmcm:
@@ -2123,18 +2169,27 @@ def run_paper_check(
             warnings.append(
                 "⚠ Team Control Number is still APMCM0000 or empty; replace with your official assigned control number."
             )
-        if r"\tableofcontents" not in clean_tex(text):
+        if (
+            profile is not None
+            and profile.recommends_toc
+            and r"\tableofcontents" not in clean_tex(text)
+        ):
             warnings.append(
                 "⚠ APMCM .tex source omits \\tableofcontents (2026 APMCM recommends Page 2 Contents/Directory before the main body)."
             )
     elif is_mathorcup:
-        if "MC0000" in text or not re.search(
+        if has_placeholder_team_token(text, "mathorcup") or not re.search(
             r"\\(?:newcommand|renewcommand|providecommand)\{\\teamnumber\}\{(?!\s*\})[^}]+\}",
             text,
         ):
             warnings.append("⚠ 队号仍为 MC0000 或未填写，请换成报名系统完整队号")
-    elif "MC0000" in text or "APMCM0000" in text:
-        warnings.append("⚠ 队号仍为占位值，请替换为正式队号")
+    elif has_placeholder_team_token(text, resolved_contest, include_global=True):
+        if profile is not None and profile.language == "en":
+            warnings.append(
+                "⚠ Team Control Number is still a placeholder; replace with your official assigned control number."
+            )
+        else:
+            warnings.append("⚠ 队号仍为占位值，请替换为正式队号")
 
     has_bib_in_source = bool(re.search(r"\\bibliography\{|\\begin\{thebibliography\}", text))
     has_bbl = tex_path.with_suffix(".bbl").is_file() or (
@@ -2150,20 +2205,16 @@ def run_paper_check(
     elif has_cites:
         errors.append(f"缺少参考文献：{tex_path.with_suffix('.bbl').name}")
 
-    if is_mathorcup:
-        decl_errors, decl_warnings = check_ai_declaration(text)
-        errors.extend(decl_errors)
-        warnings.extend(decl_warnings)
-    elif is_apmcm:
-        decl_errors, decl_warnings = check_apmcm_ai_declaration(text)
-        errors.extend(decl_errors)
-        warnings.extend(decl_warnings)
+    decl_errors, decl_warnings = _check_profile_ai_declaration(text, profile)
+    errors.extend(decl_errors)
+    warnings.extend(decl_warnings)
 
     if _extract_recommendation_sections(text, require_heading=True):
+        rec_lang = profile.language if profile is not None else "zh"
         errors.extend(
             check_actionable_recommendations(
                 text,
-                language="en" if is_apmcm else "zh",
+                language=rec_lang,
                 manifest=resolved_manifest,
                 expected_decisions=expected_decisions,
             )

@@ -2,446 +2,49 @@
 
 from __future__ import annotations
 
-from .result_status import INVALID_RESULTS
-
 import re
+from decimal import Decimal, DecimalException
 from pathlib import Path
-from decimal import Decimal, DecimalException, InvalidOperation
 from typing import Any, Iterable
 
+from ._number_lint_extractors import (
+    EXPERIMENT_PATTERN,
+    MULTI_DOT_LITERAL_PATTERN,
+    NUMBER_PATTERN,
+    NUMBER_TRANSLATION,
+    PROPRIETARY_CANONICAL_METRICS,
+    STRUCTURAL_REF_PATTERN,
+    UNIT_SUFFIX,
+    _CLAUSE_SPLIT_RE,
+    _DELTA_PREFIX_RE,
+    _LATEX_CELL_WRAP_RE,
+    _LEADING_CONNECTIVE_RE,
+    _METRIC_CANONICAL,
+    _METRIC_SPLIT_PREFIX_RE,
+    _METRIC_SUFFIX_RE,
+    _METRIC_TOKEN_PATTERN,
+    _NON_METRIC_TAIL_RE,
+    _SPLIT_ONLY_SUBJECT_RE,
+    _TRAILING_SPLIT_QUALIFIER_RE,
+    _canonical_metric,
+    _clean_subject,
+    _extract_cell_number,
+    _label,
+    _mask_link_destinations,
+    _mask_span,
+    _matches_binding_target,
+    _normalize_subject_entity,
+    _normalized_number,
+    _number_literal,
+    _split_entity_metric,
+    _split_table_cells,
+    _token_rounding_tolerance,
+    extract_numbers,
+    labeled_numbers,
+    normalize_unit,
+)
 from .config import atomic_write_object
-
-
-NUMBER_PATTERN = re.compile(
-    r"(?<![A-Za-z0-9_-])(?<!\d\.)[-+]?(?:(?:\d{1,3}(?:,\d{3})+(?:,\d+)*|\d+)(?:\.\d*)?|\.\d+)"
-    r"(?:[eE][-+]?\d+|\s*×\s*10\s*\^\s*(?:\{\s*[-+]?\d+\s*\}|[-+]?\d+))?"
-    r"(?:\.\d+|[eE][-+]?\d*)*(?:\s*%)?"
-)
-MULTI_DOT_LITERAL_PATTERN = re.compile(r"^\d+(?:\.\d+){2,}$")
-NUMBER_TRANSLATION = str.maketrans("０１２３４５６７８９．，％＋－−", "0123456789.,%+--")
-UNIT_SUFFIX = re.compile(
-    r"\s*((?:nm|μm|µm|um|mm|cm|km|m|kg|g|ns|μs|µs|us|ms|s|min|h|pa|kpa|mpa|℃|°c)[²³]?)(?![A-Za-z0-9µμ²³])",
-    re.IGNORECASE,
-)
-EXPERIMENT_PATTERN = re.compile(r"EXP-[A-Z0-9_-]+-\d{3,}")
-
-
-STRUCTURAL_REF_PATTERN = re.compile(
-    r"(?<![0-9A-Za-z.])(?:(?:表|图|式|公式|定理|命题|引理|推论|算法|步骤|阶段|章节|问题|附录)"
-    r"[ \t]*(?:[（(][0-9]+(?:\.[0-9]+)*(?:[a-zA-Z]|\([a-zA-Z0-9]+\))?[）)]"
-    r"|[0-9]+(?:\.[0-9]+)*(?:[a-zA-Z]|\([a-zA-Z0-9]+\))?)"
-    r"(?:[ \t]*[~～—–\-、][ \t]*(?:[（(][0-9]+(?:\.[0-9]+)*(?:[a-zA-Z]|\([a-zA-Z0-9]+\))?[）)]"
-    r"|[0-9]+(?:\.[0-9]+)*(?:[a-zA-Z]|\([a-zA-Z0-9]+\))?))*"
-    r"|第[ \t]*[0-9]+(?:\.[0-9]+)*[ \t]*(?:节|章|部分|条|小节|问|步|阶段))"
-    r"(?![0-9A-Za-z.,_%％×])"
-)
-
-
-def _mask_span(masked: list[str], start: int, end: int) -> None:
-    for idx in range(start, end):
-        if masked[idx] != "\n":
-            masked[idx] = " "
-
-
-def _mask_link_destinations(text: str) -> str:
-    masked = list(text)
-    for match in re.finditer(r"\]\(", text):
-        start = match.end()
-        index, depth = start, 1
-        while index < len(text) and text[index] != "\n":
-            if text[index] == "\\":
-                index += 2
-                continue
-            if text[index] == "(":
-                depth += 1
-            elif text[index] == ")":
-                depth -= 1
-                if depth == 0:
-                    _mask_span(masked, start, index)
-                    break
-            index += 1
-    for pattern in (
-        r"(?m)^ {0,3}(`{3,}|~{3,})[\s\S]*?^ {0,3}\1[ \t]*$",
-        r"```[\s\S]*?```",
-        r"~~~[\s\S]*?~~~",
-        r"\\begin\{(?:lstlisting|verbatim)\}[\s\S]*?\\end\{(?:lstlisting|verbatim)\}",
-        r"(?ms)^#{1,6}[ \t]*(?:(?:[0-9]+(?:\.[0-9]+)*|[一二三四五六七八九十]+)[、.． \t]+)?参考文献(?:\b|[ \t]*$)[\s\S]*?(?=^#{1,6}[ \t]+|\Z)",
-        r"\\begin\{thebibliography\}[\s\S]*?\\end\{thebibliography\}",
-        r"\\(?:label|ref|eqref|cite|tag|bibitem)\{[^}]*\}",
-        r"(?m)^[ \t]*[（(][0-9]+(?:\.[0-9]+)*[）)][ \t]*$",
-        r"(?i)\b(?:python|sympy|numpy|scipy|pandas|statsmodels|matplotlib|xelatex|lualatex|pdflatex|texlive|ubuntu|windows|macos|linux|cuda|pytorch|sklearn|scikit-learn|version|ver\.?)[ \t]+\d+(?:\.\d+){2,}\b",
-    ):
-        for match in re.finditer(pattern, text):
-            _mask_span(masked, match.start(), match.end())
-    for match in STRUCTURAL_REF_PATTERN.finditer(text):
-        if UNIT_SUFFIX.match(text, match.end()) is not None:
-            continue
-        if re.match(r"\s*(?:%|％|×\s*10)", text[match.end() :]) is not None:
-            continue
-        _mask_span(masked, match.start(), match.end())
-    for pattern in (
-        r"(?m)^(#{1,6}[ \t]+)([0-9]+(?:\.[0-9]+)*)(?=[.、．]?[ \t])",
-        r"(?m)^([ \t]*)([0-9]+)[.)、](?=[ \t]+\S)",
-    ):
-        for match in re.finditer(pattern, text):
-            _mask_span(masked, match.start(2), match.end(2))
-    return "".join(masked)
-
-
-def extract_numbers(text: str, *, equivalent: bool = False) -> list[tuple[str, int]]:
-    """Extract signed/exponential numbers; normalize only when formatting may vary."""
-    result = []
-    for match in NUMBER_PATTERN.finditer(_mask_link_destinations(text).translate(NUMBER_TRANSLATION)):
-        token = text[match.start():match.end()]
-        if equivalent:
-            value = _normalized_number(token)
-            if value is not None and value.is_finite():
-                sign, digits, exponent = value.as_tuple()
-                if not any(digits):
-                    exponent = 0
-                while len(digits) > 1 and digits[-1] == 0:
-                    digits, exponent = digits[:-1], exponent + 1
-                token = str(Decimal((sign, digits, exponent)))
-        result.append((token, match.start()))
-    return result
-
-
-def _number_literal(text: str) -> str:
-    text = re.sub(r"\s+", "", text.translate(NUMBER_TRANSLATION))
-    if "," in text:
-        mantissa = re.split(r"[eE×]", text, maxsplit=1)[0].rstrip("%")
-        if re.fullmatch(r"[-+]?\d{1,3}(?:,\d{3})+(?:\.\d*)?", mantissa):
-            text = text.replace(",", "")
-    return re.sub(r"\s*×\s*10\s*\^\s*(?:\{\s*([-+]?\d+)\s*\}|([-+]?\d+))",
-                  lambda m: "e" + (m[1] or m[2]), text)
-
-
-def _normalized_number(text: str) -> Decimal | None:
-    try:
-        text = _number_literal(text)
-        value = Decimal(text.rstrip("%"))
-        if text.endswith("%") and value.is_finite():
-            sign, digits, exponent = value.as_tuple()
-            value = Decimal((sign, digits, exponent - 2))
-        return value
-    except InvalidOperation:
-        return None
-
-
-def normalize_unit(unit: str) -> str:
-    unit = unit.strip().casefold().replace("μ", "u")
-    return "" if unit in {"%", "％"} else unit
-
-
-def _label(text: str) -> str:
-    cleaned = re.sub(r"\\(?:textbf|mathbf|mathrm|emph)\{([^{}]*)\}", r"\1", text)
-    return " ".join(cleaned.strip(" *$").casefold().split())
-
-
-_METRIC_CANONICAL: dict[str, str] = {
-    "准确率": "accuracy", "正确率": "accuracy", "精度": "accuracy", "acc": "accuracy", "accuracy": "accuracy",
-    "精确率": "precision", "查准率": "precision", "precision": "precision",
-    "召回率": "recall", "查全率": "recall", "recall": "recall",
-    "均方根误差": "rmse", "rmse": "rmse",
-    "平均绝对误差": "mae", "mae": "mae",
-    "平均绝对百分比误差": "mape", "mape": "mape",
-    "均方误差": "mse", "mse": "mse",
-    "决定系数": "r2", "拟合优度": "r2", "r2": "r2", "r²": "r2", "r^2": "r2",
-    "f1": "f1", "f1值": "f1", "f1分数": "f1", "f1得分": "f1", "f1-score": "f1", "f1 score": "f1",
-    "macro-f1": "macro_f1", "macro f1": "macro_f1", "macro_f1": "macro_f1", "宏平均f1": "macro_f1",
-    "roc-auc": "roc_auc", "roc auc": "roc_auc", "roc_auc": "roc_auc", "auc": "roc_auc",
-}
-
-
-def _canonical_metric(metric: str) -> str:
-    norm = _label(metric)
-    return _METRIC_CANONICAL.get(norm, norm)
-
-
-_LEADING_CONNECTIVE_RE = re.compile(
-    r"^(?:(?:实验|测试|结果)?(?:表明|显示|说明|可见|发现)|综上(?:所述)?|"
-    r"此外|另外|同时|其中|因此|并且|然而|但是|不过|而|但|且|"
-    r"in\s+contrast|meanwhile|however|whereas|while|where|with|and|but)\s*[,，:：]?\s*",
-    re.I,
-)
-_METRIC_SUFFIX_RE = re.compile(
-    r"(?:的|'s)?\s*(macro[\s_-]?f1|micro[\s_-]?f1|weighted[\s_-]?f1|roc[\s_-]?auc|pr[\s_-]?auc|"
-    r"f1(?:[\s_-]?score)?|accuracy|precision|recall|auc|rmse|mae|mape|smape|mse|r2|r²|loss|score|"
-    r"均方根误差|平均绝对百分比误差|平均绝对误差|决定系数|准确率|精确率|召回率|精度|误差|损失|得分|分数)\s*$",
-    re.I,
-)
-_DELTA_PREFIX_RE = re.compile(
-    r"(?:提升|提高|降低|下降|增加|减少|增长|高出|低出|超出|差值|差距|相差|多出|少于|"
-    r"\bby|\bmore\s+than|\bless\s+than|\bover|\bdelta|\bmargin\s+of|±|\+/-)\s*$",
-    re.I,
-)
-_NON_METRIC_TAIL_RE = re.compile(
-    r"^\s*(?:折|轮|次|层|维|步|期|个|组|例|份|年|月|日|天|小时|分钟|秒|毫秒|"
-    r"epochs?\b|folds?\b|layers?\b|runs?\b|steps?\b|samples?\b|groups?\b|seconds?\b|minutes?\b|hours?\b)",
-    re.I,
-)
-_CLAUSE_SPLIT_RE = re.compile(
-    r"[,，;；。！？]|优于|低于|高于|超过|落后于|相比于?|对比|\bwhile\b|\bwhereas\b|\bversus\b|\bvs\.?\b|\band\b",
-    re.I,
-)
-_LATEX_CELL_WRAP_RE = re.compile(r"\\(?:textbf|mathbf|mathrm|emph)\{([^{}]*)\}")
-
-
-def _clean_subject(text: str) -> str:
-    cleaned = _label(text)
-    while True:
-        updated = _LEADING_CONNECTIVE_RE.sub("", cleaned).strip(" ,，:：")
-        if updated == cleaned:
-            return cleaned
-        cleaned = updated
-
-
-def _split_entity_metric(subject: str, known_entities: tuple[str, ...]) -> tuple[str, str]:
-    cleaned = _clean_subject(subject)
-    if not cleaned:
-        return "", ""
-    best_match: tuple[int, int, str] | None = None
-    for entity in known_entities:
-        if cleaned == entity:
-            return entity, ""
-        pattern = (
-            rf"(?<![A-Za-z0-9_]){re.escape(entity)}(?![A-Za-z0-9_])"
-            if entity.isascii()
-            else re.escape(entity)
-        )
-        for match in re.finditer(pattern, cleaned, re.I):
-            cand = (match.end(), len(entity), entity)
-            if best_match is None or cand[:2] > best_match[:2]:
-                best_match = cand
-    if best_match is not None:
-        end_pos, _, entity = best_match
-        rest = cleaned[end_pos:]
-        metric = re.sub(r"^(?:的|'s|\s)+", "", rest).strip()
-        return entity, metric
-    if "的" in cleaned:
-        left, _, right = cleaned.rpartition("的")
-        return _clean_subject(left), _label(right)
-    match = _METRIC_SUFFIX_RE.search(cleaned)
-    if match and match.start() > 0:
-        prefix = _clean_subject(cleaned[:match.start()])
-        if prefix:
-            return prefix, _label(match.group(1))
-    return cleaned, ""
-
-
-def _token_rounding_tolerance(token: str) -> Decimal:
-    literal = _number_literal(token).lower()
-    is_pct = literal.endswith("%")
-    core = literal[:-1] if is_pct else literal
-    try:
-        if "e" in core:
-            mantissa, exp_str = core.split("e", 1)
-            exp = int(exp_str)
-        else:
-            mantissa, exp = core, 0
-    except ValueError:
-        return Decimal(0)
-    decimals = len(mantissa.split(".", 1)[1]) if "." in mantissa else 0
-    shift = exp - decimals - (2 if is_pct else 0)
-    return Decimal((0, (5,), shift - 1))
-
-
-def _matches_binding_target(token: str, observed: Decimal, targets: set[Decimal]) -> bool:
-    if observed in targets:
-        return True
-    tol = _token_rounding_tolerance(token)
-    for target in targets:
-        try:
-            if (observed - target).copy_abs() <= tol:
-                return True
-        except DecimalException:
-            continue
-    return False
-
-
-def _split_table_cells(seg: str, split: str) -> list[tuple[int, str]]:
-    if split == "|":
-        stripped = seg.strip()
-        left = seg.find("|") + 1 if stripped.startswith("|") else 0
-        right = seg.rfind("|") if stripped.endswith("|") and seg.rfind("|") >= left else len(seg)
-        cells: list[tuple[int, str]] = []
-        pos = left
-        for part in seg[left:right].split("|"):
-            cells.append((pos, part))
-            pos += len(part) + 1
-        return cells
-    cells = []
-    pos = 0
-    for sep in re.finditer(r"(?<!\\)&", seg):
-        cells.append((pos, seg[pos:sep.start()]))
-        pos = sep.end()
-    cells.append((pos, seg[pos:]))
-    return cells
-
-
-def _extract_cell_number(cell_text: str) -> tuple[str, int] | None:
-    stripped = cell_text.rstrip(" \\$*\r").lstrip(" $*")
-    unwrapped = _LATEX_CELL_WRAP_RE.sub(r"\1", stripped).strip(" $*")
-    if not unwrapped or not NUMBER_PATTERN.fullmatch(unwrapped):
-        return None
-    idx = cell_text.find(unwrapped)
-    return (unwrapped, idx) if idx >= 0 else None
-
-
-def labeled_numbers(
-    text: str,
-    *,
-    known_entities: Iterable[str] | None = None,
-) -> dict[int, tuple[str, str, Decimal]]:
-    """Index unambiguous row/column cells and explicit statements by number offset."""
-    result: dict[int, tuple[str, str, Decimal]] = {}
-    headers: list[str] = []
-    known = tuple(sorted({_label(item) for item in (known_entities or ()) if _label(item)}, key=len, reverse=True))
-    # Keep the original offsets for TeX percent escapes.
-    text = text.replace(r"\%", " %").translate(NUMBER_TRANSLATION)
-    paired_zh = re.compile(
-        r"([^，,；。！？、和与]{1,30}?)(?:和|与|、)([^，,；。！？、]{1,30}?)的"
-        r"([^，,；。！？]{1,25}?)分别(?:为|是|达到|达)\s*"
-        r"([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\s*%?)\s*(?:和|与|、|，|,)\s*"
-        r"([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\s*%?)"
-    )
-    paired_en = re.compile(
-        r"\b([A-Za-z][A-Za-z0-9 _-]{0,28}?)\s+and\s+([A-Za-z][A-Za-z0-9 _-]{0,28}?)\s+"
-        r"(?:achieved|reached|obtained|scored|had|yielded)\s+(?:an?\s+)?"
-        r"(?:([A-Za-z0-9_-]{1,20})\s+(?:of\s+)?)?"
-        r"([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\s*%?)\s+and\s+"
-        r"([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\s*%?)\s*,?\s*respectively\b",
-        re.I,
-    )
-    stmt_re = re.compile(
-        r"\s*([^:=：]{1,60}?)(?:为|是|达到|达|[:=：]|\s+(?:is|was|are|were|achieved|reached|obtained|scored|attained|yielded)\b)\s*"
-        r"([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\s*%?)\s*\.?\s*",
-        re.I,
-    )
-    possessive_re = re.compile(
-        r"\s*([^:=：]{1,50}?)(?:的|'s)\s*([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\s*%?)\s*\.?\s*",
-        re.I,
-    )
-    entity_res = [
-        (ent, re.compile(rf"(?<![A-Za-z0-9_]){re.escape(ent)}(?![A-Za-z0-9_])", re.I) if ent.isascii() else re.compile(re.escape(ent), re.I))
-        for ent in known
-    ]
-    for line in re.finditer(r"[^\n]+", text):
-        raw = line.group()
-        if "|" in raw or "&" in raw:
-            split = "|" if "|" in raw else "&"
-            segments: list[tuple[int, str]] = [(line.start(), raw)]
-            if split == "&" and r"\\" in raw:
-                segments = []
-                seg_pos = 0
-                for brk in re.finditer(r"\\\\", raw):
-                    segments.append((line.start() + seg_pos, raw[seg_pos:brk.start()]))
-                    seg_pos = brk.end()
-                if seg_pos < len(raw):
-                    segments.append((line.start() + seg_pos, raw[seg_pos:]))
-            for seg_start, seg in segments:
-                if split not in seg:
-                    continue
-                if split == "|" and re.fullmatch(r"[\s|:-]+", seg):
-                    continue
-                cells = _split_table_cells(seg, split)
-                if len(cells) < 2:
-                    continue
-                label_raw = re.sub(r"\\(?:midrule|hline|toprule|bottomrule)\s*", "", cells[0][1])
-                label = _label(label_raw)
-                extracted = [_extract_cell_number(c_text) for _, c_text in cells[1:]]
-                if not any(extracted):
-                    headers = [_label(c_text.rstrip(" \\$*\r").lstrip(" $*")) for _, c_text in cells[1:]]
-                    continue
-                for i, ((cell_start, _cell_text), parsed_num) in enumerate(zip(cells[1:], extracted)):
-                    if not label or parsed_num is None:
-                        continue
-                    value, rel_idx = parsed_num
-                    metric = headers[i] if len(headers) == len(extracted) and headers[i] else f"#{i + 1}"
-                    offset = seg_start + cell_start + rel_idx
-                    number = _normalized_number(value)
-                    if number is not None:
-                        result[offset] = (label, metric, number)
-            continue
-        if not re.match(r"\s*\\(?:midrule|hline|toprule|bottomrule)", raw):
-            headers = []
-        # Preserve model order when two separate claims are combined into one sentence.
-        for pair in paired_zh.finditer(raw):
-            for raw_name, pos in ((pair[1], 4), (pair[2], 5)):
-                amount = _normalized_number(pair[pos])
-                if amount is not None:
-                    result[line.start() + pair.start(pos)] = (_clean_subject(raw_name), _label(pair[3]), amount)
-        for pair in paired_en.finditer(raw):
-            metric_tok = _label(pair[3] or "")
-            for raw_name, pos in ((pair[1], 4), (pair[2], 5)):
-                amount = _normalized_number(pair[pos])
-                if amount is not None:
-                    result[line.start() + pair.start(pos)] = (_clean_subject(raw_name), metric_tok, amount)
-        # Split into sub-clauses (punctuation + comparative/conjunction connectors).
-        c_pos = 0
-        sub_clauses: list[tuple[int, str]] = []
-        for sep in _CLAUSE_SPLIT_RE.finditer(raw):
-            sub_clauses.append((c_pos, raw[c_pos:sep.start()]))
-            c_pos = sep.end()
-        sub_clauses.append((c_pos, raw[c_pos:]))
-        for clause_start, clause_text in sub_clauses:
-            if not clause_text.strip():
-                continue
-            stmt = stmt_re.fullmatch(clause_text) or possessive_re.fullmatch(clause_text)
-            if stmt:
-                offset = line.start() + clause_start + stmt.start(2)
-                if offset in result:
-                    continue
-                prefix_before_num = clause_text[:stmt.start(2)]
-                tail_after_num = raw[clause_start + stmt.end(2):]
-                if _DELTA_PREFIX_RE.search(prefix_before_num):
-                    continue
-                name, metric = _split_entity_metric(stmt[1], known)
-                if not name:
-                    continue
-                if _NON_METRIC_TAIL_RE.match(tail_after_num) and not (metric and tail_after_num.strip()[:1] in metric):
-                    continue
-                number = _normalized_number(stmt[2])
-                if number is not None:
-                    result[offset] = (name, metric, number)
-        if entity_res:
-            hits: list[tuple[int, int, str]] = []
-            for ent, ent_re in entity_res:
-                for m in ent_re.finditer(raw):
-                    if any(not (m.end() <= hs or m.start() >= he) for hs, he, _ in hits):
-                        continue
-                    hits.append((m.start(), m.end(), ent))
-            hits.sort(key=lambda item: item[0])
-            for idx_h, (h_start, h_end, ent) in enumerate(hits):
-                span_end = hits[idx_h + 1][0] if idx_h + 1 < len(hits) else len(raw)
-                punct = re.search(r"[。！？;；,，]", raw[h_end:span_end])
-                if punct:
-                    span_end = h_end + punct.start()
-                span = raw[h_end:span_end]
-                for num_m in NUMBER_PATTERN.finditer(span):
-                    offset = line.start() + h_end + num_m.start()
-                    if offset in result:
-                        continue
-                    before_num = span[:num_m.start()]
-                    after_num = raw[h_end + num_m.end():]
-                    if _DELTA_PREFIX_RE.search(before_num):
-                        continue
-                    if _NON_METRIC_TAIL_RE.match(after_num):
-                        continue
-                    if not re.search(
-                        r"(?:为|是|达到|达|约|的|[:=：]|\bis\b|\bwas\b|\bachieved\b|\breached\b|\bobtained\b|\bscored\b|'s)",
-                        before_num,
-                        re.I,
-                    ):
-                        continue
-                    metric_m = _METRIC_SUFFIX_RE.search(before_num)
-                    if not metric_m:
-                        metric_m = re.search(_METRIC_SUFFIX_RE.pattern.rstrip("$"), before_num, re.I)
-                    metric = _label(metric_m.group(1)) if metric_m else ""
-                    number = _normalized_number(num_m.group())
-                    if number is not None:
-                        result[offset] = (ent, metric, number)
-    return result
+from .result_status import INVALID_RESULTS
 
 
 def source_number_ledger(sources: dict[str, Any]) -> dict[str, Any]:
@@ -614,7 +217,6 @@ def _rounding_spec(item: dict[str, Any]) -> str:
         scientific = "e" in _number_literal(str(item.get("display_value", ""))).lower()
         kind = "g" if declared[2] == "significant_digits" else ("e" if scientific else "f")
         return f".{words[declared[1]]}{kind}"
-    # The existing hand-built ledger interface infers precision from its display.
     literal = _number_literal(str(item.get("display_value", ""))).rstrip("%").lower()
     mantissa = literal.split("e", 1)[0]
     decimals = len(mantissa.split(".", 1)[1]) if "." in mantissa else 0
@@ -629,13 +231,10 @@ def _rendered_number(value: Decimal, item: dict[str, Any], spec: str) -> Decimal
     units = Decimal((sign, digits, exponent + (2 if percentage else 0)))
     try:
         if item.get("rounding_rule") == "five_significant_digits":
-            # Keep the producer's exact integer display and allow declared
-            # significant-digit rounding of an integer into scientific notation.
             registered = _normalized_number(str(item.get("display_value", "")))
             rendered = (str(int(units)) if units == units.to_integral_value() and value == registered
                         else format(units if abs(units) >= 2 ** 53 else float(units), spec))
         else:
-            # Use the existing format engine; large integers retain their decimal identity.
             number = units if abs(units) >= 2 ** 53 else float(units)
             rendered = format(number, spec)
         return _normalized_number(rendered + ("%" if percentage else ""))
@@ -735,7 +334,6 @@ def lint_text_numbers(text: str, ledger: dict[str, Any]) -> dict[str, Any]:
                         matched = item
                         break
                 except DecimalException:
-                    # A number outside the arithmetic context cannot acquire evidence.
                     continue
         finding = {
             "token": token,
@@ -757,6 +355,18 @@ def lint_text_numbers(text: str, ledger: dict[str, Any]) -> dict[str, Any]:
                 finding.update(entity=name, metric=metric)
                 if not _matches_binding_target(token, observed, targets):
                     finding.update(status="ENTITY_VALUE_MISMATCH", claim_id=None, expected=", ".join(sorted(map(str, targets))))
+                    matched = None
+            elif name in known_entities and canon_metric in PROPRIETARY_CANONICAL_METRICS:
+                recorded_metrics = sorted({m for (model, m) in expected if model == name and m})
+                if recorded_metrics and canon_metric not in recorded_metrics:
+                    checked += 1
+                    finding.update(
+                        entity=name,
+                        metric=metric,
+                        status="ENTITY_VALUE_MISMATCH",
+                        claim_id=None,
+                        expected=", ".join(recorded_metrics),
+                    )
                     matched = None
         findings.append(finding)
         if matched is None:

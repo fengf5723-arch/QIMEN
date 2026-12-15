@@ -872,6 +872,162 @@ if (!ledgerText.includes("解析失败: Expecting value")) {
             html_out = render_html_report(dash_warn, embed_images=False)
             self.assertIn("解析失败:", html_out)
 
+    def test_shell_project_without_results_manifest_blocks_submission_ready(self) -> None:
+        from cumcm_lab.core.io import file_hash
+        from cumcm_lab.delivery_pack import build_delivery_pack
+
+        try:
+            import pymupdf
+        except ImportError:
+            self.skipTest("PyMuPDF not installed")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "shell_proj"
+            (project / "outputs").mkdir(parents=True)
+            pdf = project / "main.pdf"
+            tex = project / "main.tex"
+            tex.write_text(
+                r"\documentclass{article}\begin{document}$E=mc^2$\end{document}",
+                encoding="utf-8",
+            )
+            with pymupdf.open() as doc:
+                doc.new_page(width=595, height=842).insert_text(
+                    (80, 120),
+                    "Single-page formula shell without experiments.",
+                )
+                doc.save(pdf)
+
+            visual = {
+                "status": "PASS",
+                "pdf_path": str(pdf),
+                "pdf_sha256": file_hash(pdf),
+                "page_count": 1,
+            }
+            qa = {
+                "workflow": "paper_qa",
+                "status": "PASS",
+                "pdf_sha256": file_hash(pdf),
+                "tex": str(tex.resolve()),
+                "tex_sha256": {str(tex.resolve()): file_hash(tex)},
+                "contest": "apmcm",
+                "stage_summary": {
+                    "visual_audit": "PASS",
+                    "paper_check": "PASS",
+                    "language_lint": "PASS",
+                },
+                "stages": {"visual_audit": visual},
+            }
+            (project / "outputs" / "paper-qa.json").write_text(
+                json.dumps(qa),
+                encoding="utf-8",
+            )
+            pack = build_delivery_pack(project, paper_pdf=pdf, strict=True)
+            self.assertEqual(pack["status"], "PASS", pack["findings"])
+            self.assertFalse((project / "outputs" / "results-manifest.json").exists())
+
+            # Non-strict mode: files_verified=True, content_verified=False -> WARN & not submission_ready
+            dash = html_report.build_audit_dashboard_data(project, strict=False)
+            self.assertEqual(dash["status"], "WARN")
+            self.assertIs(dash["submission_ready"], False)
+            self.assertIs(dash["files_verified"], True)
+            self.assertIs(dash["content_verified"], False)
+            self.assertEqual(dash["readiness_state"], "FILES_PASSED_CONTENT_PENDING")
+            codes = {f["code"] for f in dash["findings"]}
+            self.assertIn("CONTENT_VERIFICATION_PENDING", codes)
+
+            rendered = render_html_report(dash, embed_images=False)
+            self.assertIn("文件检查通过，内容待核对 · VERIFY CONTENT", rendered)
+            self.assertNotIn("可交卷 · READY", rendered)
+
+            out_html = project / "outputs" / "shell-report.html"
+            rep_summary = html_report.generate_html_report(
+                project,
+                output_path=out_html,
+                strict=False,
+                embed_images=False,
+            )
+            self.assertEqual(rep_summary["status"], "WARN")
+            self.assertIs(rep_summary["submission_ready"], False)
+            self.assertIs(rep_summary["files_verified"], True)
+            self.assertIs(rep_summary["content_verified"], False)
+            self.assertEqual(rep_summary["readiness_state"], "FILES_PASSED_CONTENT_PENDING")
+
+            # Strict mode: escalates CONTENT_VERIFICATION_PENDING to FAIL and CLI exits 1
+            dash_strict = html_report.build_audit_dashboard_data(project, strict=True)
+            self.assertEqual(dash_strict["status"], "FAIL")
+            self.assertIs(dash_strict["submission_ready"], False)
+            self.assertIs(dash_strict["files_verified"], True)
+            self.assertIs(dash_strict["content_verified"], False)
+            self.assertEqual(dash_strict["readiness_state"], "BLOCKED")
+            strict_rendered = render_html_report(dash_strict, embed_images=False)
+            self.assertIn("已拦截 · BLOCKED", strict_rendered)
+            self.assertNotIn("可交卷 · READY", strict_rendered)
+
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc_strict = html_report.main(
+                    ["--project", str(project), "--out", str(out_html), "--strict", "--no-embed-images"]
+                )
+            self.assertEqual(rc_strict, 1)
+
+            # Empty/unverified questions in results-manifest.json must still stay content_verified=False
+            manifest_file = project / "outputs" / "results-manifest.json"
+            manifest_file.write_text(
+                json.dumps(
+                    {
+                        "manifest_version": 1,
+                        "questions": {
+                            "Q1": {"status": "unverified", "selected_model": "arima"}
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            build_delivery_pack(project, paper_pdf=pdf, overwrite=True, strict=True)
+            dash_unverified = html_report.build_audit_dashboard_data(project, strict=False)
+            self.assertEqual(dash_unverified["status"], "WARN")
+            self.assertIs(dash_unverified["submission_ready"], False)
+            self.assertIs(dash_unverified["files_verified"], True)
+            self.assertIs(dash_unverified["content_verified"], False)
+            self.assertIn("CONTENT_VERIFICATION_PENDING", {f["code"] for f in dash_unverified["findings"]})
+
+            # Validated question record in results-manifest.json satisfies content_verified=True -> READY
+            manifest_file.write_text(
+                json.dumps(
+                    {
+                        "manifest_version": 1,
+                        "questions": {
+                            "Q1": {
+                                "status": "validated",
+                                "selected_model": "xgboost",
+                                "metrics": {"rmse": 0.42},
+                            }
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            build_delivery_pack(project, paper_pdf=pdf, overwrite=True, strict=True)
+            dash_ready = html_report.build_audit_dashboard_data(project, strict=False)
+            self.assertEqual(dash_ready["status"], "PASS", dash_ready["findings"])
+            self.assertIs(dash_ready["submission_ready"], True)
+            self.assertIs(dash_ready["files_verified"], True)
+            self.assertIs(dash_ready["content_verified"], True)
+            self.assertEqual(dash_ready["readiness_state"], "READY")
+            self.assertIn("可交卷 · READY", render_html_report(dash_ready, embed_images=False))
+
+            # Script-only sidecar (0 tables) stays READY and appends table check notice on Sidecar KPI
+            manifest_file.unlink()
+            (project / "src").mkdir()
+            (project / "src" / "only_script.py").write_text("ans = 42\n", encoding="utf-8")
+            sidecar_manifest.collect_sidecar_manifest(project)
+            build_delivery_pack(project, paper_pdf=pdf, overwrite=True, strict=True)
+            dash_script_only = html_report.build_audit_dashboard_data(project, strict=False)
+            self.assertEqual(dash_script_only["status"], "PASS", dash_script_only["findings"])
+            self.assertIs(dash_script_only["submission_ready"], True)
+            script_only_html = render_html_report(dash_script_only, embed_images=False)
+            self.assertIn("可交卷 · READY", script_only_html)
+            self.assertIn("未登记数据表，请人工核对正文数值", script_only_html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -32,7 +32,7 @@ description: "安排数学建模项目的整体流程和比赛时间，新题衔
 | 排版、编译、页面检查 | qimen-typesetter |
 | 教学、训练、复盘 | qimen-coach |
 
-收到新的完整赛题或开放建模请求，默认衔接 `qimen-analysis → qimen-modeling`：先把题读对，再按立模中的文献启发流程主动检索相关研究，给出基线、少量不同路线、推荐理由与值得共同判断的问题。结构推导和作者直觉按需交 `qimen-insight`，再把判断与验证结果带回选模。
+收到新的完整赛题或开放建模请求，默认衔接 `qimen-analysis → qimen-modeling`：先把题读对，再按立模中的文献启发流程主动检索相关研究，给出基线、少量不同路线、推荐理由与值得共同判断的问题。立模动手算之前，先把题面中的先后顺序、容量边界和时间切分核对成简明约束清单，防止漏写现实约束导致求解器给出伪最优解。结构推导和作者直觉按需交 `qimen-insight`，再把判断与验证结果带回选模。
 用户已表达“每题找论文和新观点”的偏好，无需每次询问是否联网找灵感；检索使用公开、抽象的结构关键词，活跃赛题的私密附件和未公开方案保留本地。局部修图、计算、润色或明确限定范围的请求不重新启动此流程。
 继续项目优先读取已有候选、检索和作者决定；只在新机制、反例、数据或未决分叉出现时补查与提问，保留被否决路线及原因。
 需要查看比赛进度时，Windows 可用 `<BUNDLE_ROOT>/qimen-local.cmd timeline <项目目录> --text`；记录某一步可用同一入口的 `trace --help` 查看参数。其他环境用绑定当前 bundle 的 Python 调用 `-m cumcm_lab.qimen_cli`。进度记录是可选的，已有项目无需补造历史记录。
@@ -46,7 +46,9 @@ description: "安排数学建模项目的整体流程和比赛时间，新题衔
 继续已有任务先读 `status` 的最近运行和成果：摘要措辞用现有 `incremental.refresh_candidate(section_updates=...)` 核对事实，不重求解；图的布局或面板文字用 `incremental.refresh_figure_layout` 和已有 FigureSpec 重渲染，不改数据。
 数据变化先重审数据，再按已知依赖运行受影响实验，旧审查失效、旧成果保留；没有依赖映射时说明无法可靠选择实验，不声称已自动增量求解。中断用 `build_paper(resume=True, run_id=...)` 读取原检查点，完成步骤不重跑；无求解器内部断点时从最近完整步骤重跑，不承诺任意位置续算。
 时间安排可看 [72 小时建议](references/cumcm-72h-playbook.md)，美赛差异看 [MCM/ICM 英文赛说明](references/mcm-icm-english-path.md)，亚太赛与 2026 英文赛规范看 [APMCM 英文赛路径](references/apmcm-english-path.md)。
-对于非标准机理、控制、信号处理等采用自定义脚本（`src/*.py` + `outputs/tables/*.csv` + `figures/*.png`）求解的赛题，无需强套内置统计/优化流水线，可走侧车闭环接入 QIMEN 证据与质检链路：先用 `qimen manifest collect --project <项目目录>` 采集真实产出与 SHA-256 摘要，再用 `qimen figure audit <图目录> [--english-only]` 核查图片 DPI、灰度对比与零中文泄漏，成稿后用 `qimen paper qa --tex <论文.tex> --pdf <论文.pdf> --contest <赛事> [--max-body-pages <正文页数上限>] --strict` 一次跑通源码/编译检查、措辞审查与视觉页数核验，最后用 `qimen delivery pack --project <项目目录> --contest <赛事> ...` 生成干净交付包与防漂移清单。
+参赛执行遵循「默认自由代码主干 + 按需内置题型引擎」的主次分工：
+- **默认主路径（自由代码 + 5 步查账封卷门禁，通吃所有赛题）**：团队或智能体按赛题自由编写 Python/MATLAB 求解脚本（如 `src/*.py` 产出 `outputs/tables/*.csv` 与 `figures/*.png`），依次用 5 道核心命令守住交付底线：`qimen doctor`（体检环境）→ `qimen manifest collect --project <项目目录> --verify`（登记并锁死表图 SHA-256 摘要）→ `qimen figure audit <图目录> [--english-only]`（核查 300 DPI、黑白灰度对比与零中文残留）→ `qimen paper deai` 与 `qimen paper qa --tex <论文.tex> --pdf <论文.pdf> --contest <赛事> [--max-body-pages <正文页数上限>] --strict`（去 AI 味防改反硬锁与三段式 PDF 质检）→ `qimen delivery pack --project <项目目录> --contest <赛事>` 与 `qimen report --project <项目目录>`（官方命名封卷与离线体检驾驶舱）。
+- **标准题型内置加速引擎（按需选用）**：当子问题属于标准时间序列预测、线性/混合整数规划、多指标综合评价或常规统计检验时，可直接调用 `qimen prediction run`、`qimen optimization run`、`qimen evaluation run` 或 `qimen statistics run` 复用内置同口径基线与防泄漏切分；毕业论文独立走 `thesis` 入口。
 竞赛库路径可以用环境变量 `QIMEN_COMPETITION_LIBRARY` 指定，命令参数指定的路径优先。
 历史题库用法看 [竞赛库说明](references/competition-library.md)；题库缺失仍继续当前题目，不把旧结果当本题证据。
 

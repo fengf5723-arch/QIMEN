@@ -50,6 +50,10 @@ def _discover_latest_visual_report(project: Path) -> Path | None:
             resolved = match.resolve()
             if resolved.is_file() and resolved.is_relative_to(project_root) and resolved not in candidates:
                 candidates.append(resolved)
+    for match in project_root.glob("*-visual-audit/visual-audit-report.json"):
+        resolved = match.resolve()
+        if resolved.is_file() and resolved.is_relative_to(project_root) and resolved not in candidates:
+            candidates.append(resolved)
     if not candidates:
         return None
     candidates.sort(key=lambda item: (item.stat().st_mtime, item.as_posix()), reverse=True)
@@ -79,6 +83,18 @@ def _discover_pdf(project: Path) -> Path | None:
                 continue
             candidates.append(resolved)
     if not candidates:
+        for pdf in project_root.glob("*.pdf"):
+            try:
+                resolved = pdf.resolve()
+            except OSError:
+                continue
+            if not resolved.is_file() or not resolved.is_relative_to(project_root):
+                continue
+            stem_low = resolved.stem.lower()
+            if stem_low.endswith("ai") or "control" in stem_low or stem_low.startswith("fig"):
+                continue
+            candidates.append(resolved)
+    if not candidates:
         return None
     candidates.sort(key=lambda item: (item.stat().st_mtime, item.as_posix()), reverse=True)
     return candidates[0]
@@ -90,6 +106,60 @@ def _discover_figures_dir(project: Path) -> Path | None:
         if cand.is_dir():
             return cand
     return None
+
+
+_UNVERIFIED_QUESTION_STATUSES: frozenset[str] = frozenset(
+    {
+        "not_run",
+        "pending",
+        "planned",
+        "designed_not_run",
+        "skipped",
+        "failed",
+        "infeasible",
+        "unbounded",
+        "error",
+        "rejected",
+        "cancelled",
+        "unverified",
+        "unsupported",
+        "unvalidated",
+        "draft",
+        "incomplete",
+    }
+)
+_VERIFIED_QUESTION_STATUSES: frozenset[str] = frozenset(
+    {"validated", "completed", "verified", "passed", "pass"}
+)
+
+
+def _is_verified_question_record(record: Any) -> bool:
+    if not isinstance(record, dict):
+        return False
+    for key in ("status", "validation_status", "verification_status"):
+        raw = str(record.get(key) or "").strip().lower()
+        if raw in _UNVERIFIED_QUESTION_STATUSES:
+            return False
+    raw_status = str(record.get("status") or "").strip().lower()
+    if raw_status in _VERIFIED_QUESTION_STATUSES:
+        return True
+    selected_model = record.get("selected_model")
+    if isinstance(selected_model, str) and selected_model.strip():
+        return True
+    for field in ("metrics", "key_results"):
+        val = record.get(field)
+        if isinstance(val, (dict, list)) and bool(val):
+            return True
+    return False
+
+
+def _has_verified_question_records(manifest_obj: dict[str, Any] | None) -> bool:
+    if not isinstance(manifest_obj, dict):
+        return False
+    questions = manifest_obj.get("questions")
+    if not isinstance(questions, dict) or not questions:
+        return False
+    return any(_is_verified_question_record(q) for q in questions.values())
 
 
 def build_audit_dashboard_data(
@@ -238,6 +308,23 @@ def build_audit_dashboard_data(
                     "message": f"{t_path}: {msg}",
                 })
 
+    has_sidecar_error = bool(
+        sidecar_summary["drifted"]
+        or sidecar_summary["missing"]
+        or sidecar_summary["added"]
+        or any(f.get("severity") == "error" for f in sidecar_findings)
+        or (sidecar_summary["present"] and sidecar_summary["verified"] is not True)
+    )
+    has_verified_questions = _has_verified_question_records(manifest_obj)
+    content_verified = bool(
+        isinstance(manifest_obj, dict)
+        and not has_sidecar_error
+        and (
+            (sidecar_summary["present"] is True and sidecar_summary["verified"] is True)
+            or has_verified_questions
+        )
+    )
+
     # Figure directory audit: re-run fresh when run_checks=True instead of serving stale JSON cache
     fig_audit_data: dict[str, Any] | None = None
     if figure_audit_path is not None:
@@ -282,11 +369,22 @@ def build_audit_dashboard_data(
                 paper_check_data = stages["paper_check"]
             if not language_lint_data and isinstance(stages.get("language_lint"), dict):
                 language_lint_data = stages["language_lint"]
+            qa_va = stages.get("visual_audit")
+            if (
+                visual_data is None
+                and isinstance(qa_va, dict)
+                and str(qa_va.get("status") or "").strip().lower() != "skipped"
+            ):
+                visual_data = qa_va
+                if resolved_pdf is None and visual_data.get("pdf_path"):
+                    resolved_pdf = Path(str(visual_data["pdf_path"]))
     evidence_sources: list[str] = []
     if visual_data is not None:
         evidence_sources.append("visual-audit")
     if sidecar_summary["present"]:
         evidence_sources.append("sidecar")
+    elif has_verified_questions:
+        evidence_sources.append("results-manifest")
     if fig_audit_data is not None:
         evidence_sources.append("figure-audit")
     if delivery_data is not None:
@@ -299,6 +397,7 @@ def build_audit_dashboard_data(
     # Merge findings with clear source tags, preserving failed sub-report verdicts
     findings: list[dict[str, Any]] = []
     source_failed = False
+    has_delivery_problems = False
     if qa_data and qa_data.get("status") != "PASS":
         findings.append({"source": "paper-qa", "code": "PAPER_QA_FAILED", "severity": "error",
                          "page": None, "message": "最新一次论文综合质检未通过或未完成。"})
@@ -308,6 +407,7 @@ def build_audit_dashboard_data(
             problems = delivery_problems(project_root, delivery_data, qa_data)
         except (OSError, TypeError, ValueError) as exc:
             problems = [("DELIVERY_INVALID", f"无法核验交付文件 {exc}")]
+        has_delivery_problems = bool(problems)
         for code, message in problems:
             findings.append({"source": "delivery", "code": code, "severity": "error",
                              "page": None, "message": message})
@@ -462,32 +562,44 @@ def build_audit_dashboard_data(
         })
 
     # Only a project report can certify delivery. Standalone QA keeps its own result.
-    ready = False
+    files_verified = False
     if allow_disk_fallback and evidence_sources:
         paper = next((d for d in (delivery_data or {}).get("deliverables", [])
                       if isinstance(d, dict) and d.get("role") == "paper_pdf"), {})
         visual = visual_data or {}
         expected = visual.get("pdf_sha256")
-        packed = Path(str(paper.get("path") or ""))
-        if not packed.is_absolute():
+        packed_raw = str(paper.get("path") or "")
+        packed = Path(packed_raw) if packed_raw else None
+        if packed is not None and not packed.is_absolute():
             packed = project_root / packed
         if (visual.get("status") == "PASS" and (delivery_data or {}).get("status") == "PASS"
                 and expected and paper.get("sha256") and visual.get("page_count")
                 and visual.get("page_count") == paper.get("page_count")):
-            ready = bool(
-                resolved_pdf and resolved_pdf.is_file() and packed.is_file()
+            pdf_matched = bool(
+                resolved_pdf and resolved_pdf.is_file() and packed is not None and packed.is_file()
                 and expected == paper["sha256"] == file_hash(resolved_pdf) == file_hash(packed)
             )
-            if not ready:
+            if not pdf_matched:
                 findings.append({
                     "source": "delivery", "code": "DELIVERY_PDF_MISMATCH", "severity": "error",
                     "page": None, "message": "质检与打包的 PDF 不一致或文件已缺失，请重新核对。",
                 })
+            else:
+                files_verified = not has_delivery_problems
         elif not source_failed:
             findings.append({
                 "source": "report", "code": "INCOMPLETE_DELIVERY", "severity": "warning",
                 "page": None, "message": "尚缺同一份 PDF 的版面质检或打包通过记录，暂不能确认交卷。",
             })
+
+    if files_verified and not content_verified:
+        findings.append({
+            "source": "report",
+            "code": "CONTENT_VERIFICATION_PENDING",
+            "severity": "warning",
+            "page": None,
+            "message": "文件与版面检查通过，但缺少结果清单（results-manifest.json）或逐问实验核对记录；请核对每问作答与实验数据后再确认交卷。",
+        })
 
     findings.sort(
         key=lambda f: (
@@ -511,10 +623,23 @@ def build_audit_dashboard_data(
     else:
         status = "PASS"
 
+    submission_ready = bool(files_verified and content_verified and status == "PASS")
+    if status == "FAIL":
+        readiness_state = "BLOCKED"
+    elif submission_ready:
+        readiness_state = "READY"
+    elif files_verified and not content_verified:
+        readiness_state = "FILES_PASSED_CONTENT_PENDING"
+    else:
+        readiness_state = "INCOMPLETE"
+
     return {
         "schema_version": 1,
         "status": status,
-        "submission_ready": ready and status == "PASS",
+        "submission_ready": submission_ready,
+        "files_verified": files_verified,
+        "content_verified": content_verified,
+        "readiness_state": readiness_state,
         "project_name": project_root.name,
         "project_root": str(project_root),
         "pdf_name": resolved_pdf.name if resolved_pdf is not None else "未指定 PDF",
@@ -575,6 +700,9 @@ def generate_html_report(
     return {
         "status": data["status"],
         "submission_ready": data["submission_ready"],
+        "files_verified": data["files_verified"],
+        "content_verified": data["content_verified"],
+        "readiness_state": data["readiness_state"],
         "html_path": str(written),
         "size_bytes": int(written.stat().st_size),
         "project_name": data["project_name"],

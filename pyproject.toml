@@ -1,6 +1,6 @@
 [project]
 name = "qimen"
-version = "1.4.3"
+version = "1.4.4"
 description = "QIMEN: human-guided mathematical modeling, evidence and publication workflows"
 readme = "README.md"
 license = {text = "Apache-2.0"}
